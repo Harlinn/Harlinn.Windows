@@ -2407,6 +2407,72 @@ BOOST_AUTO_TEST_CASE( Hypot3FloatTest1 )
 
 }
 
+BOOST_AUTO_TEST_CASE( FloatingPointClassificationTest )
+{
+    const auto checkClassification = []<typename T>( )
+    {
+        using FloatingPoint = Math::Internal::FloatingPoint<T>;
 
+        BOOST_CHECK( FloatingPoint( T( 0 ) ).IsFinite( ) );
+        BOOST_CHECK( !FloatingPoint( T( 0 ) ).IsSubNormal( ) );
+        BOOST_CHECK( !FloatingPoint( T( 0 ) ).IsNormal( ) );
+        BOOST_CHECK( FloatingPoint( std::numeric_limits<T>::denorm_min( ) ).IsSubNormal( ) );
+        BOOST_CHECK( FloatingPoint( std::numeric_limits<T>::min( ) ).IsNormal( ) );
+        BOOST_CHECK( !FloatingPoint( std::numeric_limits<T>::infinity( ) ).IsFinite( ) );
+        BOOST_CHECK( !FloatingPoint( std::numeric_limits<T>::infinity( ) ).IsNormal( ) );
+        BOOST_CHECK( !FloatingPoint( std::numeric_limits<T>::quiet_NaN( ) ).IsFinite( ) );
+        BOOST_CHECK( !FloatingPoint( std::numeric_limits<T>::signaling_NaN( ) ).IsFinite( ) );
+    };
+
+    checkClassification.template operator()<float>( );
+    checkClassification.template operator()<double>( );
+}
+
+BOOST_AUTO_TEST_CASE( FloatingPointFieldSettersPreserveOtherFields )
+{
+    using Float = Math::Internal::FloatingPoint<float>;
+    using Exponent = Math::Internal::Exponent<float>;
+    using Significand = Math::Internal::Significand<float>;
+
+    Float exponentValue( -6.5f );
+    const auto originalFraction = exponentValue.FractionValue( );
+    exponentValue.SetExponent( 0 );
+    BOOST_CHECK( exponentValue.Signed( ) );
+    BOOST_CHECK( exponentValue.FractionValue( ) == originalFraction );
+    BOOST_CHECK( exponentValue.ExponentValue( ) == 0 );
+    exponentValue.SetExponent( Exponent( 2 ) );
+    BOOST_CHECK( exponentValue.Signed( ) );
+    BOOST_CHECK( exponentValue.ExponentValue( ) == 2 );
+
+    Float fractionValue( -1.5f );
+    const auto originalExponent = fractionValue.ExponentValue( );
+    fractionValue.SetFraction( static_cast<Float::StorageType>( 0 ) );
+    BOOST_CHECK( fractionValue.Signed( ) );
+    BOOST_CHECK( fractionValue.ExponentValue( ) == originalExponent );
+    BOOST_CHECK( fractionValue.AsFloatingPoint( ) == -1.0f );
+
+    Float significandValue( -1.5f );
+    significandValue.SetSignificand( Significand::Zero( ) );
+    BOOST_CHECK( significandValue.Signed( ) );
+    BOOST_CHECK( significandValue.ExponentValue( ) == 0 );
+    BOOST_CHECK( significandValue.AsFloatingPoint( ) == -1.0f );
+
+    Float mantissaValue( -1.5f );
+    mantissaValue.SetMantissa( static_cast<Float::StorageType>( 0 ) );
+    BOOST_CHECK( mantissaValue.Signed( ) );
+    BOOST_CHECK( mantissaValue.ExponentValue( ) == 0 );
+    BOOST_CHECK( mantissaValue.AsFloatingPoint( ) == -1.0f );
+}
+
+BOOST_AUTO_TEST_CASE( SignalingNaNConstantsTest )
+{
+    using Float = Math::Internal::FloatingPoint<float>;
+    using Double = Math::Internal::FloatingPoint<double>;
+
+    BOOST_CHECK( Float( Constants<float>::sNaN ).IsSignalingNaN( ) );
+    BOOST_CHECK( Double( Constants<double>::sNaN ).IsSignalingNaN( ) );
+    BOOST_CHECK( Float( Constants<float>::sNegativeNaN ).IsSignalingNaN( ) );
+    BOOST_CHECK( Double( Constants<double>::sNegativeNaN ).IsSignalingNaN( ) );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )

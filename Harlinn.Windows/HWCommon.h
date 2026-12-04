@@ -228,7 +228,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT( const U& value ) noexcept
             : x_( static_cast<value_type>( value.x ) ), y_( static_cast<value_type>( value.y ) )
         {
@@ -268,7 +268,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT& operator = ( const U& value ) noexcept
         {
             x_ = static_cast<value_type>( value.x );
@@ -348,7 +348,7 @@ namespace Harlinn::Windows
             return *this;
         }
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT& operator += ( const U& value ) noexcept
         {
             x_ += static_cast<value_type>( value.x );
@@ -390,7 +390,7 @@ namespace Harlinn::Windows
             return *this;
         }
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT& operator -= ( const U& value ) noexcept
         {
             x_ -= static_cast<value_type>( value.x );
@@ -456,7 +456,7 @@ namespace Harlinn::Windows
             return *this;
         }
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT& operator *= ( const U& value ) noexcept
         {
             using ArgumentValueType = std::remove_cvref_t<decltype( value.x )>;
@@ -540,7 +540,7 @@ namespace Harlinn::Windows
             return *this;
         }
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT& operator /= ( const U& value ) noexcept
         {
             using ArgumentValueType = std::remove_cvref_t<decltype( value.x )>;
@@ -632,7 +632,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT operator - ( const U& value ) const noexcept
         {
             return PointT( x_ - static_cast<value_type>( value.x ), y_ - static_cast<value_type>( value.y ) );
@@ -694,7 +694,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT operator * ( const U& value ) const noexcept
         {
             using ArgumentValueType = std::remove_cvref_t<decltype( value.x )>;
@@ -773,7 +773,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr PointT operator / ( const U& value ) const noexcept
         {
             using ArgumentValueType = std::remove_cvref_t<decltype( value.x )>;
@@ -1141,7 +1141,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr explicit SizeT( const U& value ) noexcept
             : width_( static_cast<value_type>( value.x ) ), height_( static_cast<value_type>( value.y ) )
         {
@@ -1190,7 +1190,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT& operator = ( const U& value ) noexcept
         {
             width_ = static_cast<value_type>( value.x );
@@ -1269,7 +1269,7 @@ namespace Harlinn::Windows
             return *this;
         }
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT& operator += ( const U& value ) noexcept
         {
             width_ += static_cast<value_type>( value.x );
@@ -1313,7 +1313,7 @@ namespace Harlinn::Windows
             return *this;
         }
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT& operator -= ( const U& value ) noexcept
         {
             width_ -= static_cast<value_type>( value.x );
@@ -1380,7 +1380,7 @@ namespace Harlinn::Windows
             return *this;
         }
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT& operator *= ( const U& value ) noexcept
         {
             using ArgumentValueType = std::remove_cvref_t<decltype( value.x )>;
@@ -1466,7 +1466,7 @@ namespace Harlinn::Windows
             return *this;
         }
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT& operator /= ( const U& value ) noexcept
         {
             using ArgumentValueType = std::remove_cvref_t<decltype( value.x )>;
@@ -1523,7 +1523,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT operator + ( const U& value ) const noexcept
         {
             return SizeT( width_ + static_cast<value_type>( value.x ), height_ + static_cast<value_type>( value.y ) );
@@ -1559,7 +1559,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT operator - ( const U& value ) const noexcept
         {
             return SizeT( width_ - static_cast<value_type>( value.x ), height_ - static_cast<value_type>( value.y ) );
@@ -1619,7 +1619,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT operator * ( const U& value ) const noexcept
         {
             using ArgumentValueType = std::remove_cvref_t<decltype( value.x )>;
@@ -1698,7 +1698,7 @@ namespace Harlinn::Windows
         }
 
         template<typename U>
-            requires Internal::HasXAndY<U, value_type> && !Internal::ImplementsXAndYFunctions<U, value_type>
+            requires Internal::HasXAndY<U, value_type> && (!Internal::ImplementsXAndYFunctions<U, value_type>)
         constexpr SizeT operator / ( const U& value ) const noexcept
         {
             using ArgumentValueType = std::remove_cvref_t<decltype( value.x )>;

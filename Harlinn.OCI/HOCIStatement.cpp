@@ -19,6 +19,19 @@
 
 namespace Harlinn::OCI
 {
+    Statement::Statement( ) noexcept
+        : serviceContext_( nullptr ),
+          error_( nullptr )
+    {
+    }
+
+    Statement::Statement( const OCI::ServiceContext& serviceContext, void* ocistmt, bool ownsHandle )
+        : Base( HandleType::Statement, ocistmt, ownsHandle ),
+          serviceContext_( &serviceContext ),
+          error_( &serviceContext.Error( ) )
+    {
+    }
+
     Statement::~Statement( )
     {
         auto handle = DetachHandle( );

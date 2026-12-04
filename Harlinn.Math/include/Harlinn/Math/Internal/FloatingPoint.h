@@ -501,11 +501,13 @@ namespace Harlinn::Math::Internal
 
         constexpr void SetExponent( Int32 value ) noexcept
         {
-            value_ = ( static_cast< StorageType >( std::bit_cast< UInt32 >( value ) ) << FractionWidth ) & ExponentMask;
+            const auto biasedExponent = static_cast< StorageType >( static_cast< UIntType >( value ) + static_cast< UIntType >( ExponentBias ) );
+            const auto encodedExponent = ( biasedExponent << FractionWidth ) & ExponentMask;
+            value_ = MaskedMerge( value_, encodedExponent, ExponentMask );
         }
         constexpr void SetExponent( Internal::Exponent<value_type> value ) noexcept
         {
-            value_ = ( static_cast< StorageType >( std::bit_cast< UInt32 >( value.Value( ) ) ) << FractionWidth ) & ExponentMask;
+            SetExponent( value.Value( ) );
         }
 
 
@@ -547,27 +549,27 @@ namespace Harlinn::Math::Internal
 
         constexpr void SetFraction( StorageType value ) noexcept
         {
-            value_ = value & FractionMask;
+            value_ = MaskedMerge( value_, value, FractionMask );
         }
         constexpr void SetFraction( Internal::Significand<value_type> value ) noexcept
         {
-            value_ = value.value( ) & FractionMask;
+            SetFraction( static_cast< StorageType >( value.Value( ) ) );
         }
         constexpr void SetSignificand( StorageType value ) noexcept
         {
-            value_ = value & FractionMask;
+            SetFraction( value );
         }
         constexpr void SetSignificand( Internal::Significand<value_type> value ) noexcept
         {
-            value_ = value.value( ) & FractionMask;
+            SetFraction( value );
         }
         constexpr void SetMantissa( StorageType value ) noexcept
         {
-            value_ = value & FractionMask;
+            SetFraction( value );
         }
         constexpr void SetMantissa( Internal::Significand<value_type> value ) noexcept
         {
-            value_ = value.value( ) & FractionMask;
+            SetFraction( value );
         }
 
 
@@ -607,15 +609,16 @@ namespace Harlinn::Math::Internal
         }
         constexpr bool IsFinite( ) const
         {
-            return ExponentValue( ) != Encode( ExponentType::Inf( ) );
+            return ( value_ & ExponentMask ) != ExponentMask;
         }
         constexpr bool IsSubNormal( ) const
         {
-            return ExponentValue( ) == Encode( ExponentType::SubNormal( ) );
+            return ( value_ & ExponentMask ) == 0 && ( value_ & FractionMask ) != 0;
         }
         constexpr bool IsNormal( ) const
         {
-            return IsFinite( ) && IsSubNormal( ) == false;
+            const auto exponent = value_ & ExponentMask;
+            return exponent != 0 && exponent != ExponentMask;
         }
         constexpr FloatingPoint NextTowardInf( ) const
         {

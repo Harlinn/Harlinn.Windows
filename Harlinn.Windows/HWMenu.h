@@ -275,16 +275,13 @@ namespace Harlinn::Windows
     public:
         typedef MenuItem Base;
 
-        explicit SubMenuItem( Menu* parentMenu, const wchar_t* text )
-            : Base( parentMenu ),
-              text_( text )
-        {
-        }
-        explicit SubMenuItem( Menu* parentMenu, const WideString& text )
-            : Base( parentMenu ),
-              text_( text )
-        {
-        }
+        explicit SubMenuItem( Menu* parentMenu, const wchar_t* text );
+        explicit SubMenuItem( Menu* parentMenu, const WideString& text );
+
+        /// <summary>
+        /// Destroys the submenu item and its owned menu.
+        /// </summary>
+        ~SubMenuItem( ) override;
 
         Menu& Menu( ) const;
 
@@ -565,6 +562,20 @@ namespace Harlinn::Windows
         boost::signals2::signal<void( Message& message )> OnInitMenu;
         boost::signals2::signal<void( Message& message )> OnInitMenuPopup;
     };
+
+    inline SubMenuItem::SubMenuItem( Harlinn::Windows::Menu* parentMenu, const wchar_t* text )
+        : MenuItem( parentMenu ),
+          text_( text )
+    {
+    }
+
+    inline SubMenuItem::SubMenuItem( Harlinn::Windows::Menu* parentMenu, const WideString& text )
+        : MenuItem( parentMenu ),
+          text_( text )
+    {
+    }
+
+    inline SubMenuItem::~SubMenuItem( ) = default;
 
     inline MenuItems& MenuItem::ParentMenuItems( ) const
     {

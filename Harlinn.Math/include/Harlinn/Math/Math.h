@@ -70,7 +70,7 @@ namespace Harlinn::Math
         static constexpr ValueType NaN = std::numeric_limits<ValueType >::quiet_NaN( );
         static constexpr ValueType NegativeNaN = -std::numeric_limits<ValueType >::quiet_NaN( );
 
-        static constexpr ValueType sNaN = std::numeric_limits<ValueType >::quiet_NaN( );
+        static constexpr ValueType sNaN = std::numeric_limits<ValueType >::signaling_NaN( );
         static constexpr ValueType sNegativeNaN = -std::numeric_limits<ValueType >::signaling_NaN( );
 
         static constexpr ValueType MachineEpsilon = std::numeric_limits<ValueType>::epsilon( ) * 0.5f;
@@ -123,7 +123,7 @@ namespace Harlinn::Math
         static constexpr ValueType NaN = std::numeric_limits<ValueType >::quiet_NaN( );
         static constexpr ValueType NegativeNaN = -std::numeric_limits<ValueType >::quiet_NaN( );
 
-        static constexpr ValueType sNaN = std::numeric_limits<ValueType >::quiet_NaN( );
+        static constexpr ValueType sNaN = std::numeric_limits<ValueType >::signaling_NaN( );
         static constexpr ValueType sNegativeNaN = -std::numeric_limits<ValueType >::signaling_NaN( );
 
         static constexpr ValueType MachineEpsilon = std::numeric_limits<ValueType>::epsilon( ) * 0.5;

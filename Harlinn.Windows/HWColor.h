@@ -481,8 +481,6 @@ namespace Harlinn::Windows::Graphics
             : values( values )
         { }
 
-        D2D1::ColorF
-
 
         /// <summary>
         /// Converts the tuple to a SIMD representation.

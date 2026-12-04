@@ -1714,12 +1714,7 @@ namespace Harlinn::OCI
                                         const WideString& typeName,
                                         const WideString& versionName,
                                         OCI::Duration pinDuration,
-                                        OCI::TypeGetOpt typeGetOption ) const
-        {
-            OCIType* ociType = nullptr;
-            TypeByName( schemaName, typeName, versionName, pinDuration, typeGetOption, &ociType );
-            return std::make_unique< OCI::Type >( *this, ociType );
-        }
+                                        OCI::TypeGetOpt typeGetOption ) const;
 
         std::unique_ptr<OCI::Type> TypeByName( const WideString& schemaName, const WideString& typeName, OCI::Duration pinDuration = OCI::Duration::Session, OCI::TypeGetOpt typeGetOption = OCI::TypeGetOpt::Header ) const;
     private:
@@ -1729,12 +1724,7 @@ namespace Harlinn::OCI
                                                 OCI::TypeGetOpt typeGetOption,
                                                 OCIType ** ociType ) const;
     public:
-        std::unique_ptr<OCI::Type> TypeByFullName( const WideString& fullName, const WideString& versionName, OCI::Duration pinDuration, OCI::TypeGetOpt typeGetOption ) const
-        {
-            OCIType* ociType = nullptr;
-            TypeByFullName( fullName, versionName, pinDuration, typeGetOption, &ociType );
-            return std::make_unique< OCI::Type >( *this, ociType );
-        }
+        std::unique_ptr<OCI::Type> TypeByFullName( const WideString& fullName, const WideString& versionName, OCI::Duration pinDuration, OCI::TypeGetOpt typeGetOption ) const;
         std::unique_ptr<OCI::Type> TypeByFullName( const WideString& fullName, OCI::Duration pinDuration = OCI::Duration::Session, OCI::TypeGetOpt typeGetOption = OCI::TypeGetOpt::Header ) const;
 
 
@@ -2290,10 +2280,7 @@ namespace Harlinn::OCI
     public:
         static constexpr OCI::HandleType OCIHandleType = OCI::HandleType::Statement;
 
-        Statement( ) noexcept
-            : serviceContext_( nullptr ), error_(nullptr)
-        {
-        }
+        Statement( ) noexcept;
 
         Statement( const Statement& other ) = delete;
         Statement( Statement&& other ) noexcept;
@@ -2305,11 +2292,7 @@ namespace Harlinn::OCI
         /// <param name="serviceContext">A reference to the service context used to create the statement handle</param>
         /// <param name="handle">The handle wrapped by this object.</param>
         /// <param name="ownsHandle">Set to true if the new object will take owneship of the handle value</param>
-        Statement( const OCI::ServiceContext& serviceContext, void* ocistmt, bool ownsHandle )
-            : Base( HandleType::Statement, ocistmt, ownsHandle ), serviceContext_( &serviceContext ), error_( &serviceContext.Error() )
-        { 
-            
-        }
+        Statement( const OCI::ServiceContext& serviceContext, void* ocistmt, bool ownsHandle );
 
         HO_EXPORT ~Statement( );
 
@@ -11256,9 +11239,21 @@ namespace Harlinn::OCI
 
     };
 
+    inline std::unique_ptr<OCI::Type> ServiceContext::TypeByName( const WideString& schemaName, const WideString& typeName, const WideString& versionName, OCI::Duration pinDuration, OCI::TypeGetOpt typeGetOption ) const
+    {
+        OCIType* ociType = nullptr;
+        TypeByName( schemaName, typeName, versionName, pinDuration, typeGetOption, &ociType );
+        return std::make_unique<OCI::Type>( *this, ociType );
+    }
     inline std::unique_ptr<OCI::Type> ServiceContext::TypeByName( const WideString& schemaName, const WideString& typeName, OCI::Duration pinDuration, OCI::TypeGetOpt typeGetOption ) const
     {
         return TypeByName( schemaName, typeName, WideString( ), pinDuration, typeGetOption );
+    }
+    inline std::unique_ptr<OCI::Type> ServiceContext::TypeByFullName( const WideString& fullName, const WideString& versionName, OCI::Duration pinDuration, OCI::TypeGetOpt typeGetOption ) const
+    {
+        OCIType* ociType = nullptr;
+        TypeByFullName( fullName, versionName, pinDuration, typeGetOption, &ociType );
+        return std::make_unique<OCI::Type>( *this, ociType );
     }
     inline std::unique_ptr<OCI::Type> ServiceContext::TypeByFullName( const WideString& fullName, OCI::Duration pinDuration, OCI::TypeGetOpt typeGetOption ) const
     {

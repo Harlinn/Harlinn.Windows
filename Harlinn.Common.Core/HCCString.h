@@ -2362,8 +2362,8 @@ namespace Harlinn::Common::Core
         /// contiguous buffer and then allocates the final internal <c>Data</c> object sized to the exact element count.
         /// </remarks>
         template<typename InputIt>
-            requires std::is_same_v<typename std::iterator_traits<InputIt>::value_type, CharType>&&
-                !std::bidirectional_iterator<InputIt> && std::input_iterator<InputIt>
+            requires ( std::is_same_v<typename std::iterator_traits<InputIt>::value_type, CharType> &&
+                !std::bidirectional_iterator<InputIt> && std::input_iterator<InputIt> )
         static Data* Initialize( InputIt first, InputIt last )
         {
 			boost::container::small_vector<CharType, 256> temp;
