@@ -16,4 +16,5 @@
 
 #include "pch.h"
 #include <HWDWrite.h>
+#include <HWColor.h>
 

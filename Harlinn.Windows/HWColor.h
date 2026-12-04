@@ -28,11 +28,12 @@ namespace Harlinn::Windows::Graphics
     /// is red at index 0, green at index 1, blue at index 2 and alpha at index 3. Components are typically in the
     /// [0,1] range for normalized colors.
     /// </remarks>
-    class Color
+    class ColorSimd
     {
     public:
         using Traits = Harlinn::Math::SIMD::Traits<float, 4>;
         using SIMDType = typename Traits::SIMDType;
+        using ArrayType = typename Traits::ArrayType;
         using value_type = float;
         static constexpr size_t Size = 4;
     private:
@@ -41,52 +42,63 @@ namespace Harlinn::Windows::Graphics
         SIMDType simd;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="Color"/> class with the SIMD identity value.
+        /// Initializes a new instance of the <see cref="ColorSimd"/> class with the SIMD identity value.
         /// { R = 0.0f, G = 0.0f, B = 0.0f, A = 1.0f }
         /// </summary>
         /// <remarks>
         /// The default value is <c>Constants::IdentityR4</c>. 
         /// </remarks>
-        Color()
+        ColorSimd()
             : simd( Constants::IdentityR4 )
         { }
 
         /// <summary>
-        /// Initializes a new <see cref="Color"/> from individual float components.
+        /// Initializes a new <see cref="ColorSimd"/> from individual float components.
         /// </summary>
         /// <param name="red">Red component (0..1).</param>
         /// <param name="green">Green component (0..1).</param>
         /// <param name="blue">Blue component (0..1).</param>
         /// <param name="alpha">Alpha component (0..1). Defaults to 1.0f.</param>
-        Color( float red, float green, float blue, float alpha = 1.0f )
+        ColorSimd( float red, float green, float blue, float alpha = 1.0f )
             : simd( Traits::Set(alpha,blue,green,red) )
         { }
 
+
+        ColorSimd( const D3DCOLORVALUE& color )
+            : simd( Traits::Set( color.a, color.b, color.g, color.r ) )
+        {}
+
+        ColorSimd( const DXGI_RGB& color )
+            : simd( Traits::Set( 1.f, color.Blue, color.Green, color.Red ) )
+        {}
+
+
+
         /// <summary>
-        /// Initializes a new <see cref="Color"/> from a raw SIMD value.
+        /// Initializes a new <see cref="ColorSimd"/> from a raw SIMD value.
         /// </summary>
         /// <param name="value">SIMD float4 value representing RGBA.</param>
-        Color( SIMDType value )
+        ColorSimd( SIMDType value )
             : simd( value )
         { }
         
         /// <summary>
-        /// Initializes a new <see cref="Color"/> from integer channel values and bit depth.
+        /// Initializes a new <see cref="ColorSimd"/> from integer channel values and bit depth.
         /// </summary>
         /// <param name="red">Red channel integer value.</param>
         /// <param name="green">Green channel integer value.</param>
         /// <param name="blue">Blue channel integer value.</param>
         /// <param name="alpha">Alpha channel integer value. Defaults to 255.</param>
         /// <param name="bitDepth">Bit depth of the integer channels (e.g. 8). Defaults to 8.</param>
-        Color( UInt16 red, UInt16 green, UInt16 blue, UInt16 alpha = 255, UInt16 bitDepth = 8 )
+        ColorSimd( UInt16 red, UInt16 green, UInt16 blue, UInt16 alpha = 255, UInt16 bitDepth = 8 )
             : simd( Traits::Mul( 1.0f / static_cast<value_type>( ( 1 << bitDepth ) - 1 ),Traits::Set( alpha, blue, green, red ) ) )
         { }
 
         /// <summary>
-        /// Initializes a new <see cref="Color"/> from a packed 32-bit RGBA value (0xAARRGGBB).
+        /// Initializes a new <see cref="ColorSimd"/> from a packed 32-bit RGBA value (0xAARRGGBB).
         /// </summary>
         /// <param name="rgba">Packed 32-bit color in 0xAARRGGBB format.</param>
-        explicit Color( UInt32 rgba )
+        explicit ColorSimd( UInt32 rgba )
             : simd( Traits::Mul( 1.0f / 255.f, 
                 Traits::Set( static_cast< value_type >( ( rgba >> 24 ) & 0xFF ), 
                     static_cast< value_type >( ( rgba >> 16 ) & 0xFF ), 
@@ -227,7 +239,7 @@ namespace Harlinn::Windows::Graphics
         /// The conversion uses the standard sRGB transfer function with a piecewise definition.
         /// Input colors are saturated to the [0,1] range prior to conversion.
         /// </remarks>
-        Color ToSRGB( void ) const
+        ColorSimd ToSRGB( void ) const
         {
             auto saturated = Traits::Saturate( simd );
             auto result = Traits::Sub( Traits::Mul( Traits::Pow( saturated, Traits::Fill( 1.0f / 2.4f ) ), 1.055f ), Traits::Fill( 0.055f ) );
@@ -238,8 +250,8 @@ namespace Harlinn::Windows::Graphics
         /// <summary>
         /// Converts the color from sRGB space to linear space.
         /// </summary>
-        /// <returns>A new <see cref="Color"/> converted from sRGB to linear space. The alpha channel is preserved.</returns>
-        inline Color FromSRGB( void ) const
+        /// <returns>A new <see cref="ColorSimd"/> converted from sRGB to linear space. The alpha channel is preserved.</returns>
+        inline ColorSimd FromSRGB( void ) const
         {
             auto saturated = Traits::Saturate( simd );
             auto result = Traits::Pow( Traits::Mul( Traits::Add( saturated, Traits::Fill( 0.055f ) ), 1.0f / 1.055f ), Traits::Fill( 2.4f ) );
@@ -250,8 +262,8 @@ namespace Harlinn::Windows::Graphics
         /// <summary>
         /// Converts the color from linear space to REC.709 (gamma 0.45) encoding.
         /// </summary>
-        /// <returns>A new <see cref="Color"/> converted to REC.709 encoding. The alpha channel is preserved.</returns>
-        inline Color ToREC709( void ) const
+        /// <returns>A new <see cref="ColorSimd"/> converted to REC.709 encoding. The alpha channel is preserved.</returns>
+        inline ColorSimd ToREC709( void ) const
         {
             auto saturated = Traits::Saturate( simd );
             auto result = Traits::Sub( Traits::Mul( Traits::Pow( saturated, Traits::Fill( 0.45f ) ), 1.099f ), Traits::Fill( 0.099f ) );
@@ -262,8 +274,8 @@ namespace Harlinn::Windows::Graphics
         /// <summary>
         /// Converts the color from REC.709 encoding to linear space.
         /// </summary>
-        /// <returns>A new <see cref="Color"/> converted from REC.709 to linear space. The alpha channel is preserved.</returns>
-        inline Color FromREC709( void ) const
+        /// <returns>A new <see cref="ColorSimd"/> converted from REC.709 to linear space. The alpha channel is preserved.</returns>
+        inline ColorSimd FromREC709( void ) const
         {
             auto saturated = Traits::Saturate( simd );
             auto result = Traits::Pow( Traits::Mul( Traits::Add( saturated, Traits::Fill( 0.099f ) ), 1.0f / 1.099f ), Traits::Fill( 1.0f / 0.45f ) );
@@ -365,11 +377,11 @@ namespace Harlinn::Windows::Graphics
     /// </summary>
     /// <param name="a">First color operand.</param>
     /// <param name="b">Second color operand.</param>
-    /// <returns>A <see cref="Color"/> containing the maximum of each component.</returns>
-    inline Color Max( Color a, Color b )
+    /// <returns>A <see cref="ColorSimd"/> containing the maximum of each component.</returns>
+    inline ColorSimd Max( ColorSimd a, ColorSimd b )
     { 
-        using Traits = Color::Traits;
-        return Color( Traits::Max( a.simd, b.simd ) );
+        using Traits = ColorSimd::Traits;
+        return ColorSimd( Traits::Max( a.simd, b.simd ) );
     }
     
     /// <summary>
@@ -377,11 +389,11 @@ namespace Harlinn::Windows::Graphics
     /// </summary>
     /// <param name="a">First color operand.</param>
     /// <param name="b">Second color operand.</param>
-    /// <returns>A <see cref="Color"/> containing the minimum of each component.</returns>
-    inline Color Min( Color a, Color b )
+    /// <returns>A <see cref="ColorSimd"/> containing the minimum of each component.</returns>
+    inline ColorSimd Min( ColorSimd a, ColorSimd b )
     { 
-        using Traits = Color::Traits;
-        return Color( Traits::Min( a.simd, b.simd ) );
+        using Traits = ColorSimd::Traits;
+        return ColorSimd( Traits::Min( a.simd, b.simd ) );
     }
     /// <summary>
     /// Clamps the components of a color to the range defined by <paramref name="a"/> and <paramref name="b"/>.
@@ -389,11 +401,273 @@ namespace Harlinn::Windows::Graphics
     /// <param name="x">Color to clamp.</param>
     /// <param name="a">Lower bound color.</param>
     /// <param name="b">Upper bound color.</param>
-    /// <returns>A <see cref="Color"/> where each component is clamped to the corresponding component in <paramref name="a"/>..&lt;paramref name="b"/&gt;.</returns>
-    inline Color Clamp( Color x, Color a, Color b )
+    /// <returns>A <see cref="ColorSimd"/> where each component is clamped to the corresponding component in <paramref name="a"/>..&lt;paramref name="b"/&gt;.</returns>
+    inline ColorSimd Clamp( ColorSimd x, ColorSimd a, ColorSimd b )
     { 
-        using Traits = Color::Traits;
-        return Color( Traits::Clamp( x.simd, a.simd, b.simd ) );
+        using Traits = ColorSimd::Traits;
+        return ColorSimd( Traits::Clamp( x.simd, a.simd, b.simd ) );
     }
+
+
+
+    class Color
+    {
+    public:
+        using Traits = Harlinn::Math::SIMD::Traits<float, 4>;
+        using SIMDType = typename Traits::SIMDType;
+        using ArrayType = typename Traits::ArrayType;
+        using size_type = size_t;
+        using value_type = float;
+
+
+        using reference = typename ArrayType::reference;
+        using const_reference = typename ArrayType::const_reference;
+        using pointer = typename ArrayType::pointer;
+        using const_pointer = typename ArrayType::const_pointer;
+        using iterator = typename ArrayType::iterator;
+        using const_iterator = typename ArrayType::const_iterator;
+        using reverse_iterator = typename ArrayType::reverse_iterator;
+        using const_reverse_iterator = typename ArrayType::const_reverse_iterator;
+
+
+
+        static constexpr size_t Size = 4;
+
+        using Simd = ColorSimd;
+
+        union
+        {
+            ArrayType values;
+            struct 
+            {
+                union
+                {
+                    FLOAT r;
+                    FLOAT red;
+                    FLOAT dvR;
+                };
+                union
+                {
+                    FLOAT g;
+                    FLOAT green;
+                    FLOAT dvG;
+                };
+                union
+                {
+                    FLOAT b;
+                    FLOAT blue;
+                    FLOAT dvB;
+                };
+                union
+                {
+                    FLOAT a;
+                    FLOAT alpha;
+                    FLOAT dvA;
+                };
+            };
+            
+        };
+
+        Color(  )
+            : r( 0.0f ), g( 0.0f ), b( 0.0f ), a( 1.0f )
+        {}
+
+        Color( FLOAT red, FLOAT green, FLOAT blue, FLOAT alpha = 1.0f )
+            : r( red ), g( green ), b( blue ), a( alpha )
+        {}
+
+
+        Color( const ArrayType& values )
+            : values( values )
+        { }
+
+        D2D1::ColorF
+
+
+        /// <summary>
+        /// Converts the tuple to a SIMD representation.
+        /// </summary>
+        /// <returns>A SIMD representation of the tuple.</returns>
+        [[nodiscard]] Simd ToSimd( ) const noexcept
+        {
+            return Simd( Traits::Load( values ) );
+        }
+
+        /// <summary>
+        /// Converts the tuple to a SIMD representation.
+        /// </summary>
+        [[nodiscard]] operator Simd( ) const noexcept
+        {
+            return ToSimd( );
+        }
+
+
+        /// <summary>
+        /// Returns a const reference to the element at the specified index.
+        /// </summary>
+        /// <param name="index">The index of the element to access.</param>
+        /// <returns>A const reference to the element at the specified index.</returns>
+        [[nodiscard]] const_reference operator[]( size_t index ) const noexcept
+        {
+            return values[ index ];
+        }
+
+        /// <summary>
+        /// Returns a reference to the element at the specified index.
+        /// </summary>
+        /// <param name="index">The index of the element to access.</param>
+        /// <returns>A reference to the element at the specified index.</returns>
+        [[nodiscard]] reference operator[]( size_t index ) noexcept
+        {
+            return values[ index ];
+        }
+
+        /// <summary>
+        /// Returns a const pointer to the underlying array of elements.
+        /// </summary>
+        /// <returns>A const pointer to the underlying array of elements.</returns>
+        [[nodiscard]] const_pointer data( ) const noexcept
+        {
+            return values.data( );
+        }
+        /// <summary>
+        /// Returns a pointer to the underlying array of elements.
+        /// </summary>
+        /// <returns>A pointer to the underlying array of elements.</returns>
+        [[nodiscard]] pointer data( ) noexcept
+        {
+            return values.data( );
+        }
+
+        /// <summary>
+        /// Returns the number of elements in the tuple.
+        /// </summary>
+        /// <returns>The number of elements in the tuple.</returns>
+        [[nodiscard]] constexpr size_t size( ) const noexcept
+        {
+            return Size;
+        }
+
+        /// <summary>
+        /// Returns a const reference to the first element in the tuple.
+        /// </summary>
+        /// <returns>A const reference to the first element in the tuple.</returns>
+        [[nodiscard]] const_reference front( ) const noexcept
+        {
+            return values.front( );
+        }
+        /// <summary>
+        /// Returns a reference to the first element in the tuple.
+        /// </summary>
+        /// <returns>A reference to the first element in the tuple.</returns>
+        [[nodiscard]] reference front( ) noexcept
+        {
+            return values.front( );
+        }
+
+        /// <summary>
+        /// Returns a const reference to the last element in the tuple.
+        /// </summary>
+        /// <returns>A const reference to the last element in the tuple.</returns>
+        [[nodiscard]] const_reference back( ) const noexcept
+        {
+            return values.back( );
+        }
+        /// <summary>
+        /// Returns a reference to the last element in the tuple.
+        /// </summary>
+        /// <returns>A reference to the last element in the tuple.</returns>
+        [[nodiscard]] reference back( ) noexcept
+        {
+            return values.back( );
+        }
+
+        /// <summary>
+        /// Returns a const iterator to the first element in the tuple.
+        /// </summary>
+        /// <returns>A const iterator to the first element in the tuple.</returns>
+        [[nodiscard]] const_iterator begin( ) const noexcept
+        {
+            return values.begin( );
+        }
+        /// <summary>
+        /// Returns a const iterator to the first element in the tuple.
+        /// </summary>
+        /// <returns>A const iterator to the first element in the tuple.</returns>
+        [[nodiscard]] const_iterator cbegin( ) const noexcept
+        {
+            return values.cbegin( );
+        }
+        /// <summary>
+        /// Returns an iterator to the first element in the tuple.
+        /// </summary>
+        /// <returns>An iterator to the first element in the tuple.</returns>
+        [[nodiscard]] iterator begin( ) noexcept
+        {
+            return values.begin( );
+        }
+        /// <summary>
+        /// Returns a const iterator to the element following the last element in the tuple.
+        /// </summary>
+        /// <returns>A const iterator to the element following the last element in the tuple.</returns>
+        [[nodiscard]] const_iterator end( ) const noexcept
+        {
+            return values.end( );
+        }
+        /// <summary>
+        /// Returns a const iterator to the element following the last element in the tuple.
+        /// </summary>
+        /// <returns>A const iterator to the element following the last element in the tuple.</returns>
+        [[nodiscard]] const_iterator cend( ) const noexcept
+        {
+            return values.cend( );
+        }
+        /// <summary>
+        /// Returns an iterator to the element following the last element in the tuple.
+        /// </summary>
+        /// <returns>An iterator to the element following the last element in the tuple.</returns>
+        [[nodiscard]] iterator end( ) noexcept
+        {
+            return values.end( );
+        }
+        /// <summary>
+        /// Returns a const reverse iterator to the first element in the reversed tuple.
+        /// </summary>
+        /// <returns>A const reverse iterator to the first element in the reversed tuple.</returns>
+        [[nodiscard]] const_reverse_iterator rbegin( ) const noexcept
+        {
+            return values.rbegin( );
+        }
+        /// <summary>
+        /// Returns a reverse iterator to the first element in the reversed tuple.
+        /// </summary>
+        /// <returns>A reverse iterator to the first element in the reversed tuple.</returns>
+        [[nodiscard]] reverse_iterator rbegin( ) noexcept
+        {
+            return values.rbegin( );
+        }
+        /// <summary>
+        /// Returns a const reverse iterator to the element following the last element in the reversed tuple.
+        /// </summary>
+        /// <returns>A const reverse iterator to the element following the last element in the reversed tuple.</returns>
+        [[nodiscard]] const_reverse_iterator rend( ) const noexcept
+        {
+            return values.rend( );
+        }
+        /// <summary>
+        /// Returns a reverse iterator to the element following the last element in the reversed tuple.
+        /// </summary>
+        /// <returns>A reverse iterator to the element following the last element in the reversed tuple.</returns>
+        [[nodiscard]] reverse_iterator rend( ) noexcept
+        {
+            return values.rend( );
+        }
+
+
+    };
+
+    
+    //constexpr size_t colorSize = sizeof(Color);
+
 
 }
