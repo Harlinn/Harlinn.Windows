@@ -58,11 +58,11 @@ namespace Barrelman::Types
             source.Read(rowVersion_);
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -70,7 +70,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AircraftTypeObject>( );
         }
@@ -79,7 +79,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AircraftTypeObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -149,11 +149,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -161,7 +161,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisDeviceCommandObject>( );
         }
@@ -170,7 +170,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisDeviceCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -289,11 +289,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -301,7 +301,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisDeviceCommandReplyObject>( );
         }
@@ -310,7 +310,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisDeviceCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -473,11 +473,11 @@ namespace Barrelman::Types
             configurationURL_.ReadFrom( source );
             source.Read(storeReceivedSentences_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -485,7 +485,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisDeviceConfigurationObject>( );
         }
@@ -494,7 +494,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisDeviceConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -789,11 +789,11 @@ namespace Barrelman::Types
             source.Read(isSent_);
             message_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -801,7 +801,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisDeviceRawMessageObject>( );
         }
@@ -810,7 +810,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisDeviceRawMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -911,11 +911,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             source.Read(sentence_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -923,7 +923,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisDeviceRawSentenceObject>( );
         }
@@ -932,7 +932,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisDeviceRawSentenceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -1026,11 +1026,11 @@ namespace Barrelman::Types
             source.Read(repeat_);
             mmsi_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -1038,7 +1038,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisMessageObject>( );
         }
@@ -1047,7 +1047,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -1201,11 +1201,11 @@ namespace Barrelman::Types
             source.Read(spare_);
             nameExtension_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -1213,7 +1213,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AidToNavigationReportMessageObject>( );
         }
@@ -1222,7 +1222,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AidToNavigationReportMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -1481,11 +1481,11 @@ namespace Barrelman::Types
             source.Read(spare_);
             text_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -1493,7 +1493,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisAddressedSafetyRelatedMessageObject>( );
         }
@@ -1502,7 +1502,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisAddressedSafetyRelatedMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -1614,11 +1614,11 @@ namespace Barrelman::Types
             source.Read(raim_);
             source.Read(radioStatus_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -1626,7 +1626,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisBaseStationReportMessageObject>( );
         }
@@ -1635,7 +1635,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisBaseStationReportMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -1786,11 +1786,11 @@ namespace Barrelman::Types
             sequenceNumber4_.ReadFrom( source );
             mmsi4_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -1798,7 +1798,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisBinaryAcknowledgeMessageObject>( );
         }
@@ -1807,7 +1807,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisBinaryAcknowledgeMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -1965,11 +1965,11 @@ namespace Barrelman::Types
             source.Read(functionalId_);
             source.Read(data_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -1977,7 +1977,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisBinaryAddressedMessageObject>( );
         }
@@ -1986,7 +1986,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisBinaryAddressedMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -2111,11 +2111,11 @@ namespace Barrelman::Types
             source.Read(functionalId_);
             source.Read(data_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -2123,7 +2123,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisBinaryBroadcastMessageObject>( );
         }
@@ -2132,7 +2132,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisBinaryBroadcastMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -2259,11 +2259,11 @@ namespace Barrelman::Types
             timeout4_.ReadFrom( source );
             increment4_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -2271,7 +2271,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisDataLinkManagementMessageObject>( );
         }
@@ -2280,7 +2280,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisDataLinkManagementMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -2572,11 +2572,11 @@ namespace Barrelman::Types
             source.Read(assigned_);
             source.Read(spare_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -2584,7 +2584,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisExtendedClassBCsPositionReportMessageObject>( );
         }
@@ -2593,7 +2593,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisExtendedClassBCsPositionReportMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -2885,11 +2885,11 @@ namespace Barrelman::Types
             secondStationFirstMessageType_.ReadFrom( source );
             secondStationFirstSlotOffset_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -2897,7 +2897,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisInterrogationMessageObject>( );
         }
@@ -2906,7 +2906,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisInterrogationMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -3069,11 +3069,11 @@ namespace Barrelman::Types
             source.Read(raim_);
             source.Read(radioStatus_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -3081,7 +3081,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisPositionReportClassAMessageBaseObject>( );
         }
@@ -3090,7 +3090,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisPositionReportClassAMessageBaseObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -3274,11 +3274,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -3286,7 +3286,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisPositionReportClassAAssignedScheduleMessageObject>( );
         }
@@ -3295,7 +3295,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisPositionReportClassAAssignedScheduleMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -3323,11 +3323,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -3335,7 +3335,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisPositionReportClassAMessageObject>( );
         }
@@ -3344,7 +3344,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisPositionReportClassAMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -3372,11 +3372,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -3384,7 +3384,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisPositionReportClassAResponseToInterrogationMessageObject>( );
         }
@@ -3393,7 +3393,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisPositionReportClassAResponseToInterrogationMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -3448,11 +3448,11 @@ namespace Barrelman::Types
             source.Read(gnssPositionStatus_);
             source.Read(spare_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -3460,7 +3460,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisPositionReportForLongRangeApplicationsMessageObject>( );
         }
@@ -3469,7 +3469,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisPositionReportForLongRangeApplicationsMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -3632,11 +3632,11 @@ namespace Barrelman::Types
             sequenceNumber4_.ReadFrom( source );
             mmsi4_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -3644,7 +3644,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisSafetyRelatedAcknowledgmentMessageObject>( );
         }
@@ -3653,7 +3653,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisSafetyRelatedAcknowledgmentMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -3840,11 +3840,11 @@ namespace Barrelman::Types
             source.Read(raim_);
             source.Read(radioStatus_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -3852,7 +3852,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisStandardClassBCsPositionReportMessageObject>( );
         }
@@ -3861,7 +3861,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisStandardClassBCsPositionReportMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -4132,11 +4132,11 @@ namespace Barrelman::Types
             source.Read(raim_);
             source.Read(radioStatus_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -4144,7 +4144,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisStandardSarAircraftPositionReportMessageObject>( );
         }
@@ -4153,7 +4153,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisStandardSarAircraftPositionReportMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -4382,11 +4382,11 @@ namespace Barrelman::Types
             source.Read(dataTerminalReady_);
             source.Read(spare_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -4394,7 +4394,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisStaticAndVoyageRelatedDataMessageObject>( );
         }
@@ -4403,7 +4403,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisStaticAndVoyageRelatedDataMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -4614,11 +4614,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(partNumber_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -4626,7 +4626,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisStaticDataReportMessageObject>( );
         }
@@ -4635,7 +4635,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisStaticDataReportMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -4681,11 +4681,11 @@ namespace Barrelman::Types
             shipName_.ReadFrom( source );
             source.Read(spare_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -4693,7 +4693,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisStaticDataReportPartAMessageObject>( );
         }
@@ -4702,7 +4702,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisStaticDataReportPartAMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -4790,11 +4790,11 @@ namespace Barrelman::Types
             source.Read(positionFixType_);
             source.Read(spare_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -4802,7 +4802,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisStaticDataReportPartBMessageObject>( );
         }
@@ -4811,7 +4811,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisStaticDataReportPartBMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -4992,11 +4992,11 @@ namespace Barrelman::Types
             destinationMmsi_.ReadFrom( source );
             source.Read(spare2_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5004,7 +5004,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisUtcAndDateInquiryMessageObject>( );
         }
@@ -5013,7 +5013,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisUtcAndDateInquiryMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -5101,11 +5101,11 @@ namespace Barrelman::Types
             source.Read(raim_);
             source.Read(radioStatus_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5113,7 +5113,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisUtcAndDateResponseMessageObject>( );
         }
@@ -5122,7 +5122,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisUtcAndDateResponseMessageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -5258,11 +5258,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             source.Read(state_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5270,7 +5270,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AlarmStateChangeObject>( );
         }
@@ -5279,7 +5279,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AlarmStateChangeObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -5361,11 +5361,11 @@ namespace Barrelman::Types
             source.Read(rowVersion_);
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5373,7 +5373,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BaseStationTypeObject>( );
         }
@@ -5382,7 +5382,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BaseStationTypeObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -5447,11 +5447,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5459,7 +5459,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BinaryTimeseriesValueObject>( );
         }
@@ -5468,7 +5468,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BinaryTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -5565,11 +5565,11 @@ namespace Barrelman::Types
             source.Read(longitude_);
             source.Read(zoomLevel_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5577,7 +5577,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BookmarkObject>( );
         }
@@ -5586,7 +5586,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BookmarkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -5710,11 +5710,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5722,7 +5722,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BooleanTimeseriesValueObject>( );
         }
@@ -5731,7 +5731,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BooleanTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -5819,11 +5819,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5831,7 +5831,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ByteTimeseriesValueObject>( );
         }
@@ -5840,7 +5840,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ByteTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -5934,11 +5934,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -5946,7 +5946,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandObject>( );
         }
@@ -5955,7 +5955,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6085,11 +6085,11 @@ namespace Barrelman::Types
             source.Read(speedFocalLengthMode_);
             zoomSpeed_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6097,7 +6097,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandAbsoluteMoveObject>( );
         }
@@ -6106,7 +6106,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandAbsoluteMoveObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6263,11 +6263,11 @@ namespace Barrelman::Types
             y_.ReadFrom( source );
             z_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6275,7 +6275,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandAdjustPanTiltZoomObject>( );
         }
@@ -6284,7 +6284,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandAdjustPanTiltZoomObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6363,11 +6363,11 @@ namespace Barrelman::Types
             zoomVelocity_.ReadFrom( source );
             duration_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6375,7 +6375,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandContinuousMoveObject>( );
         }
@@ -6384,7 +6384,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandContinuousMoveObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6487,11 +6487,11 @@ namespace Barrelman::Types
             viewportWidth_.ReadFrom( source );
             viewportHeight_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6499,7 +6499,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandGeoMoveObject>( );
         }
@@ -6508,7 +6508,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandGeoMoveObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6617,11 +6617,11 @@ namespace Barrelman::Types
             tiltSpeed_.ReadFrom( source );
             zoomSpeed_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6629,7 +6629,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandRelativeMoveObject>( );
         }
@@ -6638,7 +6638,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandRelativeMoveObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6750,11 +6750,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6762,7 +6762,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandReleasePTZOwnershipObject>( );
         }
@@ -6771,7 +6771,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandReleasePTZOwnershipObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6799,11 +6799,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6811,7 +6811,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandRequestPTZOwnershipObject>( );
         }
@@ -6820,7 +6820,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandRequestPTZOwnershipObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6851,11 +6851,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(enabled_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6863,7 +6863,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandSetAutoFocusObject>( );
         }
@@ -6872,7 +6872,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandSetAutoFocusObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6915,11 +6915,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(enabled_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6927,7 +6927,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandSetBlackAndWhiteObject>( );
         }
@@ -6936,7 +6936,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandSetBlackAndWhiteObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -6982,11 +6982,11 @@ namespace Barrelman::Types
             source.Read(trackId_);
             source.Read(reason_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -6994,7 +6994,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandSetFollowedObject>( );
         }
@@ -7003,7 +7003,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandSetFollowedObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -7058,11 +7058,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(enabled_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -7070,7 +7070,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandSetInfraRedLampObject>( );
         }
@@ -7079,7 +7079,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandSetInfraRedLampObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -7122,11 +7122,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(enabled_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -7134,7 +7134,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandSetWasherObject>( );
         }
@@ -7143,7 +7143,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandSetWasherObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -7186,11 +7186,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(enabled_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -7198,7 +7198,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandSetWiperObject>( );
         }
@@ -7207,7 +7207,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandSetWiperObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -7253,11 +7253,11 @@ namespace Barrelman::Types
             source.Read(panTilt_);
             source.Read(zoom_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -7265,7 +7265,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandStopObject>( );
         }
@@ -7274,7 +7274,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandStopObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -7354,11 +7354,11 @@ namespace Barrelman::Types
             source.Read(tiltAngle_);
             source.Read(focalLength_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -7366,7 +7366,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraCommandReplyObject>( );
         }
@@ -7375,7 +7375,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -7691,11 +7691,11 @@ namespace Barrelman::Types
             ptzConfigurationToken_.ReadFrom( source );
             videoSourceToken_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -7703,7 +7703,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraConfigurationObject>( );
         }
@@ -7712,7 +7712,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -8469,11 +8469,11 @@ namespace Barrelman::Types
             source.Read(camera_);
             source.Read(timestamp_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -8481,7 +8481,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraPanCalibrationObject>( );
         }
@@ -8490,7 +8490,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraPanCalibrationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -8566,11 +8566,11 @@ namespace Barrelman::Types
             source.Read(panAngle_);
             source.Read(panOffset_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -8578,7 +8578,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraPanCalibrationValueObject>( );
         }
@@ -8587,7 +8587,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraPanCalibrationValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -8718,11 +8718,11 @@ namespace Barrelman::Types
             source.Read(activeFeatures_);
             source.Read(error_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -8730,7 +8730,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraStatusObject>( );
         }
@@ -8739,7 +8739,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraStatusObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -8992,11 +8992,11 @@ namespace Barrelman::Types
             source.Read(camera_);
             source.Read(timestamp_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9004,7 +9004,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraTiltCalibrationObject>( );
         }
@@ -9013,7 +9013,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraTiltCalibrationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9089,11 +9089,11 @@ namespace Barrelman::Types
             source.Read(panAngle_);
             source.Read(tiltOffset_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9101,7 +9101,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraTiltCalibrationValueObject>( );
         }
@@ -9110,7 +9110,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraTiltCalibrationValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9195,11 +9195,11 @@ namespace Barrelman::Types
             source.Read(camera_);
             source.Read(timestamp_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9207,7 +9207,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraZoomCalibrationObject>( );
         }
@@ -9216,7 +9216,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraZoomCalibrationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9292,11 +9292,11 @@ namespace Barrelman::Types
             source.Read(focalLength_);
             source.Read(focalLengthOffset_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9304,7 +9304,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraZoomCalibrationValueObject>( );
         }
@@ -9313,7 +9313,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraZoomCalibrationValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9398,11 +9398,11 @@ namespace Barrelman::Types
             catalog_.ReadFrom( source );
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9410,7 +9410,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CatalogElementObject>( );
         }
@@ -9419,7 +9419,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CatalogElementObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9483,11 +9483,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9495,7 +9495,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CatalogObject>( );
         }
@@ -9504,7 +9504,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CatalogObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9535,11 +9535,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             elementType_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9547,7 +9547,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ElementObject>( );
         }
@@ -9556,7 +9556,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ElementObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9602,11 +9602,11 @@ namespace Barrelman::Types
             source.Read(rowVersion_);
             source.Read(count_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9614,7 +9614,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CollectionInfoObject>( );
         }
@@ -9623,7 +9623,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CollectionInfoObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9690,11 +9690,11 @@ namespace Barrelman::Types
             alpha2_.ReadFrom( source );
             alpha3_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9702,7 +9702,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CountryObject>( );
         }
@@ -9711,7 +9711,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CountryObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9805,11 +9805,11 @@ namespace Barrelman::Types
             source.Read(rowVersion_);
             source.Read(typeCode_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9817,7 +9817,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CursorInfoObject>( );
         }
@@ -9826,7 +9826,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CursorInfoObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9890,11 +9890,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -9902,7 +9902,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DateTimeTimeseriesValueObject>( );
         }
@@ -9911,7 +9911,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DateTimeTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -9993,11 +9993,11 @@ namespace Barrelman::Types
             source.Read(rowVersion_);
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10005,7 +10005,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DeviceHostObject>( );
         }
@@ -10014,7 +10014,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DeviceHostObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -10084,11 +10084,11 @@ namespace Barrelman::Types
             source.Read(port_);
             queueName_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10096,7 +10096,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DeviceHostConfigurationObject>( );
         }
@@ -10105,7 +10105,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DeviceHostConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -10217,11 +10217,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10229,7 +10229,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DoubleTimeseriesValueObject>( );
         }
@@ -10238,7 +10238,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DoubleTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -10320,11 +10320,11 @@ namespace Barrelman::Types
             source.Read(rowVersion_);
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10332,7 +10332,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<FacilityTypeObject>( );
         }
@@ -10341,7 +10341,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<FacilityTypeObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -10408,11 +10408,11 @@ namespace Barrelman::Types
             latitude_.ReadFrom( source );
             longitude_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10420,7 +10420,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GeoPosition2DTimeseriesValueObject>( );
         }
@@ -10429,7 +10429,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GeoPosition2DTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -10535,11 +10535,11 @@ namespace Barrelman::Types
             longitude_.ReadFrom( source );
             altitude_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10547,7 +10547,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GeoPosition3DTimeseriesValueObject>( );
         }
@@ -10556,7 +10556,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GeoPosition3DTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -10674,11 +10674,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10686,7 +10686,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GNSSDeviceCommandObject>( );
         }
@@ -10695,7 +10695,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GNSSDeviceCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -10814,11 +10814,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10826,7 +10826,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GNSSDeviceCommandReplyObject>( );
         }
@@ -10835,7 +10835,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GNSSDeviceCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -10962,11 +10962,11 @@ namespace Barrelman::Types
             source.Read(longitudeOffset_);
             source.Read(altitudeOffset_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -10974,7 +10974,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GNSSDeviceConfigurationObject>( );
         }
@@ -10983,7 +10983,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GNSSDeviceConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11131,11 +11131,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11143,7 +11143,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GuidTimeseriesValueObject>( );
         }
@@ -11152,7 +11152,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GuidTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11246,11 +11246,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11258,7 +11258,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroDeviceCommandObject>( );
         }
@@ -11267,7 +11267,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroDeviceCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11386,11 +11386,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11398,7 +11398,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroDeviceCommandReplyObject>( );
         }
@@ -11407,7 +11407,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroDeviceCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11534,11 +11534,11 @@ namespace Barrelman::Types
             pitchTransducerName_.ReadFrom( source );
             rollTransducerName_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11546,7 +11546,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroDeviceConfigurationObject>( );
         }
@@ -11555,7 +11555,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroDeviceConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11694,11 +11694,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(rowVersion_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11706,7 +11706,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<IdentityObject>( );
         }
@@ -11715,7 +11715,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<IdentityObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11758,11 +11758,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             identifier_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11770,7 +11770,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CallsignObject>( );
         }
@@ -11779,7 +11779,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CallsignObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11822,11 +11822,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(identifier_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11834,7 +11834,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<InternationalMaritimeOrganizationNumberObject>( );
         }
@@ -11843,7 +11843,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<InternationalMaritimeOrganizationNumberObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11886,11 +11886,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(identifier_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11898,7 +11898,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MaritimeMobileServiceIdentityObject>( );
         }
@@ -11907,7 +11907,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MaritimeMobileServiceIdentityObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -11950,11 +11950,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             text_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -11962,7 +11962,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<NameObject>( );
         }
@@ -11971,7 +11971,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<NameObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12023,11 +12023,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12035,7 +12035,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int16TimeseriesValueObject>( );
         }
@@ -12044,7 +12044,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int16TimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12132,11 +12132,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12144,7 +12144,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int32TimeseriesValueObject>( );
         }
@@ -12153,7 +12153,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int32TimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12241,11 +12241,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12253,7 +12253,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int64TimeseriesValueObject>( );
         }
@@ -12262,7 +12262,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int64TimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12341,11 +12341,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(rowVersion_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12353,7 +12353,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ItemObject>( );
         }
@@ -12362,7 +12362,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ItemObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12408,11 +12408,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             type_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12420,7 +12420,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BaseStationObject>( );
         }
@@ -12429,7 +12429,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BaseStationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12494,11 +12494,11 @@ namespace Barrelman::Types
             source.Read(description_);
             enabledTimeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12506,7 +12506,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DeviceObject>( );
         }
@@ -12515,7 +12515,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12591,11 +12591,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12603,7 +12603,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CameraDeviceObject>( );
         }
@@ -12612,7 +12612,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CameraDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12649,11 +12649,11 @@ namespace Barrelman::Types
             longitudeTimeseries_.ReadFrom( source );
             altitudeTimeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12661,7 +12661,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GNSSDeviceObject>( );
         }
@@ -12670,7 +12670,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GNSSDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12758,11 +12758,11 @@ namespace Barrelman::Types
             speedTimeseries_.ReadFrom( source );
             gNSSDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12770,7 +12770,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroDeviceObject>( );
         }
@@ -12779,7 +12779,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12903,11 +12903,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12915,7 +12915,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LineInputDeviceObject>( );
         }
@@ -12924,7 +12924,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LineInputDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -12952,11 +12952,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -12964,7 +12964,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<OilSpillDetectorDeviceObject>( );
         }
@@ -12973,7 +12973,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<OilSpillDetectorDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -13001,11 +13001,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -13013,7 +13013,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadioDeviceObject>( );
         }
@@ -13022,7 +13022,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadioDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -13065,11 +13065,11 @@ namespace Barrelman::Types
             dewPointTimeseries_.ReadFrom( source );
             statusTimeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -13077,7 +13077,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadomeDeviceObject>( );
         }
@@ -13086,7 +13086,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadomeDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -13174,11 +13174,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -13186,7 +13186,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackerDeviceObject>( );
         }
@@ -13195,7 +13195,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackerDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -13223,11 +13223,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -13235,7 +13235,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisDeviceObject>( );
         }
@@ -13244,7 +13244,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -13341,11 +13341,11 @@ namespace Barrelman::Types
             radome_.ReadFrom( source );
             gNSSDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -13353,7 +13353,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarDeviceObject>( );
         }
@@ -13362,7 +13362,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -13693,11 +13693,11 @@ namespace Barrelman::Types
             windSpeedTimeseries_.ReadFrom( source );
             gyro_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -13705,7 +13705,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationDeviceObject>( );
         }
@@ -13714,7 +13714,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationDeviceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -13865,11 +13865,11 @@ namespace Barrelman::Types
             source.Read(latitude_);
             source.Read(altitude_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -13877,7 +13877,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<FacilityObject>( );
         }
@@ -13886,7 +13886,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<FacilityObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -13974,11 +13974,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -13986,7 +13986,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackableItemObject>( );
         }
@@ -13995,7 +13995,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackableItemObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -14029,11 +14029,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             type_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -14041,7 +14041,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AircraftObject>( );
         }
@@ -14050,7 +14050,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AircraftObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -14132,11 +14132,11 @@ namespace Barrelman::Types
             source.Read(toStarboard_);
             offPositionTimeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -14144,7 +14144,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisAidToNavigationObject>( );
         }
@@ -14153,7 +14153,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisAidToNavigationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -14307,11 +14307,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             type_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -14319,7 +14319,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<VehicleObject>( );
         }
@@ -14328,7 +14328,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<VehicleObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -14404,11 +14404,11 @@ namespace Barrelman::Types
             draughtTimeseries_.ReadFrom( source );
             personsOnBoardTimeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -14416,7 +14416,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<VesselObject>( );
         }
@@ -14425,7 +14425,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<VesselObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -14564,11 +14564,11 @@ namespace Barrelman::Types
             source.Read(start_);
             end_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -14576,7 +14576,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ItemIdentityLinkObject>( );
         }
@@ -14585,7 +14585,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ItemIdentityLinkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -14685,11 +14685,11 @@ namespace Barrelman::Types
             source.Read(child_);
             source.Read(timestamp_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -14697,7 +14697,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ItemParentChildLinkObject>( );
         }
@@ -14706,7 +14706,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ItemParentChildLinkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -14800,11 +14800,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -14812,7 +14812,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LineInputDeviceCommandObject>( );
         }
@@ -14821,7 +14821,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LineInputDeviceCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -14940,11 +14940,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -14952,7 +14952,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LineInputDeviceCommandReplyObject>( );
         }
@@ -14961,7 +14961,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LineInputDeviceCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -15169,11 +15169,11 @@ namespace Barrelman::Types
             source.Read(writeTimeout_);
             pairedComPort_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -15181,7 +15181,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LineInputDeviceConfigurationObject>( );
         }
@@ -15190,7 +15190,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LineInputDeviceConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -15659,11 +15659,11 @@ namespace Barrelman::Types
             source.Read(lineInputDevice_);
             type_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -15671,7 +15671,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LineInputMessageRoutingObject>( );
         }
@@ -15680,7 +15680,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LineInputMessageRoutingObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -15753,11 +15753,11 @@ namespace Barrelman::Types
             source.Read(routing_);
             listener_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -15765,7 +15765,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LineInputMessageRoutingDestinationObject>( );
         }
@@ -15774,7 +15774,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LineInputMessageRoutingDestinationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -15850,11 +15850,11 @@ namespace Barrelman::Types
             hostName_.ReadFrom( source );
             source.Read(port_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -15862,7 +15862,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LineInputWhiteListEntryObject>( );
         }
@@ -15871,7 +15871,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LineInputWhiteListEntryObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -15957,11 +15957,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             source.Read(description_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -15969,7 +15969,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogApplicationObject>( );
         }
@@ -15978,7 +15978,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogApplicationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -16087,11 +16087,11 @@ namespace Barrelman::Types
             source.Read(fatal_);
             source.Read(emergency_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -16099,7 +16099,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogApplicationConfigurationObject>( );
         }
@@ -16108,7 +16108,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogApplicationConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -16326,11 +16326,11 @@ namespace Barrelman::Types
             computerName_.ReadFrom( source );
             source.Read(description_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -16338,7 +16338,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogHostObject>( );
         }
@@ -16347,7 +16347,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogHostObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -16456,11 +16456,11 @@ namespace Barrelman::Types
             source.Read(fatal_);
             source.Read(emergency_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -16468,7 +16468,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogHostConfigurationObject>( );
         }
@@ -16477,7 +16477,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogHostConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -16705,11 +16705,11 @@ namespace Barrelman::Types
             source.Read(className_);
             methodName_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -16717,7 +16717,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogLocationObject>( );
         }
@@ -16726,7 +16726,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogLocationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -16851,11 +16851,11 @@ namespace Barrelman::Types
             source.Read(path_);
             identity_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -16863,7 +16863,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogProcessObject>( );
         }
@@ -16872,7 +16872,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogProcessObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -17029,11 +17029,11 @@ namespace Barrelman::Types
             source.Read(exceptionString_);
             source.Read(propertiesData_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -17041,7 +17041,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogRecordObject>( );
         }
@@ -17050,7 +17050,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogRecordObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -17216,11 +17216,11 @@ namespace Barrelman::Types
             source.Read(threadId_);
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -17228,7 +17228,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogThreadObject>( );
         }
@@ -17237,7 +17237,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogThreadObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -17358,11 +17358,11 @@ namespace Barrelman::Types
             source.Read(entered_);
             ended_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -17370,7 +17370,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<LogTraceEntryObject>( );
         }
@@ -17379,7 +17379,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<LogTraceEntryObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -17528,11 +17528,11 @@ namespace Barrelman::Types
             label_.ReadFrom( source );
             source.Read(data_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -17540,7 +17540,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MapElementObject>( );
         }
@@ -17549,7 +17549,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MapElementObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -17749,11 +17749,11 @@ namespace Barrelman::Types
             source.Read(southEastLongitude_);
             source.Read(image_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -17761,7 +17761,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MapInfoObject>( );
         }
@@ -17770,7 +17770,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MapInfoObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -17930,11 +17930,11 @@ namespace Barrelman::Types
             source.Read(imageScaleFactorY_);
             source.Read(imageOffsetY_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -17942,7 +17942,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MapServiceOptionsObject>( );
         }
@@ -17951,7 +17951,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MapServiceOptionsObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -18084,11 +18084,11 @@ namespace Barrelman::Types
             source.Read(code_);
             source.Read(country_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -18096,7 +18096,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MaritimeIdentificationDigitsObject>( );
         }
@@ -18105,7 +18105,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MaritimeIdentificationDigitsObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -18181,11 +18181,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             enabledTimeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -18193,7 +18193,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MediaProxySessionObject>( );
         }
@@ -18202,7 +18202,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MediaProxySessionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -18290,11 +18290,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             streamName_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -18302,7 +18302,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MediaProxySessionFileObject>( );
         }
@@ -18311,7 +18311,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MediaProxySessionFileObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -18429,11 +18429,11 @@ namespace Barrelman::Types
             source.Read(maxFileRetention_);
             videoDirectory_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -18441,7 +18441,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MediaProxySessionOptionsObject>( );
         }
@@ -18450,7 +18450,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MediaProxySessionOptionsObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -18652,11 +18652,11 @@ namespace Barrelman::Types
             source.Read(rowVersion_);
             enabledTimeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -18664,7 +18664,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MediaServiceObject>( );
         }
@@ -18673,7 +18673,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MediaServiceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -18740,11 +18740,11 @@ namespace Barrelman::Types
             source.Read(rtspPortNumber_);
             source.Read(httpPortNumber_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -18752,7 +18752,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MediaServiceOptionsObject>( );
         }
@@ -18761,7 +18761,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MediaServiceOptionsObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -18862,11 +18862,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             source.Read(description_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -18874,7 +18874,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<NamespaceElementObject>( );
         }
@@ -18883,7 +18883,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<NamespaceElementObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -18959,11 +18959,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -18971,7 +18971,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ElementTypeObject>( );
         }
@@ -18980,7 +18980,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ElementTypeObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -19008,11 +19008,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -19020,7 +19020,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<NamespaceObject>( );
         }
@@ -19029,7 +19029,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<NamespaceObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -19085,11 +19085,11 @@ namespace Barrelman::Types
             source.Read(oil_);
             source.Read(trace_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -19097,7 +19097,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<OilSpillObject>( );
         }
@@ -19106,7 +19106,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<OilSpillObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -19248,11 +19248,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -19260,7 +19260,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<OilSpillDetectorCommandObject>( );
         }
@@ -19269,7 +19269,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<OilSpillDetectorCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -19388,11 +19388,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -19400,7 +19400,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<OilSpillDetectorCommandReplyObject>( );
         }
@@ -19409,7 +19409,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<OilSpillDetectorCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -19585,11 +19585,11 @@ namespace Barrelman::Types
             proxyServer_.ReadFrom( source );
             source.Read(useProxyServer_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -19597,7 +19597,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<OilSpillDetectorConfigurationObject>( );
         }
@@ -19606,7 +19606,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<OilSpillDetectorConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -19949,11 +19949,11 @@ namespace Barrelman::Types
             x_.ReadFrom( source );
             y_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -19961,7 +19961,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Position2DTimeseriesValueObject>( );
         }
@@ -19970,7 +19970,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Position2DTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20076,11 +20076,11 @@ namespace Barrelman::Types
             y_.ReadFrom( source );
             z_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20088,7 +20088,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Position3DTimeseriesValueObject>( );
         }
@@ -20097,7 +20097,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Position3DTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20206,11 +20206,11 @@ namespace Barrelman::Types
             source.Read(createdNewTrack_);
             source.Read(trackId_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20218,7 +20218,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ProcessTrackValueResultObject>( );
         }
@@ -20227,7 +20227,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ProcessTrackValueResultObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20300,11 +20300,11 @@ namespace Barrelman::Types
             source.Read(element_);
             source.Read(definition_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20312,7 +20312,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<PropertyObject>( );
         }
@@ -20321,7 +20321,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<PropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20389,11 +20389,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20401,7 +20401,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BinaryPropertyObject>( );
         }
@@ -20410,7 +20410,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BinaryPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20453,11 +20453,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20465,7 +20465,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BooleanPropertyObject>( );
         }
@@ -20474,7 +20474,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BooleanPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20517,11 +20517,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20529,7 +20529,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BytePropertyObject>( );
         }
@@ -20538,7 +20538,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BytePropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20581,11 +20581,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20593,7 +20593,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DateTimePropertyObject>( );
         }
@@ -20602,7 +20602,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DateTimePropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20645,11 +20645,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20657,7 +20657,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DoublePropertyObject>( );
         }
@@ -20666,7 +20666,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DoublePropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20709,11 +20709,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20721,7 +20721,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GuidPropertyObject>( );
         }
@@ -20730,7 +20730,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GuidPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20773,11 +20773,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20785,7 +20785,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int16PropertyObject>( );
         }
@@ -20794,7 +20794,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int16PropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20837,11 +20837,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20849,7 +20849,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int32PropertyObject>( );
         }
@@ -20858,7 +20858,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int32PropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20901,11 +20901,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20913,7 +20913,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int64PropertyObject>( );
         }
@@ -20922,7 +20922,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int64PropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -20965,11 +20965,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -20977,7 +20977,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ReferencePropertyObject>( );
         }
@@ -20986,7 +20986,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ReferencePropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21029,11 +21029,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21041,7 +21041,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SBytePropertyObject>( );
         }
@@ -21050,7 +21050,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SBytePropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21093,11 +21093,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21105,7 +21105,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SinglePropertyObject>( );
         }
@@ -21114,7 +21114,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SinglePropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21157,11 +21157,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21169,7 +21169,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<StringPropertyObject>( );
         }
@@ -21178,7 +21178,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<StringPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21218,11 +21218,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21230,7 +21230,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeseriesPropertyObject>( );
         }
@@ -21239,7 +21239,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21270,11 +21270,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21282,7 +21282,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BinaryTimeseriesPropertyObject>( );
         }
@@ -21291,7 +21291,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BinaryTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21334,11 +21334,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21346,7 +21346,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BooleanTimeseriesPropertyObject>( );
         }
@@ -21355,7 +21355,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BooleanTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21398,11 +21398,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21410,7 +21410,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ByteTimeseriesPropertyObject>( );
         }
@@ -21419,7 +21419,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ByteTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21462,11 +21462,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21474,7 +21474,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DateTimeTimeseriesPropertyObject>( );
         }
@@ -21483,7 +21483,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DateTimeTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21526,11 +21526,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21538,7 +21538,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DoubleTimeseriesPropertyObject>( );
         }
@@ -21547,7 +21547,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DoubleTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21590,11 +21590,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21602,7 +21602,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GuidTimeseriesPropertyObject>( );
         }
@@ -21611,7 +21611,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GuidTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21654,11 +21654,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21666,7 +21666,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int16TimeseriesPropertyObject>( );
         }
@@ -21675,7 +21675,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int16TimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21718,11 +21718,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21730,7 +21730,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int32TimeseriesPropertyObject>( );
         }
@@ -21739,7 +21739,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int32TimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21782,11 +21782,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21794,7 +21794,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int64TimeseriesPropertyObject>( );
         }
@@ -21803,7 +21803,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int64TimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21846,11 +21846,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21858,7 +21858,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ReferenceTimeseriesPropertyObject>( );
         }
@@ -21867,7 +21867,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ReferenceTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21910,11 +21910,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21922,7 +21922,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SByteTimeseriesPropertyObject>( );
         }
@@ -21931,7 +21931,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SByteTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -21974,11 +21974,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -21986,7 +21986,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SingleTimeseriesPropertyObject>( );
         }
@@ -21995,7 +21995,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SingleTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22038,11 +22038,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22050,7 +22050,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<StringTimeseriesPropertyObject>( );
         }
@@ -22059,7 +22059,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<StringTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22102,11 +22102,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22114,7 +22114,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeSpanTimeseriesPropertyObject>( );
         }
@@ -22123,7 +22123,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeSpanTimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22166,11 +22166,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22178,7 +22178,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt16TimeseriesPropertyObject>( );
         }
@@ -22187,7 +22187,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt16TimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22230,11 +22230,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22242,7 +22242,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt32TimeseriesPropertyObject>( );
         }
@@ -22251,7 +22251,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt32TimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22294,11 +22294,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             timeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22306,7 +22306,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt64TimeseriesPropertyObject>( );
         }
@@ -22315,7 +22315,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt64TimeseriesPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22358,11 +22358,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22370,7 +22370,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeSpanPropertyObject>( );
         }
@@ -22379,7 +22379,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeSpanPropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22422,11 +22422,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22434,7 +22434,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt16PropertyObject>( );
         }
@@ -22443,7 +22443,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt16PropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22486,11 +22486,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22498,7 +22498,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt32PropertyObject>( );
         }
@@ -22507,7 +22507,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt32PropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22550,11 +22550,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22562,7 +22562,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt64PropertyObject>( );
         }
@@ -22571,7 +22571,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt64PropertyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22624,11 +22624,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             source.Read(description_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22636,7 +22636,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<PropertyDefinitionObject>( );
         }
@@ -22645,7 +22645,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<PropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22725,11 +22725,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(defaultValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22737,7 +22737,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BinaryPropertyDefinitionObject>( );
         }
@@ -22746,7 +22746,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BinaryPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22789,11 +22789,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(defaultValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22801,7 +22801,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BooleanPropertyDefinitionObject>( );
         }
@@ -22810,7 +22810,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BooleanPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22859,11 +22859,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22871,7 +22871,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BytePropertyDefinitionObject>( );
         }
@@ -22880,7 +22880,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BytePropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -22953,11 +22953,11 @@ namespace Barrelman::Types
             minValue_.ReadFrom( source );
             maxValue_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -22965,7 +22965,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DateTimePropertyDefinitionObject>( );
         }
@@ -22974,7 +22974,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DateTimePropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23047,11 +23047,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23059,7 +23059,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DoublePropertyDefinitionObject>( );
         }
@@ -23068,7 +23068,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DoublePropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23135,11 +23135,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(defaultValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23147,7 +23147,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GuidPropertyDefinitionObject>( );
         }
@@ -23156,7 +23156,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GuidPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23205,11 +23205,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23217,7 +23217,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int16PropertyDefinitionObject>( );
         }
@@ -23226,7 +23226,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int16PropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23299,11 +23299,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23311,7 +23311,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int32PropertyDefinitionObject>( );
         }
@@ -23320,7 +23320,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int32PropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23393,11 +23393,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23405,7 +23405,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int64PropertyDefinitionObject>( );
         }
@@ -23414,7 +23414,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int64PropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23484,11 +23484,11 @@ namespace Barrelman::Types
             defaultValue_.ReadFrom( source );
             referencedElementType_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23496,7 +23496,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ReferencePropertyDefinitionObject>( );
         }
@@ -23505,7 +23505,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ReferencePropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23566,11 +23566,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23578,7 +23578,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SBytePropertyDefinitionObject>( );
         }
@@ -23587,7 +23587,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SBytePropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23660,11 +23660,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23672,7 +23672,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SinglePropertyDefinitionObject>( );
         }
@@ -23681,7 +23681,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SinglePropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23751,11 +23751,11 @@ namespace Barrelman::Types
             defaultValue_.ReadFrom( source );
             pattern_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23763,7 +23763,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<StringPropertyDefinitionObject>( );
         }
@@ -23772,7 +23772,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<StringPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23824,11 +23824,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23836,7 +23836,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeseriesPropertyDefinitionObject>( );
         }
@@ -23845,7 +23845,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23873,11 +23873,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23885,7 +23885,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BinaryTimeseriesPropertyDefinitionObject>( );
         }
@@ -23894,7 +23894,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BinaryTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23922,11 +23922,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23934,7 +23934,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BooleanTimeseriesPropertyDefinitionObject>( );
         }
@@ -23943,7 +23943,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BooleanTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -23977,11 +23977,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -23989,7 +23989,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ByteTimeseriesPropertyDefinitionObject>( );
         }
@@ -23998,7 +23998,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ByteTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24056,11 +24056,11 @@ namespace Barrelman::Types
             minValue_.ReadFrom( source );
             maxValue_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24068,7 +24068,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DateTimeTimeseriesPropertyDefinitionObject>( );
         }
@@ -24077,7 +24077,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DateTimeTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24135,11 +24135,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24147,7 +24147,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DoubleTimeseriesPropertyDefinitionObject>( );
         }
@@ -24156,7 +24156,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DoubleTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24208,11 +24208,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24220,7 +24220,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GuidTimeseriesPropertyDefinitionObject>( );
         }
@@ -24229,7 +24229,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GuidTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24263,11 +24263,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24275,7 +24275,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int16TimeseriesPropertyDefinitionObject>( );
         }
@@ -24284,7 +24284,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int16TimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24342,11 +24342,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24354,7 +24354,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int32TimeseriesPropertyDefinitionObject>( );
         }
@@ -24363,7 +24363,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int32TimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24421,11 +24421,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24433,7 +24433,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int64TimeseriesPropertyDefinitionObject>( );
         }
@@ -24442,7 +24442,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int64TimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24497,11 +24497,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             referencedElementType_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24509,7 +24509,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ReferenceTimeseriesPropertyDefinitionObject>( );
         }
@@ -24518,7 +24518,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ReferenceTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24564,11 +24564,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24576,7 +24576,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SByteTimeseriesPropertyDefinitionObject>( );
         }
@@ -24585,7 +24585,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SByteTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24643,11 +24643,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24655,7 +24655,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SingleTimeseriesPropertyDefinitionObject>( );
         }
@@ -24664,7 +24664,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SingleTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24719,11 +24719,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             pattern_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24731,7 +24731,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<StringTimeseriesPropertyDefinitionObject>( );
         }
@@ -24740,7 +24740,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<StringTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24786,11 +24786,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24798,7 +24798,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeSpanTimeseriesPropertyDefinitionObject>( );
         }
@@ -24807,7 +24807,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeSpanTimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24865,11 +24865,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24877,7 +24877,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt16TimeseriesPropertyDefinitionObject>( );
         }
@@ -24886,7 +24886,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt16TimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -24944,11 +24944,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -24956,7 +24956,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt32TimeseriesPropertyDefinitionObject>( );
         }
@@ -24965,7 +24965,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt32TimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25023,11 +25023,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25035,7 +25035,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt64TimeseriesPropertyDefinitionObject>( );
         }
@@ -25044,7 +25044,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt64TimeseriesPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25105,11 +25105,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25117,7 +25117,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeSpanPropertyDefinitionObject>( );
         }
@@ -25126,7 +25126,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeSpanPropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25199,11 +25199,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25211,7 +25211,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt16PropertyDefinitionObject>( );
         }
@@ -25220,7 +25220,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt16PropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25293,11 +25293,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25305,7 +25305,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt32PropertyDefinitionObject>( );
         }
@@ -25314,7 +25314,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt32PropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25387,11 +25387,11 @@ namespace Barrelman::Types
             source.Read(minValue_);
             source.Read(maxValue_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25399,7 +25399,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt64PropertyDefinitionObject>( );
         }
@@ -25408,7 +25408,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt64PropertyDefinitionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25484,11 +25484,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             source.Read(type_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25496,7 +25496,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarAlarmStatusObject>( );
         }
@@ -25505,7 +25505,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarAlarmStatusObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25599,11 +25599,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25611,7 +25611,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarCommandObject>( );
         }
@@ -25620,7 +25620,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25720,11 +25720,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25732,7 +25732,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarCommandGetStatusObject>( );
         }
@@ -25741,7 +25741,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarCommandGetStatusObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25788,11 +25788,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25800,7 +25800,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarCommandReplyObject>( );
         }
@@ -25809,7 +25809,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -25924,11 +25924,11 @@ namespace Barrelman::Types
             source.Read(pulse_);
             source.Read(tx_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -25936,7 +25936,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarCommandReplyGetStatusObject>( );
         }
@@ -25945,7 +25945,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarCommandReplyGetStatusObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -26117,11 +26117,11 @@ namespace Barrelman::Types
             source.Read(nmeaReceiverPort_);
             nmeaReceiverSourceId_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -26129,7 +26129,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarConfigurationObject>( );
         }
@@ -26138,7 +26138,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -26524,11 +26524,11 @@ namespace Barrelman::Types
             source.Read(range_);
             source.Read(image_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -26536,7 +26536,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarImageObject>( );
         }
@@ -26545,7 +26545,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarImageObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -26673,11 +26673,11 @@ namespace Barrelman::Types
             source.Read(count_);
             source.Read(table_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -26685,7 +26685,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarRawTrackTableObject>( );
         }
@@ -26694,7 +26694,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarRawTrackTableObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -26809,11 +26809,11 @@ namespace Barrelman::Types
             source.Read(tx_);
             source.Read(tracking_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -26821,7 +26821,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarStatusObject>( );
         }
@@ -26830,7 +26830,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarStatusObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -26984,11 +26984,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -26996,7 +26996,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadioCommandObject>( );
         }
@@ -27005,7 +27005,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadioCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -27124,11 +27124,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -27136,7 +27136,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadioCommandReplyObject>( );
         }
@@ -27145,7 +27145,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadioCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -27275,11 +27275,11 @@ namespace Barrelman::Types
             ed137IPAddress_.ReadFrom( source );
             source.Read(ed137Port_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -27287,7 +27287,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadioConfigurationObject>( );
         }
@@ -27296,7 +27296,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadioConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -27462,11 +27462,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -27474,7 +27474,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadomeCommandObject>( );
         }
@@ -27483,7 +27483,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadomeCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -27602,11 +27602,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -27614,7 +27614,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadomeCommandReplyObject>( );
         }
@@ -27623,7 +27623,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadomeCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -27747,11 +27747,11 @@ namespace Barrelman::Types
             source.Read(lowTemperatureLimit_);
             source.Read(highTemperatureLimit_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -27759,7 +27759,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadomeConfigurationObject>( );
         }
@@ -27768,7 +27768,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadomeConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -27904,11 +27904,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -27916,7 +27916,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ReferenceTimeseriesValueObject>( );
         }
@@ -27925,7 +27925,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ReferenceTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28013,11 +28013,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28025,7 +28025,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SByteTimeseriesValueObject>( );
         }
@@ -28034,7 +28034,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SByteTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28120,11 +28120,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             source.Read(description_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28132,7 +28132,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SecurityDomainObject>( );
         }
@@ -28141,7 +28141,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SecurityDomainObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28218,11 +28218,11 @@ namespace Barrelman::Types
             identity_.ReadFrom( source );
             source.Read(description_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28230,7 +28230,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SecurityIdentifierObject>( );
         }
@@ -28239,7 +28239,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SecurityIdentifierObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28315,11 +28315,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28327,7 +28327,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SecurityLoginObject>( );
         }
@@ -28336,7 +28336,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SecurityLoginObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28367,11 +28367,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28379,7 +28379,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SecurityRoleObject>( );
         }
@@ -28388,7 +28388,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SecurityRoleObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28443,11 +28443,11 @@ namespace Barrelman::Types
             source.Read(start_);
             end_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28455,7 +28455,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SecurityIdentifierRoleLinkObject>( );
         }
@@ -28464,7 +28464,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SecurityIdentifierRoleLinkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28573,11 +28573,11 @@ namespace Barrelman::Types
             notificationQueueName_.ReadFrom( source );
             messageQueueName_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28585,7 +28585,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SecurityLoginSessionObject>( );
         }
@@ -28594,7 +28594,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SecurityLoginSessionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28730,11 +28730,11 @@ namespace Barrelman::Types
             source.Read(canUpdate_);
             source.Read(canDelete_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28742,7 +28742,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SecurityPermissionObject>( );
         }
@@ -28751,7 +28751,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SecurityPermissionObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28887,11 +28887,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -28899,7 +28899,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SingleTimeseriesValueObject>( );
         }
@@ -28908,7 +28908,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SingleTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -28997,11 +28997,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             source.Read(value_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29009,7 +29009,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<StringTimeseriesValueObject>( );
         }
@@ -29018,7 +29018,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<StringTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29103,11 +29103,11 @@ namespace Barrelman::Types
             catalog_.ReadFrom( source );
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29115,7 +29115,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeseriesCatalogElementObject>( );
         }
@@ -29124,7 +29124,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeseriesCatalogElementObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29191,11 +29191,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(maxRetention_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29203,7 +29203,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeseriesObject>( );
         }
@@ -29212,7 +29212,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29252,11 +29252,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29264,7 +29264,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BinaryTimeseriesObject>( );
         }
@@ -29273,7 +29273,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BinaryTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29301,11 +29301,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29313,7 +29313,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<BooleanTimeseriesObject>( );
         }
@@ -29322,7 +29322,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<BooleanTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29353,11 +29353,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             aidToNavigation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29365,7 +29365,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisAidToNavigationOffPositionTimeseriesObject>( );
         }
@@ -29374,7 +29374,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisAidToNavigationOffPositionTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29417,11 +29417,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             device_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29429,7 +29429,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DeviceEnabledTimeseriesObject>( );
         }
@@ -29438,7 +29438,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DeviceEnabledTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29481,11 +29481,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29493,7 +29493,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarAutomaticSensitivityTimeControlTimeseriesObject>( );
         }
@@ -29502,7 +29502,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarAutomaticSensitivityTimeControlTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29545,11 +29545,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29557,7 +29557,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarBlankSector1TimeseriesObject>( );
         }
@@ -29566,7 +29566,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarBlankSector1TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29609,11 +29609,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29621,7 +29621,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarBlankSector2TimeseriesObject>( );
         }
@@ -29630,7 +29630,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarBlankSector2TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29673,11 +29673,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29685,7 +29685,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarEnableAutomaticFrequencyControlTimeseriesObject>( );
         }
@@ -29694,7 +29694,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarEnableAutomaticFrequencyControlTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29737,11 +29737,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29749,7 +29749,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarEnableFastTimeConstantTimeseriesObject>( );
         }
@@ -29758,7 +29758,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarEnableFastTimeConstantTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29801,11 +29801,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29813,7 +29813,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarEnableSensitivityTimeControlTimeseriesObject>( );
         }
@@ -29822,7 +29822,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarEnableSensitivityTimeControlTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29865,11 +29865,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29877,7 +29877,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarPowerOnTimeseriesObject>( );
         }
@@ -29886,7 +29886,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarPowerOnTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29929,11 +29929,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -29941,7 +29941,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarSaveSettingsTimeseriesObject>( );
         }
@@ -29950,7 +29950,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarSaveSettingsTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -29993,11 +29993,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30005,7 +30005,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarTrackingTimeseriesObject>( );
         }
@@ -30014,7 +30014,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarTrackingTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30057,11 +30057,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             proxySession_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30069,7 +30069,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MediaProxySessionEnabledTimeseriesObject>( );
         }
@@ -30078,7 +30078,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MediaProxySessionEnabledTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30121,11 +30121,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             service_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30133,7 +30133,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<MediaServiceEnabledTimeseriesObject>( );
         }
@@ -30142,7 +30142,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<MediaServiceEnabledTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30182,11 +30182,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30194,7 +30194,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ByteTimeseriesObject>( );
         }
@@ -30203,7 +30203,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ByteTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30231,11 +30231,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30243,7 +30243,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DateTimeTimeseriesObject>( );
         }
@@ -30252,7 +30252,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DateTimeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30280,11 +30280,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30292,7 +30292,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<DoubleTimeseriesObject>( );
         }
@@ -30301,7 +30301,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<DoubleTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30332,11 +30332,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gNSSDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30344,7 +30344,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GNSSAltitudeTimeseriesObject>( );
         }
@@ -30353,7 +30353,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GNSSAltitudeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30396,11 +30396,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gNSSDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30408,7 +30408,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GNSSLatitudeTimeseriesObject>( );
         }
@@ -30417,7 +30417,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GNSSLatitudeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30460,11 +30460,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gNSSDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30472,7 +30472,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GNSSLongitudeTimeseriesObject>( );
         }
@@ -30481,7 +30481,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GNSSLongitudeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30524,11 +30524,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gyroDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30536,7 +30536,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroCourseTimeseriesObject>( );
         }
@@ -30545,7 +30545,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroCourseTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30588,11 +30588,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gyroDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30600,7 +30600,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroHeadingMagneticNorthTimeseriesObject>( );
         }
@@ -30609,7 +30609,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroHeadingMagneticNorthTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30652,11 +30652,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gyroDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30664,7 +30664,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroHeadingTrueNorthTimeseriesObject>( );
         }
@@ -30673,7 +30673,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroHeadingTrueNorthTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30716,11 +30716,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gyroDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30728,7 +30728,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroPitchTimeseriesObject>( );
         }
@@ -30737,7 +30737,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroPitchTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30780,11 +30780,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gyroDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30792,7 +30792,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroRateOfTurnTimeseriesObject>( );
         }
@@ -30801,7 +30801,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroRateOfTurnTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30844,11 +30844,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gyroDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30856,7 +30856,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroRollTimeseriesObject>( );
         }
@@ -30865,7 +30865,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroRollTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30908,11 +30908,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             gyroDevice_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30920,7 +30920,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GyroSpeedTimeseriesObject>( );
         }
@@ -30929,7 +30929,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GyroSpeedTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -30972,11 +30972,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -30984,7 +30984,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarLatitudeTimeseriesObject>( );
         }
@@ -30993,7 +30993,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarLatitudeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31036,11 +31036,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31048,7 +31048,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarLongitudeTimeseriesObject>( );
         }
@@ -31057,7 +31057,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarLongitudeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31100,11 +31100,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radome_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31112,7 +31112,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadomeDewPointTimeseriesObject>( );
         }
@@ -31121,7 +31121,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadomeDewPointTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31164,11 +31164,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radome_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31176,7 +31176,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadomePressureTimeseriesObject>( );
         }
@@ -31185,7 +31185,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadomePressureTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31228,11 +31228,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radome_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31240,7 +31240,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadomeTemperatureTimeseriesObject>( );
         }
@@ -31249,7 +31249,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadomeTemperatureTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31292,11 +31292,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             vessel_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31304,7 +31304,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<VesselDraughtTimeseriesObject>( );
         }
@@ -31313,7 +31313,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<VesselDraughtTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31356,11 +31356,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             view_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31368,7 +31368,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ViewLatitudeTimeseriesObject>( );
         }
@@ -31377,7 +31377,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ViewLatitudeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31420,11 +31420,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             view_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31432,7 +31432,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ViewLongitudeTimeseriesObject>( );
         }
@@ -31441,7 +31441,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ViewLongitudeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31484,11 +31484,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             view_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31496,7 +31496,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ViewZoomLevelTimeseriesObject>( );
         }
@@ -31505,7 +31505,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ViewZoomLevelTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31548,11 +31548,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             weatherStation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31560,7 +31560,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationAbsoluteHumidityTimeseriesObject>( );
         }
@@ -31569,7 +31569,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationAbsoluteHumidityTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31612,11 +31612,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             weatherStation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31624,7 +31624,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationAirTemperatureTimeseriesObject>( );
         }
@@ -31633,7 +31633,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationAirTemperatureTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31676,11 +31676,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             weatherStation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31688,7 +31688,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationBarometricPressureTimeseriesObject>( );
         }
@@ -31697,7 +31697,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationBarometricPressureTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31740,11 +31740,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             weatherStation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31752,7 +31752,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationDewPointTimeseriesObject>( );
         }
@@ -31761,7 +31761,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationDewPointTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31804,11 +31804,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             weatherStation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31816,7 +31816,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationRelativeHumidityTimeseriesObject>( );
         }
@@ -31825,7 +31825,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationRelativeHumidityTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31868,11 +31868,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             weatherStation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31880,7 +31880,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationWaterTemperatureTimeseriesObject>( );
         }
@@ -31889,7 +31889,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationWaterTemperatureTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31932,11 +31932,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             weatherStation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -31944,7 +31944,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationWindDirectionTimeseriesObject>( );
         }
@@ -31953,7 +31953,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationWindDirectionTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -31996,11 +31996,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             weatherStation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32008,7 +32008,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationWindSpeedTimeseriesObject>( );
         }
@@ -32017,7 +32017,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationWindSpeedTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32057,11 +32057,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32069,7 +32069,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GeoPosition2DTimeseriesObject>( );
         }
@@ -32078,7 +32078,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GeoPosition2DTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32109,11 +32109,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             aidToNavigation_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32121,7 +32121,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<AisAidToNavigationPositionTimeseriesObject>( );
         }
@@ -32130,7 +32130,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<AisAidToNavigationPositionTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32170,11 +32170,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32182,7 +32182,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GeoPosition3DTimeseriesObject>( );
         }
@@ -32191,7 +32191,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GeoPosition3DTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32219,11 +32219,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32231,7 +32231,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<GuidTimeseriesObject>( );
         }
@@ -32240,7 +32240,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<GuidTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32268,11 +32268,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32280,7 +32280,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int16TimeseriesObject>( );
         }
@@ -32289,7 +32289,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int16TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32317,11 +32317,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32329,7 +32329,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int32TimeseriesObject>( );
         }
@@ -32338,7 +32338,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int32TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32369,11 +32369,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32381,7 +32381,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarAzimuthOffsetTimeseriesObject>( );
         }
@@ -32390,7 +32390,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarAzimuthOffsetTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32433,11 +32433,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32445,7 +32445,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarFastTimeConstantLevelTimeseriesObject>( );
         }
@@ -32454,7 +32454,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarFastTimeConstantLevelTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32497,11 +32497,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32509,7 +32509,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarFastTimeConstantModeTimeseriesObject>( );
         }
@@ -32518,7 +32518,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarFastTimeConstantModeTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32561,11 +32561,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32573,7 +32573,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarPulseTimeseriesObject>( );
         }
@@ -32582,7 +32582,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarPulseTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32625,11 +32625,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32637,7 +32637,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarSector1EndTimeseriesObject>( );
         }
@@ -32646,7 +32646,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarSector1EndTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32689,11 +32689,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32701,7 +32701,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarSector1StartTimeseriesObject>( );
         }
@@ -32710,7 +32710,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarSector1StartTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32753,11 +32753,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32765,7 +32765,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarSector2EndTimeseriesObject>( );
         }
@@ -32774,7 +32774,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarSector2EndTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32817,11 +32817,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32829,7 +32829,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarSector2StartTimeseriesObject>( );
         }
@@ -32838,7 +32838,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarSector2StartTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32881,11 +32881,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32893,7 +32893,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarSensitivityTimeControlLevelTimeseriesObject>( );
         }
@@ -32902,7 +32902,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarSensitivityTimeControlLevelTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -32945,11 +32945,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radar_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -32957,7 +32957,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadarTuningTimeseriesObject>( );
         }
@@ -32966,7 +32966,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadarTuningTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33009,11 +33009,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             vessel_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33021,7 +33021,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<VesselPersonsOnBoardTimeseriesObject>( );
         }
@@ -33030,7 +33030,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<VesselPersonsOnBoardTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33070,11 +33070,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33082,7 +33082,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Int64TimeseriesObject>( );
         }
@@ -33091,7 +33091,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Int64TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33119,11 +33119,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33131,7 +33131,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Position2DTimeseriesObject>( );
         }
@@ -33140,7 +33140,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Position2DTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33168,11 +33168,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33180,7 +33180,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Position3DTimeseriesObject>( );
         }
@@ -33189,7 +33189,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Position3DTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33217,11 +33217,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33229,7 +33229,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ReferenceTimeseriesObject>( );
         }
@@ -33238,7 +33238,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ReferenceTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33266,11 +33266,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33278,7 +33278,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SByteTimeseriesObject>( );
         }
@@ -33287,7 +33287,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SByteTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33315,11 +33315,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33327,7 +33327,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<SingleTimeseriesObject>( );
         }
@@ -33336,7 +33336,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<SingleTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33364,11 +33364,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33376,7 +33376,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<StringTimeseriesObject>( );
         }
@@ -33385,7 +33385,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<StringTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33413,11 +33413,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33425,7 +33425,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeSpanTimeseriesObject>( );
         }
@@ -33434,7 +33434,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeSpanTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33462,11 +33462,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33474,7 +33474,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt16TimeseriesObject>( );
         }
@@ -33483,7 +33483,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt16TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33511,11 +33511,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33523,7 +33523,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt32TimeseriesObject>( );
         }
@@ -33532,7 +33532,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt32TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33563,11 +33563,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             radome_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33575,7 +33575,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<RadomeStatusTimeseriesObject>( );
         }
@@ -33584,7 +33584,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<RadomeStatusTimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33624,11 +33624,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33636,7 +33636,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt64TimeseriesObject>( );
         }
@@ -33645,7 +33645,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt64TimeseriesObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33673,11 +33673,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33685,7 +33685,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeseriesCatalogObject>( );
         }
@@ -33694,7 +33694,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeseriesCatalogObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33734,11 +33734,11 @@ namespace Barrelman::Types
             lastTimestamp_.ReadFrom( source );
             source.Read(count_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33746,7 +33746,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeseriesInfoObject>( );
         }
@@ -33755,7 +33755,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeseriesInfoObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33843,11 +33843,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33855,7 +33855,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TimeSpanTimeseriesValueObject>( );
         }
@@ -33864,7 +33864,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TimeSpanTimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -33955,11 +33955,11 @@ namespace Barrelman::Types
             source.Read(start_);
             end_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -33967,7 +33967,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackableItemTrackLinkObject>( );
         }
@@ -33976,7 +33976,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackableItemTrackLinkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -34076,11 +34076,11 @@ namespace Barrelman::Types
             source.Read(trackNumber_);
             source.Read(timestamp_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -34088,7 +34088,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackBaseObject>( );
         }
@@ -34097,7 +34097,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackBaseObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -34173,11 +34173,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -34185,7 +34185,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackObject>( );
         }
@@ -34194,7 +34194,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -34222,11 +34222,11 @@ namespace Barrelman::Types
         {
             Base::ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -34234,7 +34234,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<Track3DObject>( );
         }
@@ -34243,7 +34243,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<Track3DObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -34280,11 +34280,11 @@ namespace Barrelman::Types
             source.Read(tracker_);
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -34292,7 +34292,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackerFilterParametersObject>( );
         }
@@ -34301,7 +34301,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackerFilterParametersObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -34413,11 +34413,11 @@ namespace Barrelman::Types
             source.Read(deltaVMax_);
             source.Read(deltaAMax_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -34425,7 +34425,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackerFilterParametersConfigurationObject>( );
         }
@@ -34434,7 +34434,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackerFilterParametersConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -34678,11 +34678,11 @@ namespace Barrelman::Types
             southEastLatitude_.ReadFrom( source );
             southEastLongitude_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -34690,7 +34690,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackInfoObject>( );
         }
@@ -34699,7 +34699,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackInfoObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -34859,11 +34859,11 @@ namespace Barrelman::Types
             source.Read(maxSpeedDeviation_);
             source.Read(minimumSpeedThreshold_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -34871,7 +34871,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackingServiceOptionsObject>( );
         }
@@ -34880,7 +34880,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackingServiceOptionsObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -35067,11 +35067,11 @@ namespace Barrelman::Types
             source.Read(start_);
             end_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -35079,7 +35079,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackLinkObject>( );
         }
@@ -35088,7 +35088,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackLinkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -35206,11 +35206,11 @@ namespace Barrelman::Types
             source.Read(course_);
             source.Read(heading_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -35218,7 +35218,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackValueObject>( );
         }
@@ -35227,7 +35227,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -35408,11 +35408,11 @@ namespace Barrelman::Types
             source.Read(course_);
             source.Read(rateOfClimb_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -35420,7 +35420,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<TrackValue3DObject>( );
         }
@@ -35429,7 +35429,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<TrackValue3DObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -35601,11 +35601,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -35613,7 +35613,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt16TimeseriesValueObject>( );
         }
@@ -35622,7 +35622,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt16TimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -35710,11 +35710,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -35722,7 +35722,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt32TimeseriesValueObject>( );
         }
@@ -35731,7 +35731,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt32TimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -35819,11 +35819,11 @@ namespace Barrelman::Types
             source.Read(timestamp_);
             value_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -35831,7 +35831,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<UInt64TimeseriesValueObject>( );
         }
@@ -35840,7 +35840,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<UInt64TimeseriesValueObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -35922,11 +35922,11 @@ namespace Barrelman::Types
             source.Read(rowVersion_);
             name_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -35934,7 +35934,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<VehicleTypeObject>( );
         }
@@ -35943,7 +35943,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<VehicleTypeObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -36004,11 +36004,11 @@ namespace Barrelman::Types
             name_.ReadFrom( source );
             source.Read(code_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -36016,7 +36016,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<VesselTypeObject>( );
         }
@@ -36025,7 +36025,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<VesselTypeObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -36104,11 +36104,11 @@ namespace Barrelman::Types
             longitudeTimeseries_.ReadFrom( source );
             zoomLevelTimeseries_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -36116,7 +36116,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ViewObject>( );
         }
@@ -36125,7 +36125,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ViewObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -36228,11 +36228,11 @@ namespace Barrelman::Types
             source.Read(start_);
             end_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -36240,7 +36240,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ViewCameraLinkObject>( );
         }
@@ -36249,7 +36249,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ViewCameraLinkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -36352,11 +36352,11 @@ namespace Barrelman::Types
             source.Read(start_);
             end_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -36364,7 +36364,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ViewTrackerLinkObject>( );
         }
@@ -36373,7 +36373,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ViewTrackerLinkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -36479,11 +36479,11 @@ namespace Barrelman::Types
             source.Read(deviceCommandSourceId_);
             reply_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -36491,7 +36491,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationCommandObject>( );
         }
@@ -36500,7 +36500,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationCommandObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -36619,11 +36619,11 @@ namespace Barrelman::Types
             source.Read(status_);
             source.Read(message_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -36631,7 +36631,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationCommandReplyObject>( );
         }
@@ -36640,7 +36640,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationCommandReplyObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -36770,11 +36770,11 @@ namespace Barrelman::Types
             source.Read(enableAveraging_);
             source.Read(averagingInterval_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -36782,7 +36782,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<WeatherStationConfigurationObject>( );
         }
@@ -36791,7 +36791,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<WeatherStationConfigurationObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -36969,11 +36969,11 @@ namespace Barrelman::Types
             source.Read(strokeColor_);
             source.Read(fillColor_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -36981,7 +36981,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ZoneObject>( );
         }
@@ -36990,7 +36990,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ZoneObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -37141,11 +37141,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(radius_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -37153,7 +37153,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<CircularZoneObject>( );
         }
@@ -37162,7 +37162,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<CircularZoneObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -37206,11 +37206,11 @@ namespace Barrelman::Types
             Base::ReadFrom( source );
             source.Read(polygon_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -37218,7 +37218,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<PolygonZoneObject>( );
         }
@@ -37227,7 +37227,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<PolygonZoneObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -37276,11 +37276,11 @@ namespace Barrelman::Types
             source.Read(zone_);
             source.Read(timestamp_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -37288,7 +37288,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ZoneExceptionsObject>( );
         }
@@ -37297,7 +37297,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ZoneExceptionsObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -37370,11 +37370,11 @@ namespace Barrelman::Types
             source.Read(zoneExceptions_);
             source.Read(vessel_);
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -37382,7 +37382,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ZoneExceptionsVesselLinkObject>( );
         }
@@ -37391,7 +37391,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ZoneExceptionsVesselLinkObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {
@@ -37497,11 +37497,11 @@ namespace Barrelman::Types
             leaveLatitude_.ReadFrom( source );
             leaveLongitude_.ReadFrom( source );
         }
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept override
         {
             return KIND;
         }
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             if ( objectType == KIND )
             {
@@ -37509,7 +37509,7 @@ namespace Barrelman::Types
             }
             return Base::IsOfType( objectType );
         }
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const override
         {
             return std::make_shared<ZoneTrackAlarmObject>( );
         }
@@ -37518,7 +37518,7 @@ namespace Barrelman::Types
             Base::AssignTo( target );
             auto& dest = static_cast<ZoneTrackAlarmObject&>( target );
         }
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             if ( Base::IsEqualTo( other ) )
             {

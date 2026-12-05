@@ -1600,7 +1600,7 @@ namespace Harlinn::Common::Core::Crypto
         /// </summary>
         /// <param name="systemStoreName">The name of the certificate store</param>
         /// <returns>The opened CertificateStore</returns>
-        static [[nodiscard]] CertificateStore OpenSystemStore( const char* systemStoreName )
+        [[nodiscard]] static  CertificateStore OpenSystemStore( const char* systemStoreName )
         {
             auto store = CertOpenSystemStoreA( 0, systemStoreName );
             if ( !store )

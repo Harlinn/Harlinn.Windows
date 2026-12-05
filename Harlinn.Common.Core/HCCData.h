@@ -81,14 +81,14 @@ namespace Harlinn::Common::Core::Data
         }
 
 
-        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept = 0;
+        [[nodiscard]] virtual  ObjectType GetObjectType( ) const noexcept = 0;
 
-        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept
+        [[nodiscard]] virtual  bool IsOfType( ObjectType objectType ) const noexcept
         {
             return objectType == KIND;
         }
 
-        constexpr [[nodiscard]] Data::ObjectState ObjectState( ) const noexcept
+        [[nodiscard]] constexpr  Data::ObjectState ObjectState( ) const noexcept
         {
             return objectState_;
         }
@@ -102,7 +102,7 @@ namespace Harlinn::Common::Core::Data
         }
 
 
-        constexpr [[nodiscard]] const KeyType& Id( ) const noexcept
+        [[nodiscard]] constexpr  const KeyType& Id( ) const noexcept
         {
             return id_;
         }
@@ -114,9 +114,9 @@ namespace Harlinn::Common::Core::Data
             }
         }
 
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const = 0;
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Create( ) const = 0;
 
-        virtual [[nodiscard]] std::shared_ptr<BaseData> Clone( ) const
+        [[nodiscard]] virtual  std::shared_ptr<BaseData> Clone( ) const
         {
             auto result = this->Create( );
             this->AssignTo( *result );
@@ -129,7 +129,7 @@ namespace Harlinn::Common::Core::Data
             target.id_ = id_;
         }
 
-        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const
+        [[nodiscard]] virtual  bool IsEqualTo( const BaseData& other ) const
         {
             return other.id_ == id_;
         }

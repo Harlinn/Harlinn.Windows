@@ -170,11 +170,11 @@ namespace Harlinn::Tools::DbXGen::CodeGenerators::Cpp
             }
         }
         WriteLine( L"        }");
-        WriteLine( L"        virtual [[nodiscard]] ObjectType GetObjectType( ) const noexcept override");
+        WriteLine( L"        [[nodiscard]] virtual ObjectType GetObjectType( ) const noexcept override");
         WriteLine( L"        {");
         WriteLine( L"            return KIND;");
         WriteLine( L"        }");
-        WriteLine( L"        virtual [[nodiscard]] bool IsOfType( ObjectType objectType ) const noexcept");
+        WriteLine( L"        [[nodiscard]] virtual bool IsOfType( ObjectType objectType ) const noexcept");
         WriteLine( L"        {");
         WriteLine( L"            if ( objectType == KIND )");
         WriteLine( L"            {");
@@ -182,7 +182,7 @@ namespace Harlinn::Tools::DbXGen::CodeGenerators::Cpp
         WriteLine( L"            }");
         WriteLine( L"            return Base::IsOfType( objectType );");
         WriteLine( L"        }");
-        WriteLine( L"        virtual [[nodiscard]] std::shared_ptr<BaseData> Create( ) const override");
+        WriteLine( L"        [[nodiscard]] virtual std::shared_ptr<BaseData> Create( ) const override");
         WriteLine( L"        {");
         WriteLine( L"            return std::make_shared<{}>( );", className );
         WriteLine( L"        }");
@@ -191,7 +191,7 @@ namespace Harlinn::Tools::DbXGen::CodeGenerators::Cpp
         WriteLine( L"            Base::AssignTo( target );");
         WriteLine( L"            auto& dest = static_cast<{}&>( target );", className );
         WriteLine( L"        }");
-        WriteLine( L"        virtual [[nodiscard]] bool IsEqualTo( const BaseData& other ) const");
+        WriteLine( L"        [[nodiscard]] virtual bool IsEqualTo( const BaseData& other ) const");
         WriteLine( L"        {");
         WriteLine( L"            if ( Base::IsEqualTo( other ) )");
         WriteLine( L"            {");

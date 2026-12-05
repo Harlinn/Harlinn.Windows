@@ -15549,7 +15549,7 @@ namespace Harlinn::Common::Core
 
     struct FixedSizeMemoryManagerStatistics;
 
-    HCC_EXPORT [[nodiscard]] WideString ToWideString( const FixedSizeMemoryManagerStatistics& statistics );
+    [[nodiscard]] HCC_EXPORT  WideString ToWideString( const FixedSizeMemoryManagerStatistics& statistics );
     
 
     template<AnsiStringLike StringT>
@@ -15755,7 +15755,7 @@ namespace Harlinn::Common::Core
     HCC_EXPORT AnsiString ToAnsiString( const Currency& value );
     HCC_EXPORT AnsiString ToAnsiString( const Variant& value );
 
-    HCC_EXPORT [[nodiscard]] AnsiString ToAnsiString( const FixedSizeMemoryManagerStatistics& statistics );
+    [[nodiscard]] HCC_EXPORT  AnsiString ToAnsiString( const FixedSizeMemoryManagerStatistics& statistics );
 
     
 
@@ -16662,28 +16662,28 @@ namespace Harlinn::Common::Core
 
 
 
-    inline [[nodiscard]] AnsiString FormatV( const std::string_view fmt, const std::format_args args )
+    [[nodiscard]] inline  AnsiString FormatV( const std::string_view fmt, const std::format_args args )
     {
         boost::container::small_vector<char, 128> result;
         std::vformat_to( std::back_insert_iterator{ result }, fmt, args );
         return AnsiString( result.data( ), result.size( ) );
     }
 
-    inline [[nodiscard]] WideString FormatV( const std::wstring_view fmt, const std::wformat_args args )
+    [[nodiscard]] inline  WideString FormatV( const std::wstring_view fmt, const std::wformat_args args )
     {
         boost::container::small_vector<wchar_t, 128> result;
         std::vformat_to( std::back_insert_iterator{ result }, fmt, args );
         return WideString( result.data( ), result.size( ) );
     }
 
-    inline [[nodiscard]] AnsiString FormatV( const std::locale& locale, const std::string_view fmt, const std::format_args args )
+    [[nodiscard]] inline  AnsiString FormatV( const std::locale& locale, const std::string_view fmt, const std::format_args args )
     {
         boost::container::small_vector<char, 128> result;
         std::vformat_to( std::back_insert_iterator{ result }, locale, fmt, args );
         return AnsiString( result.data( ), result.size( ) );
     }
 
-    inline [[nodiscard]] WideString FormatV( const std::locale& locale, const std::wstring_view fmt, const std::wformat_args args )
+    [[nodiscard]] inline  WideString FormatV( const std::locale& locale, const std::wstring_view fmt, const std::wformat_args args )
     {
         boost::container::small_vector<wchar_t, 128> result;
         std::vformat_to( std::back_insert_iterator{ result }, locale, fmt, args );
@@ -16692,26 +16692,26 @@ namespace Harlinn::Common::Core
 
 
     template <class... Types>
-    inline [[nodiscard]] AnsiString Format( const std::format_string<Types...> fmt, Types&&... args )
+    [[nodiscard]] inline  AnsiString Format( const std::format_string<Types...> fmt, Types&&... args )
     {
         return FormatV( fmt.get( ), std::make_format_args( args... ) );
     }
 
     template <class... Types>
-    inline [[nodiscard]] WideString Format( const std::wformat_string<Types...> fmt, Types&&... args )
+    [[nodiscard]] inline  WideString Format( const std::wformat_string<Types...> fmt, Types&&... args )
     {
         return FormatV( fmt.get( ), std::make_wformat_args( args... ) );
     }
 
 
     template <class... Types>
-    inline [[nodiscard]] AnsiString Format( const std::locale& locale, const std::format_string<Types...> fmt, Types&&... args )
+    [[nodiscard]] inline  AnsiString Format( const std::locale& locale, const std::format_string<Types...> fmt, Types&&... args )
     {
         return FormatV( locale, fmt.get( ), std::make_format_args( args... ) );
     }
 
     template <class... Types>
-    inline [[nodiscard]] WideString Format( const std::locale& locale, const std::wformat_string<Types...> fmt, Types&&... args )
+    [[nodiscard]] inline  WideString Format( const std::locale& locale, const std::wformat_string<Types...> fmt, Types&&... args )
     {
         return FormatV( locale, fmt.get( ), std::make_wformat_args( args... ) );
     }

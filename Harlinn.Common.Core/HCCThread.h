@@ -284,7 +284,7 @@ namespace Harlinn::Common::Core
             }
         }
 
-        inline [[nodiscard]] ThreadPriority Priority( )
+        [[nodiscard]] inline  ThreadPriority Priority( )
         {
             return static_cast<ThreadPriority>( GetThreadPriority( GetCurrentThread( ) ) );
         }

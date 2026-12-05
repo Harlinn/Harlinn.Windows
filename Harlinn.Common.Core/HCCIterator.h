@@ -99,7 +99,7 @@ namespace Harlinn::Common::Core::Internal
             return tmp;
         }
 
-        friend [[nodiscard]] constexpr ConstPointerIterator operator+( const difference_type lhs, const ConstPointerIterator& rhs ) noexcept
+        [[nodiscard]] friend  constexpr ConstPointerIterator operator+( const difference_type lhs, const ConstPointerIterator& rhs ) noexcept
         {
             ConstPointerIterator tmp( rhs, lhs );
             return tmp;
@@ -252,7 +252,7 @@ namespace Harlinn::Common::Core::Internal
             return tmp;
         }
 
-        friend [[nodiscard]] constexpr PointerIterator operator+( const difference_type lhs, PointerIterator rhs ) noexcept
+        [[nodiscard]] friend  constexpr PointerIterator operator+( const difference_type lhs, PointerIterator rhs ) noexcept
         {
             rhs += lhs;
             return rhs;

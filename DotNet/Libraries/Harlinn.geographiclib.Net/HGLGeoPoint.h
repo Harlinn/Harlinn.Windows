@@ -73,7 +73,7 @@ namespace Harlinn::GeographicLib::Net
             }
         }
 
-        static [[nodiscard]] double Distance( double latitude1, double longitude1, double latitude2, double longitude2 )
+        [[nodiscard]] static  double Distance( double latitude1, double longitude1, double latitude2, double longitude2 )
         {
             static const ::GeographicLib::Geodesic& geod = ::GeographicLib::Geodesic::WGS84( );
             double result;
@@ -81,7 +81,7 @@ namespace Harlinn::GeographicLib::Net
             return result;
         }
 
-        static [[nodiscard]] GeographicLib::Net::DistanceAndBearing DistanceAndBearing( double latitude1, double longitude1, double latitude2, double longitude2 )
+        [[nodiscard]] static  GeographicLib::Net::DistanceAndBearing DistanceAndBearing( double latitude1, double longitude1, double latitude2, double longitude2 )
         {
             static const ::GeographicLib::Geodesic& geod = ::GeographicLib::Geodesic::WGS84( );
             double distance;
@@ -91,7 +91,7 @@ namespace Harlinn::GeographicLib::Net
             return GeographicLib::Net::DistanceAndBearing{ distance, azi1, azi2 };
         }
 
-        static [[nodiscard]] GeoPoint PositionFromLocationDistanceAndBearing( double latitude, double longitude, double distance, double bearing )
+        [[nodiscard]] static  GeoPoint PositionFromLocationDistanceAndBearing( double latitude, double longitude, double distance, double bearing )
         {
             static const ::GeographicLib::Geodesic& geod = ::GeographicLib::Geodesic::WGS84( );
             double newLatitude;

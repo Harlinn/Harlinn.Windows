@@ -497,7 +497,7 @@ namespace Harlinn::Common::Core
     /// Extracts a plain pointer from a smart pointer
     /// </summary>
     template <typename PointerT>
-    inline constexpr [[nodiscard]] auto UnwrapPointer( const PointerT& pointer ) noexcept
+    [[nodiscard]] inline constexpr  auto UnwrapPointer( const PointerT& pointer ) noexcept
     { 
         return std::addressof( *pointer );
     }
@@ -505,7 +505,7 @@ namespace Harlinn::Common::Core
     /// Extracts a plain pointer from a smart pointer
     /// </summary>
     template <typename PointerT>
-    inline constexpr [[nodiscard]] auto UnwrapPointer( PointerT& pointer ) noexcept
+    [[nodiscard]] inline constexpr  auto UnwrapPointer( PointerT& pointer ) noexcept
     {
         return std::addressof( *pointer );
     }
@@ -514,14 +514,14 @@ namespace Harlinn::Common::Core
     /// ensure no conversion for regular pointers
     /// </summary>
     template <typename T>
-    inline constexpr [[nodiscard]] T* UnwrapPointer( T* pointer ) noexcept
+    [[nodiscard]] inline constexpr  T* UnwrapPointer( T* pointer ) noexcept
     { 
         return pointer;
     }
 
 
     template <typename PointerT, std::enable_if_t<!std::is_pointer_v<PointerT>, int> = 0>
-    inline constexpr [[nodiscard]] PointerT WrapPointer( typename std::pointer_traits<PointerT>::element_type* pointer ) noexcept
+    [[nodiscard]] inline constexpr  PointerT WrapPointer( typename std::pointer_traits<PointerT>::element_type* pointer ) noexcept
     {
         return std::pointer_traits<PointerT>::pointer_to( *pointer );
     }
@@ -530,7 +530,7 @@ namespace Harlinn::Common::Core
     /// ensure no conversion for regular pointers
     /// </summary>
     template <typename PointerT, std::enable_if_t<std::is_pointer_v<PointerT>, int> = 0>
-    inline constexpr [[nodiscard]] PointerT WrapPointer( PointerT pointer ) noexcept
+    [[nodiscard]] inline constexpr  PointerT WrapPointer( PointerT pointer ) noexcept
     {
         return pointer;
     }

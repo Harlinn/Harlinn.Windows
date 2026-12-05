@@ -2952,7 +2952,7 @@ namespace Harlinn::Math
         /// Creates a tuple with all elements set to zero.
         /// </summary>
         /// <returns>A tuple with all elements set to zero.</returns>
-        static [[nodiscard]] DerivedType Zero( ) noexcept
+        [[nodiscard]] static  DerivedType Zero( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ) );
         }
@@ -2961,7 +2961,7 @@ namespace Harlinn::Math
         /// Creates a tuple with all elements set to one.
         /// </summary>
         /// <returns>A tuple with all elements set to one.</returns>
-        static [[nodiscard]] DerivedType One( ) noexcept
+        [[nodiscard]] static  DerivedType One( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 1 ), static_cast< value_type >( 1 ), static_cast< value_type >( 1 ) );
         }
@@ -2971,7 +2971,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the X element set to one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the X element set to one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType UnitX( ) noexcept
+        [[nodiscard]] static  DerivedType UnitX( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 1 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ) );
         }
@@ -2980,7 +2980,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the Y element set to one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the Y element set to one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType UnitY( ) noexcept
+        [[nodiscard]] static  DerivedType UnitY( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 1 ), static_cast< value_type >( 0 ) );
         }
@@ -2989,7 +2989,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the Z element set to one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the Z element set to one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType UnitZ( ) noexcept
+        [[nodiscard]] static  DerivedType UnitZ( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 1 ) );
         }
@@ -2997,7 +2997,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the Y element set to one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the Y element set to one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType Up( ) noexcept
+        [[nodiscard]] static  DerivedType Up( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 1 ), static_cast< value_type >( 0 ) );
         }
@@ -3005,7 +3005,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the Y element set to negative one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the Y element set to negative one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType Down( ) noexcept
+        [[nodiscard]] static  DerivedType Down( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( -1 ), static_cast< value_type >( 0 ) );
         }
@@ -3013,7 +3013,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the X element set to one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the X element set to one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType Right( ) noexcept
+        [[nodiscard]] static  DerivedType Right( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 1 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ) );
         }
@@ -3021,7 +3021,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the X element set to negative one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the X element set to negative one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType Left( ) noexcept
+        [[nodiscard]] static  DerivedType Left( ) noexcept
         {
             return DerivedType( static_cast< value_type >( -1 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ) );
         }
@@ -3029,7 +3029,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the Z element set to negative one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the Z element set to negative one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType Forward( ) noexcept
+        [[nodiscard]] static  DerivedType Forward( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( -1 ) );
         }
@@ -3037,7 +3037,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the Z element set to one and the other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the Z element set to one and the other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType Backward( ) noexcept
+        [[nodiscard]] static  DerivedType Backward( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 1 ) );
         }
@@ -3064,7 +3064,7 @@ namespace Harlinn::Math
         /// Returns the number of elements in the tuple.
         /// </summary>
         /// <returns>The number of elements in the tuple.</returns>
-        constexpr [[nodiscard]] size_t size( ) const noexcept
+        [[nodiscard]] constexpr  size_t size( ) const noexcept
         {
             return Size;
         }
@@ -3464,7 +3464,7 @@ namespace Harlinn::Math
         /// <returns>True if all elements are equal, false otherwise.</returns>
         template<TupleType U>
             requires ( U::Size == Size )
-        constexpr [[nodiscard]] bool operator == ( const U& other ) const noexcept
+        [[nodiscard]] constexpr  bool operator == ( const U& other ) const noexcept
         {
             return IsSameValue( x, other.x ) && IsSameValue( y, other.y ) && IsSameValue( z, other.z ) && IsSameValue( w, other.w );
         }
@@ -3477,7 +3477,7 @@ namespace Harlinn::Math
         /// <returns>True if any element is not equal, false otherwise.</returns>
         template<TupleType U>
             requires ( U::Size == Size )
-        constexpr [[nodiscard]] bool operator != ( const U& other ) const noexcept
+        [[nodiscard]] constexpr  bool operator != ( const U& other ) const noexcept
         {
             return !IsSameValue( x, other.x ) || !IsSameValue( y, other.y ) || !IsSameValue( z, other.z ) || !IsSameValue( w, other.w );
         }
@@ -3487,7 +3487,7 @@ namespace Harlinn::Math
         /// </summary>
         /// <param name="value">The scalar value to compare with.</param>
         /// <returns>True if all elements are equal to the scalar value, false otherwise.</returns>
-        constexpr [[nodiscard]] bool operator == ( value_type value ) const noexcept
+        [[nodiscard]] constexpr  bool operator == ( value_type value ) const noexcept
         {
             return IsSameValue( x, value ) && IsSameValue( y, value ) && IsSameValue( z, value ) && IsSameValue( w, value );
         }
@@ -3497,7 +3497,7 @@ namespace Harlinn::Math
         /// </summary>
         /// <param name="value">The scalar value to compare with.</param>
         /// <returns>True if any element is not equal to the scalar value, false otherwise.</returns>
-        constexpr [[nodiscard]] bool operator != ( value_type value ) const noexcept
+        [[nodiscard]] constexpr  bool operator != ( value_type value ) const noexcept
         {
             return !IsSameValue( x, value ) || !IsSameValue( y, value ) || !IsSameValue( z, value ) || !IsSameValue( w, value );
         }
@@ -3729,7 +3729,7 @@ namespace Harlinn::Math
         /// Creates a tuple with all elements set to zero.
         /// </summary>
         /// <returns>A tuple with all elements set to zero.</returns>
-        static [[nodiscard]] DerivedType Zero( ) noexcept
+        [[nodiscard]] static  DerivedType Zero( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ) );
         }
@@ -3737,7 +3737,7 @@ namespace Harlinn::Math
         /// Creates a tuple with all elements set to one.
         /// </summary>
         /// <returns>A tuple with all elements set to one.</returns>
-        static [[nodiscard]] DerivedType One( ) noexcept
+        [[nodiscard]] static  DerivedType One( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 1 ), static_cast< value_type >( 1 ), static_cast< value_type >( 1 ), static_cast< value_type >( 1 ) );
         }
@@ -3746,7 +3746,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the X element set to one and all other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the X element set to one and all other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType UnitX( ) noexcept
+        [[nodiscard]] static  DerivedType UnitX( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 1 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ) );
         }
@@ -3754,7 +3754,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the Y element set to one and all other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the Y element set to one and all other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType UnitY( ) noexcept
+        [[nodiscard]] static  DerivedType UnitY( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 1 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ) );
         }
@@ -3762,7 +3762,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the Z element set to one and all other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the Z element set to one and all other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType UnitZ( ) noexcept
+        [[nodiscard]] static  DerivedType UnitZ( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 1 ), static_cast< value_type >( 0 ) );
         }
@@ -3770,7 +3770,7 @@ namespace Harlinn::Math
         /// Creates a tuple with the W element set to one and all other elements set to zero.
         /// </summary>
         /// <returns>A tuple with the W element set to one and all other elements set to zero.</returns>
-        static [[nodiscard]] DerivedType UnitW( ) noexcept
+        [[nodiscard]] static  DerivedType UnitW( ) noexcept
         {
             return DerivedType( static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 0 ), static_cast< value_type >( 1 ) );
         }
@@ -3796,7 +3796,7 @@ namespace Harlinn::Math
         /// Returns the number of elements in the tuple.
         /// </summary>
         /// <returns>The number of elements in the tuple.</returns>
-        constexpr [[nodiscard]] size_t size( ) const noexcept
+        [[nodiscard]] constexpr  size_t size( ) const noexcept
         {
             return Size;
         }
@@ -4000,7 +4000,7 @@ namespace Harlinn::Math
     /// <returns>The result of adding the two SIMD types.</returns>
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto operator + ( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator + ( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -4018,7 +4018,7 @@ namespace Harlinn::Math
     /// <returns>The result of adding the two operands.</returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto operator + ( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator + ( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( Internal::AllAreTupleType<T, U> && T::Size < 3 )
@@ -4041,7 +4041,7 @@ namespace Harlinn::Math
     /// <param name="rhs">The right-hand side operand.</param>
     /// <returns>The result of adding the arithmetic type to the SIMD type.</returns>
     template<ArithmeticType T, SimdType U>
-    inline [[nodiscard]] auto operator + ( const T lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator + ( const T lhs, const U& rhs ) noexcept
     {
         using Traits = typename U::Traits;
         using ResultType = Internal::MakeResultType<U>;
@@ -4080,7 +4080,7 @@ namespace Harlinn::Math
     /// </code>
     /// </example>
     template<SimdType T, ArithmeticType U>
-    inline [[nodiscard]] auto operator + ( const T& lhs, const U rhs ) noexcept
+    [[nodiscard]] inline  auto operator + ( const T& lhs, const U rhs ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -4118,7 +4118,7 @@ namespace Harlinn::Math
     /// arithmetic follows the tuple element type.
     /// </remarks>
     template<ArithmeticType T, TupleType U>
-    inline [[nodiscard]] auto operator + ( const T lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator + ( const T lhs, const U& rhs ) noexcept
     {
         using Traits = typename U::Traits;
         if constexpr ( U::Size < 3 )
@@ -4157,7 +4157,7 @@ namespace Harlinn::Math
     /// loaded tuple values, after casting <paramref name="rhs"/> to the tuple's <c>value_type</c>.
     /// </remarks>
     template<TupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto operator + ( const T& lhs, const U rhs ) noexcept
+    [[nodiscard]] inline  auto operator + ( const T& lhs, const U rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( T::Size < 3 )
@@ -4196,7 +4196,7 @@ namespace Harlinn::Math
     /// </remarks>
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto operator - ( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator - ( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -4229,7 +4229,7 @@ namespace Harlinn::Math
     /// </remarks>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto operator - ( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator - ( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( Internal::AllAreTupleType<T, U> && T::Size < 3 )
@@ -4256,7 +4256,7 @@ namespace Harlinn::Math
     /// appropriate SIMD subtraction intrinsic for the underlying element type and width.
     /// </remarks>
     template<ArithmeticType T, SimdType U>
-    inline [[nodiscard]] auto operator - ( const T lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator - ( const T lhs, const U& rhs ) noexcept
     {
         using Traits = typename U::Traits;
         using ResultType = Internal::MakeResultType<U>;
@@ -4272,7 +4272,7 @@ namespace Harlinn::Math
     /// <param name="rhs">The SIMD vector to subtract.</param>
     /// <returns>A SIMD vector of type <typeparamref name="T"/> holding the component-wise difference.</returns>
     template<SimdType T, ArithmeticType U>
-    inline [[nodiscard]] auto operator - ( const T& lhs, const U rhs ) noexcept
+    [[nodiscard]] inline  auto operator - ( const T& lhs, const U rhs ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -4288,7 +4288,7 @@ namespace Harlinn::Math
     /// <param name="rhs">The tuple to subtract.</param>
     /// <returns>A tuple of type <typeparamref name="U"/> holding the component-wise difference.</returns>
     template<ArithmeticType T, TupleType U>
-    inline [[nodiscard]] auto operator - ( const T lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator - ( const T lhs, const U& rhs ) noexcept
     {
         using Traits = typename U::Traits;
         if constexpr ( U::Size < 3 )
@@ -4311,7 +4311,7 @@ namespace Harlinn::Math
     /// <param name="rhs">The scalar value to subtract.</param>
     /// <returns>A tuple of type <typeparamref name="T"/> holding the component-wise difference.</returns>
     template<TupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto operator - ( const T& lhs, const U rhs ) noexcept
+    [[nodiscard]] inline  auto operator - ( const T& lhs, const U rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( T::Size < 3 )
@@ -4329,7 +4329,7 @@ namespace Harlinn::Math
     // Multiplication
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto operator * ( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator * ( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -4338,7 +4338,7 @@ namespace Harlinn::Math
 
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto operator * ( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator * ( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( Internal::AllAreTupleType<T, U> && T::Size < 3 )
@@ -4353,7 +4353,7 @@ namespace Harlinn::Math
     }
 
     template<ArithmeticType T, SimdType U>
-    inline [[nodiscard]] auto operator * ( const T lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator * ( const T lhs, const U& rhs ) noexcept
     {
         using Traits = typename U::Traits;
         using ResultType = U;
@@ -4361,7 +4361,7 @@ namespace Harlinn::Math
     }
 
     template<SimdType T, ArithmeticType U>
-    inline [[nodiscard]] auto operator * ( const T& lhs, const U rhs ) noexcept
+    [[nodiscard]] inline  auto operator * ( const T& lhs, const U rhs ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -4369,7 +4369,7 @@ namespace Harlinn::Math
     }
 
     template<ArithmeticType T, TupleType U>
-    inline [[nodiscard]] auto operator * ( const T lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator * ( const T lhs, const U& rhs ) noexcept
     {
         using Traits = typename U::Traits;
         if constexpr ( U::Size < 3 )
@@ -4384,7 +4384,7 @@ namespace Harlinn::Math
     }
 
     template<TupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto operator * ( const T& lhs, const U rhs ) noexcept
+    [[nodiscard]] inline  auto operator * ( const T& lhs, const U rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( T::Size < 3 )
@@ -4402,7 +4402,7 @@ namespace Harlinn::Math
     // Division
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto operator / ( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator / ( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -4412,7 +4412,7 @@ namespace Harlinn::Math
 
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto operator / ( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator / ( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( Internal::AllAreTupleType<T, U> && T::Size < 3 )
@@ -4427,7 +4427,7 @@ namespace Harlinn::Math
     }
 
     template<ArithmeticType T, SimdType U>
-    inline [[nodiscard]] auto operator / ( const T lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator / ( const T lhs, const U& rhs ) noexcept
     {
         using Traits = typename U::Traits;
         using ResultType = Internal::MakeResultType<U>;
@@ -4435,7 +4435,7 @@ namespace Harlinn::Math
     }
 
     template<SimdType T, ArithmeticType U>
-    inline [[nodiscard]] auto operator / ( const T& lhs, const U rhs ) noexcept
+    [[nodiscard]] inline  auto operator / ( const T& lhs, const U rhs ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -4443,7 +4443,7 @@ namespace Harlinn::Math
     }
 
     template<ArithmeticType T, TupleType U>
-    inline [[nodiscard]] auto operator / ( const T lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto operator / ( const T lhs, const U& rhs ) noexcept
     {
         using Traits = typename U::Traits;
         if constexpr ( U::Size < 3 )
@@ -4458,7 +4458,7 @@ namespace Harlinn::Math
     }
 
     template<TupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto operator / ( const T& lhs, const U rhs ) noexcept
+    [[nodiscard]] inline  auto operator / ( const T& lhs, const U rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( T::Size < 3 )
@@ -4478,7 +4478,7 @@ namespace Harlinn::Math
     /// Retrieves the lowest element of v 
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] auto First( const T& v )
+    [[nodiscard]] inline  auto First( const T& v )
     {
         using Traits = typename T::Traits;
         return Traits::First( v.simd );
@@ -4487,7 +4487,7 @@ namespace Harlinn::Math
     /// Retrieves the lowest element of v 
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] auto First( const T& v )
+    [[nodiscard]] inline  auto First( const T& v )
     {
         return v.x;
     }
@@ -4497,7 +4497,7 @@ namespace Harlinn::Math
     /// Calculates the horizontal sum of the elements in the vector.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] T HSum( const T& t ) noexcept
+    [[nodiscard]] inline  T HSum( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::HSum( t.simd );
@@ -4507,7 +4507,7 @@ namespace Harlinn::Math
     /// Calculates the horizontal sum of the elements in the vector.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] typename T::value_type ScalarHSum( const T& t ) noexcept
+    [[nodiscard]] inline  typename T::value_type ScalarHSum( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( Traits::HSum( t.simd ) );
@@ -4517,7 +4517,7 @@ namespace Harlinn::Math
     /// Calculates the horizontal sum of the elements in the vector.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] typename T::value_type ScalarHSum( const T& t ) noexcept
+    [[nodiscard]] inline  typename T::value_type ScalarHSum( const T& t ) noexcept
     {
         if constexpr ( T::Size == 2 )
         {
@@ -4545,7 +4545,7 @@ namespace Harlinn::Math
     /// Calculates the horizontal sum of the elements in the vector.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] typename T::Simd HSum( const T& t ) noexcept
+    [[nodiscard]] inline  typename T::Simd HSum( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Fill<Traits::Size>( ScalarHSum( t ) );
@@ -4553,14 +4553,14 @@ namespace Harlinn::Math
 
     // Avg
     template<SimdType T>
-    inline [[nodiscard]] auto Avg( const T& t ) noexcept
+    [[nodiscard]] inline  auto Avg( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
         return ResultType( Traits::Div( Traits::HSum( t.simd ), Traits::FillDivisor<Traits::Size>( static_cast< typename Traits::Type >( Traits::Size ) ) ) );
     }
     template<TupleType T>
-    inline [[nodiscard]] auto Avg( const T& t ) noexcept
+    [[nodiscard]] inline  auto Avg( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -4572,7 +4572,7 @@ namespace Harlinn::Math
     /// Calculates the average value of the elements in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] typename T::value_type ScalarAvg( const T& t ) noexcept
+    [[nodiscard]] inline  typename T::value_type ScalarAvg( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         return ScalarHSum( t ) / static_cast< typename Traits::Type >( Traits::Size );
@@ -4582,14 +4582,14 @@ namespace Harlinn::Math
     /// Calculates the horizontal product of the elements in the vector.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] T HProd( const T& t ) noexcept
+    [[nodiscard]] inline  T HProd( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::HProd( t.simd );
     }
 
     template<SimdType T>
-    inline [[nodiscard]] auto ScalarHProd( const T& t ) noexcept
+    [[nodiscard]] inline  auto ScalarHProd( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( Math::HProd( t ).simd );
@@ -4599,7 +4599,7 @@ namespace Harlinn::Math
     /// Calculates the horizontal product of the elements in the vector.
     /// </summary>
     template<TupleType T, typename ResultT = typename T::value_type>
-    inline [[nodiscard]] ResultT ScalarHProd( const T& t ) noexcept
+    [[nodiscard]] inline  ResultT ScalarHProd( const T& t ) noexcept
     {
         if constexpr ( T::Size == 2 )
         {
@@ -4627,7 +4627,7 @@ namespace Harlinn::Math
     /// Calculates the horizontal product of the elements in the vector.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] typename T::Simd HProd( const T& t ) noexcept
+    [[nodiscard]] inline  typename T::Simd HProd( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Fill<Traits::Size>( ScalarHProd( t ) );
@@ -4640,7 +4640,7 @@ namespace Harlinn::Math
     /// Returns true if all the elements of the argument have all their bits set to 1 
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] bool AllTrue( const T& v ) noexcept
+    [[nodiscard]] inline  bool AllTrue( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllTrue( Internal::ToSimd( v ) );
@@ -4652,7 +4652,7 @@ namespace Harlinn::Math
     /// Returns true if any of the elements of the argument have all their bits set to 1 
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] bool AnyTrue( const T& v ) noexcept
+    [[nodiscard]] inline  bool AnyTrue( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyTrue( Internal::ToSimd( v ) );
@@ -4677,7 +4677,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Less( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Less( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -4693,7 +4693,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto Less( const T& v1, U value ) noexcept
+    [[nodiscard]] inline  auto Less( const T& v1, U value ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -4709,7 +4709,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto Less( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Less( T value, const U& v2 ) noexcept
     {
         using Traits = typename U::Traits;
         using ResultType = Internal::MakeResultType<U>;
@@ -4732,7 +4732,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AllLess( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllLess( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllLess( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -4745,7 +4745,7 @@ namespace Harlinn::Math
     /// true if all the elements of v1 is less than value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AllLess( const T& v1, U value ) noexcept
+    [[nodiscard]] inline  bool AllLess( const T& v1, U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllLess( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -4758,7 +4758,7 @@ namespace Harlinn::Math
     /// true value is less than any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AllLess( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllLess( T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllLess( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -4781,7 +4781,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AnyLess( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyLess( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyLess( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -4794,7 +4794,7 @@ namespace Harlinn::Math
     /// true if any of the elements of v1 is less than value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AnyLess( const T& v1, U value ) noexcept
+    [[nodiscard]] inline  bool AnyLess( const T& v1, U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyLess( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -4807,7 +4807,7 @@ namespace Harlinn::Math
     /// true value is less than any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AnyLess( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyLess( T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyLess( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -4832,7 +4832,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto LessOrEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto LessOrEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -4848,7 +4848,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto LessOrEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  auto LessOrEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -4864,7 +4864,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto LessOrEqual( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto LessOrEqual( const T value, const U& v2 ) noexcept
     {
         using Traits = typename U::Traits;
         using ResultType = Internal::MakeResultType<U>;
@@ -4887,7 +4887,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AllLessOrEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllLessOrEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllLessOrEqual( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -4900,7 +4900,7 @@ namespace Harlinn::Math
     /// true if all the elements of v1 is less than, or equal to, value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AllLessOrEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  bool AllLessOrEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllLessOrEqual( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -4913,7 +4913,7 @@ namespace Harlinn::Math
     /// true value is less than, or equal to, any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AllLessOrEqual( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllLessOrEqual( const T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllLessOrEqual( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -4936,7 +4936,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AnyLessOrEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyLessOrEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyLessOrEqual( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -4949,7 +4949,7 @@ namespace Harlinn::Math
     /// true if any of the elements of v1 is less than, or equal to, value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AnyLessOrEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  bool AnyLessOrEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyLessOrEqual( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -4962,7 +4962,7 @@ namespace Harlinn::Math
     /// true value is less than, or equal to, any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AnyLessOrEqual( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyLessOrEqual( const T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyLessOrEqual( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -4993,7 +4993,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto Equal( const S& lhs, const T& rhs, const U& epsilon ) noexcept
+    [[nodiscard]] inline  auto Equal( const S& lhs, const T& rhs, const U& epsilon ) noexcept
     {
         using Traits = typename S::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5022,7 +5022,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto Equal( const S& lhs, const T& rhs, U epsilon ) noexcept
+    [[nodiscard]] inline  auto Equal( const S& lhs, const T& rhs, U epsilon ) noexcept
     {
         using Traits = typename S::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5052,7 +5052,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] bool AllEqual( const S& lhs, const T& rhs, const U& epsilon ) noexcept
+    [[nodiscard]] inline  bool AllEqual( const S& lhs, const T& rhs, const U& epsilon ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::AllEqual( Internal::ToSimd( lhs ), Internal::ToSimd( rhs ), Internal::ToSimd( epsilon ) );
@@ -5077,7 +5077,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] bool AllEqual( const S& lhs, const T& rhs, const U epsilon ) noexcept
+    [[nodiscard]] inline  bool AllEqual( const S& lhs, const T& rhs, const U epsilon ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::AllEqual( Internal::ToSimd( lhs ), Internal::ToSimd( rhs ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( epsilon ) ) );
@@ -5106,7 +5106,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] bool AnyEqual( const S& lhs, const T& rhs, const U& epsilon ) noexcept
+    [[nodiscard]] inline  bool AnyEqual( const S& lhs, const T& rhs, const U& epsilon ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::AnyEqual( Internal::ToSimd( lhs ), Internal::ToSimd( rhs ), Internal::ToSimd( epsilon ) );
@@ -5131,7 +5131,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] bool AnyEqual( const S& lhs, const T& rhs, U epsilon ) noexcept
+    [[nodiscard]] inline  bool AnyEqual( const S& lhs, const T& rhs, U epsilon ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::AnyEqual( Internal::ToSimd( lhs ), Internal::ToSimd( rhs ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( epsilon ) ) );
@@ -5157,7 +5157,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Equal( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Equal( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5173,7 +5173,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto Equal( const T& v1, U value ) noexcept
+    [[nodiscard]] inline  auto Equal( const T& v1, U value ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5189,7 +5189,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto Equal( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Equal( const T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5213,7 +5213,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AllEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllEqual( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -5226,7 +5226,7 @@ namespace Harlinn::Math
     /// true if all the elements of v1 is equal to value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AllEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  bool AllEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllEqual( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -5239,7 +5239,7 @@ namespace Harlinn::Math
     /// true value is equal to all the elements of v2, otherwise false.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AllEqual( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllEqual( T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllEqual( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -5263,7 +5263,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AnyEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyEqual( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -5276,7 +5276,7 @@ namespace Harlinn::Math
     /// true if any of the elements of v1 is equal to value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AnyEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  bool AnyEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyEqual( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -5289,7 +5289,7 @@ namespace Harlinn::Math
     /// true value is equal to any of the elements of v2, otherwise false.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AnyEqual( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyEqual( const T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyEqual( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -5314,7 +5314,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto NotEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto NotEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5330,7 +5330,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto NotEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  auto NotEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5346,7 +5346,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto NotEqual( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto NotEqual( T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5369,7 +5369,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AllNotEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllNotEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllNotEqual( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -5382,7 +5382,7 @@ namespace Harlinn::Math
     /// true if all the elements of v1 is not equal to value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AllNotEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  bool AllNotEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllNotEqual( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -5395,7 +5395,7 @@ namespace Harlinn::Math
     /// true value is not equal to all the elements of v2, otherwise false.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AllNotEqual( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllNotEqual( T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllNotEqual( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -5419,7 +5419,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AnyNotEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyNotEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyNotEqual( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -5432,7 +5432,7 @@ namespace Harlinn::Math
     /// true if any of the elements of v1 is not equal to value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AnyNotEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  bool AnyNotEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyNotEqual( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -5445,7 +5445,7 @@ namespace Harlinn::Math
     /// true value is not equal to any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AnyNotEqual( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyNotEqual( const T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyNotEqual( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -5473,7 +5473,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto GreaterOrEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto GreaterOrEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5489,7 +5489,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto GreaterOrEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  auto GreaterOrEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5505,7 +5505,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto GreaterOrEqual( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto GreaterOrEqual( const T value, const U& v2 ) noexcept
     {
         using Traits = typename U::Traits;
         using ResultType = Internal::MakeResultType<U>;
@@ -5528,7 +5528,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AllGreaterOrEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllGreaterOrEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllGreaterOrEqual( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -5541,7 +5541,7 @@ namespace Harlinn::Math
     /// true if all the elements of v1 is greater than, or equal to, value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AllGreaterOrEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  bool AllGreaterOrEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllGreaterOrEqual( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -5554,7 +5554,7 @@ namespace Harlinn::Math
     /// true value is greater than, or equal to, any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AllGreaterOrEqual( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllGreaterOrEqual( const T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllGreaterOrEqual( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -5577,7 +5577,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AnyGreaterOrEqual( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyGreaterOrEqual( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyGreaterOrEqual( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -5590,7 +5590,7 @@ namespace Harlinn::Math
     /// true if any of the elements of v1 is greater than, or equal to, value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AnyGreaterOrEqual( const T& v1, const U value ) noexcept
+    [[nodiscard]] inline  bool AnyGreaterOrEqual( const T& v1, const U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyGreaterOrEqual( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -5603,7 +5603,7 @@ namespace Harlinn::Math
     /// true value is greater than, or equal to, any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AnyGreaterOrEqual( const T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyGreaterOrEqual( const T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyGreaterOrEqual( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -5630,7 +5630,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Greater( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Greater( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5646,7 +5646,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto Greater( const T& v1, U value ) noexcept
+    [[nodiscard]] inline  auto Greater( const T& v1, U value ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5662,7 +5662,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto Greater( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Greater( T value, const U& v2 ) noexcept
     {
         using Traits = typename U::Traits;
         using ResultType = Internal::MakeResultType<U>;
@@ -5685,7 +5685,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AllGreater( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllGreater( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllGreater( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -5698,7 +5698,7 @@ namespace Harlinn::Math
     /// true if all the elements of v1 is greater than value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AllGreater( const T& v1, U value ) noexcept
+    [[nodiscard]] inline  bool AllGreater( const T& v1, U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllGreater( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -5711,7 +5711,7 @@ namespace Harlinn::Math
     /// true value is greater than any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AllGreater( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AllGreater( T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AllGreater( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -5734,7 +5734,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] bool AnyGreater( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyGreater( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyGreater( Internal::ToSimd( v1 ), Internal::ToSimd( v2 ) );
@@ -5747,7 +5747,7 @@ namespace Harlinn::Math
     /// true if any of the elements of v1 is greater than value, otherwise false.
     /// </returns>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] bool AnyGreater( const T& v1, U value ) noexcept
+    [[nodiscard]] inline  bool AnyGreater( const T& v1, U value ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyGreater( Internal::ToSimd( v1 ), Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ) );
@@ -5760,7 +5760,7 @@ namespace Harlinn::Math
     /// true value is greater than any of the elements of v2, otherwise false.
     /// </returns>
     template< ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] bool AnyGreater( T value, const U& v2 ) noexcept
+    [[nodiscard]] inline  bool AnyGreater( T value, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::AnyGreater( Traits::Fill<Traits::Size>( static_cast< typename Traits::Type >( value ) ), Internal::ToSimd( v2 ) );
@@ -5785,7 +5785,7 @@ namespace Harlinn::Math
     /// </param>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] S Select( const S& v1, const T& v2, const U& control ) noexcept
+    [[nodiscard]] inline  S Select( const S& v1, const T& v2, const U& control ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5805,7 +5805,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto IsNaN( const T& t ) noexcept
+    [[nodiscard]] inline  auto IsNaN( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5824,7 +5824,7 @@ namespace Harlinn::Math
     /// element in the result will be set to 0.
     /// </returns>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto IsInf( const T& t ) noexcept
+    [[nodiscard]] inline  auto IsInf( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -5838,7 +5838,7 @@ namespace Harlinn::Math
     /// Computes the absolute value of each element held by the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Abs( const T& t ) noexcept
+    [[nodiscard]] inline  auto Abs( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -5858,7 +5858,7 @@ namespace Harlinn::Math
     /// Computes the absolute value of each element held by the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto FastAbs( const T& t ) noexcept
+    [[nodiscard]] inline  auto FastAbs( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -5881,7 +5881,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Min( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto Min( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && TupleType<U> && T::Size < 3 )
@@ -5903,7 +5903,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Max( const T& lhs, const U& rhs ) noexcept
+    [[nodiscard]] inline  auto Max( const T& lhs, const U& rhs ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && TupleType<U> && T::Size < 3 )
@@ -5923,7 +5923,7 @@ namespace Harlinn::Math
     /// Computes the square value of each element held by the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Sqr( const T& t ) noexcept
+    [[nodiscard]] inline  auto Sqr( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -5954,7 +5954,7 @@ namespace Harlinn::Math
     /// Computes the ceiling of each element held by the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Ceil( const T& t ) noexcept
+    [[nodiscard]] inline  auto Ceil( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -5974,7 +5974,7 @@ namespace Harlinn::Math
     /// Computes the floor of each element held by the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Floor( const T& t ) noexcept
+    [[nodiscard]] inline  auto Floor( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -5995,7 +5995,7 @@ namespace Harlinn::Math
     /// Rounds each element held by the argument towards the nearest even integer.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Round( const T& t ) noexcept
+    [[nodiscard]] inline  auto Round( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -6016,7 +6016,7 @@ namespace Harlinn::Math
     /// Rounds each element held by the argument to the nearest integer in the direction of zero.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Trunc( const T& t ) noexcept
+    [[nodiscard]] inline  auto Trunc( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -6040,7 +6040,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType T, SimdType U, ArithmeticType NumberT>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Lerp( const T& a, const U& b, NumberT t ) noexcept
+    [[nodiscard]] inline  auto Lerp( const T& a, const U& b, NumberT t ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6056,7 +6056,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U, ArithmeticType NumberT>
         requires IsCompatible<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto Lerp( const T& a, const U& b, NumberT t ) noexcept
+    [[nodiscard]] inline  auto Lerp( const T& a, const U& b, NumberT t ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6080,7 +6080,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, SimdType T, SimdType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto Lerp( const S& a, const T& b, const U& t ) noexcept
+    [[nodiscard]] inline  auto Lerp( const S& a, const T& b, const U& t ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<S>;
@@ -6095,7 +6095,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>&& Internal::HasTupleType<S, T, U>
-    inline [[nodiscard]] auto Lerp( const S& a, const T& b, const U& t ) noexcept
+    [[nodiscard]] inline  auto Lerp( const S& a, const T& b, const U& t ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && TupleType<U> && T::Size < 3 )
@@ -6118,7 +6118,7 @@ namespace Harlinn::Math
     /// in t outside [0,1).
     /// </summary>
     template<ArithmeticType NumberT1, ArithmeticType NumberT2, SimdOrTupleType T>
-    inline [[nodiscard]] auto Lerp( const NumberT1 a, const NumberT2 b, const T& t ) noexcept
+    [[nodiscard]] inline  auto Lerp( const NumberT1 a, const NumberT2 b, const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6137,7 +6137,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Lerp2( const S t, const T& a, const U& b ) noexcept
+    [[nodiscard]] inline  auto Lerp2( const S t, const T& a, const U& b ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6153,7 +6153,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto Lerp2( const S t, const T& a, const U& b ) noexcept
+    [[nodiscard]] inline  auto Lerp2( const S t, const T& a, const U& b ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6179,7 +6179,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, SimdType T, SimdType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto Lerp2( const S& t, const T& a, const U& b ) noexcept
+    [[nodiscard]] inline  auto Lerp2( const S& t, const T& a, const U& b ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6196,7 +6196,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>&& Internal::HasTupleType<S, T, U>
-    inline [[nodiscard]] auto Lerp2( const S& t, const T& a, const U& b ) noexcept
+    [[nodiscard]] inline  auto Lerp2( const S& t, const T& a, const U& b ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6219,7 +6219,7 @@ namespace Harlinn::Math
     /// in t outside [0,1).
     /// </summary>
     template<SimdType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto Lerp2( const S& t, const T a, const U b ) noexcept
+    [[nodiscard]] inline  auto Lerp2( const S& t, const T a, const U b ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -6233,7 +6233,7 @@ namespace Harlinn::Math
     /// in t outside [0,1).
     /// </summary>
     template<TupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto Lerp2( const S& t, const T a, const U b ) noexcept
+    [[nodiscard]] inline  auto Lerp2( const S& t, const T a, const U b ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -6254,7 +6254,7 @@ namespace Harlinn::Math
     // Permute
 
     template<int shuffleMask, SimdOrTupleType T>
-    inline [[nodiscard]] T Permute( const T& t ) noexcept
+    [[nodiscard]] inline  T Permute( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -6271,7 +6271,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, SimdType T, SimdType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto Clamp( const S& v, const T& lowerBounds, const U& upperBounds ) noexcept
+    [[nodiscard]] inline  auto Clamp( const S& v, const T& lowerBounds, const U& upperBounds ) noexcept
     {
         using Traits = typename S::Traits;
         using ResultType = Internal::MakeResultType<S>;
@@ -6286,7 +6286,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>&& Internal::HasTupleType<S, T, U>
-    inline [[nodiscard]] auto Clamp( const S& v, const T& lowerBounds, const U& upperBounds ) noexcept
+    [[nodiscard]] inline  auto Clamp( const S& v, const T& lowerBounds, const U& upperBounds ) noexcept
     {
         using Traits = typename S::Traits;
         if constexpr ( TupleType<S> && TupleType<T> && TupleType<U> && S::Size < 3 )
@@ -6307,7 +6307,7 @@ namespace Harlinn::Math
     /// otherwise the value of nearest boundary is returned.
     /// </summary>
     template<SimdType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto Clamp( const S& v, const T lowerBounds, const U upperBounds ) noexcept
+    [[nodiscard]] inline  auto Clamp( const S& v, const T lowerBounds, const U upperBounds ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = typename Traits::Type;
@@ -6321,7 +6321,7 @@ namespace Harlinn::Math
     /// otherwise the value of nearest boundary is returned.
     /// </summary>
     template<TupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto Clamp( const S& v, const T lowerBounds, const U upperBounds ) noexcept
+    [[nodiscard]] inline  auto Clamp( const S& v, const T lowerBounds, const U upperBounds ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = typename Traits::Type;
@@ -6345,7 +6345,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Clamp( const S v, const T& lowerBounds, const U& upperBounds ) noexcept
+    [[nodiscard]] inline  auto Clamp( const S v, const T& lowerBounds, const U& upperBounds ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -6363,7 +6363,7 @@ namespace Harlinn::Math
 
 
     template<SimdOrTupleType S>
-    inline [[nodiscard]] auto ClampZero( const S& v ) noexcept
+    [[nodiscard]] inline  auto ClampZero( const S& v ) noexcept
     {
         using Traits = typename S::Traits;
         using ResultType = Internal::MakeResultType<S>;
@@ -6389,7 +6389,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto InBounds( const S& v, const T& bounds ) noexcept
+    [[nodiscard]] inline  auto InBounds( const S& v, const T& bounds ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<S>;
@@ -6403,7 +6403,7 @@ namespace Harlinn::Math
     {
         template<SimdType S, SimdType T, SimdType U>
             requires IsCompatible<S, T, U>
-        inline [[nodiscard]] S ClampLengthImpl( const S& v, const T& lengthMin, const U& lengthMax ) noexcept
+        [[nodiscard]] inline  S ClampLengthImpl( const S& v, const T& lengthMin, const U& lengthMax ) noexcept
         {
             using Traits = typename S::Traits;
             using Simd = S;
@@ -6460,7 +6460,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto ClampLength( const S& v, const T& lengthMin, const U& lengthMax ) noexcept
+    [[nodiscard]] inline  auto ClampLength( const S& v, const T& lengthMin, const U& lengthMax ) noexcept
     {
         return Internal::ClampLengthImpl( Internal::ToSimdType( v ), Internal::ToSimdType( lengthMin ), Internal::ToSimdType( lengthMax ) );
     }
@@ -6481,7 +6481,7 @@ namespace Harlinn::Math
     /// minimum and maximum.
     /// </returns>
     template<SimdOrTupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto ClampLength( const S& v, const T lengthMin, const U lengthMax ) noexcept
+    [[nodiscard]] inline  auto ClampLength( const S& v, const T lengthMin, const U lengthMax ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = typename Traits::Type;
@@ -6506,7 +6506,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType S, SimdType T>
             requires IsCompatible<S, T>
-        inline [[nodiscard]] S ReflectImpl( const S& incident, const T& normal ) noexcept
+        [[nodiscard]] inline  S ReflectImpl( const S& incident, const T& normal ) noexcept
         {
             using Traits = typename S::Traits;
             using Simd = S;
@@ -6530,7 +6530,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto Reflect( const S& incident, const T& normal ) noexcept
+    [[nodiscard]] inline  auto Reflect( const S& incident, const T& normal ) noexcept
     {
         return Internal::ReflectImpl( Internal::ToSimdType( incident ), Internal::ToSimdType( normal ) );
     }
@@ -6557,7 +6557,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType S, SimdType T, SimdType U>
             requires IsCompatible<S, T, U>
-        inline [[nodiscard]] S RefractImpl( const S& incident, const T& normal, const U& refractionIndex ) noexcept
+        [[nodiscard]] inline  S RefractImpl( const S& incident, const T& normal, const U& refractionIndex ) noexcept
         {
             using Traits = typename S::Traits;
             using FloatT = typename Traits::Type;
@@ -6604,7 +6604,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto Refract( const S& incident, const T& normal, const U& refractionIndex ) noexcept
+    [[nodiscard]] inline  auto Refract( const S& incident, const T& normal, const U& refractionIndex ) noexcept
     {
         return Internal::RefractImpl( Internal::ToSimdType( incident ), Internal::ToSimdType( normal ), Internal::ToSimdType( refractionIndex ) );
     }
@@ -6629,7 +6629,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto Refract( const S& incident, const T& normal, const U refractionIndex ) noexcept
+    [[nodiscard]] inline  auto Refract( const S& incident, const T& normal, const U refractionIndex ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = typename Traits::Type;
@@ -6648,7 +6648,7 @@ namespace Harlinn::Math
     /// The vector orthogonal to <c>v</c>.
     /// </returns>
     template<SimdOrTupleType S>
-    inline [[nodiscard]] auto Orthogonal( const S& v ) noexcept
+    [[nodiscard]] inline  auto Orthogonal( const S& v ) noexcept
     {
         using Traits = typename S::Traits;
         using ResultType = Internal::MakeResultType<S>;
@@ -6662,7 +6662,7 @@ namespace Harlinn::Math
     /// Saturates the elements of v to the range 0.0 to 1.0.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Saturate( const T& v ) noexcept
+    [[nodiscard]] inline  auto Saturate( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -6675,7 +6675,7 @@ namespace Harlinn::Math
     /// Calculates the square root of each element in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Sqrt( const T& v ) noexcept
+    [[nodiscard]] inline  auto Sqrt( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -6696,7 +6696,7 @@ namespace Harlinn::Math
     /// Calculates the cube root of each element in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Cbrt( const T& v ) noexcept
+    [[nodiscard]] inline  auto Cbrt( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -6720,7 +6720,7 @@ namespace Harlinn::Math
     /// 0.f, the result is 0.f.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto SafeSqrt( const T& v ) noexcept
+    [[nodiscard]] inline  auto SafeSqrt( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( TupleType<T> && T::Size < 3 )
@@ -6742,7 +6742,7 @@ namespace Harlinn::Math
     /// Calculates the reciprocal square root of each element in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ReciprocalSqrt( const T& v ) noexcept
+    [[nodiscard]] inline  auto ReciprocalSqrt( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -6764,7 +6764,7 @@ namespace Harlinn::Math
     /// Calculates the reciprocal of each element in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Reciprocal( const T& t ) noexcept
+    [[nodiscard]] inline  auto Reciprocal( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -6787,7 +6787,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, SimdType T, SimdType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto FMA( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMA( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -6800,7 +6800,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>&& Internal::HasTupleType<S, T, U>
-    inline [[nodiscard]] auto FMA( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMA( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -6813,7 +6813,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto FMA( const S& a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMA( const S& a, const T& b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -6826,7 +6826,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, SimdOrTupleType U>
         requires IsCompatible<S, U>
-    inline [[nodiscard]] auto FMA( const S& a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMA( const S& a, const T b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -6839,7 +6839,7 @@ namespace Harlinn::Math
     /// Multiplies the corresponding elements of a and b, adding the result to the corresponding element of c.
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto FMA( const S& a, const T b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMA( const S& a, const T b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -6852,7 +6852,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto FMA( const S a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMA( const S a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6864,7 +6864,7 @@ namespace Harlinn::Math
     /// Multiplies the corresponding elements of a and b, adding the result to the corresponding element of c.
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto FMA( const S a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMA( const S a, const T& b, const U c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -6876,7 +6876,7 @@ namespace Harlinn::Math
     /// Multiplies the corresponding elements of a and b, adding the result to the corresponding element of c.
     /// </summary>
     template<ArithmeticType S, ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto FMA( const S a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMA( const S a, const T b, const U& c ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = Traits::Type;
@@ -6890,46 +6890,46 @@ namespace Harlinn::Math
 
     template <SimdType T, typename C>
         requires IsArithmetic<C>
-    constexpr inline [[nodiscard]] T EvaluatePolynomial( const T& t, C c )
+    [[nodiscard]] constexpr inline  T EvaluatePolynomial( const T& t, C c )
     {
         using Traits = typename T::Traits;
         return Traits::Fill<Traits::Size>( c );
     }
     template <SimdType T, SimdType C>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] T EvaluatePolynomial( const T& t, C c )
+    [[nodiscard]] constexpr inline  T EvaluatePolynomial( const T& t, C c )
     {
         return c;
     }
 
     template <SimdType T, typename C, typename... Args>
         requires IsArithmetic<C>
-    constexpr inline [[nodiscard]] T EvaluatePolynomial( const T& t, C c, Args... remaining );
+    [[nodiscard]] constexpr inline  T EvaluatePolynomial( const T& t, C c, Args... remaining );
 
     template <TupleType T, typename C, typename... Args>
         requires IsArithmetic<C>
-    constexpr inline [[nodiscard]] typename T::Simd EvaluatePolynomial( const T& t, C c, Args... remaining );
+    [[nodiscard]] constexpr inline  typename T::Simd EvaluatePolynomial( const T& t, C c, Args... remaining );
 
     template <SimdType T, SimdType C, typename... Args>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] T EvaluatePolynomial( const T& t, const C& c, Args... remaining );
+    [[nodiscard]] constexpr inline  T EvaluatePolynomial( const T& t, const C& c, Args... remaining );
 
     template <TupleType T, SimdType C, typename... Args>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] typename T::Simd EvaluatePolynomial( const T& t, const C& c, Args... remaining );
+    [[nodiscard]] constexpr inline  typename T::Simd EvaluatePolynomial( const T& t, const C& c, Args... remaining );
 
     template <SimdType T, TupleType C, typename... Args>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] T EvaluatePolynomial( const T& t, const C& c, Args... remaining );
+    [[nodiscard]] constexpr inline  T EvaluatePolynomial( const T& t, const C& c, Args... remaining );
 
     template <TupleType T, TupleType C, typename... Args>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] typename T::Simd EvaluatePolynomial( const T& t, const C& c, Args... remaining );
+    [[nodiscard]] constexpr inline  typename T::Simd EvaluatePolynomial( const T& t, const C& c, Args... remaining );
 
 
     template <SimdType T, typename C, typename... Args>
         requires IsArithmetic<C>
-    constexpr inline [[nodiscard]] T EvaluatePolynomial( const T& t, C c, Args... remaining )
+    [[nodiscard]] constexpr inline  T EvaluatePolynomial( const T& t, C c, Args... remaining )
     {
         using Traits = typename T::Traits;
         return FMA( t, EvaluatePolynomial( t, remaining... ), T( Traits::Fill<Traits::Size>( c ) ) );
@@ -6937,7 +6937,7 @@ namespace Harlinn::Math
 
     template <TupleType T, typename C, typename... Args>
         requires IsArithmetic<C>
-    constexpr inline [[nodiscard]] typename T::Simd EvaluatePolynomial( const T& t, C c, Args... remaining )
+    [[nodiscard]] constexpr inline  typename T::Simd EvaluatePolynomial( const T& t, C c, Args... remaining )
     {
         using Traits = typename T::Traits;
         using SimdType = typename T::Simd;
@@ -6947,7 +6947,7 @@ namespace Harlinn::Math
 
     template <SimdType T, SimdType C, typename... Args>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] T EvaluatePolynomial( const T& t, const C& c, Args... remaining )
+    [[nodiscard]] constexpr inline  T EvaluatePolynomial( const T& t, const C& c, Args... remaining )
     {
         using Traits = typename T::Traits;
         return FMA( t, EvaluatePolynomial( t, remaining... ), c );
@@ -6955,7 +6955,7 @@ namespace Harlinn::Math
 
     template <TupleType T, SimdType C, typename... Args>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] typename T::Simd EvaluatePolynomial( const T& t, const C& c, Args... remaining )
+    [[nodiscard]] constexpr inline  typename T::Simd EvaluatePolynomial( const T& t, const C& c, Args... remaining )
     {
         using Traits = typename T::Traits;
         using SimdType = typename T::Simd;
@@ -6965,7 +6965,7 @@ namespace Harlinn::Math
 
     template <SimdType T, TupleType C, typename... Args>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] T EvaluatePolynomial( const T& t, const C& c, Args... remaining )
+    [[nodiscard]] constexpr inline  T EvaluatePolynomial( const T& t, const C& c, Args... remaining )
     {
         using Traits = typename T::Traits;
         using SimdType = typename C::Simd;
@@ -6974,7 +6974,7 @@ namespace Harlinn::Math
     }
     template <TupleType T, TupleType C, typename... Args>
         requires IsCompatible<T, C>
-    constexpr inline [[nodiscard]] typename T::Simd EvaluatePolynomial( const T& t, const C& c, Args... remaining )
+    [[nodiscard]] constexpr inline  typename T::Simd EvaluatePolynomial( const T& t, const C& c, Args... remaining )
     {
         using Traits = typename T::Traits;
         using TSimdType = typename T::Simd;
@@ -6996,7 +6996,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto FMSub( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMSub( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7012,7 +7012,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto FMSub( const S& a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMSub( const S& a, const T& b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7028,7 +7028,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, SimdOrTupleType U>
         requires IsCompatible<S, U>
-    inline [[nodiscard]] auto FMSub( const S& a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMSub( const S& a, const T b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7043,7 +7043,7 @@ namespace Harlinn::Math
     /// The final results are rounded to the nearest floating point values.
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto FMSub( const S& a, const T b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMSub( const S& a, const T b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7059,7 +7059,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto FMSub( const S a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMSub( const S a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7074,7 +7074,7 @@ namespace Harlinn::Math
     /// The final results are rounded to the nearest floating point values.
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, ArithmeticType U>
-    inline auto [[nodiscard]] FMSub( const S a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline auto  FMSub( const S a, const T& b, const U c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7089,7 +7089,7 @@ namespace Harlinn::Math
     /// The final results are rounded to the nearest floating point values.
     /// </summary>
     template<ArithmeticType S, ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto FMSub( const S a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMSub( const S a, const T b, const U& c ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = Traits::Type;
@@ -7106,7 +7106,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto FMAddSub( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMAddSub( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7122,7 +7122,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto FMAddSub( const S& a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMAddSub( const S& a, const T& b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7138,7 +7138,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, SimdOrTupleType U>
         requires IsCompatible<S, U>
-    inline [[nodiscard]] auto FMAddSub( const S& a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMAddSub( const S& a, const T b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7153,7 +7153,7 @@ namespace Harlinn::Math
     /// are rounded to the nearest floating point values.
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto FMAddSub( const S& a, const T b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMAddSub( const S& a, const T b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7169,7 +7169,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto FMAddSub( const S a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMAddSub( const S a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7184,7 +7184,7 @@ namespace Harlinn::Math
     /// are rounded to the nearest floating point values.
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto FMAddSub( const S a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMAddSub( const S a, const T& b, const U c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7199,7 +7199,7 @@ namespace Harlinn::Math
     /// are rounded to the nearest floating point values.
     /// </summary>
     template<ArithmeticType S, ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto FMAddSub( const S a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMAddSub( const S a, const T b, const U& c ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = Traits::Type;
@@ -7218,7 +7218,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto FMSubAdd( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMSubAdd( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7234,7 +7234,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto FMSubAdd( const S& a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMSubAdd( const S& a, const T& b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7250,7 +7250,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, SimdOrTupleType U>
         requires IsCompatible<S, U>
-    inline [[nodiscard]] auto FMSubAdd( const S& a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMSubAdd( const S& a, const T b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7265,7 +7265,7 @@ namespace Harlinn::Math
     /// The final results are rounded to the nearest floating point values.
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto FMSubAdd( const S& a, const T b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMSubAdd( const S& a, const T b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7281,7 +7281,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto FMSubAdd( const S a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMSubAdd( const S a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7296,7 +7296,7 @@ namespace Harlinn::Math
     /// The final results are rounded to the nearest floating point values.
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto FMSubAdd( const S a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FMSubAdd( const S a, const T& b, const U c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7311,7 +7311,7 @@ namespace Harlinn::Math
     /// The final results are rounded to the nearest floating point values.
     /// </summary>
     template<ArithmeticType S, ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto FMSubAdd( const S a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FMSubAdd( const S a, const T b, const U& c ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = Traits::Type;
@@ -7329,7 +7329,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto FNMAdd( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FNMAdd( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7345,7 +7345,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto FNMAdd( const S& a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FNMAdd( const S& a, const T& b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7361,7 +7361,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, SimdOrTupleType U>
         requires IsCompatible<S, U>
-    inline [[nodiscard]] auto FNMAdd( const S& a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FNMAdd( const S& a, const T b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7376,7 +7376,7 @@ namespace Harlinn::Math
     /// floating point values.
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto FNMAdd( const S& a, const T b, const U c ) noexcept
+    [[nodiscard]] inline  auto FNMAdd( const S& a, const T b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7392,7 +7392,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto FNMAdd( const S a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FNMAdd( const S a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7407,7 +7407,7 @@ namespace Harlinn::Math
     /// floating point values.
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto FNMAdd( const S a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FNMAdd( const S a, const T& b, const U c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7422,7 +7422,7 @@ namespace Harlinn::Math
     /// floating point values.
     /// </summary>
     template<ArithmeticType S, ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto FNMAdd( const S a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FNMAdd( const S a, const T b, const U& c ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = Traits::Type;
@@ -7440,7 +7440,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto FNMSub( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FNMSub( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7456,7 +7456,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, SimdOrTupleType T, ArithmeticType U>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto FNMSub( const S& a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FNMSub( const S& a, const T& b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7472,7 +7472,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, SimdOrTupleType U>
         requires IsCompatible<S, U>
-    inline [[nodiscard]] auto FNMSub( const S& a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FNMSub( const S& a, const T b, const U& c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7487,7 +7487,7 @@ namespace Harlinn::Math
     /// to the nearest floating point value.
     /// </summary>
     template<SimdOrTupleType S, ArithmeticType T, ArithmeticType U>
-    inline [[nodiscard]] auto FNMSub( const S& a, const T b, const U c ) noexcept
+    [[nodiscard]] inline  auto FNMSub( const S& a, const T b, const U c ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = Traits::Type;
@@ -7503,7 +7503,7 @@ namespace Harlinn::Math
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto FNMSub( const S a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FNMSub( const S a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7518,7 +7518,7 @@ namespace Harlinn::Math
     /// to the nearest floating point value.
     /// </summary>
     template<ArithmeticType S, SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto FNMSub( const S a, const T& b, const U c ) noexcept
+    [[nodiscard]] inline  auto FNMSub( const S a, const T& b, const U c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -7533,7 +7533,7 @@ namespace Harlinn::Math
     /// to the nearest floating point value.
     /// </summary>
     template<ArithmeticType S, ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto FNMSub( const S a, const T b, const U& c ) noexcept
+    [[nodiscard]] inline  auto FNMSub( const S a, const T b, const U& c ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = Traits::Type;
@@ -7548,7 +7548,7 @@ namespace Harlinn::Math
     /// Calculates the sine of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Sin( const T& v ) noexcept
+    [[nodiscard]] inline  auto Sin( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7561,7 +7561,7 @@ namespace Harlinn::Math
     /// Calculates the sine of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto FastSin( const T& v ) noexcept
+    [[nodiscard]] inline  auto FastSin( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7574,7 +7574,7 @@ namespace Harlinn::Math
     /// Calculates the cosine of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Cos( const T& v ) noexcept
+    [[nodiscard]] inline  auto Cos( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7587,7 +7587,7 @@ namespace Harlinn::Math
     /// Calculates the cosine of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto FastCos( const T& v ) noexcept
+    [[nodiscard]] inline  auto FastCos( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7600,7 +7600,7 @@ namespace Harlinn::Math
     /// Calculates the sine and cosine of each element in the argument expressed in radians.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] T SinCos( const T& v, T* cosines ) noexcept
+    [[nodiscard]] inline  T SinCos( const T& v, T* cosines ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::SinCos( v.simd, &cosines->simd );
@@ -7610,7 +7610,7 @@ namespace Harlinn::Math
     /// Calculates the sine and cosine of each element in the argument expressed in radians.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] typename T::Simd SinCos( const T& v, typename T::Simd* cosines ) noexcept
+    [[nodiscard]] inline  typename T::Simd SinCos( const T& v, typename T::Simd* cosines ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::SinCos( Traits::Load( v.values ), &cosines->simd );
@@ -7622,7 +7622,7 @@ namespace Harlinn::Math
     /// Calculates the sine and cosine of each element in the argument expressed in radians.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] T FastSinCos( const T& v, T* cosines ) noexcept
+    [[nodiscard]] inline  T FastSinCos( const T& v, T* cosines ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::FastSinCos( v.simd, &cosines->simd );
@@ -7632,7 +7632,7 @@ namespace Harlinn::Math
     /// Calculates the sine and cosine of each element in the argument expressed in radians.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] typename T::Simd FastSinCos( const T& v, typename T::Simd* cosines ) noexcept
+    [[nodiscard]] inline  typename T::Simd FastSinCos( const T& v, typename T::Simd* cosines ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::FastSinCos( Traits::Load( v.values ), &cosines->simd );
@@ -7644,7 +7644,7 @@ namespace Harlinn::Math
     /// Calculates the tangent of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Tan( const T& v ) noexcept
+    [[nodiscard]] inline  auto Tan( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7657,7 +7657,7 @@ namespace Harlinn::Math
     /// Calculates the tangent of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto FastTan( const T& v ) noexcept
+    [[nodiscard]] inline  auto FastTan( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7670,7 +7670,7 @@ namespace Harlinn::Math
     /// Calculates the inverse sine of each element in the argument, in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ASin( const T& v ) noexcept
+    [[nodiscard]] inline  auto ASin( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7683,7 +7683,7 @@ namespace Harlinn::Math
     /// Calculates the inverse cosine of each element in the argument, in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ACos( const T& v ) noexcept
+    [[nodiscard]] inline  auto ACos( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7696,7 +7696,7 @@ namespace Harlinn::Math
     /// Calculates the inverse tangent of each element in the argument, in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ATan( const T& v ) noexcept
+    [[nodiscard]] inline  auto ATan( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7709,7 +7709,7 @@ namespace Harlinn::Math
     /// Calculates the inverse tangent of each element in the argument, in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto FastATan( const T& v ) noexcept
+    [[nodiscard]] inline  auto FastATan( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7724,7 +7724,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto ATan2( const T& x, const U& y ) noexcept
+    [[nodiscard]] inline  auto ATan2( const T& x, const U& y ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7739,7 +7739,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto FastATan2( const T& x, const U& y ) noexcept
+    [[nodiscard]] inline  auto FastATan2( const T& x, const U& y ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7762,7 +7762,7 @@ namespace Harlinn::Math
         /// Returns a SimdType holding the angles modulo 2PI.
         /// </returns>
         template<SimdType T>
-        inline [[nodiscard]] T ModAnglesImpl( const T& angles )
+        [[nodiscard]] inline  T ModAnglesImpl( const T& angles )
         {
             using Traits = typename T::Traits;
             using FloatT = typename Traits::Type;
@@ -7784,7 +7784,7 @@ namespace Harlinn::Math
     /// Returns a SimdType holding the angles modulo 2PI.
     /// </returns>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ModAngles( const T& angles )
+    [[nodiscard]] inline  auto ModAngles( const T& angles )
     {
         return Internal::ModAnglesImpl( Internal::ToSimdType( angles ) );
     }
@@ -7800,7 +7800,7 @@ namespace Harlinn::Math
         /// </summary>
         template<SimdType T, SimdType U>
             requires IsCompatible<T, U>
-        inline [[nodiscard]] T AddAnglesImpl( const T& v1, const U& v2 ) noexcept
+        [[nodiscard]] inline  T AddAnglesImpl( const T& v1, const U& v2 ) noexcept
         {
             using Traits = typename T::Traits;
             using FloatT = typename Traits::Type;
@@ -7825,7 +7825,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto AddAngles( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto AddAngles( const T& v1, const U& v2 ) noexcept
     {
         return Internal::AddAnglesImpl( Internal::ToSimdType( v1 ), Internal::ToSimdType( v2 ) );
     }
@@ -7841,7 +7841,7 @@ namespace Harlinn::Math
         /// </summary>
         template<SimdType T, SimdType U>
             requires IsCompatible<T, U>
-        inline [[nodiscard]] T SubtractAnglesImpl( const T& v1, const U& v2 ) noexcept
+        [[nodiscard]] inline  T SubtractAnglesImpl( const T& v1, const U& v2 ) noexcept
         {
             using Traits = typename T::Traits;
             using FloatT = typename Traits::Type;
@@ -7866,7 +7866,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto SubtractAngles( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto SubtractAngles( const T& v1, const U& v2 ) noexcept
     {
         return Internal::SubtractAnglesImpl( Internal::ToSimdType( v1 ), Internal::ToSimdType( v2 ) );
     }
@@ -7878,7 +7878,7 @@ namespace Harlinn::Math
     /// Calculates the hyperbolic sine of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto SinH( const T& v ) noexcept
+    [[nodiscard]] inline  auto SinH( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7891,7 +7891,7 @@ namespace Harlinn::Math
     /// Calculates the hyperbolic cosine of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto CosH( const T& v ) noexcept
+    [[nodiscard]] inline  auto CosH( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7904,7 +7904,7 @@ namespace Harlinn::Math
     /// Calculates the hyperbolic tangent of each element in the argument expressed in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto TanH( const T& v ) noexcept
+    [[nodiscard]] inline  auto TanH( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7917,7 +7917,7 @@ namespace Harlinn::Math
     /// Calculates the inverse hyperbolic sine of each element in the argument, in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ASinH( const T& v ) noexcept
+    [[nodiscard]] inline  auto ASinH( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7930,7 +7930,7 @@ namespace Harlinn::Math
     /// Calculates the inverse hyperbolic cosine of each element in the argument, in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ACosH( const T& v ) noexcept
+    [[nodiscard]] inline  auto ACosH( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7943,7 +7943,7 @@ namespace Harlinn::Math
     /// Calculates the inverse hyperbolic tangent of each element in the argument, in radians.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ATanH( const T& v ) noexcept
+    [[nodiscard]] inline  auto ATanH( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7956,7 +7956,7 @@ namespace Harlinn::Math
     /// Calculates the natural logarithm of each element in the argument.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] auto Log( const T& v ) noexcept
+    [[nodiscard]] inline  auto Log( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -7967,7 +7967,7 @@ namespace Harlinn::Math
     /// Calculates the natural logarithm of each element in the argument.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] auto Log( const T& v ) noexcept
+    [[nodiscard]] inline  auto Log( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( T::Size == 2 )
@@ -7999,7 +7999,7 @@ namespace Harlinn::Math
     /// Calculates the natural logarithm of 1 + each element in the argument.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] auto Log1P( const T& v ) noexcept
+    [[nodiscard]] inline  auto Log1P( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8010,7 +8010,7 @@ namespace Harlinn::Math
     /// Calculates the natural logarithm of 1 + each element in the argument.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] auto Log1P( const T& v ) noexcept
+    [[nodiscard]] inline  auto Log1P( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( T::Size == 2 )
@@ -8041,7 +8041,7 @@ namespace Harlinn::Math
     /// Calculates the base-10 logarithm of each element in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Log10( const T& v ) noexcept
+    [[nodiscard]] inline  auto Log10( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8054,7 +8054,7 @@ namespace Harlinn::Math
     /// Calculates the base-2 logarithm, $$log_{2}_$$, of each element in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Log2( const T& v ) noexcept
+    [[nodiscard]] inline  auto Log2( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8067,7 +8067,7 @@ namespace Harlinn::Math
     /// Calculates  $$e$$ (Euler's number, 2.7182818...), raised to the power of each element in the argument.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] auto Exp( const T& v ) noexcept
+    [[nodiscard]] inline  auto Exp( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8078,7 +8078,7 @@ namespace Harlinn::Math
     /// Calculates  $$e$$ (Euler's number, 2.7182818...), raised to the power of each element in the argument.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] auto Exp( const T& v ) noexcept
+    [[nodiscard]] inline  auto Exp( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8106,7 +8106,7 @@ namespace Harlinn::Math
     /// Calculates the base-10 exponential of each element in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Exp10( const T& v ) noexcept
+    [[nodiscard]] inline  auto Exp10( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8119,7 +8119,7 @@ namespace Harlinn::Math
     /// Calculates the base-2 exponential of each element in the argument.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Exp2( const T& v ) noexcept
+    [[nodiscard]] inline  auto Exp2( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8132,7 +8132,7 @@ namespace Harlinn::Math
     /// Calculates  $$e$$ (Euler's number, 2.7182818...), raised to the power of each element in the argument, $$-1.0$$.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ExpM1( const T& v ) noexcept
+    [[nodiscard]] inline  auto ExpM1( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8146,7 +8146,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Pow( const T& base, const U& exponent ) noexcept
+    [[nodiscard]] inline  auto Pow( const T& base, const U& exponent ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8157,7 +8157,7 @@ namespace Harlinn::Math
     /// Calculates the elements in base raised to the value of exponent.
     /// </summary>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto Pow( const T& base, const U exponent ) noexcept
+    [[nodiscard]] inline  auto Pow( const T& base, const U exponent ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -8185,7 +8185,7 @@ namespace Harlinn::Math
             using Traits = typename T::Traits;
             using ValueType = Traits::Type;
             template<int n>
-            static constexpr inline [[nodiscard]] T Pow( const T& v )
+            [[nodiscard]] static constexpr inline  T Pow( const T& v )
             {
                 if constexpr ( n < 0 )
                 {
@@ -8196,12 +8196,12 @@ namespace Harlinn::Math
             }
 
             template<>
-            static constexpr inline [[nodiscard]] T Pow<1>( const T& v )
+            [[nodiscard]] static constexpr inline  T Pow<1>( const T& v )
             {
                 return v;
             }
             template<>
-            static constexpr inline [[nodiscard]] T Pow<0>( const T& v )
+            [[nodiscard]] static constexpr inline  T Pow<0>( const T& v )
             {
                 return Traits::Fill<Traits::Size>( Constants<ValueType>::One );
             }
@@ -8209,13 +8209,13 @@ namespace Harlinn::Math
     }
 
     template<int n, SimdType T>
-    inline [[nodiscard]] T FastPow( const T& v )
+    [[nodiscard]] inline  T FastPow( const T& v )
     {
         return Internal::SimdFastPowImpl<T>::Pow<n>( v );
     }
 
     template<int n, TupleType T>
-    inline [[nodiscard]] typename T::Simd FastPow( const T& v )
+    [[nodiscard]] inline  typename T::Simd FastPow( const T& v )
     {
         return Internal::SimdFastPowImpl<typename T::Simd>::Pow<n>( v );
     }
@@ -8229,7 +8229,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto FMod( const T& x, const U& y ) noexcept
+    [[nodiscard]] inline  auto FMod( const T& x, const U& y ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8240,7 +8240,7 @@ namespace Harlinn::Math
     /// Computes the floating-point remainder of the division operation $x/y$.
     /// </summary>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto FMod( const T& x, const U y ) noexcept
+    [[nodiscard]] inline  auto FMod( const T& x, const U y ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -8252,7 +8252,7 @@ namespace Harlinn::Math
     /// Computes the floating-point remainder of the division operation $x/y$.
     /// </summary>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto FMod( const T x, const U& y ) noexcept
+    [[nodiscard]] inline  auto FMod( const T x, const U& y ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = typename Traits::Type;
@@ -8269,7 +8269,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Hypot( const T& x, const U& y ) noexcept
+    [[nodiscard]] inline  auto Hypot( const T& x, const U& y ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8282,7 +8282,7 @@ namespace Harlinn::Math
     /// stages of the computation.
     /// </summary>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto Hypot( const T& x, const U y ) noexcept
+    [[nodiscard]] inline  auto Hypot( const T& x, const U y ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -8296,7 +8296,7 @@ namespace Harlinn::Math
     /// stages of the computation.
     /// </summary>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto Hypot( const T x, const U& y ) noexcept
+    [[nodiscard]] inline  auto Hypot( const T x, const U& y ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = typename Traits::Type;
@@ -8313,7 +8313,7 @@ namespace Harlinn::Math
         /// </summary>
         template<SimdType T, SimdType U, SimdType V, SimdType W>
             requires IsCompatible<T, U, V, W>
-        inline [[nodiscard]] T HermiteImpl( const T& firstPosition, const U& firstTangent, const V& secondPosition, const W& secondTangent, typename T::value_type t ) noexcept
+        [[nodiscard]] inline  T HermiteImpl( const T& firstPosition, const U& firstTangent, const V& secondPosition, const W& secondTangent, typename T::value_type t ) noexcept
         {
             using Traits = typename T::Traits;
             using FloatT = typename T::value_type;
@@ -8337,7 +8337,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U, SimdOrTupleType V, SimdOrTupleType W, ArithmeticType X>
         requires IsCompatible<T, U, V, W>
-    inline [[nodiscard]] auto Hermite( const T& firstPosition, const U& firstTangent, const V& secondPosition, const W& secondTangent, const X t ) noexcept
+    [[nodiscard]] inline  auto Hermite( const T& firstPosition, const U& firstTangent, const V& secondPosition, const W& secondTangent, const X t ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -8351,7 +8351,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Dot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Dot( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -8363,7 +8363,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasSimdType<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto Dot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Dot( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8374,7 +8374,7 @@ namespace Harlinn::Math
     /// Calculates the dot product between v1 and v2.
     /// </summary>
     template<SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto Dot( const T& v1, const U v2 ) noexcept
+    [[nodiscard]] inline  auto Dot( const T& v1, const U v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -8386,7 +8386,7 @@ namespace Harlinn::Math
     /// Calculates the dot product between v1 and v2.
     /// </summary>
     template<ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto Dot( const T v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Dot( const T v1, const U& v2 ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = typename Traits::Type;
@@ -8396,7 +8396,7 @@ namespace Harlinn::Math
 
     template<TupleType T, TupleType U>
         requires IsCompatible<T, U>
-    constexpr inline [[nodiscard]] typename T::Simd Dot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] constexpr inline  typename T::Simd Dot( const T& v1, const U& v2 ) noexcept
     {
         using ResultType = typename T::Simd;
         if constexpr ( T::Size == 2 )
@@ -8419,7 +8419,7 @@ namespace Harlinn::Math
     /// </summary>
     template<int mask, SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Dot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Dot( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -8431,7 +8431,7 @@ namespace Harlinn::Math
     /// </summary>
     template<int mask, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasSimdType<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto Dot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Dot( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8442,7 +8442,7 @@ namespace Harlinn::Math
     /// Calculates the dot product between v1 and v2.
     /// </summary>
     template<int mask, SimdOrTupleType T, ArithmeticType U>
-    inline [[nodiscard]] auto Dot( const T& v1, const U v2 ) noexcept
+    [[nodiscard]] inline  auto Dot( const T& v1, const U v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -8454,7 +8454,7 @@ namespace Harlinn::Math
     /// Calculates the dot product between v1 and v2.
     /// </summary>
     template<int mask, ArithmeticType T, SimdOrTupleType U>
-    inline [[nodiscard]] auto Dot( const T v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Dot( const T v1, const U& v2 ) noexcept
     {
         using Traits = typename U::Traits;
         using Type = typename Traits::Type;
@@ -8466,7 +8466,7 @@ namespace Harlinn::Math
 
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    constexpr inline [[nodiscard]] typename T::value_type ScalarDot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] constexpr inline  typename T::value_type ScalarDot( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( Math::Dot( v1, v2 ).simd );
@@ -8474,7 +8474,7 @@ namespace Harlinn::Math
 
     template<TupleType T, SimdType U>
         requires IsCompatible<T, U>
-    constexpr inline [[nodiscard]] typename T::value_type ScalarDot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] constexpr inline  typename T::value_type ScalarDot( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( Math::Dot( v1, v2 ).simd );
@@ -8482,7 +8482,7 @@ namespace Harlinn::Math
 
     template<SimdType T, TupleType U>
         requires IsCompatible<T, U>
-    constexpr [[nodiscard]] inline typename T::value_type ScalarDot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] constexpr  inline typename T::value_type ScalarDot( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( Math::Dot( v1, v2 ).simd );
@@ -8490,7 +8490,7 @@ namespace Harlinn::Math
 
     template<TupleType T, TupleType U>
         requires IsCompatible<T, U>
-    constexpr [[nodiscard]] inline typename T::value_type ScalarDot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] constexpr  inline typename T::value_type ScalarDot( const T& v1, const U& v2 ) noexcept
     {
         if constexpr ( T::Size == 2 )
         {
@@ -8514,7 +8514,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto AbsDot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto AbsDot( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8528,7 +8528,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto ScalarAbsDot( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto ScalarAbsDot( const T& v1, const U& v2 ) noexcept
     {
         return Math::FastAbs( ScalarDot( v1, v2 ) );
     }
@@ -8540,7 +8540,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Cross( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Cross( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -8552,7 +8552,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto Cross( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto Cross( const T& v1, const U& v2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8564,7 +8564,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto UnitCross( const T& v1, const U& v2 ) noexcept
+    [[nodiscard]] inline  auto UnitCross( const T& v1, const U& v2 ) noexcept
     {
         return Normalize( Cross( v1, v2 ) );
     }
@@ -8576,7 +8576,7 @@ namespace Harlinn::Math
     /// Calculates the squared length of v.
     /// </summary>
     template<SimdType T>
-    inline [[nodiscard]] auto LengthSquared( const T& v ) noexcept
+    [[nodiscard]] inline  auto LengthSquared( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = T;
@@ -8587,7 +8587,7 @@ namespace Harlinn::Math
     /// Calculates the squared length of v.
     /// </summary>
     template<TupleType T>
-    inline [[nodiscard]] auto LengthSquared( const T& v ) noexcept
+    [[nodiscard]] inline  auto LengthSquared( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = typename T::Simd;
@@ -8610,14 +8610,14 @@ namespace Harlinn::Math
     // ScalarLengthSquared
 
     template<SimdType T>
-    inline [[nodiscard]] auto ScalarLengthSquared( const T& v ) noexcept
+    [[nodiscard]] inline  auto ScalarLengthSquared( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( Math::LengthSquared( v ).simd );
     }
 
     template<TupleType T>
-    inline [[nodiscard]] auto ScalarLengthSquared( const T& v ) noexcept
+    [[nodiscard]] inline  auto ScalarLengthSquared( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         if constexpr ( T::Size == 2 )
@@ -8641,7 +8641,7 @@ namespace Harlinn::Math
     /// Calculates the length of v.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Length( const T& v ) noexcept
+    [[nodiscard]] inline  auto Length( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8654,7 +8654,7 @@ namespace Harlinn::Math
     /// Calculates the length of v.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ScalarLength( const T& v ) noexcept
+    [[nodiscard]] inline  auto ScalarLength( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( Math::Length( v ).simd );
@@ -8666,7 +8666,7 @@ namespace Harlinn::Math
     /// Normalizes v.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto Normalize( const T& v ) noexcept
+    [[nodiscard]] inline  auto Normalize( const T& v ) noexcept
     {
         return v / Length( v );
     }
@@ -8678,7 +8678,7 @@ namespace Harlinn::Math
     /// Calculates the reciprocal length of v.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ReciprocalLength( const T& v ) noexcept
+    [[nodiscard]] inline  auto ReciprocalLength( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -8693,7 +8693,7 @@ namespace Harlinn::Math
     /// Calculates the reciprocal length of v.
     /// </summary>
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto ScalarReciprocalLength( const T& v ) noexcept
+    [[nodiscard]] inline  auto ScalarReciprocalLength( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = typename Traits::Type;
@@ -8708,7 +8708,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto DistanceSquared( const T& p1, const U& p2 ) noexcept
+    [[nodiscard]] inline  auto DistanceSquared( const T& p1, const U& p2 ) noexcept
     {
         using Traits = typename T::Traits;
         auto diff = Traits::Sub( p1.simd, p2.simd );
@@ -8721,7 +8721,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasTupleType<T, U>
-    inline [[nodiscard]] auto DistanceSquared( const T& p1, const U& p2 ) noexcept
+    [[nodiscard]] inline  auto DistanceSquared( const T& p1, const U& p2 ) noexcept
     {
         using Traits = typename T::Traits;
         auto diff = Traits::Sub( Internal::ToSimd( p2 ), Internal::ToSimd( p1 ) );
@@ -8736,7 +8736,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>&& Internal::HasSimdType<T, U>
-    inline [[nodiscard]] auto ScalarDistanceSquared( const T& p1, const U& p2 ) noexcept
+    [[nodiscard]] inline  auto ScalarDistanceSquared( const T& p1, const U& p2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( DistanceSquared( p1, p2 ).simd );
@@ -8747,7 +8747,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType T, TupleType U>
         requires IsCompatible<T, U>
-    constexpr [[nodiscard]] inline auto ScalarDistanceSquared( const T& p1, const U& p2 ) noexcept
+    [[nodiscard]] constexpr  inline auto ScalarDistanceSquared( const T& p1, const U& p2 ) noexcept
     {
         using Traits = typename T::Traits;
         using Traits = typename T::Traits;
@@ -8782,7 +8782,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto Distance( const T& p1, const U& p2 ) noexcept
+    [[nodiscard]] inline  auto Distance( const T& p1, const U& p2 ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -8793,7 +8793,7 @@ namespace Harlinn::Math
 
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U>
-    inline [[nodiscard]] auto ScalarDistance( const T& p1, const U& p2 ) noexcept
+    [[nodiscard]] inline  auto ScalarDistance( const T& p1, const U& p2 ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::First( Distance( p1, p2 ).simd );
@@ -8807,7 +8807,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdTupleOrArithmeticType S, SimdOrTupleType T, SimdTupleOrArithmeticType U, SimdTupleOrArithmeticType V>
         //requires IsCompatible<S, T>&& IsCompatible<S, U>&& IsCompatible<S, V>
-    inline [[nodiscard]] auto DifferenceOfProducts( const S& v1, const T& v2, const U& v3, const V& v4 ) noexcept
+    [[nodiscard]] inline  auto DifferenceOfProducts( const S& v1, const T& v2, const U& v3, const V& v4 ) noexcept
     {
         auto v34 = v3 * v4;
         return FMA( v1, v2, -v34 );
@@ -8821,7 +8821,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdTupleOrArithmeticType S, SimdOrTupleType T, SimdTupleOrArithmeticType U, SimdTupleOrArithmeticType V>
         //requires IsCompatible<S, T> && IsCompatible<S, U> && IsCompatible<S, V>
-    inline [[nodiscard]] auto SumOfProducts( const S& v1, const T& v2, const U& v3, const V& v4 ) noexcept
+    [[nodiscard]] inline  auto SumOfProducts( const S& v1, const T& v2, const U& v3, const V& v4 ) noexcept
     {
         auto v34 = v3 * v4;
         return FMA( v1, v2, v34 );
@@ -8852,7 +8852,7 @@ namespace Harlinn::Math
         /// </param>
         template<SimdType S, SimdType T, SimdType U, SimdType V, SimdType W>
             requires IsCompatible<S, T, U, V, W>
-        inline [[nodiscard]] S BaryCentricImpl( const S& p1, const T& p2, const U& p3, const V& f, const W& g ) noexcept
+        [[nodiscard]] inline  S BaryCentricImpl( const S& p1, const T& p2, const U& p3, const V& f, const W& g ) noexcept
         {
             using Traits = typename S::Traits;
             using Simd = S;
@@ -8885,7 +8885,7 @@ namespace Harlinn::Math
     /// </param>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U, SimdOrTupleType V, SimdOrTupleType W>
         requires IsCompatible<S, T>&& IsCompatible<S, U>&& IsCompatible<S, V>&& IsCompatible<S, W>
-    inline [[nodiscard]] auto BaryCentric( const S& p1, const T& p2, const U& p3, const V& f, const W& g ) noexcept
+    [[nodiscard]] inline  auto BaryCentric( const S& p1, const T& p2, const U& p3, const V& f, const W& g ) noexcept
     {
         return Internal::BaryCentricImpl( Internal::ToSimdType( p1 ), Internal::ToSimdType( p2 ), Internal::ToSimdType( p3 ), Internal::ToSimdType( f ), Internal::ToSimdType( g ) );
     }
@@ -8911,7 +8911,7 @@ namespace Harlinn::Math
     /// </param>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U, ArithmeticType V, ArithmeticType W>
         requires IsCompatible<S, T, U>
-    inline [[nodiscard]] auto BaryCentric( const S& p1, const T& p2, const U& p3, const V f, const W g ) noexcept
+    [[nodiscard]] inline  auto BaryCentric( const S& p1, const T& p2, const U& p3, const V f, const W g ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = typename Traits::Type;
@@ -8944,7 +8944,7 @@ namespace Harlinn::Math
         /// </param>
         template<SimdType S, SimdType T, SimdType U, SimdType V, SimdType W>
             requires IsCompatible<S, T, U, V, W>
-        inline [[nodiscard]] S CatmullRomImpl( const S& p1, const T& p2, const U& p3, const V& p4, const W& t ) noexcept
+        [[nodiscard]] inline  S CatmullRomImpl( const S& p1, const T& p2, const U& p3, const V& p4, const W& t ) noexcept
         {
             using Traits = typename S::Traits;
             using FloatT = typename Traits::Type;
@@ -9001,7 +9001,7 @@ namespace Harlinn::Math
     /// </param>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U, SimdOrTupleType V, SimdOrTupleType W>
         requires IsCompatible<S, T, U, V, W>
-    inline [[nodiscard]] S CatmullRom( const S& p1, const T& p2, const U& p3, const V& p4, const W& t ) noexcept
+    [[nodiscard]] inline  S CatmullRom( const S& p1, const T& p2, const U& p3, const V& p4, const W& t ) noexcept
     {
         return Internal::CatmullRomImpl( Internal::ToSimdType( p1 ), Internal::ToSimdType( p2 ), Internal::ToSimdType( p3 ), Internal::ToSimdType( p4 ), Internal::ToSimdType( t ) );
     }
@@ -9028,7 +9028,7 @@ namespace Harlinn::Math
         /// </param>
         template<SimdType S, SimdType T, SimdType U, SimdType V>
             requires IsCompatible<S, T, U, V>
-        inline [[nodiscard]] S CatmullRomImpl( const S& p1, const T& p2, const U& p3, const V& p4, const typename S::value_type t ) noexcept
+        [[nodiscard]] inline  S CatmullRomImpl( const S& p1, const T& p2, const U& p3, const V& p4, const typename S::value_type t ) noexcept
         {
             using Traits = typename S::Traits;
             using FloatT = typename Traits::Type;
@@ -9070,7 +9070,7 @@ namespace Harlinn::Math
     /// </param>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U, SimdOrTupleType V, ArithmeticType W>
         requires IsCompatible<S, T, U, V>
-    inline [[nodiscard]] auto CatmullRom( const S& p1, const T& p2, const U& p3, const V& p4, const W t ) noexcept
+    [[nodiscard]] inline  auto CatmullRom( const S& p1, const T& p2, const U& p3, const V& p4, const W t ) noexcept
     {
         using Traits = typename S::Traits;
         using Type = typename Traits::Type;
@@ -9090,7 +9090,7 @@ namespace Harlinn::Math
     /// The lowest value held by the argument.
     /// </returns>
     template<SimdType T>
-    inline [[nodiscard]] auto MinComponentValue( const T& v ) noexcept
+    [[nodiscard]] inline  auto MinComponentValue( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::HorizontalMin( v.simd );
@@ -9106,7 +9106,7 @@ namespace Harlinn::Math
     /// The lowest value held by the argument.
     /// </returns>
     template<TupleType T>
-    constexpr inline [[nodiscard]] auto MinComponentValue( const T& v ) noexcept
+    [[nodiscard]] constexpr inline  auto MinComponentValue( const T& v ) noexcept
     {
         if constexpr ( T::Size == 2 )
         {
@@ -9137,7 +9137,7 @@ namespace Harlinn::Math
     /// The highest value held by the argument.
     /// </returns>
     template<SimdType T>
-    inline [[nodiscard]] auto MaxComponentValue( const T& v ) noexcept
+    [[nodiscard]] inline  auto MaxComponentValue( const T& v ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::HorizontalMax( v.simd );
@@ -9154,7 +9154,7 @@ namespace Harlinn::Math
     /// The highest value held by the argument.
     /// </returns>
     template<TupleType T>
-    constexpr inline [[nodiscard]] auto MaxComponentValue( const T& v ) noexcept
+    [[nodiscard]] constexpr inline  auto MaxComponentValue( const T& v ) noexcept
     {
         if constexpr ( T::Size == 2 )
         {
@@ -9177,12 +9177,12 @@ namespace Harlinn::Math
     namespace Internal
     {
         template<typename FloatT, size_t N>
-        constexpr [[nodiscard]] size_t MinIndex( const std::array<FloatT, N>& values, size_t first, size_t second )
+        [[nodiscard]] constexpr  size_t MinIndex( const std::array<FloatT, N>& values, size_t first, size_t second )
         {
             return values[ first ] <= values[ second ] ? first : second;
         }
         template<typename FloatT, size_t N>
-        constexpr [[nodiscard]] size_t MaxIndex( const std::array<FloatT, N>& values, size_t first, size_t second )
+        [[nodiscard]] constexpr  size_t MaxIndex( const std::array<FloatT, N>& values, size_t first, size_t second )
         {
             return values[ first ] >= values[ second ] ? first : second;
         }
@@ -9199,7 +9199,7 @@ namespace Harlinn::Math
     /// The offset of the highest value held by the argument.
     /// </returns>
     template<TupleType T>
-    constexpr inline [[nodiscard]] size_t MaxComponentIndex( const T& v ) noexcept
+    [[nodiscard]] constexpr inline  size_t MaxComponentIndex( const T& v ) noexcept
     {
         if constexpr ( T::Size == 2 )
         {
@@ -9225,7 +9225,7 @@ namespace Harlinn::Math
     /// The offset of the highest value held by the argument.
     /// </returns>
     template<SimdType T>
-    constexpr inline [[nodiscard]] size_t MaxComponentIndex( const T& v ) noexcept
+    [[nodiscard]] constexpr inline  size_t MaxComponentIndex( const T& v ) noexcept
     {
         using TupleT = T::TupleType;
         TupleT tmp( v );
@@ -9242,7 +9242,7 @@ namespace Harlinn::Math
     /// The offset of the lowest value held by the argument.
     /// </returns>
     template<TupleType T>
-    constexpr inline [[nodiscard]] size_t MinComponentIndex( const T& v ) noexcept
+    [[nodiscard]] constexpr inline  size_t MinComponentIndex( const T& v ) noexcept
     {
         if constexpr ( T::Size == 2 )
         {
@@ -9268,7 +9268,7 @@ namespace Harlinn::Math
     /// The offset of the lowest value held by the argument.
     /// </returns>
     template<SimdType T, typename ResultT = typename T::value_type >
-    constexpr [[nodiscard]] inline size_t MinComponentIndex( const T& v ) noexcept
+    [[nodiscard]] constexpr  inline size_t MinComponentIndex( const T& v ) noexcept
     {
         using TupleT = T::TupleType;
         TupleT tmp( v );
@@ -9278,7 +9278,7 @@ namespace Harlinn::Math
     // NextUp
 
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto NextUp( const T& t ) noexcept
+    [[nodiscard]] inline  auto NextUp( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -9289,7 +9289,7 @@ namespace Harlinn::Math
     // NextDown
 
     template<SimdOrTupleType T>
-    inline [[nodiscard]] auto NextDown( const T& t ) noexcept
+    [[nodiscard]] inline  auto NextDown( const T& t ) noexcept
     {
         using Traits = typename T::Traits;
         using ResultType = Internal::MakeResultType<T>;
@@ -9301,7 +9301,7 @@ namespace Harlinn::Math
 
     template<SimdType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S AddAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S AddAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Add( a.simd, b.simd ) ) );
@@ -9309,7 +9309,7 @@ namespace Harlinn::Math
 
     template<SimdType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S AddAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S AddAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Add( a.simd, Traits::Load( b.values ) ) ) );
@@ -9317,7 +9317,7 @@ namespace Harlinn::Math
 
     template<TupleType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] T AddAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  T AddAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Add( Traits::Load( a.values ), b.simd ) ) );
@@ -9325,7 +9325,7 @@ namespace Harlinn::Math
 
     template<TupleType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] typename S::Simd AddAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  typename S::Simd AddAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Add( Traits::Load( a.values ), Traits::Load( b.values ) ) ) );
@@ -9338,7 +9338,7 @@ namespace Harlinn::Math
 
     template<SimdType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S AddAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S AddAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Add( a.simd, b.simd ) ) );
@@ -9346,7 +9346,7 @@ namespace Harlinn::Math
 
     template<SimdType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S AddAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S AddAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Add( a.simd, Traits::Load( b.values ) ) ) );
@@ -9354,7 +9354,7 @@ namespace Harlinn::Math
 
     template<TupleType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] T AddAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  T AddAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Add( Traits::Load( a.values ), b.simd ) ) );
@@ -9362,7 +9362,7 @@ namespace Harlinn::Math
 
     template<TupleType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] typename S::Simd AddAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  typename S::Simd AddAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Add( Traits::Load( a.values ), Traits::Load( b.values ) ) ) );
@@ -9372,7 +9372,7 @@ namespace Harlinn::Math
 
     template<SimdType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S SubAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S SubAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Sub( a.simd, b.simd ) ) );
@@ -9380,7 +9380,7 @@ namespace Harlinn::Math
 
     template<SimdType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S SubAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S SubAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Sub( a.simd, Traits::Load( b.values ) ) ) );
@@ -9388,7 +9388,7 @@ namespace Harlinn::Math
 
     template<TupleType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] T SubAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  T SubAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Sub( Traits::Load( a.values ), b.simd ) ) );
@@ -9396,7 +9396,7 @@ namespace Harlinn::Math
 
     template<TupleType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] typename S::Simd SubAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  typename S::Simd SubAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Sub( Traits::Load( a.values ), Traits::Load( b.values ) ) ) );
@@ -9406,7 +9406,7 @@ namespace Harlinn::Math
 
     template<SimdType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S SubAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S SubAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Sub( a.simd, b.simd ) ) );
@@ -9414,7 +9414,7 @@ namespace Harlinn::Math
 
     template<SimdType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S SubAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S SubAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Sub( a.simd, Traits::Load( b.values ) ) ) );
@@ -9422,7 +9422,7 @@ namespace Harlinn::Math
 
     template<TupleType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] T SubAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  T SubAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Sub( Traits::Load( a.values ), b.simd ) ) );
@@ -9430,7 +9430,7 @@ namespace Harlinn::Math
 
     template<TupleType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] typename S::Simd SubAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  typename S::Simd SubAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Sub( Traits::Load( a.values ), Traits::Load( b.values ) ) ) );
@@ -9440,7 +9440,7 @@ namespace Harlinn::Math
 
     template<SimdType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S MulAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S MulAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Mul( a.simd, b.simd ) ) );
@@ -9448,7 +9448,7 @@ namespace Harlinn::Math
 
     template<SimdType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S MulAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S MulAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Mul( a.simd, Traits::Load( b.values ) ) ) );
@@ -9456,7 +9456,7 @@ namespace Harlinn::Math
 
     template<TupleType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] T MulAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  T MulAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Mul( Traits::Load( a.values ), b.simd ) ) );
@@ -9464,7 +9464,7 @@ namespace Harlinn::Math
 
     template<TupleType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] typename S::Simd MulAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  typename S::Simd MulAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Mul( Traits::Load( a.values ), Traits::Load( b.values ) ) ) );
@@ -9474,7 +9474,7 @@ namespace Harlinn::Math
 
     template<SimdType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S MulAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S MulAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Mul( a.simd, b.simd ) ) );
@@ -9482,7 +9482,7 @@ namespace Harlinn::Math
 
     template<SimdType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S MulAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S MulAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Mul( a.simd, Traits::Load( b.values ) ) ) );
@@ -9490,7 +9490,7 @@ namespace Harlinn::Math
 
     template<TupleType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] T MulAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  T MulAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Mul( Traits::Load( a.values ), b.simd ) ) );
@@ -9498,7 +9498,7 @@ namespace Harlinn::Math
 
     template<TupleType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] typename S::Simd MulAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  typename S::Simd MulAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Mul( Traits::Load( a.values ), Traits::Load( b.values ) ) ) );
@@ -9508,7 +9508,7 @@ namespace Harlinn::Math
 
     template<SimdType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S DivAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S DivAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Div( a.simd, b.simd ) ) );
@@ -9516,7 +9516,7 @@ namespace Harlinn::Math
 
     template<SimdType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S DivAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S DivAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Div( a.simd, Traits::Load( b.values ) ) ) );
@@ -9524,7 +9524,7 @@ namespace Harlinn::Math
 
     template<TupleType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] T DivAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  T DivAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Div( Traits::Load( a.values ), b.simd ) ) );
@@ -9532,7 +9532,7 @@ namespace Harlinn::Math
 
     template<TupleType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] typename S::Simd DivAdjustUp( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  typename S::Simd DivAdjustUp( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Div( Traits::Load( a.values ), Traits::Load( b.values ) ) ) );
@@ -9542,7 +9542,7 @@ namespace Harlinn::Math
 
     template<SimdType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S DivAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S DivAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Div( a.simd, b.simd ) ) );
@@ -9550,7 +9550,7 @@ namespace Harlinn::Math
 
     template<SimdType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] S DivAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  S DivAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Div( a.simd, Traits::Load( b.values ) ) ) );
@@ -9558,7 +9558,7 @@ namespace Harlinn::Math
 
     template<TupleType S, SimdType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] T DivAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  T DivAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Div( Traits::Load( a.values ), b.simd ) ) );
@@ -9566,7 +9566,7 @@ namespace Harlinn::Math
 
     template<TupleType S, TupleType T >
         requires IsCompatible<S, T>
-    inline [[nodiscard]] typename S::Simd DivAdjustDown( const S& a, const T& b ) noexcept
+    [[nodiscard]] inline  typename S::Simd DivAdjustDown( const S& a, const T& b ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Div( Traits::Load( a.values ), Traits::Load( b.values ) ) ) );
@@ -9576,13 +9576,13 @@ namespace Harlinn::Math
     // SqrtAdjustUp
 
     template<SimdType S >
-    inline [[nodiscard]] S SqrtAdjustUp( const S& v ) noexcept
+    [[nodiscard]] inline  S SqrtAdjustUp( const S& v ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Sqrt( v.simd ) ) );
     }
     template<TupleType S >
-    inline [[nodiscard]] typename S::Simd SqrtAdjustUp( const S& v ) noexcept
+    [[nodiscard]] inline  typename S::Simd SqrtAdjustUp( const S& v ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextUp( Traits::Sqrt( Traits::Load( v.values ) ) ) );
@@ -9591,13 +9591,13 @@ namespace Harlinn::Math
     // SqrtAdjustDown
 
     template<SimdType S >
-    inline [[nodiscard]] S SqrtAdjustDown( const S& v ) noexcept
+    [[nodiscard]] inline  S SqrtAdjustDown( const S& v ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Sqrt( v.simd ) ) );
     }
     template<TupleType S >
-    inline [[nodiscard]] typename S::Simd SqrtAdjustDown( const S& v ) noexcept
+    [[nodiscard]] inline  typename S::Simd SqrtAdjustDown( const S& v ) noexcept
     {
         using Traits = typename S::Traits;
         return Traits::Trim( Traits::NextDown( Traits::Sqrt( Traits::Load( v.values ) ) ) );
@@ -9610,7 +9610,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, SimdType T, SimdType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustUp( NumberT a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustUp( NumberT a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9622,7 +9622,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, SimdType T, TupleType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustUp( NumberT a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustUp( NumberT a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9634,7 +9634,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, TupleType T, SimdType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] U FMAAdjustUp( NumberT a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  U FMAAdjustUp( NumberT a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9646,7 +9646,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, TupleType T, TupleType U, typename ResultT = typename T::Simd>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] ResultT FMAAdjustUp( NumberT a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  ResultT FMAAdjustUp( NumberT a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9660,7 +9660,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, SimdType T, SimdType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustUp( const T& a, NumberT b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustUp( const T& a, NumberT b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9672,7 +9672,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, SimdType T, TupleType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustUp( const T& a, NumberT b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustUp( const T& a, NumberT b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9684,7 +9684,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, TupleType T, SimdType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] U FMAAdjustUp( const T& a, NumberT b, const U& c ) noexcept
+    [[nodiscard]] inline  U FMAAdjustUp( const T& a, NumberT b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9696,7 +9696,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, TupleType T, TupleType U, typename ResultT = typename T::Simd>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] ResultT FMAAdjustUp( const T& a, NumberT b, const U& c ) noexcept
+    [[nodiscard]] inline  ResultT FMAAdjustUp( const T& a, NumberT b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9710,7 +9710,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, SimdType T, SimdType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextUp( Traits::FMAdd( a.simd, b.simd, c.simd ) ) );
@@ -9721,7 +9721,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, SimdType T, TupleType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextUp( Traits::FMAdd( a.simd, b.simd, Traits::Load( c.values ) ) ) );
@@ -9732,7 +9732,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, TupleType T, SimdType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] U FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  U FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextUp( Traits::FMAdd( a.simd, Traits::Load( b.values ), c.simd ) ) );
@@ -9743,7 +9743,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, TupleType T, TupleType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] S FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  S FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextUp( Traits::FMAdd( a.simd, Traits::Load( b.values ), Traits::Load( c.values ) ) ) );
@@ -9756,7 +9756,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType S, SimdType T, SimdType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextUp( Traits::FMAdd( Traits::Load( a.values ), b.simd, c.simd ) ) );
@@ -9767,7 +9767,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType S, SimdType T, TupleType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextUp( Traits::FMAdd( Traits::Load( a.values ), b.simd, Traits::Load( c.values ) ) ) );
@@ -9778,7 +9778,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType S, TupleType T, SimdType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] U FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  U FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextUp( Traits::FMAdd( Traits::Load( a.values ), Traits::Load( b.values ), c.simd ) ) );
@@ -9789,7 +9789,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType S, TupleType T, TupleType U, typename ResultT = typename T::Simd >
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] ResultT FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  ResultT FMAAdjustUp( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextUp( Traits::FMAdd( Traits::Load( a.values ), Traits::Load( b.values ), Traits::Load( c.values ) ) ) );
@@ -9802,7 +9802,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, SimdType T, SimdType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustDown( NumberT a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustDown( NumberT a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9814,7 +9814,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, SimdType T, TupleType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustDown( NumberT a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustDown( NumberT a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9826,7 +9826,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, TupleType T, SimdType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] U FMAAdjustDown( NumberT a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  U FMAAdjustDown( NumberT a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9838,7 +9838,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, TupleType T, TupleType U, typename ResultT = typename T::Simd>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] ResultT FMAAdjustDown( NumberT a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  ResultT FMAAdjustDown( NumberT a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9852,7 +9852,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, SimdType T, SimdType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustDown( const T& a, NumberT b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustDown( const T& a, NumberT b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9864,7 +9864,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, SimdType T, TupleType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustDown( const T& a, NumberT b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustDown( const T& a, NumberT b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9876,7 +9876,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, TupleType T, SimdType U>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] U FMAAdjustDown( const T& a, NumberT b, const U& c ) noexcept
+    [[nodiscard]] inline  U FMAAdjustDown( const T& a, NumberT b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9888,7 +9888,7 @@ namespace Harlinn::Math
     /// </summary>
     template<typename NumberT, TupleType T, TupleType U, typename ResultT = typename T::Simd>
         requires std::is_arithmetic_v<NumberT>&& IsCompatible<T, U>
-    inline [[nodiscard]] ResultT FMAAdjustDown( const T& a, NumberT b, const U& c ) noexcept
+    [[nodiscard]] inline  ResultT FMAAdjustDown( const T& a, NumberT b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         using Type = Traits::Type;
@@ -9902,7 +9902,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, SimdType T, SimdType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextDown( Traits::FMAdd( a.simd, b.simd, c.simd ) ) );
@@ -9913,7 +9913,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, SimdType T, TupleType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextDown( Traits::FMAdd( a.simd, b.simd, Traits::Load( c.values ) ) ) );
@@ -9924,7 +9924,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, TupleType T, SimdType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] U FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  U FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextDown( Traits::FMAdd( a.simd, Traits::Load( b.values ), c.simd ) ) );
@@ -9935,7 +9935,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType S, TupleType T, TupleType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] S FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  S FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextDown( Traits::FMAdd( a.simd, Traits::Load( b.values ), Traits::Load( c.values ) ) ) );
@@ -9948,7 +9948,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType S, SimdType T, SimdType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextDown( Traits::FMAdd( Traits::Load( a.values ), b.simd, c.simd ) ) );
@@ -9959,7 +9959,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType S, SimdType T, TupleType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] T FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  T FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextDown( Traits::FMAdd( Traits::Load( a.values ), b.simd, Traits::Load( c.values ) ) ) );
@@ -9970,7 +9970,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType S, TupleType T, SimdType U>
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] U FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  U FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextDown( Traits::FMAdd( Traits::Load( a.values ), Traits::Load( b.values ), c.simd ) ) );
@@ -9981,7 +9981,7 @@ namespace Harlinn::Math
     /// </summary>
     template<TupleType S, TupleType T, TupleType U, typename ResultT = typename T::Simd >
         requires IsCompatible<S, T>&& IsCompatible<T, U>
-    inline [[nodiscard]] ResultT FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
+    [[nodiscard]] inline  ResultT FMAAdjustDown( const S& a, const T& b, const U& c ) noexcept
     {
         using Traits = typename T::Traits;
         return Traits::Trim( Traits::NextDown( Traits::FMAdd( Traits::Load( a.values ), Traits::Load( b.values ), Traits::Load( c.values ) ) ) );
@@ -10143,7 +10143,7 @@ namespace Harlinn::Math
         /// </returns>
         template<VectorSimdType S, VectorSimdType T>
             requires IsCompatible<S, T>
-        inline [[nodiscard]] S AngleBetweenImpl( const S& v1, const T& v2 ) noexcept
+        [[nodiscard]] inline  S AngleBetweenImpl( const S& v1, const T& v2 ) noexcept
         {
             using Traits = typename S::Traits;
             using SIMDType = typename Traits::SIMDType;
@@ -10181,7 +10181,7 @@ namespace Harlinn::Math
     /// </returns>
     template<VectorOrVectorSimdType S, VectorOrVectorSimdType T>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto AngleBetween( const S& v1, const T& v2 ) noexcept
+    [[nodiscard]] inline  auto AngleBetween( const S& v1, const T& v2 ) noexcept
     {
         return Internal::AngleBetweenImpl( Internal::ToSimdType( v1 ), Internal::ToSimdType( v2 ) );
     }
@@ -10203,7 +10203,7 @@ namespace Harlinn::Math
         /// </returns>
         template<VectorSimdType S, VectorSimdType T>
             requires IsCompatible<S, T>
-        inline [[nodiscard]] S AngleBetweenNormalizedImpl( const S& v1, const T& v2 ) noexcept
+        [[nodiscard]] inline  S AngleBetweenNormalizedImpl( const S& v1, const T& v2 ) noexcept
         {
             using Traits = typename S::Traits;
             using SIMDType = typename Traits::SIMDType;
@@ -10232,7 +10232,7 @@ namespace Harlinn::Math
     /// </returns>
     template<VectorOrVectorSimdType S, VectorOrVectorSimdType T>
         requires IsCompatible<S, T>
-    inline [[nodiscard]] auto AngleBetweenNormalized( const S& v1, const T& v2 ) noexcept
+    [[nodiscard]] inline  auto AngleBetweenNormalized( const S& v1, const T& v2 ) noexcept
     {
         return Internal::AngleBetweenNormalizedImpl( Internal::ToSimdType( v1 ), Internal::ToSimdType( v2 ) );
     }
@@ -10504,7 +10504,7 @@ namespace Harlinn::Math
         /// </returns>
         template<PointSimdType S, PointSimdType T, PointSimdType U>
             requires IsCompatible<S, T>&& IsCompatible<S, U>
-        inline [[nodiscard]] S LinePointDistanceImpl( const S& linePoint1, const T& linePoint2, const U& point ) noexcept
+        [[nodiscard]] inline  S LinePointDistanceImpl( const S& linePoint1, const T& linePoint2, const U& point ) noexcept
         {
             auto pointVector = point - linePoint1;
             auto lineVector = linePoint2 - linePoint1;
@@ -10538,7 +10538,7 @@ namespace Harlinn::Math
     /// </returns>
     template<PointOrPointSimdType S, PointOrPointSimdType T, PointOrPointSimdType U>
         requires IsCompatible<S, T>&& IsCompatible<S, U>
-    inline [[nodiscard]] auto LinePointDistance( const S& linePoint1, const T& linePoint2, const U& point ) noexcept
+    [[nodiscard]] inline  auto LinePointDistance( const S& linePoint1, const T& linePoint2, const U& point ) noexcept
     {
         return LinePointDistance( Internal::ToSimdType( linePoint1 ), Internal::ToSimdType( linePoint2 ), Internal::ToSimdType( point ) );
     }
@@ -10590,26 +10590,26 @@ namespace Harlinn::Math
     namespace Internal
     {
         template<QuaternionSimdType T>
-        inline constexpr const [[nodiscard]] typename T::SIMDType ToSimd( const T& q ) noexcept
+        [[nodiscard]] inline constexpr const  typename T::SIMDType ToSimd( const T& q ) noexcept
         {
             return q.simd;
         }
 
         template<QuaternionType T>
-        inline [[nodiscard]] typename T::SIMDType ToSimd( const T& q ) noexcept
+        [[nodiscard]] inline  typename T::SIMDType ToSimd( const T& q ) noexcept
         {
             using Traits = typename T::Traits;
             return Traits::Load( q.values );
         }
 
         template<QuaternionSimdType T>
-        inline constexpr [[nodiscard]] const T& ToSimdType( const T& q ) noexcept
+        [[nodiscard]] inline constexpr  const T& ToSimdType( const T& q ) noexcept
         {
             return q;
         }
 
         template<QuaternionType T>
-        inline [[nodiscard]] const typename T::Simd ToSimdType( const T& q ) noexcept
+        [[nodiscard]] inline  const typename T::Simd ToSimdType( const T& q ) noexcept
         {
             return typename T::Simd( q );
         }
@@ -10820,7 +10820,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType T>
             requires IsCompatible<T, VectorSimd>
-        static [[nodiscard]] QuaternionSimd FromNormalizedAxisAndAngle( const T& normalizedAxis, float angle ) noexcept
+        [[nodiscard]] static  QuaternionSimd FromNormalizedAxisAndAngle( const T& normalizedAxis, float angle ) noexcept
         {
             using Constants = Traits::Constants;
 
@@ -10849,7 +10849,7 @@ namespace Harlinn::Math
         /// </returns>
         template<TupleType T>
             requires IsCompatible<T, Vector>
-        static [[nodiscard]] QuaternionSimd FromNormalizedAxisAndAngle( const T& normalizedAxis, float angle ) noexcept
+        [[nodiscard]] static  QuaternionSimd FromNormalizedAxisAndAngle( const T& normalizedAxis, float angle ) noexcept
         {
             return FromNormalizedAxisAndAngle( normalizedAxis.ToSimd( ), angle );
         }
@@ -10868,7 +10868,7 @@ namespace Harlinn::Math
         /// </returns>
         //template<SimdType T>
         //    requires IsCompatible<T, Vector>
-        static [[nodiscard]] QuaternionSimd FromAxisAndAngle( const Math::Vector<float, 3>::Simd& axis, float angle ) noexcept
+        [[nodiscard]] static  QuaternionSimd FromAxisAndAngle( const Math::Vector<float, 3>::Simd& axis, float angle ) noexcept
         {
             return FromNormalizedAxisAndAngle( Normalize( axis ), angle );
         }
@@ -10886,7 +10886,7 @@ namespace Harlinn::Math
         /// </returns>
         //template<TupleType T>
         //    requires IsCompatible<T, Vector>
-        static [[nodiscard]] QuaternionSimd FromAxisAndAngle( const Math::Vector<float, 3>& axis, float angle ) noexcept
+        [[nodiscard]] static  QuaternionSimd FromAxisAndAngle( const Math::Vector<float, 3>& axis, float angle ) noexcept
         {
             return FromNormalizedAxisAndAngle( Normalize( axis ), angle );
         }
@@ -10902,7 +10902,7 @@ namespace Harlinn::Math
         /// </returns>
         template<size_t N>
             requires ( N > 2 )
-        static [[nodiscard]] QuaternionSimd FromMatrix( const std::array<SIMDType, N>& matrix ) noexcept;
+        [[nodiscard]] static  QuaternionSimd FromMatrix( const std::array<SIMDType, N>& matrix ) noexcept;
 
         /// <summary>
         /// Creates a rotation quaternion from a rotation matrix.
@@ -10913,7 +10913,7 @@ namespace Harlinn::Math
         /// <returns>
         /// The rotation quaternion.
         /// </returns>
-        static [[nodiscard]] QuaternionSimd FromMatrix( const MatrixSimd& matrix ) noexcept
+        [[nodiscard]] static  QuaternionSimd FromMatrix( const MatrixSimd& matrix ) noexcept
         {
             return FromMatrix( matrix.simd );
         }
@@ -10926,7 +10926,7 @@ namespace Harlinn::Math
         /// <returns>
         /// The rotation quaternion.
         /// </returns>
-        static [[nodiscard]] QuaternionSimd FromMatrix( const Matrix& matrix ) noexcept;
+        [[nodiscard]] static  QuaternionSimd FromMatrix( const Matrix& matrix ) noexcept;
 
 
         /// <summary>
@@ -10943,7 +10943,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType T, SimdType U>
             requires IsCompatible<T, VectorSimd, U>
-        static [[nodiscard]] QuaternionSimd ShortestArc( const T& fromDir, const U& toDir ) noexcept
+        [[nodiscard]] static  QuaternionSimd ShortestArc( const T& fromDir, const U& toDir ) noexcept
         {
             const auto fromDirNormalized = Normalize( fromDir );
             const auto toDirNormalized = Normalize( toDir );
@@ -10990,7 +10990,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType T, TupleType U>
             requires IsCompatible<T, VectorSimd, U>
-        static [[nodiscard]] QuaternionSimd ShortestArc( const T& fromDir, const U& toDir ) noexcept
+        [[nodiscard]] static  QuaternionSimd ShortestArc( const T& fromDir, const U& toDir ) noexcept
         {
             return ShortestArc( fromDir, toDir.ToSimd( ) );
         }
@@ -11008,7 +11008,7 @@ namespace Harlinn::Math
         /// </returns>
         template<TupleType T, SimdType U>
             requires IsCompatible<T, VectorSimd, U>
-        static [[nodiscard]] QuaternionSimd ShortestArc( const T& fromDir, const U& toDir ) noexcept
+        [[nodiscard]] static  QuaternionSimd ShortestArc( const T& fromDir, const U& toDir ) noexcept
         {
             return ShortestArc( fromDir.ToSimd( ), toDir );
         }
@@ -11026,7 +11026,7 @@ namespace Harlinn::Math
         /// </returns>
         template<TupleType T, TupleType U>
             requires IsCompatible<T, VectorSimd, U>
-        static [[nodiscard]] QuaternionSimd ShortestArc( const T& fromDir, const U& toDir ) noexcept
+        [[nodiscard]] static  QuaternionSimd ShortestArc( const T& fromDir, const U& toDir ) noexcept
         {
             return ShortestArc( fromDir.ToSimd( ), toDir.ToSimd( ) );
         }
@@ -11042,7 +11042,7 @@ namespace Harlinn::Math
         /// <returns>
         /// The identity quaternion.
         /// </returns>
-        static constexpr [[nodiscard]] QuaternionSimd Identity( ) noexcept
+        [[nodiscard]] static constexpr  QuaternionSimd Identity( ) noexcept
         {
             constexpr SIMDType identity = { {0.f,0.f,0.f,1.f} };
             return QuaternionSimd( identity );
@@ -11054,7 +11054,7 @@ namespace Harlinn::Math
         /// <returns>
         /// A quaternion with all elements set to zero.
         /// </returns>
-        static constexpr [[nodiscard]] QuaternionSimd Zero( ) noexcept
+        [[nodiscard]] static constexpr  QuaternionSimd Zero( ) noexcept
         {
             constexpr SIMDType zero = { {0.f,0.f,0.f,0.f} };
             return QuaternionSimd( zero );
@@ -11075,18 +11075,18 @@ namespace Harlinn::Math
 
         QuaternionSimd& operator = ( const QuaternionType& quaternion ) noexcept;
 
-        bool [[nodiscard]] operator == ( const QuaternionSimd& other ) const noexcept
+        [[nodiscard]] bool  operator == ( const QuaternionSimd& other ) const noexcept
         {
             return Traits::AllEqual( simd, other.simd );
         }
 
-        bool [[nodiscard]] operator != ( const QuaternionSimd& other ) const noexcept
+        [[nodiscard]] bool  operator != ( const QuaternionSimd& other ) const noexcept
         {
             return Traits::AllEqual( simd, other.simd ) == false;
         }
 
-        bool [[nodiscard]] operator == ( const QuaternionType& other ) const noexcept;
-        bool [[nodiscard]] operator != ( const QuaternionType& other ) const noexcept;
+        [[nodiscard]] bool  operator == ( const QuaternionType& other ) const noexcept;
+        [[nodiscard]] bool  operator != ( const QuaternionType& other ) const noexcept;
 
 
         [[nodiscard]] QuaternionSimd operator - ( ) const noexcept
@@ -11150,7 +11150,7 @@ namespace Harlinn::Math
         /// <returns>
         /// The rotation about y-axis (y), then x-axis (x), then z-axis (z)
         /// </returns>
-        inline [[nodiscard]] VectorSimd ToEuler( ) const noexcept;
+        [[nodiscard]] inline  VectorSimd ToEuler( ) const noexcept;
 
     };
 
@@ -11301,7 +11301,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType T>
             requires IsCompatible<T, VectorSimd>
-        static [[nodiscard]] Simd FromNormalizedAxisAndAngle( const T& normalizedAxis, float angle ) noexcept
+        [[nodiscard]] static  Simd FromNormalizedAxisAndAngle( const T& normalizedAxis, float angle ) noexcept
         {
             return Simd::FromNormalizedAxisAndAngle( normalizedAxis, angle );
         }
@@ -11320,7 +11320,7 @@ namespace Harlinn::Math
         /// </returns>
         template<TupleType T>
             requires IsCompatible<T, Vector>
-        static [[nodiscard]] Simd FromNormalizedAxisAndAngle( const T& normalizedAxis, float angle ) noexcept
+        [[nodiscard]] static  Simd FromNormalizedAxisAndAngle( const T& normalizedAxis, float angle ) noexcept
         {
             return Simd::FromNormalizedAxisAndAngle( normalizedAxis, angle );
         }
@@ -11339,7 +11339,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType T>
             requires IsCompatible<T, VectorSimd>
-        static [[nodiscard]] Simd FromAxisAndAngle( const T& axis, float angle ) noexcept
+        [[nodiscard]] static  Simd FromAxisAndAngle( const T& axis, float angle ) noexcept
         {
             return Simd::FromAxisAndAngle( axis, angle );
         }
@@ -11358,7 +11358,7 @@ namespace Harlinn::Math
         /// </returns>
         template<TupleType T>
             requires IsCompatible<T, Vector>
-        static [[nodiscard]] Simd FromAxisAndAngle( const T& axis, float angle ) noexcept
+        [[nodiscard]] static  Simd FromAxisAndAngle( const T& axis, float angle ) noexcept
         {
             return Simd::FromAxisAndAngle( axis, angle );
         }
@@ -11372,7 +11372,7 @@ namespace Harlinn::Math
         /// <returns>
         /// The rotation quaternion.
         /// </returns>
-        static [[nodiscard]] Simd FromMatrix( const MatrixSimd& matrix ) noexcept
+        [[nodiscard]] static  Simd FromMatrix( const MatrixSimd& matrix ) noexcept
         {
             return Simd::FromMatrix( matrix );
         }
@@ -11385,7 +11385,7 @@ namespace Harlinn::Math
         /// <returns>
         /// The rotation quaternion.
         /// </returns>
-        static [[nodiscard]] Simd FromMatrix( const Matrix& matrix ) noexcept
+        [[nodiscard]] static  Simd FromMatrix( const Matrix& matrix ) noexcept
         {
             return Simd::FromMatrix( matrix );
         }
@@ -11405,7 +11405,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType T, SimdType U>
             requires IsCompatible<T, VectorSimd, U>
-        static [[nodiscard]] Simd ShortestArc( const T& fromDir, const U& toDir ) noexcept
+        [[nodiscard]] static  Simd ShortestArc( const T& fromDir, const U& toDir ) noexcept
         {
             return Simd::ShortestArc( fromDir, toDir );
         }
@@ -11424,7 +11424,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType T, TupleType U>
             requires IsCompatible<T, VectorSimd, U>
-        static [[nodiscard]] Simd ShortestArc( const T& fromDir, const U& toDir ) noexcept
+        [[nodiscard]] static  Simd ShortestArc( const T& fromDir, const U& toDir ) noexcept
         {
             return Simd::ShortestArc( fromDir, toDir );
         }
@@ -11443,7 +11443,7 @@ namespace Harlinn::Math
         /// </returns>
         template<TupleType T, SimdType U>
             requires IsCompatible<T, VectorSimd, U>
-        static [[nodiscard]] Simd ShortestArc( const T& fromDir, const U& toDir ) noexcept
+        [[nodiscard]] static  Simd ShortestArc( const T& fromDir, const U& toDir ) noexcept
         {
             return Simd::ShortestArc( fromDir, toDir );
         }
@@ -11462,7 +11462,7 @@ namespace Harlinn::Math
         /// </returns>
         template<TupleType T, TupleType U>
             requires IsCompatible<T, VectorSimd, U>
-        static [[nodiscard]] Simd ShortestArc( const T& fromDir, const U& toDir ) noexcept
+        [[nodiscard]] static  Simd ShortestArc( const T& fromDir, const U& toDir ) noexcept
         {
             return Simd::ShortestArc( fromDir, toDir );
         }
@@ -11473,7 +11473,7 @@ namespace Harlinn::Math
         /// <returns>
         /// The identity quaternion.
         /// </returns>
-        static constexpr [[nodiscard]] Quaternion Identity( ) noexcept
+        [[nodiscard]] static constexpr  Quaternion Identity( ) noexcept
         {
             return Quaternion( static_cast< ValueType >( 0. ), static_cast< ValueType >( 0. ), static_cast< ValueType >( 0. ), static_cast< ValueType >( 1. ) );
         }
@@ -11599,7 +11599,7 @@ namespace Harlinn::Math
             return values.data( );
         }
 
-        constexpr [[nodiscard]] size_t size( ) const noexcept
+        [[nodiscard]] constexpr  size_t size( ) const noexcept
         {
             return Size;
         }
@@ -12293,7 +12293,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, QuaternionOrQuaternionSimdType T >
         requires ( S::Size == 3 )
-    inline [[nodiscard]] S InverseRotate( const S& v, const T& rotationQuaternion )
+    [[nodiscard]] inline  S InverseRotate( const S& v, const T& rotationQuaternion )
     {
         return Internal::InverseRotateImpl( Internal::ToSimdType( v ), Internal::ToSimdType( rotationQuaternion ) );
     }
@@ -12313,7 +12313,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<T, U> && ( T::Size == 3 )
-    inline [[nodiscard]] auto ShortestArc( const T& fromDir, const U& toDir ) noexcept
+    [[nodiscard]] inline  auto ShortestArc( const T& fromDir, const U& toDir ) noexcept
     {
         using q = Quaternion<typename T::value_type>::Simd;
         return q::ShortestArc( fromDir, toDir );
@@ -12323,7 +12323,7 @@ namespace Harlinn::Math
 
     template<SimdType T, SimdType U>
         requires IsCompatible<T, U>
-    constexpr inline [[nodiscard]] auto ScalarAngleBetween( const T& v1, const U& v2 )
+    [[nodiscard]] constexpr inline  auto ScalarAngleBetween( const T& v1, const U& v2 )
     {
         using Traits = typename T::Traits;
         using TupleType = typename T::TupleType;
@@ -12347,14 +12347,14 @@ namespace Harlinn::Math
 
     template<SimdType T, TupleType U>
         requires IsCompatible<T, U>
-    constexpr inline [[nodiscard]] auto ScalarAngleBetween( const T& v1, const U& v2 )
+    [[nodiscard]] constexpr inline  auto ScalarAngleBetween( const T& v1, const U& v2 )
     {
         return ScalarAngleBetween( v1, typename U::Simd( v2 ) );
     }
 
     template<TupleType T, SimdType U>
         requires IsCompatible<T, U>
-    constexpr inline [[nodiscard]] auto ScalarAngleBetween( const T& v1, const U& v2 )
+    [[nodiscard]] constexpr inline  auto ScalarAngleBetween( const T& v1, const U& v2 )
     {
         return ScalarAngleBetween( typename T::Simd( v1 ), v2 );
     }
@@ -12362,7 +12362,7 @@ namespace Harlinn::Math
 
 
     template<typename DerivedT, typename FloatT>
-    constexpr inline [[nodiscard]] FloatT ScalarAngleBetween( const Tuple3<DerivedT, FloatT>& v1, const Tuple3<DerivedT, FloatT>& v2 )
+    [[nodiscard]] constexpr inline  FloatT ScalarAngleBetween( const Tuple3<DerivedT, FloatT>& v1, const Tuple3<DerivedT, FloatT>& v2 )
     {
         auto dotProduct = v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
 
@@ -12393,7 +12393,7 @@ namespace Harlinn::Math
     }
 
     template<typename DerivedT, typename FloatT>
-    inline [[nodiscard]] Tuple3<DerivedT, FloatT> AngleBetween( const Tuple3<DerivedT, FloatT>& v1, const Tuple3<DerivedT, FloatT>& v2 )
+    [[nodiscard]] inline  Tuple3<DerivedT, FloatT> AngleBetween( const Tuple3<DerivedT, FloatT>& v1, const Tuple3<DerivedT, FloatT>& v2 )
     {
         auto angle = ScalarAngleBetween( v1, v2 );
         return Tuple3<DerivedT, FloatT>( angle, angle, angle );
@@ -12447,25 +12447,25 @@ namespace Harlinn::Math
     namespace Internal
     {
         template<SquareMatrixSimdType T>
-        inline [[nodiscard]] const auto& ToSimd( const T& m )
+        [[nodiscard]] inline  const auto& ToSimd( const T& m )
         {
             return m.simd;
         }
 
         template<SquareMatrixType T>
-        inline [[nodiscard]] auto ToSimd( const T& m )
+        [[nodiscard]] inline  auto ToSimd( const T& m )
         {
             return m.ToSimd( ).simd;
         }
 
         template<SquareMatrixSimdType T>
-        inline [[nodiscard]] const auto& ToSimdType( const T& m )
+        [[nodiscard]] inline  const auto& ToSimdType( const T& m )
         {
             return m;
         }
 
         template<SquareMatrixType T>
-        inline [[nodiscard]] auto ToSimdType( const T& m )
+        [[nodiscard]] inline  auto ToSimdType( const T& m )
         {
             return m.ToSimd( );
         }
@@ -12509,11 +12509,11 @@ namespace Harlinn::Math
 
         SIMDType simd;
 
-        static [[nodiscard]] SIMDType ToSimd( const ArrayType& matrix )
+        [[nodiscard]] static  SIMDType ToSimd( const ArrayType& matrix )
         {
             return Traits::Load( matrix[ 0 ].data( ) );
         }
-        static [[nodiscard]] ArrayType ToMatrix( const SquareMatrixSimd& simd )
+        [[nodiscard]] static  ArrayType ToMatrix( const SquareMatrixSimd& simd )
         {
             ArrayType result;
             Traits::Store( result[ 0 ].data( ), simd.simd );
@@ -12566,16 +12566,16 @@ namespace Harlinn::Math
 
         SIMDType simd;
 
-        static [[nodiscard]] SIMDType ToSimd( const ArrayType& matrix )
+        [[nodiscard]] static  SIMDType ToSimd( const ArrayType& matrix )
         {
             return Traits::Load( matrix[ 0 ].data( ) );
         }
-        static [[nodiscard]] SIMDType ToSimd( const value_type matrix[ Size ][ Size ] )
+        [[nodiscard]] static  SIMDType ToSimd( const value_type matrix[ Size ][ Size ] )
         {
             return Traits::Load( &matrix[ 0 ][ 0 ] );
         }
 
-        static [[nodiscard]] ArrayType ToMatrix( const SquareMatrixSimd& simd )
+        [[nodiscard]] static  ArrayType ToMatrix( const SquareMatrixSimd& simd )
         {
             ArrayType result;
             Traits::Store( result[ 0 ].data( ), simd.simd );
@@ -12619,12 +12619,12 @@ namespace Harlinn::Math
             return Traits::AllEqual( simd, other.simd ) == false;
         }
 
-        static [[nodiscard]] SquareMatrixSimd Zero( )
+        [[nodiscard]] static  SquareMatrixSimd Zero( )
         {
             return SquareMatrixSimd( ZeroValues );
         }
 
-        static [[nodiscard]] SquareMatrixSimd Identity( )
+        [[nodiscard]] static  SquareMatrixSimd Identity( )
         {
             return SquareMatrixSimd( IdentityValues );
         }
@@ -12658,7 +12658,7 @@ namespace Harlinn::Math
         static constexpr std::array<SIMDType, 3> ZeroValues{ Traits::Constants::Zero, Traits::Constants::Zero, Traits::Constants::Zero };
         static constexpr std::array<SIMDType, 3> IdentityValues{ Traits::Constants::IdentityR1, Traits::Constants::IdentityR2, Traits::Constants::IdentityR3 };
 
-        static [[nodiscard]] std::array<SIMDType, 3> ToSimd( const ArrayType& matrix )
+        [[nodiscard]] static  std::array<SIMDType, 3> ToSimd( const ArrayType& matrix )
         {
             std::array<SIMDType, 3> result;
             result[ 0 ] = Traits::Load( matrix[ 0 ] );
@@ -12666,7 +12666,7 @@ namespace Harlinn::Math
             result[ 2 ] = Traits::Load( matrix[ 2 ] );
             return result;
         }
-        static [[nodiscard]] std::array<SIMDType, 3> ToSimd( const value_type matrix[ Size ][ Size ] )
+        [[nodiscard]] static  std::array<SIMDType, 3> ToSimd( const value_type matrix[ Size ][ Size ] )
         {
             std::array<SIMDType, 3> result;
             result[ 0 ] = Traits::Load( matrix[ 0 ] );
@@ -12675,7 +12675,7 @@ namespace Harlinn::Math
             return result;
         }
 
-        static [[nodiscard]] ArrayType ToMatrix( const SquareMatrixSimd& simd )
+        [[nodiscard]] static  ArrayType ToMatrix( const SquareMatrixSimd& simd )
         {
             ArrayType result;
             Traits::Store( result[ 0 ].data( ), simd.simd[ 0 ] );
@@ -12751,12 +12751,12 @@ namespace Harlinn::Math
                 Traits::AllEqual( simd[ 2 ], Constants::IdentityR3 );
         }
 
-        static [[nodiscard]] SquareMatrixSimd Zero( )
+        [[nodiscard]] static  SquareMatrixSimd Zero( )
         {
             return SquareMatrixSimd( ZeroValues );
         }
 
-        static [[nodiscard]] SquareMatrixSimd Identity( )
+        [[nodiscard]] static  SquareMatrixSimd Identity( )
         {
             return SquareMatrixSimd( IdentityValues );
         }
@@ -12798,7 +12798,7 @@ namespace Harlinn::Math
         static constexpr std::array<SIMDType, 4> ZeroValues{ Traits::Constants::Zero, Traits::Constants::Zero, Traits::Constants::Zero, Traits::Constants::Zero };
         static constexpr std::array<SIMDType, 4> IdentityValues{ Traits::Constants::IdentityR1, Traits::Constants::IdentityR2, Traits::Constants::IdentityR3, Traits::Constants::IdentityR4 };
 
-        static [[nodiscard]] std::array<SIMDType, 4> ToSimd( const ArrayType matrix )
+        [[nodiscard]] static  std::array<SIMDType, 4> ToSimd( const ArrayType matrix )
         {
             std::array<SIMDType, 4> result;
             result[ 0 ] = Traits::Load( matrix[ 0 ] );
@@ -12808,7 +12808,7 @@ namespace Harlinn::Math
             return result;
         }
 
-        static [[nodiscard]] std::array<SIMDType, 4> ToSimd( const value_type matrix[ Size ][ Size ] )
+        [[nodiscard]] static  std::array<SIMDType, 4> ToSimd( const value_type matrix[ Size ][ Size ] )
         {
             std::array<SIMDType, 4> result;
             result[ 0 ] = Traits::Load( matrix[ 0 ] );
@@ -12818,7 +12818,7 @@ namespace Harlinn::Math
             return result;
         }
 
-        static [[nodiscard]] ArrayType ToMatrix( const SquareMatrixSimd& simd )
+        [[nodiscard]] static  ArrayType ToMatrix( const SquareMatrixSimd& simd )
         {
             ArrayType result;
             Traits::Store( result[ 0 ].data( ), simd.simd[ 0 ] );
@@ -12901,12 +12901,12 @@ namespace Harlinn::Math
                 Traits::AllEqual( simd[ 3 ], Constants::IdentityR4 );
         }
 
-        static [[nodiscard]] SquareMatrixSimd Zero( )
+        [[nodiscard]] static  SquareMatrixSimd Zero( )
         {
             return SquareMatrixSimd( ZeroValues );
         }
 
-        static [[nodiscard]] SquareMatrixSimd Identity( )
+        [[nodiscard]] static  SquareMatrixSimd Identity( )
         {
             //return SquareMatrixSimd( IdentityValues );
             return SquareMatrixSimd(
@@ -12945,7 +12945,7 @@ namespace Harlinn::Math
         using ArrayType = typename MatrixData::value_type;
 
     private:
-        static constexpr [[nodiscard]] MatrixData MakeDefaultValue( ) noexcept
+        [[nodiscard]] static constexpr  MatrixData MakeDefaultValue( ) noexcept
         {
             MatrixData m{};
             for ( int i = 0; i < N; ++i )
@@ -12960,14 +12960,14 @@ namespace Harlinn::Math
 
         template<SimpleSpanLike T>
             requires std::is_same_v<typename T::value_type, value_type>
-        static [[nodiscard]] MatrixData MakeData( const T& mat ) noexcept
+        [[nodiscard]] static  MatrixData MakeData( const T& mat ) noexcept
         {
             MatrixData result{};
             memcpy( result[ 0 ].data( ), mat.data( ), std::min( Size * Size, mat.size( ) ) * sizeof( value_type ) );
             return result;
         }
 
-        static [[nodiscard]] MatrixData MakeData( const value_type mat[ Size ][ Size ] ) noexcept
+        [[nodiscard]] static  MatrixData MakeData( const value_type mat[ Size ][ Size ] ) noexcept
         {
             MatrixData result{};
             memcpy( result[ 0 ].data( ), &mat[ 0 ][ 0 ], Size * Size * sizeof( value_type ) );
@@ -12980,7 +12980,7 @@ namespace Harlinn::Math
 
     public:
         // SquareMatrix Public Methods
-        constexpr static [[nodiscard]] SquareMatrix Zero( ) noexcept
+        [[nodiscard]] constexpr static  SquareMatrix Zero( ) noexcept
         {
             SquareMatrix zeroMatrix( ZeroValue );
             return zeroMatrix;
@@ -13036,7 +13036,7 @@ namespace Harlinn::Math
             Internal::InitMatrix( std::make_index_sequence<N * N>( ), data_, v, args... );
         }
         template <typename... Args>
-        static [[nodiscard]] SquareMatrix Diag( value_type v, Args... args )
+        [[nodiscard]] static  SquareMatrix Diag( value_type v, Args... args )
         {
             SquareMatrix m;
             Internal::InitDiagonalMatrix( std::make_index_sequence<N>( ), m.data_, v, args... );
@@ -13120,7 +13120,7 @@ namespace Harlinn::Math
     {
         template<SquareMatrixSimdType T1, SquareMatrixSimdType T2>
             requires IsCompatibleMatrix<T1, T2>
-        inline [[nodiscard]] T1 AddImpl( const T1& m1, const T2& m2 ) noexcept
+        [[nodiscard]] inline  T1 AddImpl( const T1& m1, const T2& m2 ) noexcept
         {
             using Traits = typename T1::Traits;
             using Simd = T1;
@@ -13159,14 +13159,14 @@ namespace Harlinn::Math
 
     template<SquareMatrixSimdType T1, SquareMatrixSimdType T2>
         requires IsCompatibleMatrix<T1, T2>
-    inline [[nodiscard]] auto operator+( const T1& m1, const T2& m2 ) noexcept
+    [[nodiscard]] inline  auto operator+( const T1& m1, const T2& m2 ) noexcept
     {
         return Internal::AddImpl( m1, m2 );
     }
 
     template<SquareMatrixOrSquareMatrixSimdType T1, SquareMatrixOrSquareMatrixSimdType T2>
         requires IsCompatibleMatrix<T1, T2>&& Internal::HasSquareMatrixType<T1, T2>
-    inline [[nodiscard]] auto operator+( const T1& m1, const T2& m2 ) noexcept
+    [[nodiscard]] inline  auto operator+( const T1& m1, const T2& m2 ) noexcept
     {
         return Internal::AddImpl( Internal::ToSimdType( m1 ), Internal::ToSimdType( m2 ) );
     }
@@ -13179,7 +13179,7 @@ namespace Harlinn::Math
     {
         template<SquareMatrixSimdType T1, SquareMatrixSimdType T2>
             requires IsCompatibleMatrix<T1, T2>
-        inline [[nodiscard]] T1 SubImpl( const T1& m1, const T2& m2 ) noexcept
+        [[nodiscard]] inline  T1 SubImpl( const T1& m1, const T2& m2 ) noexcept
         {
             using Traits = typename T1::Traits;
             using Simd = T1;
@@ -13217,14 +13217,14 @@ namespace Harlinn::Math
 
     template<SquareMatrixSimdType T1, SquareMatrixSimdType T2>
         requires IsCompatibleMatrix<T1, T2>
-    inline [[nodiscard]] auto operator-( const T1& m1, const T2& m2 ) noexcept
+    [[nodiscard]] inline  auto operator-( const T1& m1, const T2& m2 ) noexcept
     {
         return Internal::SubImpl( m1, m2 );
     }
 
     template<SquareMatrixOrSquareMatrixSimdType T1, SquareMatrixOrSquareMatrixSimdType T2>
         requires IsCompatibleMatrix<T1, T2>&& Internal::HasSquareMatrixType<T1, T2>
-    inline [[nodiscard]] auto operator-( const T1& m1, const T2& m2 ) noexcept
+    [[nodiscard]] inline  auto operator-( const T1& m1, const T2& m2 ) noexcept
     {
         return Internal::SubImpl( Internal::ToSimdType( m1 ), Internal::ToSimdType( m2 ) );
     }
@@ -13274,32 +13274,32 @@ namespace Harlinn::Math
     }
 
     template<SquareMatrixSimdType T1, ArithmeticType T2>
-    inline [[nodiscard]] auto operator*( const T1& m, const T2 value ) noexcept
+    [[nodiscard]] inline  auto operator*( const T1& m, const T2 value ) noexcept
     {
         return Internal::MulImpl( m, value );
     }
 
     template<ArithmeticType T1, SquareMatrixSimdType T2 >
-    inline [[nodiscard]] auto operator*( const T1 value, const T2& m ) noexcept
+    [[nodiscard]] inline  auto operator*( const T1 value, const T2& m ) noexcept
     {
         return Internal::MulImpl( m, value );
     }
 
     template<SquareMatrixType T1, ArithmeticType T2>
-    inline [[nodiscard]] auto operator*( const T1& m, const T2 value ) noexcept
+    [[nodiscard]] inline  auto operator*( const T1& m, const T2 value ) noexcept
     {
         return Internal::MulImpl( m.ToSimd( ), value );
     }
 
     template<ArithmeticType T1, SquareMatrixType T2 >
-    inline [[nodiscard]] auto operator*( const T1 value, const T2& m ) noexcept
+    [[nodiscard]] inline  auto operator*( const T1 value, const T2& m ) noexcept
     {
         return Internal::MulImpl( m.ToSimd( ), value );
     }
 
 
 
-    inline [[nodiscard]] typename SquareMatrix<float, 4>::Simd Multiply( const typename SquareMatrix<float, 4>::Simd& matrix1, const typename SquareMatrix<float, 4>::Simd& matrix2 )
+    [[nodiscard]] inline  typename SquareMatrix<float, 4>::Simd Multiply( const typename SquareMatrix<float, 4>::Simd& matrix1, const typename SquareMatrix<float, 4>::Simd& matrix2 )
     {
         using Traits = typename SquareMatrix<float, 4>::Traits;
         using Simd = typename SquareMatrix<float, 4>::Simd;
@@ -13350,7 +13350,7 @@ namespace Harlinn::Math
     }
 
 
-    inline [[nodiscard]] typename SquareMatrix<float, 3>::Simd Multiply( const typename SquareMatrix<float, 3>::Simd& matrix1, const typename SquareMatrix<float, 3>::Simd& matrix2 )
+    [[nodiscard]] inline  typename SquareMatrix<float, 3>::Simd Multiply( const typename SquareMatrix<float, 3>::Simd& matrix1, const typename SquareMatrix<float, 3>::Simd& matrix2 )
     {
         using Traits = typename SquareMatrix<float, 3>::Traits;
         using Simd = typename SquareMatrix<float, 3>::Simd;
@@ -13393,7 +13393,7 @@ namespace Harlinn::Math
 
     }
 
-    inline [[nodiscard]] typename SquareMatrix<float, 2>::Simd Multiply( const typename SquareMatrix<float, 2>::Simd& matrix1, const typename SquareMatrix<float, 2>::Simd& matrix2 )
+    [[nodiscard]] inline  typename SquareMatrix<float, 2>::Simd Multiply( const typename SquareMatrix<float, 2>::Simd& matrix1, const typename SquareMatrix<float, 2>::Simd& matrix2 )
     {
         using Traits = typename SquareMatrix<float, 2>::Traits;
         using Simd = typename SquareMatrix<float, 2>::Simd;
@@ -13420,14 +13420,14 @@ namespace Harlinn::Math
 
     template<SquareMatrixSimdType T1, SquareMatrixSimdType T2>
         requires IsCompatibleMatrix<T1, T2>
-    inline [[nodiscard]] T2 operator*( const T1& m1, const T2& m2 ) noexcept
+    [[nodiscard]] inline  T2 operator*( const T1& m1, const T2& m2 ) noexcept
     {
         return Math::Multiply( m1, m2 );
     }
 
     template<SquareMatrixOrSquareMatrixSimdType T1, SquareMatrixOrSquareMatrixSimdType T2>
         requires IsCompatibleMatrix<T1, T2>&& Internal::HasSquareMatrixType<T1, T2>
-    inline [[nodiscard]] T2 operator*( const T1& m1, const T2& m2 ) noexcept
+    [[nodiscard]] inline  T2 operator*( const T1& m1, const T2& m2 ) noexcept
     {
         return Math::Multiply( Internal::ToSimdType( m1 ), Internal::ToSimdType( m2 ) );
     }
@@ -13438,7 +13438,7 @@ namespace Harlinn::Math
     /// </summary>
     template<SimdType T1, SimdType T2>
         requires IsCompatible<T1, T2>&& FloatingPointType<typename T1::value_type>
-    inline [[nodiscard]] typename SquareMatrix<typename T1::value_type, T1::Size>::Simd OuterProduct( const T1& a, const T2& b )
+    [[nodiscard]] inline  typename SquareMatrix<typename T1::value_type, T1::Size>::Simd OuterProduct( const T1& a, const T2& b )
     {
         using S = typename SquareMatrix<typename T1::value_type, T1::Size>::Simd;
         using Traits = typename S::Traits;
@@ -13460,7 +13460,7 @@ namespace Harlinn::Math
 
     template<SimdOrTupleType T1, SimdOrTupleType T2>
         requires IsCompatible<T1, T2>&& Internal::HasTupleType<T1,T2> && FloatingPointType<typename T1::value_type>
-    inline [[nodiscard]] typename SquareMatrix<typename T1::value_type, T1::Size>::Simd OuterProduct( const T1& a, const T2& b )
+    [[nodiscard]] inline  typename SquareMatrix<typename T1::value_type, T1::Size>::Simd OuterProduct( const T1& a, const T2& b )
     {
         return OuterProduct( Internal::ToSimdType( a ), Internal::ToSimdType( b ) );
     }
@@ -13471,7 +13471,7 @@ namespace Harlinn::Math
     namespace Internal
     {
         template<SquareMatrixSimdType T1, ArithmeticType T2>
-        inline [[nodiscard]] T1 DivImpl( const T1& m, const T2 value ) noexcept
+        [[nodiscard]] inline  T1 DivImpl( const T1& m, const T2 value ) noexcept
         {
             using Traits = typename T1::Traits;
             using Simd = T1;
@@ -13512,13 +13512,13 @@ namespace Harlinn::Math
 
 
     template<SquareMatrixSimdType T1, ArithmeticType T2>
-    inline [[nodiscard]] auto operator/( const T1& m, const T2 value ) noexcept
+    [[nodiscard]] inline  auto operator/( const T1& m, const T2 value ) noexcept
     {
         return Internal::DivImpl( m, value );
     }
 
     template<SquareMatrixType T1, ArithmeticType T2>
-    inline [[nodiscard]] auto operator/( const T1& m, const T2 value ) noexcept
+    [[nodiscard]] inline  auto operator/( const T1& m, const T2 value ) noexcept
     {
         return Internal::DivImpl( m.ToSimd( ), value );
     }
@@ -13535,7 +13535,7 @@ namespace Harlinn::Math
     /// Returns a Vector&lt;float,4&gt;::Simd with all the
     /// elements set to the determinant of the matrix. 
     /// </returns>
-    inline [[nodiscard]] typename Vector<float, 4>::Simd Determinant( const typename SquareMatrix<float, 4>::Simd& matrix )
+    [[nodiscard]] inline  typename Vector<float, 4>::Simd Determinant( const typename SquareMatrix<float, 4>::Simd& matrix )
     {
         using Traits = typename SquareMatrix<float, 4>::Traits;
         using ResultType = typename Vector<float, 4>::Simd;
@@ -13589,7 +13589,7 @@ namespace Harlinn::Math
     /// Returns a Vector&lt;float,4&gt;::Simd with all the
     /// elements set to the determinant of the matrix.
     /// </returns>
-    inline [[nodiscard]] typename Vector<float, 4>::Simd Determinant( const SquareMatrix<float, 4ULL>& matrix )
+    [[nodiscard]] inline  typename Vector<float, 4>::Simd Determinant( const SquareMatrix<float, 4ULL>& matrix )
     {
         return Math::Determinant( matrix.ToSimd( ) );
     }
@@ -13603,7 +13603,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The determinant of the matrix.
     /// </returns>
-    inline [[nodiscard]] float ScalarDeterminant( const SquareMatrix<float, 4>::Simd& matrix )
+    [[nodiscard]] inline  float ScalarDeterminant( const SquareMatrix<float, 4>::Simd& matrix )
     {
         using Traits = typename SquareMatrix<float, 4>::Traits;
         return Traits::First( Math::Determinant( matrix ).simd );
@@ -13618,14 +13618,14 @@ namespace Harlinn::Math
     /// <returns>
     /// The determinant of the matrix.
     /// </returns>
-    inline [[nodiscard]] float ScalarDeterminant( const SquareMatrix<float, 4>& matrix )
+    [[nodiscard]] inline  float ScalarDeterminant( const SquareMatrix<float, 4>& matrix )
     {
         using Traits = typename SquareMatrix<float, 4>::Traits;
         return Traits::First( Math::Determinant( matrix.ToSimd( ) ).simd );
     }
 
 
-    inline [[nodiscard]] typename Vector<float, 3>::Simd Determinant( const typename SquareMatrix<float, 3>::Simd& matrix )
+    [[nodiscard]] inline  typename Vector<float, 3>::Simd Determinant( const typename SquareMatrix<float, 3>::Simd& matrix )
     {
         using Traits = typename SquareMatrix<float, 3>::Traits;
         using Simd = typename Vector<float, 3>::Simd;
@@ -13646,18 +13646,18 @@ namespace Harlinn::Math
         return Simd( Traits::Dot( v0, det ) );
     }
 
-    inline [[nodiscard]] typename Vector<float, 3>::Simd Determinant( const typename SquareMatrix<float, 3>& matrix )
+    [[nodiscard]] inline  typename Vector<float, 3>::Simd Determinant( const typename SquareMatrix<float, 3>& matrix )
     {
         typename SquareMatrix<float, 3>::Simd simd = matrix.ToSimd( );
         return Math::Determinant( simd );
     }
-    inline [[nodiscard]] float ScalarDeterminant( const SquareMatrix<float, 3>::Simd& matrix )
+    [[nodiscard]] inline  float ScalarDeterminant( const SquareMatrix<float, 3>::Simd& matrix )
     {
         using Traits = typename SquareMatrix<float, 3>::Traits;
         return Traits::First( Math::Determinant( matrix ).simd );
     }
 
-    inline [[nodiscard]] float ScalarDeterminant( const SquareMatrix<float, 3>& matrix )
+    [[nodiscard]] inline  float ScalarDeterminant( const SquareMatrix<float, 3>& matrix )
     {
         using Traits = typename SquareMatrix<float, 3>::Traits;
         return Traits::First( Math::Determinant( matrix.ToSimd( ) ).simd );
@@ -13667,7 +13667,7 @@ namespace Harlinn::Math
 
 
 
-    inline [[nodiscard]] SquareMatrix<float, 3>::Simd Transpose( const SquareMatrix<float, 3>::Simd& matrix )
+    [[nodiscard]] inline  SquareMatrix<float, 3>::Simd Transpose( const SquareMatrix<float, 3>::Simd& matrix )
     {
         using Traits = typename SquareMatrix<float, 3>::Traits;
         using MatrixSimd = SquareMatrix<float, 3>::Simd;
@@ -13684,7 +13684,7 @@ namespace Harlinn::Math
         return result;
     }
 
-    inline [[nodiscard]] SquareMatrix<float, 3>::Simd Transpose( const SquareMatrix<float, 3>& matrix )
+    [[nodiscard]] inline  SquareMatrix<float, 3>::Simd Transpose( const SquareMatrix<float, 3>& matrix )
     {
         return Transpose( matrix.ToSimd( ) );
     }
@@ -13698,7 +13698,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transposed matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Transpose( const SquareMatrix<float, 4>::Simd& matrix )
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Transpose( const SquareMatrix<float, 4>::Simd& matrix )
     {
         using Traits = typename SquareMatrix<float, 4>::Traits;
         using MatrixSimd = SquareMatrix<float, 4>::Simd;
@@ -13727,7 +13727,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transposed matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Transpose( const SquareMatrix<float, 4>& matrix )
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Transpose( const SquareMatrix<float, 4>& matrix )
     {
         return Transpose( matrix.ToSimd( ) );
     }
@@ -13748,7 +13748,7 @@ namespace Harlinn::Math
     /// Inverse returns an infinite matrix.
     /// </returns>
     
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Inverse( const SquareMatrix<float, 4>::Simd& matrix, typename Vector<float, 4>::Simd* determinant = nullptr )
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Inverse( const SquareMatrix<float, 4>::Simd& matrix, typename Vector<float, 4>::Simd* determinant = nullptr )
     {
         using Traits = typename SquareMatrix<float, 4>::Traits;
         using MatrixSimd = SquareMatrix<float, 4>::Simd;
@@ -14153,12 +14153,12 @@ namespace Harlinn::Math
     /// provided matrix is singular with a determinant equal to 0, 
     /// Inverse returns an infinite matrix.
     /// </returns>
-    inline [[nodiscard]] typename SquareMatrix<float, 4>::Simd Inverse( const SquareMatrix<float, 4>& matrix, typename Vector<float, 4>::Simd* determinant = nullptr )
+    [[nodiscard]] inline  typename SquareMatrix<float, 4>::Simd Inverse( const SquareMatrix<float, 4>& matrix, typename Vector<float, 4>::Simd* determinant = nullptr )
     {
         return Inverse( matrix.ToSimd( ), determinant );
     }
 
-    inline [[nodiscard]] typename SquareMatrix<float, 3>::Simd Inverse( const typename SquareMatrix<float, 3>::Simd& matrix, typename Vector<float, 3>::Simd* determinant = nullptr )
+    [[nodiscard]] inline  typename SquareMatrix<float, 3>::Simd Inverse( const typename SquareMatrix<float, 3>::Simd& matrix, typename Vector<float, 3>::Simd* determinant = nullptr )
     {
         using Traits = typename SquareMatrix<float, 3>::Traits;
         using Simd = typename SquareMatrix<float, 3>::Simd;
@@ -14237,26 +14237,26 @@ namespace Harlinn::Math
         return result;
     }
 
-    inline [[nodiscard]] typename SquareMatrix<float, 3>::Simd Inverse( const SquareMatrix<float, 3>& matrix, typename Vector<float, 3>::Simd* determinant = nullptr )
+    [[nodiscard]] inline  typename SquareMatrix<float, 3>::Simd Inverse( const SquareMatrix<float, 3>& matrix, typename Vector<float, 3>::Simd* determinant = nullptr )
     {
         return Inverse( matrix.ToSimd( ), determinant );
     }
 
 
-    inline [[nodiscard]] typename SquareMatrix<float, 2>::Simd Transpose( const typename SquareMatrix<float, 2>::Simd& matrix )
+    [[nodiscard]] inline  typename SquareMatrix<float, 2>::Simd Transpose( const typename SquareMatrix<float, 2>::Simd& matrix )
     {
         using Traits = SquareMatrix<float, 2>::Traits;
         using Simd = typename SquareMatrix<float, 2>::Simd;
         return Simd( Traits::Swizzle< SIMD::Shuffle_v<3, 1, 2, 0>>( matrix.simd ) );
     }
 
-    inline [[nodiscard]] SquareMatrix<float, 2>::Simd Transpose( const SquareMatrix<float, 2>& matrix )
+    [[nodiscard]] inline  SquareMatrix<float, 2>::Simd Transpose( const SquareMatrix<float, 2>& matrix )
     {
         return Transpose( matrix.ToSimd( ) );
     }
 
 
-    inline [[nodiscard]] typename Vector<float, 2>::Simd Determinant( const typename SquareMatrix<float, 2>::Simd& matrix )
+    [[nodiscard]] inline  typename Vector<float, 2>::Simd Determinant( const typename SquareMatrix<float, 2>::Simd& matrix )
     {
         using Traits = SquareMatrix<float, 2>::Traits;
         using Simd = typename Vector<float, 2>::Simd;
@@ -14269,13 +14269,13 @@ namespace Harlinn::Math
         return Simd( Traits::Add( rmm1, rmm2 ) );
     }
 
-    inline [[nodiscard]] typename Vector<float, 2>::Simd Determinant( const SquareMatrix<float, 2>& matrix )
+    [[nodiscard]] inline  typename Vector<float, 2>::Simd Determinant( const SquareMatrix<float, 2>& matrix )
     {
         return Determinant( matrix.ToSimd( ) );
     }
 
 
-    inline [[nodiscard]] typename SquareMatrix<float, 2>::Simd Inverse( const typename SquareMatrix<float, 2>::Simd& matrix, typename SquareMatrix<float, 2>::Simd* determinant = nullptr )
+    [[nodiscard]] inline  typename SquareMatrix<float, 2>::Simd Inverse( const typename SquareMatrix<float, 2>::Simd& matrix, typename SquareMatrix<float, 2>::Simd* determinant = nullptr )
     {
         using Traits = SquareMatrix<float, 2>::Traits;
         using Simd = typename SquareMatrix<float, 2>::Simd;
@@ -14295,7 +14295,7 @@ namespace Harlinn::Math
         return Simd( Traits::Mul( rmm1, rmm2 ) );
     }
 
-    inline [[nodiscard]] SquareMatrix<float, 2>::Simd Inverse( const SquareMatrix<float, 2>& matrix )
+    [[nodiscard]] inline  SquareMatrix<float, 2>::Simd Inverse( const SquareMatrix<float, 2>& matrix )
     {
         return Inverse( matrix.ToSimd( ) );
     }
@@ -14323,7 +14323,7 @@ namespace Harlinn::Math
     /// is multiplied by accumulating scaled rows of the matrix.
     /// </para>
     /// </remarks>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Translation( float offsetX, float offsetY, float offsetZ )
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Translation( float offsetX, float offsetY, float offsetZ )
     {
         using Simd = SquareMatrix<float, 4>::Simd;
         using Traits = Simd::Traits;
@@ -14351,7 +14351,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdType S>
         requires ( S::Size > 2 ) && std::is_same_v<typename S::value_type, float>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Translation( const S& offsets )
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Translation( const S& offsets )
     {
         using Simd = SquareMatrix<float, 4>::Simd;
         using Traits = Simd::Traits;
@@ -14381,13 +14381,13 @@ namespace Harlinn::Math
     /// </returns>
     template<TupleType S>
         requires ( S::Size > 2 ) && std::is_same_v<typename S::value_type, float>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Translation( const S& offsets )
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Translation( const S& offsets )
     {
         return Translation( offsets.x, offsets.y, offsets.z );
     }
 
 
-    inline [[nodiscard]] SquareMatrix<float, 3>::Simd Translation( float offsetX, float offsetY )
+    [[nodiscard]] inline  SquareMatrix<float, 3>::Simd Translation( float offsetX, float offsetY )
     {
         using Simd = SquareMatrix<float, 3>::Simd;
         using Traits = Simd::Traits;
@@ -14419,7 +14419,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The scaling matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Scaling( float scaleX, float scaleY, float scaleZ )
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Scaling( float scaleX, float scaleY, float scaleZ )
     {
         using Simd = SquareMatrix<float, 4>::Simd;
         using Traits = Simd::Traits;
@@ -14446,7 +14446,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The scaling matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Scaling( float scale )
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Scaling( float scale )
     {
         return Scaling( scale, scale, scale );
     }
@@ -14463,7 +14463,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdType S>
         requires ( S::Size > 2 )
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Scaling( const S& v ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Scaling( const S& v ) noexcept
     {
         using SourceTraits = typename S::Traits;
         using MatrixSimd = SquareMatrix<float, 4>::Simd;
@@ -14497,7 +14497,7 @@ namespace Harlinn::Math
     /// </returns>
     template<TupleType S>
         requires ( S::Size > 2 )
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Scaling( const S& v ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Scaling( const S& v ) noexcept
     {
         using SourceTraits = typename S::Traits;
         using MatrixSimd = SquareMatrix<float, 4>::Simd;
@@ -14515,7 +14515,7 @@ namespace Harlinn::Math
 
     }
 
-    inline [[nodiscard]] SquareMatrix<float, 3>::Simd Scaling( float scaleX, float scaleY )
+    [[nodiscard]] inline  SquareMatrix<float, 3>::Simd Scaling( float scaleX, float scaleY )
     {
         using Simd = SquareMatrix<float, 3>::Simd;
         using Traits = Simd::Traits;
@@ -14562,7 +14562,7 @@ namespace Harlinn::Math
     /// </example> 
     template<SimdType S>
         requires ( S::Size > 2 )
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Rotation( const S& v ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Rotation( const S& v ) noexcept
     {
         using Simd = SquareMatrix<float, 4>::Simd;
         using Traits = Simd::Traits;
@@ -14620,7 +14620,7 @@ namespace Harlinn::Math
     /// </returns>
     template<TupleType S>
         requires ( S::Size > 2 )
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Rotation( const S& v ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Rotation( const S& v ) noexcept
     {
         return Rotation( v.ToSimd( ) );
     }
@@ -14641,7 +14641,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Rotation( float xAxisRotation, float yAxisRotation, float zAxisRotation ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Rotation( float xAxisRotation, float yAxisRotation, float zAxisRotation ) noexcept
     {
         using Simd = Vector<float, 3>::Simd;
         using Traits = Simd::Traits;
@@ -14671,7 +14671,7 @@ namespace Harlinn::Math
     /// auto rotMatrix = Math::RotationX(angle);
     /// </code>
     /// </example>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd RotationX( float angle ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd RotationX( float angle ) noexcept
     {
         using Traits = SquareMatrix<float, 4>::Traits;
         using Constants = Traits::Constants;
@@ -14716,7 +14716,7 @@ namespace Harlinn::Math
     /// auto rotMatrix = Math::RotationY(angle);
     /// </code>
     /// </example>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd RotationY( float angle ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd RotationY( float angle ) noexcept
     {
         using Traits = SquareMatrix<float, 4>::Traits;
         using Constants = Traits::Constants;
@@ -14764,7 +14764,7 @@ namespace Harlinn::Math
     /// auto rotMatrix = Math::RotationZ(angle);
     /// </code>
     /// </example>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd RotationZ( float angle ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd RotationZ( float angle ) noexcept
     {
         using Traits = SquareMatrix<float, 4>::Traits;
         using Constants = Traits::Constants;
@@ -14813,7 +14813,7 @@ namespace Harlinn::Math
     /// <exception cref="static_assert">Fails at compile-time if S::Size is not greater than 2.</exception>
     template<SimdType S>
         requires ( S::Size > 2 )
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd RotationNormal( const S& normalizedAxis, float angle ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd RotationNormal( const S& normalizedAxis, float angle ) noexcept
     {
         using Traits = SIMD::Traits<float, 4>;
         using Constants = typename Traits::Constants;
@@ -14892,7 +14892,7 @@ namespace Harlinn::Math
     /// </remarks>
     template<TupleType S>
         requires ( S::Size > 2 )
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd RotationNormal( const S& normalizedAxis, float angle ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd RotationNormal( const S& normalizedAxis, float angle ) noexcept
     {
         using Simd = typename S::Simd;
         return RotationNormal( Simd( normalizedAxis ), angle );
@@ -14913,7 +14913,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S>
         requires ( S::Size > 2 )
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd RotationAxis( const S& axis, float angle ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd RotationAxis( const S& axis, float angle ) noexcept
     {
         return RotationNormal( Normalize( axis ), angle );
     }
@@ -14928,7 +14928,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The rotation matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Rotation( const Quaternion<float>::Simd& q ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Rotation( const Quaternion<float>::Simd& q ) noexcept
     {
         using Traits = SIMD::Traits<float, 4>;
         using MatrixSimd = typename SquareMatrix<float, 4>::Simd;
@@ -14986,7 +14986,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The rotation matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd Rotation( const Quaternion<float>& q ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd Rotation( const Quaternion<float>& q ) noexcept
     {
         return Rotation( q.ToSimd( ) );
     }
@@ -15001,7 +15001,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The rotation matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd RotationQuaternion( const Quaternion<float>::Simd& q ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd RotationQuaternion( const Quaternion<float>::Simd& q ) noexcept
     {
         return Rotation( q );
     }
@@ -15015,7 +15015,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The rotation matrix.
     /// </returns>
-    inline [[nodiscard]] SquareMatrix<float, 4>::Simd RotationQuaternion( const Quaternion<float>& q ) noexcept
+    [[nodiscard]] inline  SquareMatrix<float, 4>::Simd RotationQuaternion( const Quaternion<float>& q ) noexcept
     {
         return Rotation( q.ToSimd( ) );
     }
@@ -15047,7 +15047,7 @@ namespace Harlinn::Math
         /// <returns>
         /// The transformation matrix.
         /// </returns>
-        inline [[nodiscard]] SquareMatrix<float, 4>::Simd TransformationMatrixImpl( const Point3f::Simd& scalingOrigin,
+        [[nodiscard]] inline  SquareMatrix<float, 4>::Simd TransformationMatrixImpl( const Point3f::Simd& scalingOrigin,
             const Quaternion<float>::Simd& scalingOrientationQuaternion,
             const Vector<float, 3>::Simd& scaling,
             const Point3f::Simd& rotationOrigin,
@@ -15110,7 +15110,7 @@ namespace Harlinn::Math
     /// </returns>
     template<PointOrPointSimdType PointT, QuaternionOrQuaternionSimdType QuaternionT, VectorOrVectorSimdType VectorT>
         requires ( PointT::Size == 3 ) && ( VectorT::Size == 3 ) && std::is_same_v<typename PointT::value_type, typename QuaternionT::value_type>&& std::is_same_v<typename PointT::value_type, typename VectorT::value_type>
-    inline [[nodiscard]] SquareMatrix<typename PointT::value_type, 4>::Simd TransformationMatrix( const PointT& scalingOrigin,
+    [[nodiscard]] inline  SquareMatrix<typename PointT::value_type, 4>::Simd TransformationMatrix( const PointT& scalingOrigin,
         const QuaternionT& scalingOrientationQuaternion,
         const VectorT& scaling,
         const PointT& rotationOrigin,
@@ -15147,7 +15147,7 @@ namespace Harlinn::Math
             requires ( S::Size > 2 ) && ( T::Size > 2 ) && ( W::Size > 2 ) && IsFloatingPoint<U>&&
                 std::is_same_v<typename S::value_type, U>&& std::is_same_v<typename T::value_type, U>&&
                 std::is_same_v<typename W::value_type, U>
-        inline [[nodiscard]] SquareMatrix<U, 4>::Simd AffineTransformationMatrixImpl( const S& scaling,
+        [[nodiscard]] inline  SquareMatrix<U, 4>::Simd AffineTransformationMatrixImpl( const S& scaling,
                 const T& rotationOrigin,
                 const QuaternionSimd<Quaternion<U>>& rotationQuaternion,
                 const W& translation ) noexcept
@@ -15189,7 +15189,7 @@ namespace Harlinn::Math
             std::is_same_v<typename S::value_type, typename T::value_type>&&
             std::is_same_v<typename S::value_type, typename U::value_type>&&
             std::is_same_v<typename S::value_type, typename W::value_type>
-    inline [[nodiscard]] SquareMatrix<typename S::value_type, 4>::Simd AffineTransformationMatrix( const S& scaling,
+    [[nodiscard]] inline  SquareMatrix<typename S::value_type, 4>::Simd AffineTransformationMatrix( const S& scaling,
             const T& rotationOrigin,
             const U& rotationQuaternion,
             const W& translation ) noexcept
@@ -15217,7 +15217,7 @@ namespace Harlinn::Math
         /// </returns>
         template<SimdType S, SimdType T, SimdType U>
             requires IsCompatible<S, T, U> && ( S::Size == 3 )
-        inline [[nodiscard]] SquareMatrix<typename S::value_type, 4>::Simd LookToImpl( const S& cameraPosition, const T& cameraDirection, const U& upDirection ) noexcept
+        [[nodiscard]] inline  SquareMatrix<typename S::value_type, 4>::Simd LookToImpl( const S& cameraPosition, const T& cameraDirection, const U& upDirection ) noexcept
         {
             using Traits = SIMD::Traits<typename S::value_type, 4>;
             using Constants = typename Traits::Constants;
@@ -15263,7 +15263,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U> && ( S::Size == 3 )
-    inline [[nodiscard]] SquareMatrix<typename S::value_type, 4>::Simd LookTo( const S& cameraPosition, const T& cameraDirection, const U& upDirection ) noexcept
+    [[nodiscard]] inline  SquareMatrix<typename S::value_type, 4>::Simd LookTo( const S& cameraPosition, const T& cameraDirection, const U& upDirection ) noexcept
     {
         return Internal::LookToImpl( Internal::ToSimdType( cameraPosition ), Internal::ToSimdType( cameraDirection ), Internal::ToSimdType( upDirection ) );
     }
@@ -15288,7 +15288,7 @@ namespace Harlinn::Math
     /// </returns>
     template<SimdOrTupleType S, SimdOrTupleType T, SimdOrTupleType U>
         requires IsCompatible<S, T, U> && ( S::Size == 3 )
-    inline [[nodiscard]] SquareMatrix<typename S::value_type, 4>::Simd LookAt( const S& cameraPosition, const T& focusPosition, const U& upDirection ) noexcept
+    [[nodiscard]] inline  SquareMatrix<typename S::value_type, 4>::Simd LookAt( const S& cameraPosition, const T& focusPosition, const U& upDirection ) noexcept
     {
         auto cameraDirection = focusPosition - cameraPosition;
         return Internal::LookToImpl( Internal::ToSimdType( cameraPosition ), cameraDirection, Internal::ToSimdType( upDirection ) );
@@ -15314,7 +15314,7 @@ namespace Harlinn::Math
     /// </returns>
     template<typename T>
         requires IsFloatingPoint<T>
-    inline [[nodiscard]] SquareMatrix<T, 4>::Simd PerspectiveProjection( T viewWidth, T viewHeight, T nearZ, T farZ ) noexcept
+    [[nodiscard]] inline  SquareMatrix<T, 4>::Simd PerspectiveProjection( T viewWidth, T viewHeight, T nearZ, T farZ ) noexcept
     {
         using Traits = SIMD::Traits<T, 4>;
         using Constants = typename Traits::Constants;
@@ -15352,7 +15352,7 @@ namespace Harlinn::Math
     /// </returns>
     template<typename T>
         requires IsFloatingPoint<T>
-    inline [[nodiscard]] SquareMatrix<T, 4>::Simd PerspectiveFovProjection( T fovAngleY, T aspectRatio, T nearZ, T farZ ) noexcept
+    [[nodiscard]] inline  SquareMatrix<T, 4>::Simd PerspectiveFovProjection( T fovAngleY, T aspectRatio, T nearZ, T farZ ) noexcept
     {
         using Traits = SIMD::Traits<T, 4>;
         using Constants = typename Traits::Constants;
@@ -15377,7 +15377,7 @@ namespace Harlinn::Math
     template<typename QuaternionT>
         template<size_t N>
             requires ( N > 2 )
-    inline [[nodiscard]] QuaternionSimd<QuaternionT> QuaternionSimd<QuaternionT>::FromMatrix( const std::array<SIMDType, N>& matrix ) noexcept
+    [[nodiscard]] inline  QuaternionSimd<QuaternionT> QuaternionSimd<QuaternionT>::FromMatrix( const std::array<SIMDType, N>& matrix ) noexcept
     {
         using Traits = SIMD::Traits<float, 4>;
         using Constants = Traits::Constants;
@@ -15471,7 +15471,7 @@ namespace Harlinn::Math
     }
     
     template<typename QuaternionT>
-    inline [[nodiscard]] QuaternionSimd<QuaternionT> QuaternionSimd<QuaternionT>::FromMatrix( const Matrix& matrix ) noexcept
+    [[nodiscard]] inline  QuaternionSimd<QuaternionT> QuaternionSimd<QuaternionT>::FromMatrix( const Matrix& matrix ) noexcept
     {
         return FromMatrix( matrix.ToSimd( ) );
     }
@@ -15489,7 +15489,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Vector<float, 2>::Simd Transform( const Vector<float, 2>::Simd& v, const SquareMatrix<float, 3>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Vector<float, 2>::Simd Transform( const Vector<float, 2>::Simd& v, const SquareMatrix<float, 3>::Simd& matrix ) noexcept
     {
         using Traits = Vector<float, 2>::Traits;
         using Simd = Vector<float, 2>::Simd;
@@ -15508,7 +15508,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Vector<float, 3>::Simd Transform( const Vector<float, 3>::Simd& v, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Vector<float, 3>::Simd Transform( const Vector<float, 3>::Simd& v, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
     {
         using Traits = Vector<float, 3>::Traits;
         using Simd = Vector<float, 3>::Simd;
@@ -15526,7 +15526,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Vector<float, 3>::Simd Transform( const Vector<float, 3>& v, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Vector<float, 3>::Simd Transform( const Vector<float, 3>& v, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
     {
         return Transform( v.ToSimd( ), matrix );
     }
@@ -15543,7 +15543,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Vector<float, 3>::Simd Transform( const Vector<float, 3>::Simd& v, const SquareMatrix<float, 4>& matrix ) noexcept
+    [[nodiscard]] inline  Vector<float, 3>::Simd Transform( const Vector<float, 3>::Simd& v, const SquareMatrix<float, 4>& matrix ) noexcept
     {
         return Transform( v, matrix.ToSimd( ) );
     }
@@ -15560,13 +15560,13 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Vector<float, 3>::Simd Transform( const Vector<float, 3>& v, const SquareMatrix<float, 4>& matrix ) noexcept
+    [[nodiscard]] inline  Vector<float, 3>::Simd Transform( const Vector<float, 3>& v, const SquareMatrix<float, 4>& matrix ) noexcept
     {
         return Transform( v.ToSimd( ), matrix.ToSimd( ) );
     }
 
 
-    inline [[nodiscard]] Vector<float, 4>::Simd Transform( const Vector<float, 4>::Simd& v, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Vector<float, 4>::Simd Transform( const Vector<float, 4>::Simd& v, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
     {
         using Traits = Vector<float, 4>::Traits;
         using Simd = Vector<float, 4>::Simd;
@@ -15586,7 +15586,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Point2f::Simd Transform( const Point2f::Simd& p, const SquareMatrix<float, 3>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Point2f::Simd Transform( const Point2f::Simd& p, const SquareMatrix<float, 3>::Simd& matrix ) noexcept
     {
         using Traits = SquareMatrix<float, 3>::Traits;
         using Simd = Point2f::Simd;
@@ -15605,7 +15605,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Point3f::Simd Transform( const Point3f::Simd& p, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Point3f::Simd Transform( const Point3f::Simd& p, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
     {
         using Traits = SquareMatrix<float, 4>::Traits;
         using Simd = Point3f::Simd;
@@ -15624,7 +15624,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Point3f::Simd Transform( const Point3f& p, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Point3f::Simd Transform( const Point3f& p, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
     {
         return Transform( p.ToSimd( ), matrix );
     }
@@ -15641,7 +15641,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Point3f::Simd Transform( const Point3f::Simd& p, const SquareMatrix<float, 4>& matrix ) noexcept
+    [[nodiscard]] inline  Point3f::Simd Transform( const Point3f::Simd& p, const SquareMatrix<float, 4>& matrix ) noexcept
     {
         return Transform( p, matrix.ToSimd( ) );
     }
@@ -15658,7 +15658,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Point3f::Simd Transform( const Point3f& p, const SquareMatrix<float, 4>& matrix ) noexcept
+    [[nodiscard]] inline  Point3f::Simd Transform( const Point3f& p, const SquareMatrix<float, 4>& matrix ) noexcept
     {
         return Transform( p.ToSimd( ), matrix.ToSimd( ) );
     }
@@ -15675,7 +15675,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Normal3f::Simd Transform( const Normal3f::Simd& n, const SquareMatrix<float, 3>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Normal3f::Simd Transform( const Normal3f::Simd& n, const SquareMatrix<float, 3>::Simd& matrix ) noexcept
     {
         using Traits = SquareMatrix<float, 3>::Traits;
         using Simd = Normal3f::Simd;
@@ -15694,7 +15694,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Normal3f::Simd Transform( const Normal3f::Simd& n, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Normal3f::Simd Transform( const Normal3f::Simd& n, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
     {
         using Traits = SquareMatrix<float, 3>::Traits;
         using Simd = Normal3f::Simd;
@@ -15713,7 +15713,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Normal3f::Simd Transform( const Normal3f& n, const SquareMatrix<float, 3>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Normal3f::Simd Transform( const Normal3f& n, const SquareMatrix<float, 3>::Simd& matrix ) noexcept
     {
         return Transform( n.ToSimd( ), matrix );
     }
@@ -15730,7 +15730,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Normal3f::Simd Transform( const Normal3f& n, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
+    [[nodiscard]] inline  Normal3f::Simd Transform( const Normal3f& n, const SquareMatrix<float, 4>::Simd& matrix ) noexcept
     {
         return Transform( n.ToSimd( ), matrix );
     }
@@ -15747,7 +15747,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Normal3f::Simd Transform( const Normal3f::Simd& n, const SquareMatrix<float, 3>& matrix ) noexcept
+    [[nodiscard]] inline  Normal3f::Simd Transform( const Normal3f::Simd& n, const SquareMatrix<float, 3>& matrix ) noexcept
     {
         return Transform( n, matrix.ToSimd( ) );
     }
@@ -15764,7 +15764,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Normal3f::Simd Transform( const Normal3f::Simd& n, const SquareMatrix<float, 4>& matrix ) noexcept
+    [[nodiscard]] inline  Normal3f::Simd Transform( const Normal3f::Simd& n, const SquareMatrix<float, 4>& matrix ) noexcept
     {
         return Transform( n, matrix.ToSimd( ) );
     }
@@ -15781,7 +15781,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Normal3f::Simd Transform( const Normal3f& n, const SquareMatrix<float, 3>& matrix ) noexcept
+    [[nodiscard]] inline  Normal3f::Simd Transform( const Normal3f& n, const SquareMatrix<float, 3>& matrix ) noexcept
     {
         return Transform( n.ToSimd( ), matrix.ToSimd( ) );
     }
@@ -15798,7 +15798,7 @@ namespace Harlinn::Math
     /// <returns>
     /// The transformation result.
     /// </returns>
-    inline [[nodiscard]] Normal3f::Simd Transform( const Normal3f& n, const SquareMatrix<float, 4>& matrix ) noexcept
+    [[nodiscard]] inline  Normal3f::Simd Transform( const Normal3f& n, const SquareMatrix<float, 4>& matrix ) noexcept
     {
         return Transform( n.ToSimd( ), matrix.ToSimd( ) );
     }
@@ -15848,7 +15848,7 @@ namespace Harlinn::Math
     /// Returns the coordinate projected into screen space.
     /// </returns>
     template<SimdType S, typename FloatT = S::value_type, typename MatrixT = typename SquareMatrix<FloatT, 4>::Simd>
-    inline [[nodiscard]] S Project( const S& v, FloatT viewportX, FloatT viewportY, FloatT viewportWidth, FloatT viewportHeight, FloatT viewportMinZ, FloatT viewportMaxZ,
+    [[nodiscard]] inline  S Project( const S& v, FloatT viewportX, FloatT viewportY, FloatT viewportWidth, FloatT viewportHeight, FloatT viewportMinZ, FloatT viewportMaxZ,
                                       const MatrixT& projection, const MatrixT& viewTransform, const MatrixT& WorldTransform ) noexcept
     {
         using Traits = SIMD::Traits<FloatT, 4>;
@@ -15923,7 +15923,7 @@ namespace Harlinn::Math
         }
     }
 
-    inline [[nodiscard]] bool Decompose( const SquareMatrix<float, 4>::Simd& matrix, Vector3f::Simd* outScale, Quaternion<float>::Simd* outRotQuat, Vector3f::Simd* outTrans ) noexcept
+    [[nodiscard]] inline  bool Decompose( const SquareMatrix<float, 4>::Simd& matrix, Vector3f::Simd* outScale, Quaternion<float>::Simd* outRotQuat, Vector3f::Simd* outTrans ) noexcept
     {
         constexpr float DecomposeEpsilon = 0.0001f;
 
