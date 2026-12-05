@@ -59,6 +59,21 @@ namespace SkSL {
 // https://github.com/KhronosGroup/SPIRV-Headers/blob/master/include/spirv/spir-v.xml#L84
 static const int32_t SKSL_MAGIC  = 0x001F0000;
 
+SPIRVCodeGenerator::SPIRVCodeGenerator(const Context* context,
+                                       const Program* program,
+                                       OutputStream* out)
+        : INHERITED(context, program, out)
+        , fDefaultLayout(MemoryLayout::k140_Standard)
+        , fCapabilities(0)
+        , fIdCount(1)
+        , fSetupFragPosition(false)
+        , fCurrentBlock(0)
+        , fSynthetics(fContext, /*builtin=*/true) {
+    this->setupIntrinsics();
+}
+
+SPIRVCodeGenerator::~SPIRVCodeGenerator() = default;
+
 void SPIRVCodeGenerator::setupIntrinsics() {
 #define ALL_GLSL(x) std::make_tuple(kGLSL_STD_450_IntrinsicOpcodeKind, GLSLstd450 ## x, \
                                     GLSLstd450 ## x, GLSLstd450 ## x, GLSLstd450 ## x)

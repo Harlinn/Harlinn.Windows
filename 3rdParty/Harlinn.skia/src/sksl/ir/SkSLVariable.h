@@ -10,6 +10,7 @@
 
 #include <skia/private/SkSLModifiers.h>
 #include <skia/private/SkSLSymbol.h>
+#include <skia/private/SkSLStatement.h>
 #include "src/sksl/ir/SkSLExpression.h"
 #include "src/sksl/ir/SkSLType.h"
 #include "src/sksl/ir/SkSLVariableReference.h"

@@ -32,11 +32,10 @@
 #pragma warning(push)
 #pragma warning(disable:4067)    /* newline for __has_include_next */
 
-#if defined(__clang__) && __has_include_next(<stdatomic.h>)
+#if defined(__clang__)
    /* use the clang stdatomic.h with clang-cl*/
 #  include_next <stdatomic.h>
-#else /* ! stdatomic.h */
-
+#else
 #include <windows.h>
 
 //#include "common/attributes.h"
@@ -61,7 +60,7 @@ typedef enum {
 #define atomic_fetch_add(p_a, inc)    InterlockedExchangeAdd(p_a, inc)
 #define atomic_fetch_sub(p_a, dec)    InterlockedExchangeAdd(p_a, -(dec))
 
-#endif /* ! stdatomic.h */
+#endif
 
 #pragma warning(pop)
 

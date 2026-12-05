@@ -40,7 +40,7 @@ namespace geos {
 namespace algorithm { // geos.algorithm
 namespace construct { // geos.algorithm.construct
 
-
+LargestEmptyCircle::~LargestEmptyCircle() = default;
 
 LargestEmptyCircle::LargestEmptyCircle(const Geometry* p_obstacles, double p_tolerance)
     : LargestEmptyCircle(p_obstacles, nullptr, p_tolerance)

@@ -39,6 +39,11 @@ using namespace std;
 // CADGeometry
 //------------------------------------------------------------------------------
 
+struct CADGeometry::BlockAttributes
+{
+    std::vector<CADAttrib> values;
+};
+
 void Matrix::translate( const CADVector& vector )
 {
     double a00 = matrix[0];
@@ -100,6 +105,7 @@ CADVector Matrix::multiply( const CADVector& vector ) const
 //------------------------------------------------------------------------------
 
 CADGeometry::CADGeometry() :
+    blockAttributes_( std::make_shared<BlockAttributes>() ),
     geometryType( UNDEFINED ),
     m_thickness( 0 )
 {
@@ -150,12 +156,12 @@ void CADGeometry::setEED( const vector<string>& eed )
 
 vector<CADAttrib> CADGeometry::getBlockAttributes() const
 {
-    return blockAttributes;
+    return blockAttributes_->values;
 }
 
 void CADGeometry::setBlockAttributes( const vector<CADAttrib>& data )
 {
-    blockAttributes = data;
+    blockAttributes_ = std::make_shared<BlockAttributes>( BlockAttributes{ data } );
 }
 
 //------------------------------------------------------------------------------

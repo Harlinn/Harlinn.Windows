@@ -84,8 +84,10 @@ namespace Harlinn::Windows::DirectX::MiniEngine
         std::queue<CommandContext*> sm_AvailableContexts[ 4 ];
         std::mutex sm_ContextAllocationMutex;
     public:
-        ContextManager( ) 
-        {}
+        /// <summary>Creates an empty context manager.</summary>
+        ContextManager( );
+        /// <summary>Destroys the managed contexts.</summary>
+        ~ContextManager( );
 
         HDMC_EXPORT CommandContext* AllocateContext( D3D12_COMMAND_LIST_TYPE Type );
         HDMC_EXPORT void FreeContext( CommandContext* );
@@ -310,6 +312,8 @@ namespace Harlinn::Windows::DirectX::MiniEngine
         
     };
 
+    inline ContextManager::ContextManager( ) = default;
+    inline ContextManager::~ContextManager( ) = default;
 
     class GraphicsContext : public CommandContext
     {

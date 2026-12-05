@@ -8,6 +8,7 @@
 #ifndef SKSL_DSL_VAR
 #define SKSL_DSL_VAR
 
+#include <skia/private/SkSLStatement.h>
 #include <skia/sksl/DSLExpression.h>
 #include <skia/sksl/DSLModifiers.h>
 #include <skia/sksl/DSLType.h>

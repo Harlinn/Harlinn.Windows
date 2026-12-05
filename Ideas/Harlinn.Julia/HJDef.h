@@ -65,6 +65,8 @@ namespace Harlinn::Julia
     using namespace Harlinn::Common;
     using namespace Harlinn::Common::Core;
 
+    using jl_function_t = jl_value_t;
+
     using ValueT = jl_value_t;
     using FunctionT = jl_function_t;
     using ModuleT = jl_module_t;

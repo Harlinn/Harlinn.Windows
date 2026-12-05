@@ -165,7 +165,7 @@ public:
 
     explicit EdgeRing(const geom::GeometryFactory* newFactory);
 
-    ~EdgeRing() = default;
+    ~EdgeRing();
 
     void build(PolygonizeDirectedEdge* startDE);
 

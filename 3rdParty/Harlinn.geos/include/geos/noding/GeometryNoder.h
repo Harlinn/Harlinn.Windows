@@ -43,6 +43,7 @@ public:
     static std::unique_ptr<geom::Geometry> node(const geom::Geometry& geom);
 
     GeometryNoder(const geom::Geometry& g);
+    ~GeometryNoder();
 
     std::unique_ptr<geom::Geometry> getNoded();
 

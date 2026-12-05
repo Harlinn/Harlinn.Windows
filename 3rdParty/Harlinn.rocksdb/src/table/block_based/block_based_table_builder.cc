@@ -332,7 +332,10 @@ struct BlockBasedTableBuilder::Rep {
 
   std::vector<std::unique_ptr<IntTblPropCollector>> table_properties_collectors;
 
-  std::unique_ptr<ParallelCompressionRep> pc_rep;
+  struct ParallelCompressionRepDeleter {
+    void operator()(ParallelCompressionRep* rep) const;
+  };
+  std::unique_ptr<ParallelCompressionRep, ParallelCompressionRepDeleter> pc_rep;
 
   uint64_t get_offset() { return offset.load(std::memory_order_relaxed); }
   void set_offset(uint64_t o) { offset.store(o, std::memory_order_relaxed); }
@@ -535,6 +538,8 @@ struct BlockBasedTableBuilder::Rep {
       ROCKS_LOG_INFO(ioptions.logger, "db_host_id property will not be set");
     }
   }
+
+  ~Rep();
 
   Rep(const Rep&) = delete;
   Rep& operator=(const Rep&) = delete;
@@ -857,6 +862,13 @@ struct BlockBasedTableBuilder::ParallelCompressionRep {
     return block_rep;
   }
 };
+
+void BlockBasedTableBuilder::Rep::ParallelCompressionRepDeleter::operator()(
+    ParallelCompressionRep* rep) const {
+  delete rep;
+}
+
+BlockBasedTableBuilder::Rep::~Rep() = default;
 
 BlockBasedTableBuilder::BlockBasedTableBuilder(
     const BlockBasedTableOptions& table_options, const TableBuilderOptions& tbo,

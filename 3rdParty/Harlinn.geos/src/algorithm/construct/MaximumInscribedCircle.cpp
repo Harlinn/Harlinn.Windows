@@ -40,6 +40,7 @@ namespace geos {
 namespace algorithm { // geos.algorithm
 namespace construct { // geos.algorithm.construct
 
+MaximumInscribedCircle::~MaximumInscribedCircle() = default;
 
 /* public */
 MaximumInscribedCircle::MaximumInscribedCircle(const Geometry* polygonal, double p_tolerance)

@@ -21,6 +21,7 @@
 
 #include <geos/operation/overlay/OverlayOp.h> // for enums
 #include <geos/precision/CommonBitsRemover.h> // for dtor visibility by unique_ptr
+#include <geos/geom/Geometry.h>
 
 #include <memory> // for unique_ptr
 

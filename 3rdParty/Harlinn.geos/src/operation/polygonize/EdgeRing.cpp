@@ -49,6 +49,8 @@ namespace geos {
 namespace operation { // geos.operation
 namespace polygonize { // geos.operation.polygonize
 
+EdgeRing::~EdgeRing() = default;
+
 /*public*/
 EdgeRing*
 EdgeRing::findEdgeRingContaining(const std::vector<EdgeRing*> & erList)

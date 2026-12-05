@@ -91,7 +91,7 @@ public:
      */
     DelaunayTriangulationBuilder();
 
-    ~DelaunayTriangulationBuilder() = default;
+    ~DelaunayTriangulationBuilder();
 
     /**
      * Sets the sites (vertices) which will be triangulated.

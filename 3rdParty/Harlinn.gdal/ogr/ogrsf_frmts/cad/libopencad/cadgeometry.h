@@ -35,6 +35,7 @@
 #include "cadcolors.h"
 
 #include <array>
+#include <memory>
 
 class CADAttdef;
 class CADAttrib;
@@ -107,7 +108,8 @@ public:
     virtual void print() const                     = 0;
     virtual void transform( const Matrix& matrix ) = 0;
 protected:
-    std::vector<CADAttrib> blockAttributes; // Attributes of block reference this geometry is attached to.
+    struct BlockAttributes;
+    std::shared_ptr<const BlockAttributes> blockAttributes_;
 
     std::vector<std::string>    asEED;
     enum GeometryType geometryType;

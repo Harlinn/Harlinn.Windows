@@ -59,7 +59,7 @@ class GEOS_DLL MaximumInscribedCircle {
 public:
 
     MaximumInscribedCircle(const geom::Geometry* polygonal, double tolerance);
-    ~MaximumInscribedCircle() = default;
+    ~MaximumInscribedCircle();
 
     /**
     * Gets the center point of the maximum inscribed circle

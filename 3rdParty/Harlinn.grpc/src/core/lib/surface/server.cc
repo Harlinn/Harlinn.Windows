@@ -119,13 +119,9 @@ struct Server::RegisteredMethod {
   RegisteredMethod(
       const char* method_arg, const char* host_arg,
       grpc_server_register_method_payload_handling payload_handling_arg,
-      uint32_t flags_arg)
-      : method(method_arg == nullptr ? "" : method_arg),
-        host(host_arg == nullptr ? "" : host_arg),
-        payload_handling(payload_handling_arg),
-        flags(flags_arg) {}
+      uint32_t flags_arg);
 
-  ~RegisteredMethod() = default;
+  ~RegisteredMethod();
 
   const std::string method;
   const std::string host;
@@ -185,6 +181,17 @@ class Server::RequestMatcherInterface {
   // Returns the server associated with this request matcher
   virtual Server* server() const = 0;
 };
+
+Server::RegisteredMethod::RegisteredMethod(
+    const char* method_arg, const char* host_arg,
+    grpc_server_register_method_payload_handling payload_handling_arg,
+    uint32_t flags_arg)
+    : method(method_arg == nullptr ? "" : method_arg),
+      host(host_arg == nullptr ? "" : host_arg),
+      payload_handling(payload_handling_arg),
+      flags(flags_arg) {}
+
+Server::RegisteredMethod::~RegisteredMethod() = default;
 
 // The RealRequestMatcher is an implementation of RequestMatcherInterface that
 // actually uses all the features of RequestMatcherInterface: expecting the
@@ -535,6 +542,11 @@ RefCountedPtr<channelz::ServerNode> CreateChannelzNode(
 Server::Server(const grpc_channel_args* args)
     : channel_args_(grpc_channel_args_copy(args)),
       channelz_node_(CreateChannelzNode(args)) {}
+
+void Server::set_config_fetcher(
+    std::unique_ptr<grpc_server_config_fetcher> config_fetcher) {
+  config_fetcher_ = std::move(config_fetcher);
+}
 
 Server::~Server() {
   grpc_channel_args_destroy(channel_args_);

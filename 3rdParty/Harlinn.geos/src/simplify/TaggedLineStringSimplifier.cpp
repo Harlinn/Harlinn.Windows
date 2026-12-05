@@ -47,6 +47,8 @@ using std::vector;
 namespace geos {
 namespace simplify { // geos::simplify
 
+TaggedLineStringSimplifier::~TaggedLineStringSimplifier() = default;
+
 /*public*/
 TaggedLineStringSimplifier::TaggedLineStringSimplifier(
     LineSegmentIndex* nInputIndex,

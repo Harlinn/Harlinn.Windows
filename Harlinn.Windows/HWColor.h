@@ -481,6 +481,16 @@ namespace Harlinn::Windows::Graphics
             : values( values )
         { }
 
+        [[nodiscard]]
+        inline float R( ) const noexcept { return r; }
+        [[nodiscard]]
+        inline float G( ) const noexcept { return g; }
+        [[nodiscard]]
+        inline float B( ) const noexcept { return b; }
+        [[nodiscard]]
+        inline float A( ) const noexcept { return a; }
+
+
 
         /// <summary>
         /// Converts the tuple to a SIMD representation.

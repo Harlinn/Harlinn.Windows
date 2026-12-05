@@ -69,10 +69,6 @@ struct SkDOMNode {
 
 #define kMinChunkSize   4096
 
-SkDOM::SkDOM() : fAlloc(kMinChunkSize), fRoot(nullptr) {}
-
-SkDOM::~SkDOM() {}
-
 const SkDOM::Node* SkDOM::getRootNode() const {
     return fRoot;
 }
@@ -292,6 +288,10 @@ private:
     SkDOM::Type             fElemType;
     int                     fLevel;
 };
+
+SkDOM::SkDOM() : fAlloc(kMinChunkSize), fRoot(nullptr) {}
+
+SkDOM::~SkDOM() {}
 
 const SkDOM::Node* SkDOM::build(SkStream& docStream) {
     SkDOMParser parser(&fAlloc);

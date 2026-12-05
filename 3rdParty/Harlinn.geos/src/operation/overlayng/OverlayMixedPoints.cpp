@@ -35,6 +35,7 @@ namespace geos {      // geos
 namespace operation { // geos.operation
 namespace overlayng { // geos.operation.overlayng
 
+OverlayMixedPoints::~OverlayMixedPoints() = default;
 
 using namespace geos::geom;
 

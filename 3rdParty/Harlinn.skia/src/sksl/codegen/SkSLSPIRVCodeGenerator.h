@@ -126,16 +126,9 @@ public:
 
     SPIRVCodeGenerator(const Context* context,
                        const Program* program,
-                       OutputStream* out)
-            : INHERITED(context, program, out)
-            , fDefaultLayout(MemoryLayout::k140_Standard)
-            , fCapabilities(0)
-            , fIdCount(1)
-            , fSetupFragPosition(false)
-            , fCurrentBlock(0)
-            , fSynthetics(fContext, /*builtin=*/true) {
-        this->setupIntrinsics();
-    }
+                       OutputStream* out);
+
+    ~SPIRVCodeGenerator() override;
 
     bool generateCode() override;
 

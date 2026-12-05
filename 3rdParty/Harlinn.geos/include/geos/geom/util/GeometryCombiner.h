@@ -120,6 +120,7 @@ public:
     explicit GeometryCombiner(std::vector<const Geometry*> const& geoms);
 
     explicit GeometryCombiner(std::vector<std::unique_ptr<Geometry>> && geoms);
+    ~GeometryCombiner();
 
     /** \brief
      * Extracts the GeometryFactory used by the geometries in a collection.

@@ -53,8 +53,8 @@ namespace Harlinn::Math::Internal
 
     };
 
-    inline constexpr Sign Sign::Negative = Sign( true );
-    inline constexpr Sign Sign::Positive = Sign( false );
+    inline constexpr Sign Sign::Negative{ true };
+    inline constexpr Sign Sign::Positive{ false };
 
     /// <summary>
     /// A typed wrapper for integral types.

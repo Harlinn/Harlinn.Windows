@@ -34,6 +34,8 @@
 namespace geos {
 namespace triangulate { //geos.triangulate
 
+DelaunayTriangulationBuilder::~DelaunayTriangulationBuilder() = default;
+
 using namespace geos::geom;
 
 std::unique_ptr<CoordinateSequence>

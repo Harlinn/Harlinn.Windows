@@ -24,6 +24,8 @@ namespace geos {
 namespace geom { // geos.geom
 namespace util { // geos.geom.util
 
+GeometryCombiner::~GeometryCombiner() = default;
+
 std::unique_ptr<Geometry>
 GeometryCombiner::combine(std::vector<std::unique_ptr<Geometry>>&& geoms)
 {

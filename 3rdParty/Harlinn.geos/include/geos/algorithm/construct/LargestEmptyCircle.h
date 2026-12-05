@@ -84,7 +84,7 @@ public:
     */
     LargestEmptyCircle(const geom::Geometry* p_obstacles, double p_tolerance);
     LargestEmptyCircle(const geom::Geometry* p_obstacles, const geom::Geometry* p_boundary, double p_tolerance);
-    ~LargestEmptyCircle() = default;
+    ~LargestEmptyCircle();
 
     /**
     * Computes the center point of the Largest Empty Circle

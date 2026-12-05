@@ -66,6 +66,7 @@ public:
 
     TaggedLineStringSimplifier(LineSegmentIndex* inputIndex,
                                LineSegmentIndex* outputIndex);
+    ~TaggedLineStringSimplifier();
 
     /** \brief
      * Sets the distance tolerance for the simplification.

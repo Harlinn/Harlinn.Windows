@@ -41,6 +41,8 @@
 namespace geos {
 namespace noding { // geos.noding
 
+GeometryNoder::~GeometryNoder() = default;
+
 namespace {
 
 /**
