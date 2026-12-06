@@ -77,7 +77,7 @@ namespace Harlinn::Windows::DirectX::MiniEngine
     static inline Quaternion ToQuat( const float* rot )
     {
 #ifdef HDMC_USES_HCC_MATH
-        return Quaternion( *reinterpret_cast<const Math::m::Quaternion<float>*>(rot) );
+        return Quaternion( rot[ 0 ], rot[ 1 ], rot[ 2 ], rot[ 3 ] );
 #else
         return Quaternion( XMLoadFloat4( ( const XMFLOAT4* )rot ) );
 #endif

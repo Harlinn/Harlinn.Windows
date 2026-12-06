@@ -172,9 +172,9 @@ namespace Harlinn::Windows::DirectX::MiniEngine
         m_CurrentPitch = ::DirectX::XMMax( -::DirectX::XM_PIDIV2, m_CurrentPitch );
 #ifdef HDMC_USES_HCC_MATH
         Matrix3 orientation =
-            ToMatrix3( m_WorldEast, m_WorldUp, -m_WorldNorth ) *
+            MakeXRotation( m_CurrentPitch ) *
             MakeYRotation( m_CurrentHeading ) *
-            MakeXRotation( m_CurrentPitch );
+            ToMatrix3( m_WorldEast, m_WorldUp, -m_WorldNorth );
 #else
         Matrix3 orientation =
             Matrix3( m_WorldEast, m_WorldUp, -m_WorldNorth ) *
@@ -264,7 +264,7 @@ namespace Harlinn::Windows::DirectX::MiniEngine
 #endif
 
 #ifdef HDMC_USES_HCC_MATH
-        Matrix3 orientation = MakeYRotation( m_CurrentHeading ) * MakeXRotation( m_CurrentPitch );
+        Matrix3 orientation = MakeXRotation( m_CurrentPitch ) * MakeYRotation( m_CurrentHeading );
         Vector3 position = Vector3(orientation.simd[2] ) * ( First( m_ModelBounds.GetRadius( ) ) * m::Lerp( 3.0f, 1.0f, m_CurrentCloseness ) + m_TargetCamera.GetNearClip( ) );
 #else
         Matrix3 orientation = Matrix3::MakeYRotation( m_CurrentHeading ) * Matrix3::MakeXRotation( m_CurrentPitch );

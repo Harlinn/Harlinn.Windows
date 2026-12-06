@@ -15,6 +15,7 @@
 */
 
 #include "pch.h"
+#include "HDMMModelH3D.h"
 
 using namespace Harlinn::Common::Core;
 using namespace Harlinn::Windows::DirectX::MiniEngine;
@@ -857,6 +858,227 @@ BOOST_AUTO_TEST_CASE( ChainedTransforms )
         AlmostEqual( seqComp[ 1 ], compComp[ 1 ] ) &&
         AlmostEqual( seqComp[ 2 ], compComp[ 2 ] );
     BOOST_TEST( matches );
+}
+
+BOOST_AUTO_TEST_CASE( AffineCompositionAppliesChildBeforeParent )
+{
+    const AffineTransform parent( AffineTransform::MakeYRotation( 0.7f ).GetBasis( ), Vector3( 2.0f, -1.0f, 3.0f ) );
+    const AffineTransform child( AffineTransform::MakeXRotation( -0.4f ).GetBasis( ), Vector3( -4.0f, 5.0f, 1.0f ) );
+    const Vector3 point( 1.0f, 2.0f, -3.0f );
+    const auto expected = ExtractVec3Components( parent * ( child * point ) );
+    const auto actual = ExtractVec3Components( ( parent * child ) * point );
+    const bool matches = AlmostEqual( actual[ 0 ], expected[ 0 ] ) &&
+        AlmostEqual( actual[ 1 ], expected[ 1 ] ) && AlmostEqual( actual[ 2 ], expected[ 2 ] );
+    BOOST_TEST( matches );
+}
+
+BOOST_AUTO_TEST_CASE( AffineCompositionPreservesNonuniformScale )
+{
+    const AffineTransform rotation = AffineTransform::MakeZRotation( 0.8f );
+    const AffineTransform scale = AffineTransform::MakeScale( Vector3( 2.0f, 3.0f, 4.0f ) );
+    const Vector3 point( 1.0f, -2.0f, 0.5f );
+    const auto expected = ExtractVec3Components( rotation * ( scale * point ) );
+    const auto actual = ExtractVec3Components( ( rotation * scale ) * point );
+    const bool matches = AlmostEqual( actual[ 0 ], expected[ 0 ] ) &&
+        AlmostEqual( actual[ 1 ], expected[ 1 ] ) && AlmostEqual( actual[ 2 ], expected[ 2 ] );
+    BOOST_TEST( matches );
+}
+
+BOOST_AUTO_TEST_CASE( FlyingCameraHeadingAndPitchMatchDirectX )
+{
+    Camera camera;
+    FlyingFPSCamera controller( camera, Vector3( 0.0f, 1.0f, 0.0f ) );
+    const float heading = 0.7f;
+    const float pitch = -0.4f;
+    controller.SetHeadingPitchAndPosition( heading, pitch, Vector3( 3.0f, 4.0f, 5.0f ) );
+
+    const auto expected = DirectX::XMMatrixMultiply( DirectX::XMMatrixRotationX( pitch ), DirectX::XMMatrixRotationY( heading ) );
+    DirectX::XMFLOAT3 expectedRight;
+    DirectX::XMFLOAT3 expectedUp;
+    DirectX::XMFLOAT3 expectedForward;
+    DirectX::XMStoreFloat3( &expectedRight, expected.r[ 0 ] );
+    DirectX::XMStoreFloat3( &expectedUp, expected.r[ 1 ] );
+    DirectX::XMStoreFloat3( &expectedForward, DirectX::XMVectorNegate( expected.r[ 2 ] ) );
+    const auto right = ExtractVec3Components( camera.GetRightVec( ) );
+    const auto up = ExtractVec3Components( camera.GetUpVec( ) );
+    const auto forward = ExtractVec3Components( camera.GetForwardVec( ) );
+    const bool rightMatches = AlmostEqual( right[ 0 ], expectedRight.x ) && AlmostEqual( right[ 1 ], expectedRight.y ) && AlmostEqual( right[ 2 ], expectedRight.z );
+    const bool upMatches = AlmostEqual( up[ 0 ], expectedUp.x ) && AlmostEqual( up[ 1 ], expectedUp.y ) && AlmostEqual( up[ 2 ], expectedUp.z );
+    const bool forwardMatches = AlmostEqual( forward[ 0 ], expectedForward.x ) && AlmostEqual( forward[ 1 ], expectedForward.y ) && AlmostEqual( forward[ 2 ], expectedForward.z );
+    BOOST_TEST( rightMatches );
+    BOOST_TEST( upMatches );
+    BOOST_TEST( forwardMatches );
+}
+
+BOOST_AUTO_TEST_CASE( MatrixTransformsThreeComponentPointsWithTranslation )
+{
+    const Matrix4 matrix( AffineTransform::MakeTranslation( Vector3( 4.0f, -2.0f, 3.0f ) ) );
+    const auto transformed = ExtractVec3Components( Vector3( matrix * Vector3( 1.0f, 2.0f, -1.0f ) ) );
+    const bool matches = AlmostEqual( transformed[ 0 ], 5.0f ) &&
+        AlmostEqual( transformed[ 1 ], 0.0f ) && AlmostEqual( transformed[ 2 ], 2.0f );
+    BOOST_TEST( matches );
+}
+
+BOOST_AUTO_TEST_CASE( CameraViewProjectionMatchesShaderConvention )
+{
+    Camera camera;
+    const Vector3 eye( 1200.0f, 200.0f, -300.0f );
+    camera.SetEyeAtUp( eye, Vector3( 0.0f, 0.0f, 0.0f ), Vector3( 0.0f, 1.0f, 0.0f ) );
+    camera.SetZRange( 1.0f, 10000.0f );
+    camera.Update( );
+    const auto view = DirectX::XMMatrixLookAtRH( DirectX::XMVectorSet( 1200.0f, 200.0f, -300.0f, 1.0f ),
+        DirectX::XMVectorZero( ), DirectX::XMVectorSet( 0.0f, 1.0f, 0.0f, 0.0f ) );
+    const auto projection = DirectX::XMMatrixPerspectiveFovRH( camera.GetFOV( ), 16.0f / 9.0f, 10000.0f, 1.0f );
+    const auto expected = DirectX::XMMatrixMultiply( view, projection );
+    for ( const auto& point : { Vector4( 0.0f, 0.0f, 0.0f, 1.0f ), Vector4( 100.0f, -50.0f, 20.0f, 1.0f ) } )
+    {
+        const auto components = ExtractVec4Components( point );
+        DirectX::XMFLOAT4 expectedClip;
+        DirectX::XMStoreFloat4( &expectedClip, DirectX::XMVector4Transform( DirectX::XMVectorSet( components[ 0 ], components[ 1 ], components[ 2 ], components[ 3 ] ), expected ) );
+        const auto actualClip = ExtractVec4Components( camera.GetViewProjMatrix( ) * point );
+        BOOST_TEST_MESSAGE( "clip actual=" << actualClip[ 0 ] << "," << actualClip[ 1 ] << "," << actualClip[ 2 ] << "," << actualClip[ 3 ] << " expected=" << expectedClip.x << "," << expectedClip.y << "," << expectedClip.z << "," << expectedClip.w );
+        const bool clipMatches = AlmostEqual( actualClip[ 0 ], expectedClip.x, 0.001f ) &&
+            AlmostEqual( actualClip[ 1 ], expectedClip.y, 0.001f ) &&
+            AlmostEqual( actualClip[ 2 ], expectedClip.z, 0.001f ) &&
+            AlmostEqual( actualClip[ 3 ], expectedClip.w, 0.001f );
+        BOOST_TEST( clipMatches );
+    }
+}
+
+BOOST_AUTO_TEST_CASE( CameraInverseViewProjectionRestoresWorldPoint )
+{
+    Camera camera;
+    camera.SetEyeAtUp( Vector3( 1200.0f, 200.0f, -300.0f ), Vector3( 0.0f, 0.0f, 0.0f ), Vector3( 0.0f, 1.0f, 0.0f ) );
+    camera.SetZRange( 1.0f, 10000.0f );
+    camera.Update( );
+    const Vector4 point( 100.0f, -50.0f, 20.0f, 1.0f );
+    const auto restored = ExtractVec4Components( Invert( camera.GetViewProjMatrix( ) ) * ( camera.GetViewProjMatrix( ) * point ) );
+    BOOST_TEST_MESSAGE( "restored=" << restored[ 0 ] << "," << restored[ 1 ] << "," << restored[ 2 ] << "," << restored[ 3 ] );
+    const bool matches = AlmostEqual( restored[ 0 ], 100.0f, 0.05f ) &&
+        AlmostEqual( restored[ 1 ], -50.0f, 0.05f ) && AlmostEqual( restored[ 2 ], 20.0f, 0.05f ) &&
+        AlmostEqual( restored[ 3 ], 1.0f, 0.0001f );
+    BOOST_TEST( matches );
+}
+
+BOOST_AUTO_TEST_CASE( StationaryCameraReprojectionPreservesClipCoordinates )
+{
+    Camera camera;
+    camera.SetEyeAtUp( Vector3( 1200.0f, 200.0f, -300.0f ), Vector3( 0.0f, 0.0f, 0.0f ), Vector3( 0.0f, 1.0f, 0.0f ) );
+    camera.SetZRange( 1.0f, 10000.0f );
+    camera.Update( );
+    camera.Update( );
+    const auto reprojected = ExtractVec4Components( camera.GetReprojectionMatrix( ) * Vector4( 0.25f, -0.5f, 0.01f, 1.0f ) );
+    const bool matches = AlmostEqual( reprojected[ 0 ], 0.25f, 0.001f ) &&
+        AlmostEqual( reprojected[ 1 ], -0.5f, 0.001f ) && AlmostEqual( reprojected[ 2 ], 0.01f, 0.001f ) &&
+        AlmostEqual( reprojected[ 3 ], 1.0f, 0.001f );
+    BOOST_TEST( matches );
+}
+
+BOOST_AUTO_TEST_CASE( MotionBlurPixelReprojectionPreservesStationaryPixels )
+{
+    const float width = 1920.0f;
+    const float height = 1080.0f;
+    for ( const bool useLinearZ : { false, true } )
+    {
+        const float rcpZMagic = 1.0f / 9999.0f;
+        const Vector4 x( 2.0f / width, 0.0f, 0.0f, 0.0f );
+        const Vector4 y( 0.0f, -2.0f / height, 0.0f, 0.0f );
+        const Vector4 z( 0.0f, 0.0f, useLinearZ ? rcpZMagic : 1.0f, 0.0f );
+        const Vector4 offset( -1.0f, 1.0f, useLinearZ ? -rcpZMagic : 0.0f, 1.0f );
+        const Vector4 postX( width * 0.5f, 0.0f, 0.0f, 0.0f );
+        const Vector4 postY( 0.0f, -height * 0.5f, 0.0f, 0.0f );
+        const Vector4 postZ( 0.0f, 0.0f, 1.0f, 0.0f );
+        const Vector4 postOffset( width * 0.5f, height * 0.5f, 0.0f, 1.0f );
+#ifdef HDMC_USES_HCC_MATH
+        const Matrix4 preMult = ToMatrix4( x, y, z, offset );
+        const Matrix4 postMult = ToMatrix4( postX, postY, postZ, postOffset );
+        const Matrix4 pixelReprojection = preMult * Matrix4::Identity( ) * postMult;
+#else
+        const Matrix4 preMult( x, y, z, offset );
+        const Matrix4 postMult( postX, postY, postZ, postOffset );
+        const Matrix4 pixelReprojection = postMult * Matrix4( kIdentity ) * preMult;
+#endif
+        for ( const auto& pixel : { Vector4( 100.5f, 200.5f, 0.01f, 1.0f ), Vector4( 1500.5f, 800.5f, 0.99f, 1.0f ) } )
+        {
+            const auto expected = ExtractVec4Components( pixel );
+            const Vector4 hPos = useLinearZ ? Vector4( expected[ 0 ] * expected[ 2 ], expected[ 1 ] * expected[ 2 ], 1.0f, expected[ 2 ] ) : pixel;
+            const auto actual = ExtractVec4Components( pixelReprojection * hPos );
+            const bool matches = AlmostEqual( actual[ 0 ] / actual[ 3 ], expected[ 0 ], 0.001f ) &&
+                AlmostEqual( actual[ 1 ] / actual[ 3 ], expected[ 1 ], 0.001f ) &&
+                AlmostEqual( actual[ 3 ], useLinearZ ? expected[ 2 ] : 1.0f );
+            BOOST_TEST( matches );
+        }
+    }
+}
+
+BOOST_AUTO_TEST_CASE( H3DSerializedLayoutsMatchLegacyFiles )
+{
+    const bool headerMatches = sizeof( ModelH3D::Header ) == 64 && alignof( ModelH3D::Header ) == 16;
+    const bool meshMatches = sizeof( ModelH3D::Mesh ) == 336 && alignof( ModelH3D::Mesh ) == 16;
+    const bool materialMatches = sizeof( ModelH3D::Material ) == 992 && alignof( ModelH3D::Material ) == 16;
+    BOOST_TEST( headerMatches );
+    BOOST_TEST( meshMatches );
+    BOOST_TEST( materialMatches );
+}
+
+BOOST_AUTO_TEST_CASE( FlyingCameraInitialUpdateMatchesDirectX )
+{
+    const Vector3 eye( 1100.0f, 650.0f, -40.0f );
+    Camera camera;
+    camera.SetEyeAtUp( eye, Vector3( 0.0f, 0.0f, 0.0f ), Vector3( 0.0f, 1.0f, 0.0f ) );
+    const auto view = DirectX::XMMatrixLookAtRH( DirectX::XMVectorSet( 1100.0f, 650.0f, -40.0f, 1.0f ),
+        DirectX::XMVectorZero( ), DirectX::XMVectorSet( 0.0f, 1.0f, 0.0f, 0.0f ) );
+    const auto basis = DirectX::XMMatrixTranspose( view );
+    const auto worldUp = DirectX::XMVectorSet( 0.0f, 1.0f, 0.0f, 0.0f );
+    const auto worldNorth = DirectX::XMVectorSet( 0.0f, 0.0f, -1.0f, 0.0f );
+    const auto worldEast = DirectX::XMVectorSet( 1.0f, 0.0f, 0.0f, 0.0f );
+    const auto forward = DirectX::XMVector3Normalize( DirectX::XMVector3Cross( worldUp, basis.r[ 0 ] ) );
+    const float heading = DirectX::XMVectorGetX( DirectX::XMVectorATan2(
+        DirectX::XMVectorNegate( DirectX::XMVector3Dot( forward, worldEast ) ), DirectX::XMVector3Dot( forward, worldNorth ) ) );
+    const float pitch = DirectX::XMVectorGetX( DirectX::XMVectorSin( DirectX::XMVector3Dot( DirectX::XMVectorNegate( basis.r[ 2 ] ), worldUp ) ) );
+    const auto expected = DirectX::XMMatrixMultiply( DirectX::XMMatrixRotationX( pitch ), DirectX::XMMatrixRotationY( heading ) );
+    FlyingFPSCamera controller( camera, Vector3( 0.0f, 1.0f, 0.0f ) );
+    controller.Update( 1.0f / 60.0f );
+    const auto actual = ExtractVec3Components( camera.GetForwardVec( ) );
+    DirectX::XMFLOAT3 expectedForward;
+    DirectX::XMStoreFloat3( &expectedForward, DirectX::XMVectorNegate( expected.r[ 2 ] ) );
+    const bool matches = AlmostEqual( actual[ 0 ], expectedForward.x, 0.00001f ) &&
+        AlmostEqual( actual[ 1 ], expectedForward.y, 0.00001f ) && AlmostEqual( actual[ 2 ], expectedForward.z, 0.00001f );
+    BOOST_TEST( matches );
+}
+
+BOOST_AUTO_TEST_CASE( CameraViewProjectionRowsMatchDirectXProduct )
+{
+    Camera camera;
+    camera.SetEyeAtUp( Vector3( 1098.72f, 651.495f, -38.6906f ), Vector3( 0.0f, 0.0f, 0.0f ), Vector3( 0.0f, 1.0f, 0.0f ) );
+    camera.SetZRange( 1.0f, 10000.0f );
+    FlyingFPSCamera controller( camera, Vector3( 0.0f, 1.0f, 0.0f ) );
+    for ( unsigned frame = 0; frame < 3; ++frame )
+    {
+        controller.Update( 1.0f / 60.0f );
+#ifdef HDMC_USES_HCC_MATH
+        const auto& viewRows = camera.GetViewMatrix( ).simd;
+        const auto& projRows = camera.GetProjMatrix( ).simd;
+        const auto& actualRows = camera.GetViewProjMatrix( ).simd;
+        const DirectX::XMMATRIX view( viewRows[ 0 ], viewRows[ 1 ], viewRows[ 2 ], viewRows[ 3 ] );
+        const DirectX::XMMATRIX projection( projRows[ 0 ], projRows[ 1 ], projRows[ 2 ], projRows[ 3 ] );
+#else
+        const DirectX::XMMATRIX view = camera.GetViewMatrix( );
+        const DirectX::XMMATRIX projection = camera.GetProjMatrix( );
+        const DirectX::XMMATRIX actual = camera.GetViewProjMatrix( );
+        const auto& actualRows = actual.r;
+#endif
+        const auto expected = DirectX::XMMatrixMultiply( view, projection );
+        for ( unsigned row = 0; row < 4; ++row )
+        {
+            const auto difference = DirectX::XMVectorAbs( DirectX::XMVectorSubtract( actualRows[ row ], expected.r[ row ] ) );
+            const bool matches = DirectX::XMVector4Less( difference, DirectX::XMVectorReplicate( 0.001f ) );
+            BOOST_TEST_CONTEXT( "frame=" << frame << " row=" << row )
+            {
+                BOOST_TEST( matches );
+            }
+        }
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END( )

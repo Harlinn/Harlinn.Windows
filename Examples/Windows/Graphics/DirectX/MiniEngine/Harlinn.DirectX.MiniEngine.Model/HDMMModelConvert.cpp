@@ -240,7 +240,7 @@ namespace Harlinn::Windows::DirectX::MiniEngine
             {
 #ifdef HDMC_USES_HCC_MATH
                 thisGraphNode.xform = ToMatrix4(
-                    ToMatrix3( thisGraphNode.rotation ) * Matrix3MakeScale( thisGraphNode.scale ),
+                    Matrix3MakeScale( thisGraphNode.scale ) * ToMatrix3( thisGraphNode.rotation ),
                     Vector3( *( const XMFLOAT3* )curNode->translation )
                 );
 #else

@@ -103,7 +103,24 @@ namespace Harlinn::Windows::DirectX::MiniEngine
             return m::Scaling( scale );
         }
 
+        /// <summary>Constructs an affine matrix from three basis rows and a translation.</summary>
+        /// <param name="x">The X basis row.</param>
+        /// <param name="y">The Y basis row.</param>
+        /// <param name="z">The Z basis row.</param>
+        /// <param name="w">The translation row.</param>
+        /// <returns>An affine matrix with homogeneous components 0, 0, 0, and 1.</returns>
         INLINE Matrix4 ToMatrix4( const Vector3& x, const Vector3& y, const Vector3& z, const Vector3& w )
+        {
+            return Matrix4( SetWToZero( x.simd ), SetWToZero( y.simd ), SetWToZero( z.simd ), SetWToOne( w.simd ) );
+        }
+
+        /// <summary>Constructs a matrix while preserving all four components of each row.</summary>
+        /// <param name="x">The first row.</param>
+        /// <param name="y">The second row.</param>
+        /// <param name="z">The third row.</param>
+        /// <param name="w">The fourth row.</param>
+        /// <returns>The matrix containing the supplied rows without truncation.</returns>
+        INLINE Matrix4 ToMatrix4( const Vector4& x, const Vector4& y, const Vector4& z, const Vector4& w )
         {
             return Matrix4( x.simd, y.simd, z.simd, w.simd );
         }
@@ -114,7 +131,6 @@ namespace Harlinn::Windows::DirectX::MiniEngine
             dest.simd[ 1 ] = SetWToZero( source.simd[ 1 ] );
             dest.simd[ 2 ] = SetWToZero( source.simd[ 2 ] );
         }
-
 
         INLINE Vector3 operator* ( const Matrix3& matrix, const Vector3& vec ) 
         { 

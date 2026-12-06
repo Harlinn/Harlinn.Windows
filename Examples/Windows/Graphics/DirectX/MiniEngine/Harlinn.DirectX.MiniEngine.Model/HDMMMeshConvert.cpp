@@ -258,7 +258,8 @@ namespace Harlinn::Windows::DirectX::MiniEngine
         ASSERT_SUCCEEDED( vbr.Read( position.get( ), "POSITION", 0, vertexCount ) );
         {
             // Local space bounds
-            Vector3 sphereCenterLS = ( Vector3( *( XMFLOAT3* )inPrim.minPos ) + Vector3( *( XMFLOAT3* )inPrim.maxPos ) ) * 0.5f;
+            Vector3 sphereCenterLS = ( Vector3( inPrim.minPos[ 0 ], inPrim.minPos[ 1 ], inPrim.minPos[ 2 ] ) +
+                Vector3( inPrim.maxPos[ 0 ], inPrim.maxPos[ 1 ], inPrim.maxPos[ 2 ] ) ) * 0.5f;
 #ifdef HDMC_USES_HCC_MATH
             Vector3 maxRadiusLSSq;
 
@@ -266,8 +267,7 @@ namespace Harlinn::Windows::DirectX::MiniEngine
             Scalar maxRadiusLSSq( kZero );
 #endif
             // Object space bounds
-            // (This would be expressed better with an AffineTransform * Vector3)
-            Vector3 sphereCenterOS = Vector3( localToObject * Vector4( sphereCenterLS ) );
+            Vector3 sphereCenterOS = Vector3( localToObject * sphereCenterLS );
 #ifdef HDMC_USES_HCC_MATH
             Vector3 maxRadiusOSSq;
 #else
@@ -278,19 +278,17 @@ namespace Harlinn::Windows::DirectX::MiniEngine
 
             for ( uint32_t v = 0; v < vertexCount/*maxIndex*/; ++v )
             {
+                Vector3 positionLS( position[ v ].x, position[ v ].y, position[ v ].z );
 #ifdef HDMC_USES_HCC_MATH
-                Vector3 positionLS = Vector3( reinterpret_cast<const XMFLOAT3&>( position[ v ] ) );
                 maxRadiusLSSq = m::Max( maxRadiusLSSq, m::LengthSquared( sphereCenterLS - positionLS ) );
 #else
-                Vector3 positionLS = Vector3( position[ v ] );
                 maxRadiusLSSq = Max( maxRadiusLSSq, LengthSquare( sphereCenterLS - positionLS ) );
 #endif
                 outPrim.m_BBoxLS.AddPoint( positionLS );
+                Vector3 positionOS = Vector3( localToObject * positionLS );
 #ifdef HDMC_USES_HCC_MATH
-                Vector3 positionOS = Vector3( localToObject * Vector4( positionLS ) );
                 maxRadiusOSSq = m::Max( maxRadiusOSSq, m::LengthSquared( sphereCenterOS - positionOS ) );
 #else
-                Vector3 positionOS = Vector3( localToObject * Vector4( positionLS ) );
                 maxRadiusOSSq = Max( maxRadiusOSSq, LengthSquare( sphereCenterOS - positionOS ) );
 #endif
                 outPrim.m_BBoxOS.AddPoint( positionOS );

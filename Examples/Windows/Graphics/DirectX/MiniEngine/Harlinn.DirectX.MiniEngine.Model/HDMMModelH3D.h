@@ -161,7 +161,11 @@ namespace Harlinn::Windows::DirectX::MiniEngine
             uint32_t vertexCountDepth;
         };
 
-        struct Material
+        /// <summary>
+        /// A material record with the 16-byte alignment required 
+        /// by the H3D binary format.
+        /// </summary>
+        struct alignas( 16 ) Material
         {
             Color diffuse;
             Color specular;
@@ -185,6 +189,10 @@ namespace Harlinn::Windows::DirectX::MiniEngine
             char name[ maxMaterialName ];
         };
 
+        static_assert( sizeof( Header ) == 64 && alignof( Header ) == 16, "H3D header layout must match existing files" );
+        static_assert( sizeof( Mesh ) == 336 && alignof( Mesh ) == 16, "H3D mesh layout must match existing files" );
+        static_assert( sizeof( Material ) == 992 && alignof( Material ) == 16, "H3D material layout must match existing files" );
+        
         virtual bool Load( const std::wstring& filename )
         {
             return LoadH3D( filename );

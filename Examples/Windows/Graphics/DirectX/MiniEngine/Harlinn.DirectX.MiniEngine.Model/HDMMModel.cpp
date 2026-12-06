@@ -202,7 +202,7 @@ namespace Harlinn::Windows::DirectX::MiniEngine
                 {
                     node.staleMatrix = false;
 #ifdef HDMC_USES_HCC_MATH
-                    Set3x3( ToMatrix3( node.rotation ) * Matrix3MakeScale( node.scale ), node.xform );
+                    Set3x3( Matrix3MakeScale( node.scale ) * ToMatrix3( node.rotation ), node.xform );
 #else
                     node.xform.Set3x3( Matrix3( node.rotation ) * Matrix3::MakeScale( node.scale ) );
 #endif

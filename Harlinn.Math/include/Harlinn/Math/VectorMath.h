@@ -13297,21 +13297,23 @@ namespace Harlinn::Math
         return Internal::MulImpl( m.ToSimd( ), value );
     }
 
-
-
-    [[nodiscard]] inline  typename SquareMatrix<float, 4>::Simd Multiply( const typename SquareMatrix<float, 4>::Simd& matrix1, const typename SquareMatrix<float, 4>::Simd& matrix2 )
+    /// <summary>Multiplies two row-major four-by-four matrices using AVX and FMA.</summary>
+    /// <param name="matrix1">The left matrix.</param>
+    /// <param name="matrix2">The right matrix.</param>
+    /// <returns>The matrix product.</returns>
+    [[nodiscard]] inline typename SquareMatrix<float, 4>::Simd Multiply( const typename SquareMatrix<float, 4>::Simd& matrix1, const typename SquareMatrix<float, 4>::Simd& matrix2 )
     {
-        using Traits = typename SquareMatrix<float, 4>::Traits;
         using Simd = typename SquareMatrix<float, 4>::Simd;
 
-        auto rmm1 = _mm256_castps128_ps256( matrix1.simd[ 0 ] );
+        // Fully initialize both lanes to avoid MSVC miscompiling inlined cast/insert pairs.
+        auto rmm1 = _mm256_broadcast_ps( &matrix1.simd[ 0 ] );
         rmm1 = _mm256_insertf128_ps( rmm1, matrix1.simd[ 1 ], 1 );
-        auto rmm2 = _mm256_castps128_ps256( matrix1.simd[ 2 ] );
+        auto rmm2 = _mm256_broadcast_ps( &matrix1.simd[ 2 ] );
         rmm2 = _mm256_insertf128_ps( rmm2, matrix1.simd[ 3 ], 1 );
 
-        auto rmm3 = _mm256_castps128_ps256( matrix2.simd[ 0 ] );
+        auto rmm3 = _mm256_broadcast_ps( &matrix2.simd[ 0 ] );
         rmm3 = _mm256_insertf128_ps( rmm3, matrix2.simd[ 1 ], 1 );
-        auto rmm4 = _mm256_castps128_ps256( matrix2.simd[ 2 ] );
+        auto rmm4 = _mm256_broadcast_ps( &matrix2.simd[ 2 ] );
         rmm4 = _mm256_insertf128_ps( rmm4, matrix2.simd[ 3 ], 1 );
 
         auto rmm5 = _mm256_castsi256_ps( _mm256_shuffle_epi32( _mm256_castps_si256( rmm1 ), _MM_SHUFFLE( 0, 0, 0, 0 ) ) );
@@ -13348,7 +13350,6 @@ namespace Harlinn::Math
         result.simd[ 3 ] = _mm256_extractf128_ps( rmm2, 1 );
         return result;
     }
-
 
     [[nodiscard]] inline  typename SquareMatrix<float, 3>::Simd Multiply( const typename SquareMatrix<float, 3>::Simd& matrix1, const typename SquareMatrix<float, 3>::Simd& matrix2 )
     {

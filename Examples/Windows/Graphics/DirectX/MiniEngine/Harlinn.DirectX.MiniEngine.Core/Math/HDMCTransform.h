@@ -571,11 +571,16 @@ namespace Harlinn::Windows::DirectX::MiniEngine::Math
 
         INLINE AffineTransform operator* ( const AffineTransform& mat ) const
         {
+#ifdef HDMC_USES_HCC_MATH
+            // Harlinn.Math multiplies row-major matrices in application order.
+            return AffineTransform( mat.m_basis * m_basis, *this * mat.GetTranslation( ) );
+#else
             return AffineTransform( m_basis * mat.m_basis, *this * mat.GetTranslation( ) );
+#endif
         }
 
-    
-        
+
+
     };
 
 
