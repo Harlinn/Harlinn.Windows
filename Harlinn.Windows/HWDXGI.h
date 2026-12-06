@@ -662,19 +662,23 @@ namespace Harlinn::Windows::Graphics::DXGI
             CheckHRESULT( hr );
         }
 
+        template<bool checkResult = true>
         void GetContainingOutput( _COM_Outptr_  IDXGIOutput** ppOutput ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetContainingOutput( ppOutput );
-            CheckHRESULT( hr );
+            if constexpr ( checkResult )
+            {
+                CheckHRESULT( hr );
+            }
         }
 
-        template<typename T = Output>
+        template<typename T = Output, bool checkResult = true>
             requires std::is_base_of_v<Output,T>
         T GetContainingOutput( ) const
         {
             IDXGIOutput* itf = nullptr;
-            GetContainingOutput( &itf );
+            GetContainingOutput<checkResult>( &itf );
             Output result( itf );
             if constexpr ( std::is_same_v<Output, T> )
             {
@@ -682,7 +686,11 @@ namespace Harlinn::Windows::Graphics::DXGI
             }
             else
             {
-                return result.As<T>( );
+                if ( result )
+                {
+                    return result.As<T>( );
+                }
+                return {};
             }
         }
 

@@ -296,8 +296,8 @@ namespace Harlinn::Windows::DirectX::MiniEngine
 #if CONDITIONALLY_ENABLE_HDR_OUTPUT
         {
             Graphics::DXGI::SwapChain4 swapChain = s_SwapChain1.As<Graphics::DXGI::SwapChain4>();
-            Graphics::DXGI::Output output = swapChain.GetContainingOutput( );
-            Graphics::DXGI::Output6 output6 = output.As<Graphics::DXGI::Output6>( );
+            //Graphics::DXGI::Output6 output6 = swapChain.GetContainingOutput<Graphics::DXGI::Output6>( );
+            //Graphics::DXGI::Output6 output6 = output.As<Graphics::DXGI::Output6>( );
 
             auto colorSpaceSupport = swapChain.CheckColorSpaceSupport( DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 );
             if ( colorSpaceSupport & DXGI_SWAP_CHAIN_COLOR_SPACE_SUPPORT_FLAG_PRESENT ) 
