@@ -18,6 +18,7 @@
 
 #include <Harlinn/Math/Math.h>
 
+#include <cmath>
 
 using namespace Harlinn::Common::Core;
 using namespace Harlinn::Math;
@@ -90,11 +91,13 @@ namespace
         }
     };
 
+    using Test::Generators::Internal::ExhaustiveRangeTestsEnabled;
+    using Test::Generators::Internal::RangeTestSampleCount;
+    using Test::Generators::Internal::SampledRangeGenerator;
 
     template<typename StdFunc, typename MathFunc, typename StepFunc, typename FloatT>
     void RangeTest( const char* testName, StdFunc stdFunc, MathFunc mathFunc, StepFunc stepFunc, FloatT start, FloatT stop, double maxAllowedDeviation = 1e-5 )
     {
-        auto value = start;
         Int64 unexpectedDeviationCount = 0;
         Int64 testCount = 0;
         bool isFirst = true;
@@ -104,7 +107,7 @@ namespace
         double maxDeviationMathResult = 0.0;
         double firstDeviation = 0.0;
         double lastDeviation = 0.0;
-        while ( value < stop )
+        auto testValue = [&]( FloatT value )
         {
             auto stdResult = stdFunc( value );
             auto mathResult = mathFunc( value );
@@ -127,14 +130,32 @@ namespace
                 }
                 lastDeviation = value;
                 unexpectedDeviationCount++;
-                
             }
-            value = stepFunc( value );
             testCount++;
-        }
-        if ( unexpectedDeviationCount )
+        };
+
+        if ( ExhaustiveRangeTestsEnabled( ) )
         {
-            BOOST_CHECK( unexpectedDeviationCount == 0 );
+            auto value = start;
+            while ( value < stop )
+            {
+                testValue( value );
+                value = stepFunc( value );
+            }
+        }
+        else
+        {
+            for ( size_t i = 0; i < RangeTestSampleCount; ++i )
+            {
+                auto fraction = static_cast<FloatT>( i ) / static_cast<FloatT>( RangeTestSampleCount );
+                testValue( std::lerp( start, stop, fraction ) );
+            }
+        }
+
+        bool noUnexpectedDeviations = unexpectedDeviationCount == 0;
+        if ( !noUnexpectedDeviations )
+        {
+            BOOST_CHECK( noUnexpectedDeviations );
             PrintLn( "{} -> Iterations: {}, unexpected deviations: {}, max deviation: {:g}, for: {:g}, std: {:g}, Math: {:g}, first unexpected: {:g}, last unexpected: {:g}.",
                 testName, testCount, unexpectedDeviationCount, maxDeviation, maxDeviationFor, maxDeviationStdResult, maxDeviationMathResult, firstDeviation, lastDeviation );
         }
@@ -1503,7 +1524,7 @@ BOOST_AUTO_TEST_CASE( SIMDTraitsSinDoubleTest1 )
     using namespace Test;
     using namespace Test::Generators;
     using FloatT = double;
-    Generators::RangeGenerator<FloatT> generator( -M_PI * 2, M_PI * 2 );
+    SampledRangeGenerator<FloatT> generator( -M_PI * 2, M_PI * 2 );
     NumericTest test( "SIMDTraitsSinDoubleTest1" );
     auto success = test.Run( generator,
         []( auto x )
@@ -1565,7 +1586,7 @@ BOOST_AUTO_TEST_CASE( OpenLibMSinFloatTest1 )
     using namespace Test;
     using namespace Test::Generators;
     using FloatT = float;
-    Generators::RangeGenerator<FloatT> generator( static_cast< float >( -2.0 * M_PI ), static_cast < float >( 2.0 * M_PI ) );
+    SampledRangeGenerator<FloatT> generator( static_cast< float >( -2.0 * M_PI ), static_cast < float >( 2.0 * M_PI ) );
 
     //Generators::RangeGenerator<FloatT> generator( -42781604.0, 42781604.0 );
     NumericTest test( "Math::Internal::OpenLibM::sinf" );
@@ -1642,7 +1663,7 @@ BOOST_AUTO_TEST_CASE( OpenLibMSinCosFloatTest1 )
     using namespace Test;
     using namespace Test::Generators;
     using FloatT = float;
-    Generators::RangeGenerator<FloatT> generator( static_cast< float >( -2.0 * M_PI ), static_cast < float >( 2.0 * M_PI ) );
+    SampledRangeGenerator<FloatT> generator( static_cast< float >( -2.0 * M_PI ), static_cast < float >( 2.0 * M_PI ) );
 
     //Generators::RangeGenerator<FloatT> generator( -42781604.0, 42781604.0 );
     NumericTest test( "Math::Internal::OpenLibM::sincosf" );
@@ -1835,7 +1856,7 @@ BOOST_AUTO_TEST_CASE( ExpFloatTest2 )
     using namespace Test::Generators;
     using FloatT = float;
     //Generators::RandomGenerator<FloatT, 200000> generator( -9, 10 );
-    Generators::RangeGenerator<FloatT> generator( -89, 89 );
+    SampledRangeGenerator<FloatT> generator( -89, 89 );
     NumericTest test( "ExpFloatTest2" );
     auto success = test.Run( generator,
         []( auto x )
@@ -1871,7 +1892,7 @@ BOOST_AUTO_TEST_CASE( OpenLibMExpFloatTest2 )
     using namespace Test::Generators;
     using FloatT = float;
     //Generators::RandomGenerator<FloatT, 200000> generator( -9, 10 );
-    Generators::RangeGenerator<FloatT> generator( -89, 89 );
+    SampledRangeGenerator<FloatT> generator( -89, 89 );
     NumericTest test( "OpenLibMExpFloatTest2" );
     auto success = test.Run( generator,
         []( auto x )
@@ -1946,7 +1967,7 @@ BOOST_AUTO_TEST_CASE( ExpDoubleTest2 )
     using namespace Test::Generators;
     using FloatT = double;
     //auto generator = std::make_unique<Generators::RandomGenerator<FloatT, 200000>>( -9, 10 );
-    Generators::RangeGenerator<FloatT> generator( -744, 710 );
+    SampledRangeGenerator<FloatT> generator( -744, 710 );
     NumericTest test( "ExpDoubleTest2" );
     auto success = test.Run( generator,
         []( auto x )
@@ -1982,7 +2003,7 @@ BOOST_AUTO_TEST_CASE( OpenLibMExpDoubleTest2 )
     using namespace Test::Generators;
     using FloatT = double;
     //auto generator = std::make_unique<Generators::RandomGenerator<FloatT, 200000>>( -9, 10 );
-    Generators::RangeGenerator<FloatT> generator( -744, 710 );
+    SampledRangeGenerator<FloatT> generator( -744, 710 );
     NumericTest test( "OpenLibMExpDoubleTest2" );
     auto success = test.Run( generator,
         []( auto x )

@@ -1103,7 +1103,7 @@ BOOST_AUTO_TEST_CASE( SinTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1152,7 +1152,7 @@ BOOST_AUTO_TEST_CASE( CosTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1200,7 +1200,7 @@ BOOST_AUTO_TEST_CASE( TanTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1250,7 +1250,7 @@ BOOST_AUTO_TEST_CASE( ASinTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1300,7 +1300,7 @@ BOOST_AUTO_TEST_CASE( ACosTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1349,7 +1349,7 @@ BOOST_AUTO_TEST_CASE( ATanTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1399,7 +1399,7 @@ BOOST_AUTO_TEST_CASE( ATan2Test1 )
     RandomGenerator<float, 20000> generator1( -1e10, 1e10 );
     RandomGenerator<float, 20000> generator2( -1e10, 1e10 );
 #else
-    Test::Generators::RangeGenerator<float> generator1( -1e10, 1e10 );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator1( -1e10, 1e10 );
     RandomGenerator<float, 20000> generator2( -1e10, 1e10 );
 #endif
     using Vector = Math::Vector<float, 3>;
@@ -1452,7 +1452,7 @@ BOOST_AUTO_TEST_CASE( ModAnglesTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -1e5f * Math::Constants<float>::Pi, 1e5f * Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator( -1e5f * Math::Constants<float>::Pi, 1e5f * Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -1e5f * Math::Constants<float>::Pi, 1e5f * Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1501,7 +1501,7 @@ BOOST_AUTO_TEST_CASE( AddAnglesTest1 )
     RandomGenerator<float, 20000> generator1( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
     RandomGenerator<float, 20000> generator2( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator1( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator1( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
     RandomGenerator<float, 20000> generator2( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
@@ -1552,7 +1552,7 @@ BOOST_AUTO_TEST_CASE( SubtractAnglesTest1 )
     RandomGenerator<float, 20000> generator1( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
     RandomGenerator<float, 20000> generator2( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator1( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator1( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
     RandomGenerator<float, 20000> generator2( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
@@ -1602,7 +1602,7 @@ BOOST_AUTO_TEST_CASE( SinHTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1651,7 +1651,7 @@ BOOST_AUTO_TEST_CASE( CosHTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1699,7 +1699,7 @@ BOOST_AUTO_TEST_CASE( TanHTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::Pi, Math::Constants<float>::Pi );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1749,7 +1749,7 @@ BOOST_AUTO_TEST_CASE( ASinHTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1799,7 +1799,7 @@ BOOST_AUTO_TEST_CASE( ACosHTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1848,7 +1848,7 @@ BOOST_AUTO_TEST_CASE( ATanHTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #else
-    Test::Generators::RangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -Math::Constants<float>::One, Math::Constants<float>::One );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1897,7 +1897,7 @@ BOOST_AUTO_TEST_CASE( LogTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( 0.f, 100000.f );
 #else
-    Test::Generators::RangeGenerator<float> generator( 0.f, 100000.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( 0.f, 100000.f );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1946,7 +1946,7 @@ BOOST_AUTO_TEST_CASE( Log1PTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( 0.f, 100000.f );
 #else
-    Test::Generators::RangeGenerator<float> generator( 0.f, 100000.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( 0.f, 100000.f );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -1995,7 +1995,7 @@ BOOST_AUTO_TEST_CASE( Log10Test1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( 0.f, 100000.f );
 #else
-    Test::Generators::RangeGenerator<float> generator( 0.f, 100000.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( 0.f, 100000.f );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -2044,7 +2044,7 @@ BOOST_AUTO_TEST_CASE( Log2Test1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( 0.f, 100000.f );
 #else
-    Test::Generators::RangeGenerator<float> generator( 0.f, 100000.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( 0.f, 100000.f );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -2093,7 +2093,7 @@ BOOST_AUTO_TEST_CASE( ExpTest1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -89.f, 89.f );
 #else
-    Test::Generators::RangeGenerator<float> generator( -89.f, 89.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -89.f, 89.f );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -2143,7 +2143,7 @@ BOOST_AUTO_TEST_CASE( Exp10Test1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -38.f, 38.f );
 #else
-    Test::Generators::RangeGenerator<float> generator( -38.f, 38.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -38.f, 38.f );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -2193,7 +2193,7 @@ BOOST_AUTO_TEST_CASE( Exp2Test1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -120.f, 127.f );
 #else
-    Test::Generators::RangeGenerator<float> generator( -38.f, 38.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -38.f, 38.f );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -2242,7 +2242,7 @@ BOOST_AUTO_TEST_CASE( ExpM1Test1 )
     constexpr size_t Iterations = 20000;
     RandomGenerator<float, 20000> generator( -89.f, 89.f );
 #else
-    Test::Generators::RangeGenerator<float> generator( -89.f, 89.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator( -89.f, 89.f );
 #endif
     using Vector = Math::Vector<float, 3>;
     Vector maxDeviation;
@@ -2293,7 +2293,7 @@ BOOST_AUTO_TEST_CASE( PowTest1 )
     RandomGenerator<float, 20000> generator1( -2.f, 2.f );
     RandomGenerator<float, 20000> generator2( -120.f, 127.f );
 #else
-    Test::Generators::RangeGenerator<float> generator1( -2.f, 2.f );
+    Test::Generators::Internal::SampledRangeGenerator<float> generator1( -2.f, 2.f );
     RandomGenerator<float, 20000> generator2( -120.f, 127.f );
 #endif
     using Vector = Math::Vector<float, 3>;

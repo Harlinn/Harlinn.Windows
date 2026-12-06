@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_CASE( TruncDoubleTest1 )
     using namespace Test;
     using namespace Test::Generators;
     using FloatT = double;
-    Generators::RangeGenerator<FloatT> generator( std::numeric_limits<FloatT>::lowest(), std::numeric_limits<FloatT>::max( ) );
+    Generators::Internal::SampledRangeGenerator<FloatT> generator( std::numeric_limits<FloatT>::lowest(), std::numeric_limits<FloatT>::max( ) );
 
     NumericTest test( "TruncDoubleTest1" );
     auto success = test.Run( generator,
@@ -62,7 +62,7 @@ BOOST_AUTO_TEST_CASE( TruncFloatTest1 )
     using namespace Test;
     using namespace Test::Generators;
     using FloatT = float;
-    Generators::RangeGenerator<FloatT> generator( std::numeric_limits<FloatT>::lowest( ), std::numeric_limits<FloatT>::max( ) );
+    Generators::Internal::SampledRangeGenerator<FloatT> generator( std::numeric_limits<FloatT>::lowest( ), std::numeric_limits<FloatT>::max( ) );
 
     NumericTest test( "TruncDoubleTest1" );
     auto success = test.Run( generator,
