@@ -11,7 +11,7 @@ significantly faster than the original Visual Studio 2022 build of pbrt.
 
 I'm now building pbrto.exe using the latest Visual Studio 2026 build tools, and 
 the performance of the original pbrt rendering machinery has improved significantly, 
-but my modified version is still a bit faster.
+but my modified version is still a bit faster, 198.5s vs 238.2s.
 
 My notes below about the performance of pbrto were based on a Visual Studio 2022 build of pbrto.
 
