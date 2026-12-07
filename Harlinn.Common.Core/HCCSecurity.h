@@ -6323,13 +6323,16 @@ StandardRightsExecute = STANDARD_RIGHTS_EXECUTE
             {
                 ThrowOSError( rc );
             }
-            flags_ = static_cast<SecurityPackageFlags>( package->fCapabilities );
-            rpcId_ = package->wRPCID;
-            maxTokenSize_ = package->cbMaxToken;
-            name_ = package->Name;
-            comment_ = package->Comment;
+            if ( package )
+            {
+                flags_ = static_cast< SecurityPackageFlags >( package->fCapabilities );
+                rpcId_ = package->wRPCID;
+                maxTokenSize_ = package->cbMaxToken;
+                name_ = package->Name;
+                comment_ = package->Comment;
 
-            FreeContextBuffer( package );
+                FreeContextBuffer( package );
+            }
         }
 
         SecurityPackage( SecurityPackageFlags flags, UInt16 rpcId, UInt32 maxTokenSize, const WideString& name, const WideString& comment )

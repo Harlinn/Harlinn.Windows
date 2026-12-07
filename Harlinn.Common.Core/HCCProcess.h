@@ -20,6 +20,7 @@
 #include <HCCDef.h>
 #include <HCCException.h>
 #include <HCCThread.h>
+#include <HCCPipe.h>
 
 
 namespace Harlinn::Common::Core
