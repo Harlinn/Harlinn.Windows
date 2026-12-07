@@ -144,6 +144,9 @@
     <ClCompile Include="TraitsTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="TaggedPtrTests.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="FileTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

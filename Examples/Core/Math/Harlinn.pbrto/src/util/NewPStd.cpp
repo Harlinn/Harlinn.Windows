@@ -118,18 +118,24 @@ namespace pstdo
                 // smaller allocations have a chance at using up more of it.
                 return upstream->allocate( bytes, align );
 
-            if ( ( current_pos % align ) != 0 )
-                current_pos += align - ( current_pos % align );
-            NDCHECK_EQ( 0, current_pos % align );
-
-            if ( !current || current_pos + bytes > current->size )
+            // The block header does not necessarily leave the payload aligned.
+            void* ptr = current ? static_cast<char*>( current->ptr ) + current_pos : nullptr;
+            size_t space = current ? current->size - current_pos : 0;
+            if ( !current || !std::align( align, bytes, ptr, space ) )
             {
-                current = allocate_block( block_size );
+                constexpr size_t maxSize = std::numeric_limits<size_t>::max( );
+                if ( block_size > maxSize - sizeof( block ) ||
+                     align - 1 > maxSize - sizeof( block ) - block_size )
+                    throw std::bad_alloc( );
+                current = allocate_block( block_size + align - 1 );
                 current_pos = 0;
+                ptr = current->ptr;
+                space = current->size;
+                ptr = std::align( align, bytes, ptr, space );
+                NCHECK( ptr != nullptr );
             }
 
-            void* ptr = ( char* )current->ptr + current_pos;
-            current_pos += bytes;
+            current_pos = static_cast<char*>( ptr ) - static_cast<char*>( current->ptr ) + bytes;
             return ptr;
         }
 

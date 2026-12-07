@@ -15,7 +15,6 @@ but my modified version is still a bit faster.
 
 My notes below about the performance of pbrto were based on a Visual Studio 2022 build of pbrto.
 
-
 Rolling the original [pbrt](https://github.com/mmp/pbrt-v4) CPU based rendering machinery, and my modified version of this machinery,
 into a single app; makes it easier to verify that my modifications works as expected while exercising functionality provided by
 the [Harlinn.Common.Core](https://harlinn.github.io/Cpp/Harlinn.Windows/Harlinn.Common.Core/Harlinn.Common.Core.html) library.

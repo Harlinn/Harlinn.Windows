@@ -380,22 +380,22 @@ namespace Harlinn::Common::Core
         /// <typeparam name="Self">Deduced explicit object parameter; propagates const to the pointee.</typeparam>
         /// <param name="self">The explicit object parameter (deducing this).</param>
         /// <param name="invokable">The callable dispatched on the active alternative.</param>
-        /// <returns>The (common) result of invoking <paramref name="invokable"/>.</returns>
+        /// <returns>The common reference result of invoking <paramref name="invokable"/>, preserving references when all alternatives return compatible references.</returns>
         /// <remarks>
         /// The tagged pointer MUST be non-null; checked via assert in debug builds. Implemented as a
         /// switch over the tag index so the compiler may emit a jump table. Does not require the
         /// result type to be default-constructible.
         /// </remarks>
         template <typename Invokable, typename Self>
-        constexpr auto Dispatch( this Self&& self, Invokable&& invokable )
+        constexpr decltype( auto ) Dispatch( this Self&& self, Invokable&& invokable )
         {
             assert( self && "Attempted to visit a null pointer!" );
 
             constexpr bool isConst = std::is_const_v<std::remove_reference_t<Self>>;
 
-            using R = std::common_type_t<
+            using R = std::common_reference_t<
                 std::invoke_result_t<Invokable,
-                std::conditional_t<isConst, const AllowedTypes*, AllowedTypes*>>...>;
+                                     std::conditional_t<isConst, const AllowedTypes*, AllowedTypes*>>...>;
 
             auto callAs = [ & ]<std::size_t Index>( ) -> R
             {
@@ -426,7 +426,6 @@ namespace Harlinn::Common::Core
                 }
             }( std::integral_constant<std::size_t, 0>{} );
         }
-
     };
 }
 

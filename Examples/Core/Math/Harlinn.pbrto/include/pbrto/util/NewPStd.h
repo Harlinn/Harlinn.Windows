@@ -672,7 +672,7 @@ namespace pstdo
                 if ( bytes > block_size )
                     // do_allocate() passes large allocations on to the upstream memory resource,
                     // so we might as well deallocate when it's possible.
-                    upstream->deallocate( p, bytes );
+                    upstream->deallocate( p, bytes, alignment );
             }
 
             bool do_is_equal( const memory_resource& other ) const noexcept override

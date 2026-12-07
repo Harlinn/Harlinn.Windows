@@ -250,6 +250,7 @@
     <ClCompile Include="TimerQueueTests.cpp" />
     <ClCompile Include="TimeSpanTests.cpp" />
     <ClCompile Include="TraitsTests.cpp" />
+    <ClCompile Include="TaggedPtrTests.cpp" />
     <ClCompile Include="TupleTests.cpp" />
     <ClCompile Include="VariantTests.cpp" />
     <ClCompile Include="VectorTests.cpp" />

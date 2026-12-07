@@ -759,5 +759,58 @@ BOOST_AUTO_TEST_CASE( OctahedralVectorEncodeDecodeTest1 )
     }
 }
 
+BOOST_AUTO_TEST_CASE( MonotonicArenaAlignment )
+{
+    pstdo::pmr::monotonic_buffer_resource arena( 97 );
+    struct Allocation
+    {
+        char* ptr;
+        size_t size;
+        size_t alignment;
+        char value;
+    };
+    std::vector<Allocation> allocations;
+    for ( size_t alignment : { 8u, 16u, 32u, 64u, 256u } )
+    {
+        for ( size_t size : { 1u, 3u, 16u, 17u, 64u, 97u, 98u } )
+        {
+            auto* ptr = static_cast<char*>( arena.allocate( size, alignment ) );
+            bool aligned = reinterpret_cast<uintptr_t>( ptr ) % alignment == 0;
+            BOOST_TEST( aligned );
+            auto value = static_cast<char>( allocations.size( ) + 1 );
+            MemSet( ptr, value, size );
+            allocations.push_back( { ptr, size, alignment, value } );
+        }
+    }
+    for ( const auto& allocation : allocations )
+    {
+        bool unchanged = std::all_of( allocation.ptr, allocation.ptr + allocation.size,
+                                      [ & ]( char value )
+                                      { return value == allocation.value; } );
+        BOOST_TEST( unchanged );
+        arena.deallocate( allocation.ptr, allocation.size, allocation.alignment );
+    }
+    arena.release( );
+    auto* ptr = arena.allocate( 16, 16 );
+    bool alignedAfterRelease = reinterpret_cast<uintptr_t>( ptr ) % 16 == 0;
+    BOOST_TEST( alignedAfterRelease );
+}
+
+BOOST_AUTO_TEST_CASE( MonotonicArenaSimdBoundingSphere )
+{
+    pstdo::pmr::monotonic_buffer_resource arena( 97 );
+    pbrto::Allocator allocator( &arena );
+    auto* center = allocator.new_object<pbrto::Point3f::Simd>( );
+    bool aligned = reinterpret_cast<uintptr_t>( center ) % alignof( pbrto::Point3f::Simd ) == 0;
+    BOOST_REQUIRE( aligned );
+    pbrto::Bounds3f bounds( pbrto::Point3f( -1, -2, -3 ), pbrto::Point3f( 3, 4, 5 ) );
+    pbrto::Float radius = 0;
+    bounds.BoundingSphere( center, &radius );
+    bool correctCenter = center->x( ) == 1 && center->y( ) == 1 && center->z( ) == 1;
+    bool correctRadius = std::abs( radius - std::sqrt( 29.f ) ) < 1e-6f;
+    BOOST_TEST( correctCenter );
+    BOOST_TEST( correctRadius );
+    allocator.delete_object ( center );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )
