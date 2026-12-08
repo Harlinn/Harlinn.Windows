@@ -204,6 +204,7 @@
     <ClCompile Include="IOPathTests.cpp" />
     <ClCompile Include="ListTests.cpp" />
     <ClCompile Include="SerializationRWTests.cpp" />
+    <ClCompile Include="SignalTests.cpp" />
     <ClCompile Include="SimpleConcurrentQueueTests.cpp" />
     <ClCompile Include="ContextTests.cpp" />
     <ClCompile Include="ConvertersTests.cpp" />
