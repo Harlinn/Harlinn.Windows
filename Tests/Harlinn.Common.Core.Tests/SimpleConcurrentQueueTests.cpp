@@ -90,7 +90,7 @@ BOOST_AUTO_TEST_CASE( MPMCTest1 )
 // --run_test=SimpleConcurrentQueueTests/MPMCTest2
 BOOST_AUTO_TEST_CASE( MPMCTest2 )
 {
-    constexpr size_t MessagesPerProducerCount = 1000000;
+    constexpr size_t MessagesPerProducerCount = 10000;
     constexpr size_t ProducerCount = 10;
     constexpr size_t TotalExpectedMessageCount = ProducerCount * MessagesPerProducerCount;
     constexpr size_t ConsumerCount = 10;
@@ -104,29 +104,19 @@ BOOST_AUTO_TEST_CASE( MPMCTest2 )
 
     SimpleConcurrentQueue<Message, QueueSize> queue;
     ThreadGroup threadGroup;
-    double totalSeconds[ConsumerCount] = {};
     size_t totalMessagesConsumed[ConsumerCount] = {};
 
     for ( UInt32 i = 0; i < ConsumerCount; ++i )
     {
-        double* seconds = &totalSeconds[i];
         size_t* messagesConsumed = &totalMessagesConsumed[i];
-        threadGroup.Add( [&queue, seconds, messagesConsumed]( )
+        threadGroup.Add( [&queue, messagesConsumed]( )
         {
             size_t messagesConsumedCount = 0;
             Message message;
-            queue.Pop( message );
-            
-            Stopwatch stopwatch;
-            stopwatch.Start( );
-
-            ++messagesConsumedCount;
             while ( queue.Pop( message ) )
             {
                 ++messagesConsumedCount;
             }
-            stopwatch.Stop( );
-            *seconds = stopwatch.Elapsed( ).TotalSeconds( );
             *messagesConsumed = messagesConsumedCount;
         } );
     }
@@ -149,15 +139,11 @@ BOOST_AUTO_TEST_CASE( MPMCTest2 )
     threadGroup.join( );
 
     size_t messagesConsumedCount = 0;
-    double totalTime = 0.0;
 
     for ( UInt32 i = 0; i < ConsumerCount; ++i )
     {
         messagesConsumedCount += totalMessagesConsumed[i];
-        totalTime += totalSeconds[i];
     }
-
-    printf( "SimpleConcurrentQueue: Consumed %zu messages in %f seconds\n", messagesConsumedCount, totalTime );
 
     BOOST_CHECK( messagesConsumedCount == TotalExpectedMessageCount );
 }

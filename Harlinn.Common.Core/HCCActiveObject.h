@@ -22,6 +22,9 @@
 #include <HCCConcurrentQueue.h>
 #include <HCCMemory.h>
 
+#include <exception>
+#include <stdexcept>
+
 namespace Harlinn::Common::Core::Concurrency
 {
     /// <summary>
@@ -300,10 +303,10 @@ namespace Harlinn::Common::Core::Concurrency
         ConcurrentQueue messages_;
 
         WideString threadName_;
-        std::atomic<bool> started_;
-        std::atomic<bool> stopped_;
-        std::atomic<size_t> messagesPosted_;
-        std::atomic<size_t> messagesProcessed_;
+        std::atomic<bool> started_{ false };
+        std::atomic<bool> stopped_{ false };
+        std::atomic<size_t> messagesPosted_{ 0 };
+        std::atomic<size_t> messagesProcessed_{ 0 };
     public:
         /// <summary>
         /// Register callbacks with this signal to process messages passed to the
@@ -312,7 +315,8 @@ namespace Harlinn::Common::Core::Concurrency
         Event<void( ActiveObjectBase*, const ActiveObjectMessageEventArgs<MessageType>& )> OnProcessMessage;
         /// <summary>
         /// Register callbacks with this signal to process exceptions caught in the message event loop
-        /// of the active object.
+        /// of the active object. If no callback is registered, the worker terminates and the
+        /// exception is reported through Failure and Stop.
         /// </summary>
         Event<void( ActiveObjectBase*, const ActiveObjectExceptionEventArgs& )> OnException;
 
@@ -330,17 +334,15 @@ namespace Harlinn::Common::Core::Concurrency
 
     protected:
         /// <summary>
-        /// IsStopMessage must be implemented by derived classes
-        /// to determine if a message is a stop message causing the
-        /// event loop to be terminated.
+        /// Identifies a stop message. On receiving one, the worker closes message
+        /// admission and drains messages already accepted before exiting.
         /// </summary>
         /// <param name="message"></param>
         /// <returns></returns>
         virtual bool IsStopMessage( const MessageType& message ) const noexcept = 0;
         /// <summary>
-        /// PostStopMessage must be implemented by derived classes.
-        /// The implementation must post a message the will cause
-        /// IsStopMessage to return true.
+        /// Legacy hook for posting a stop message. Stop closes and drains the queue
+        /// directly and does not invoke this hook.
         /// </summary>
         virtual void PostStopMessage( ) = 0;
     public:
@@ -359,10 +361,10 @@ namespace Harlinn::Common::Core::Concurrency
         }
 
         /// <summary>
-        /// Determine whether the active object has exited the message processing thread.
+        /// Determines whether the worker has finished its message processing and cleanup.
         /// </summary>
         /// <returns>
-        /// true if the message processing thread has exited.
+        /// true if processing and cleanup have finished.
         /// </returns>
         bool Stopped( ) const noexcept
         {
@@ -415,21 +417,12 @@ namespace Harlinn::Common::Core::Concurrency
         /// </returns>
         virtual bool PostMessage( const MessageType& message )
         {
-
-            if ( messages_.IsClosed( ) == false )
-            {
-#ifdef USES_SIMPLECONCURRENTQUEUE
-                messages_.Push( message );
-#else
-                messages_.enqueue( message );
-#endif
-                ++messagesPosted_;
-                return true;
-            }
-            else
+            if ( !messages_.Push( message ) )
             {
                 return false;
             }
+            ++messagesPosted_;
+            return true;
         }
 
 
@@ -446,21 +439,12 @@ namespace Harlinn::Common::Core::Concurrency
         /// </returns>
         virtual bool PostMessage( MessageType&& message )
         {
-
-            if ( messages_.IsClosed( ) == false )
-            {
-#ifdef USES_SIMPLECONCURRENTQUEUE
-                messages_.Push( std::move( message ) );
-#else
-                messages_.enqueue( std::move( message ) );
-#endif
-                ++messagesPosted_;
-                return true;
-            }
-            else
+            if ( !messages_.Push( std::move( message ) ) )
             {
                 return false;
             }
+            ++messagesPosted_;
+            return true;
         }
 
     protected:
@@ -488,8 +472,7 @@ namespace Harlinn::Common::Core::Concurrency
         /// loop.
         /// </para>
         /// <para>
-        /// BeforeProcessMessages is called from Run, and if an exception is
-        /// thrown it will not be caught unless the thread catches the exception.
+        /// Exceptions from this hook are captured by the worker and reported by Start.
         /// </para>
         /// <para>
         /// If overridden by a derived class, the implementation must call the
@@ -498,7 +481,6 @@ namespace Harlinn::Common::Core::Concurrency
         /// </summary>
         virtual void BeforeProcessMessages( )
         {
-            started_ = true;
         }
 
         /// <summary>
@@ -522,7 +504,7 @@ namespace Harlinn::Common::Core::Concurrency
                         }
                         else
                         {
-                            break;
+                            messages_.Close( );
                         }
                     }
                     else
@@ -561,7 +543,8 @@ namespace Harlinn::Common::Core::Concurrency
 
         /// <summary>
         /// Run must be called by the thread that will be used to process
-        /// messages for the active object.
+        /// messages for the active object. Overrides must delegate to this
+        /// implementation to publish successful startup.
         /// </summary>
         /// <param name="manualEventWaitHandle">
         /// An un-signalled manual reset event. This event will be signalled 
@@ -573,6 +556,7 @@ namespace Harlinn::Common::Core::Concurrency
             this->BeforeProcessMessages( );
             try
             {
+                started_ = true;
                 manualEventWaitHandle.Signal( );
                 ProcessMessages( );
             }
@@ -596,11 +580,20 @@ namespace Harlinn::Common::Core::Concurrency
                 ActiveObjectExceptionEventArgs eventAregs( error, message );
                 OnException( this, eventAregs );
             }
+            else
+            {
+                auto failure = std::current_exception( );
+                if ( failure )
+                {
+                    std::rethrow_exception( failure );
+                }
+                throw std::logic_error( "HandleException requires an active exception when no handler is registered" );
+            }
         }
     };
 
     /// <summary>
-    /// Extends the ActiveObjectBase template, implementing the message 
+    /// Extends the ActiveObjectBase template, implementing the message
     /// processing thread and the Start and Stop functions.
     /// </summary>
     /// <typeparam name="MessageT">
@@ -613,6 +606,10 @@ namespace Harlinn::Common::Core::Concurrency
     class ActiveObject : public ActiveObjectBase<MessageT, maxQueueSize>, public std::enable_shared_from_this<ActiveObject<MessageT, maxQueueSize>>
     {
         Thread thread_;
+        mutable CriticalSection lifecycleMutex_;
+        bool launched_ = false;
+        bool stopRequested_ = false;
+        std::exception_ptr failure_;
     public:
         static constexpr Int64 DefaultStartStopTimeoutInTicks = TimeSpan::TicksPerMinute * 10;
         using Base = ActiveObjectBase<MessageT, maxQueueSize>;
@@ -640,23 +637,65 @@ namespace Harlinn::Common::Core::Concurrency
         /// <returns>
         /// true if the message processing thread started in time, false otherwise.
         /// </returns>
+        /// <remarks>
+        /// The object must be owned by a shared pointer. Start may be called only once;
+        /// a timeout does not cancel startup. Retain the object and call Stop to cancel
+        /// further admission and wait for the worker. Initialization errors are rethrown.
+        /// </remarks>
         virtual bool Start( const TimeSpan& timeout ) override
         {
-            EventWaitHandle manualEventWaitHandle( true );
-            ActiveObject* activeObjectPtr = this;
-            thread_ = Thread( [ activeObjectPtr, &manualEventWaitHandle ]
+            auto activeObject = this->shared_from_this( );
+            auto startupEvent = std::make_shared<EventWaitHandle>( true );
+            {
+                std::lock_guard lock( lifecycleMutex_ );
+                if ( launched_ || stopRequested_ )
                 {
-                    try
+                    throw std::logic_error( "Active object cannot be started more than once or after stopping" );
+                }
+                thread_ = Thread( [ activeObject, startupEvent ]
                     {
-                        auto activeObject = activeObjectPtr->shared_from_this( );
-                        const auto& threadName = activeObject->ThreadName( );
-                        CurrentThread::SetDescription( threadName.c_str( ) );
-                        activeObject->Run( manualEventWaitHandle );
-                    }
-                    catch(...)
-                    { }
-                } );
-            return manualEventWaitHandle.Wait( timeout );
+                        try
+                        {
+                            const auto& threadName = activeObject->ThreadName( );
+                            CurrentThread::SetDescription( threadName.c_str( ) );
+                            activeObject->Run( *startupEvent );
+                        }
+                        catch ( ... )
+                        {
+                            std::lock_guard lock( activeObject->lifecycleMutex_ );
+                            activeObject->failure_ = std::current_exception( );
+                        }
+                        activeObject->messages_.Close( );
+                        activeObject->stopped_ = true;
+                        try
+                        {
+                            startupEvent->Signal( );
+                        }
+                        catch ( ... )
+                        {
+                            std::lock_guard lock( activeObject->lifecycleMutex_ );
+                            if ( !activeObject->failure_ )
+                            {
+                                activeObject->failure_ = std::current_exception( );
+                            }
+                        }
+                    } );
+                launched_ = true;
+            }
+            if ( !startupEvent->Wait( timeout ) )
+            {
+                return false;
+            }
+            if ( !Base::started_ )
+            {
+                auto failure = Failure( );
+                if ( failure )
+                {
+                    std::rethrow_exception( failure );
+                }
+                throw std::runtime_error( "Active object exited before startup completed" );
+            }
+            return true;
         }
 
         /// <summary>
@@ -671,30 +710,58 @@ namespace Harlinn::Common::Core::Concurrency
         }
 
         /// <summary>
-        /// Stops the message processing thread by posting the stop message,
-        /// closing the message queue, and waiting for the thread to exit.
+        /// Closes message admission, drains accepted messages, and waits for the worker.
         /// </summary>
         /// <param name="timeout">
-        /// The maximum amount of time to wait for the message processing thread to
-        /// exit.
+        /// The maximum amount of time to wait for the message processing thread to exit.
         /// </param>
         /// <returns>
-        /// true if the message processing thread has stopped, otherwise false.
+        /// true if the worker has exited, or false on timeout or when called by the worker.
         /// </returns>
+        /// <remarks>
+        /// Calls from the worker request shutdown but do not wait. A worker failure is
+        /// rethrown after the worker exits; messages remaining after a fatal failure are
+        /// not processed. Stop before Start throws, and the object cannot be restarted.
+        /// </remarks>
         virtual bool Stop( const TimeSpan& timeout ) override
         {
-            if ( Base::stopped_.exchange(true) )
             {
-                return true;
+                std::lock_guard lock( lifecycleMutex_ );
+                if ( !launched_ )
+                {
+                    throw std::logic_error( "Active object has not been started" );
+                }
+                stopRequested_ = true;
+                Base::messages_.Close( );
+                if ( thread_.Id( ) == CurrentThread::Id( ) && !thread_.TryWait( ) )
+                {
+                    return false;
+                }
             }
-            this->PostStopMessage( );
-            Base::messages_.Close( );
-            return thread_.Wait( timeout );
+            if ( !thread_.Wait( timeout ) )
+            {
+                return false;
+            }
+            auto failure = Failure( );
+            if ( failure )
+            {
+                std::rethrow_exception( failure );
+            }
+            return true;
         }
 
         /// <summary>
-        /// Stops the message processing thread by posting the stop message,
-        /// closing the message queue, and waiting for the thread to exit.
+        /// Returns the worker failure, if one has occurred.
+        /// </summary>
+        /// <returns>The captured exception, or an empty exception pointer.</returns>
+        std::exception_ptr Failure( ) const
+        {
+            std::lock_guard lock( lifecycleMutex_ );
+            return failure_;
+        }
+
+        /// <summary>
+        /// Closes message admission, drains accepted messages, and waits for the worker.
         /// </summary>
         /// <returns>
         /// true if the message processing thread has stopped, otherwise false.

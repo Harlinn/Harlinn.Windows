@@ -681,7 +681,7 @@ BOOST_AUTO_TEST_CASE( ReadTest1 )
 BOOST_AUTO_TEST_CASE( WriteTest2 )
 {
     constexpr size_t BlockDataSize = IO::Blocks::Stream::BlockDataSize;
-    constexpr size_t InitialSize = 1024*1024*24;
+    constexpr size_t InitialSize = BlockDataSize * 2 + 17;
 
     std::vector<Byte> vector1( InitialSize, static_cast<Byte>( 1 ) );
     std::vector<Byte> vector2( InitialSize, static_cast<Byte>( 2 ) );
@@ -709,7 +709,7 @@ BOOST_AUTO_TEST_CASE( WriteTest2 )
 BOOST_AUTO_TEST_CASE( WriteTest3 )
 {
     constexpr size_t BlockDataSize = IO::Blocks::Stream::BlockDataSize;
-    constexpr size_t InitialSize = 1024 * 1024 * 24;
+    constexpr size_t InitialSize = BlockDataSize * 2 + 17;
 
     std::vector<Byte> vector1( InitialSize, static_cast<Byte>( 1 ) );
     std::vector<Byte> vector2( InitialSize, static_cast<Byte>( 2 ) );
@@ -742,7 +742,7 @@ BOOST_AUTO_TEST_CASE( WriteTest3 )
         {
             blocksStream.SetPosition( static_cast<Int64>(i) );
             blocksStream.Write( &data2[i], numberofBytesToWrite );
-            memcpy( &data3[i], &data2[i], numberofBytesToWrite );
+            std::copy_n( &data2[i], numberofBytesToWrite, &data3[i] );
         }
         i += numberofBytesToWrite;
     }

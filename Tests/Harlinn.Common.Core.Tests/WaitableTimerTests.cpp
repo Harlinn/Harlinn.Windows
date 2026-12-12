@@ -38,11 +38,11 @@ BOOST_AUTO_TEST_CASE( WaitTest1 )
     Thread thread( [&waitableTimer, &event]( )
     {
         waitableTimer.Wait( );
-        waitableTimer.SetTimer( TimeSpan::FromSeconds( 0.5 ) );
+        waitableTimer.SetTimer( TimeSpan::FromMilliseconds( 10 ) );
         event.Signal( );
-        
+
     } );
-    waitableTimer.SetTimer( TimeSpan::FromSeconds( 0.5 ) );
+    waitableTimer.SetTimer( TimeSpan::FromMilliseconds( 10 ) );
     BOOST_CHECK( event.Wait( ) );
     BOOST_CHECK( waitableTimer.Wait( ) );
     BOOST_CHECK( thread.Wait( ) );
@@ -59,11 +59,11 @@ BOOST_AUTO_TEST_CASE( OpenTest1 )
     {
         auto waitableTimer = WaitableTimer::OpenExisting( waitableTimerName );
         waitableTimer.Wait( );
-        waitableTimer.SetTimer( TimeSpan::FromSeconds( 0.5 ) );
+        waitableTimer.SetTimer( TimeSpan::FromMilliseconds( 10 ) );
         event.Signal( );
 
     } );
-    waitableTimer.SetTimer( TimeSpan::FromSeconds( 0.5 ) );
+    waitableTimer.SetTimer( TimeSpan::FromMilliseconds( 10 ) );
     BOOST_CHECK( event.Wait( ) );
     BOOST_CHECK( waitableTimer.Wait( ) );
     BOOST_CHECK( thread.Wait( ) );
@@ -80,11 +80,11 @@ BOOST_AUTO_TEST_CASE( TryOpenTest1 )
     {
         auto waitableTimer = WaitableTimer::TryOpenExisting( waitableTimerName );
         waitableTimer.Wait( );
-        waitableTimer.SetTimer( TimeSpan::FromSeconds( 0.5 ) );
+        waitableTimer.SetTimer( TimeSpan::FromMilliseconds( 10 ) );
         event.Signal( );
 
     } );
-    waitableTimer.SetTimer( TimeSpan::FromSeconds( 0.5 ) );
+    waitableTimer.SetTimer( TimeSpan::FromMilliseconds( 10 ) );
     BOOST_CHECK( event.Wait( ) );
     BOOST_CHECK( waitableTimer.Wait( ) );
     BOOST_CHECK( thread.Wait( ) );

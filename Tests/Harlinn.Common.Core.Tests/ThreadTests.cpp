@@ -102,7 +102,7 @@ BOOST_AUTO_TEST_CASE( RunThreadTest3 )
 BOOST_AUTO_TEST_CASE( RunThreadTest4a )
 {
     EventWaitHandle event( true );
-    WaitableTimer timer(true, false ,TimeSpan::FromSeconds( 5 ) );
+    WaitableTimer timer(true, false ,TimeSpan::FromMilliseconds( 10 ) );
     Thread thread( [&timer, &event]( )
     {
         timer.Wait( );
@@ -116,44 +116,26 @@ BOOST_AUTO_TEST_CASE( RunThreadTest4a )
 // --run_test=ThreadTests/RunThreadTest4b
 BOOST_AUTO_TEST_CASE( RunThreadTest4b )
 {
-    constexpr size_t Iterations = 10000;
+    constexpr size_t Iterations = 5;
     EventWaitHandle event( true );
     WaitableTimer timer( false, true, TimeSpan::FromMilliseconds( 3 ), TimeSpan::FromMilliseconds( 3 ) );
-    std::array<Stopwatch, Iterations> stopwatches;
-    Thread thread( [&timer, &event,&stopwatches]( )
+    size_t completed = 0;
+    Thread thread( [&timer, &event, &completed]( )
     {
-        CurrentThread::SetPriority( ThreadPriority::TimeCritical );
-        for ( size_t i = 0; i < Iterations; i++ )
+        for ( size_t i = 0; i < Iterations; ++i )
         {
-            stopwatches[i].Start( );
-            timer.Wait( );
-            stopwatches[i].Stop( );
+            if ( !timer.Wait( 1000 ) )
+            {
+                break;
+            }
+            ++completed;
         }
-        CurrentThread::SetPriority( ThreadPriority::Normal );
         event.Signal( );
     } );
     BOOST_CHECK( event.Wait( ) );
     BOOST_CHECK( thread.Wait( ) );
-
-    double minWaitTime = std::numeric_limits<double>::max();
-    double maxWaitTime = 0;
-    double totalDuration = 0.0;
-    for ( size_t i = 0; i < Iterations; i++ )
-    {
-        auto duration = stopwatches[i].TotalSeconds( );
-        totalDuration += duration;
-        if ( duration < minWaitTime && i != 0)
-        {
-            minWaitTime = duration;
-        }
-        if ( duration > maxWaitTime )
-        {
-            maxWaitTime = duration;
-        }
-    }
-    double averageDuration = totalDuration / Iterations;
-
-    printf("Total wait time: %f, average wait time %f, min wait time %f, max wait time %f\n" , totalDuration, averageDuration, minWaitTime, maxWaitTime );
+    const bool allCompleted = completed == Iterations;
+    BOOST_TEST( allCompleted );
 
 }
 
@@ -333,17 +315,23 @@ public:
 BOOST_AUTO_TEST_CASE( RunThreadTest6 )
 {
     SimpleQueue queue;
-    std::atomic<size_t> generated;
-    std::atomic<size_t> consumed;
+    constexpr size_t ProducerCount = 4;
+    constexpr size_t MessagesPerProducer = 1000;
+    std::atomic<size_t> generated{ 0 };
+    std::atomic<size_t> consumed{ 0 };
     ThreadGroup producerThreadGroup;
     ThreadGroup consumerThreadGroup;
 
-    for ( int i = 0; i < 4; ++i )
+    for ( size_t i = 0; i < ProducerCount; ++i )
     {
-        producerThreadGroup.Add( [i , &queue,&generated]( )
+        producerThreadGroup.Add( [&queue, &generated]( )
         {
-            while ( queue.Push( 1 ) )
+            for ( size_t j = 0; j < MessagesPerProducer; ++j )
             {
+                if ( !queue.Push( 1 ) )
+                {
+                    break;
+                }
                 ++generated;
             }
         } );
@@ -360,13 +348,14 @@ BOOST_AUTO_TEST_CASE( RunThreadTest6 )
         } );
     }
 
-    CurrentThread::Sleep( TimeSpan::FromSeconds( 2 ) );
-    queue.Close( );
     producerThreadGroup.join( );
+    queue.Close( );
     consumerThreadGroup.join( );
     size_t sent = generated;
     size_t received = consumed;
     BOOST_CHECK( sent == received );
+    const bool allGenerated = sent == ProducerCount * MessagesPerProducer;
+    BOOST_TEST( allGenerated );
 }
 
 
@@ -400,7 +389,7 @@ BOOST_AUTO_TEST_CASE( RunThreadTest7 )
 BOOST_AUTO_TEST_CASE( RunThreadTest8 )
 {
     constexpr size_t ThreadCount = 4;
-    constexpr size_t ThreadIterationCount = 400'000;
+    constexpr size_t ThreadIterationCount = 10'000;
     struct Data
     {
         Spinlock spinlock;

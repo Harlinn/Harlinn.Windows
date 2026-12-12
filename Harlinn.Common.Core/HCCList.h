@@ -281,7 +281,6 @@ namespace Harlinn::Common::Core
             {
                 auto newNode = AcquireNode( );
                 auto* ptr = new ( reinterpret_cast<T*>( newNode->data_ ) ) T( std::forward<Args>( args )... );
-                std::construct_at<T>( ptr, std::forward<Args>( args )... );
                 size_++;
 
                 if ( last_ )

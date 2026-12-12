@@ -96,12 +96,12 @@ namespace
             void* ptr;
         };
         Counted( )
-            : dbl(0.0)
+            : type( FooBarType::Number ), dbl(0.0)
         {
             ctor++;
         }
         Counted( const Counted& other )
-            : dbl( other.dbl )
+            : type( other.type ), dbl( other.dbl )
         {
             ctor++;
         }
@@ -130,12 +130,10 @@ BOOST_FIXTURE_TEST_SUITE( ListTests, LocalFixture )
 
 
 template<typename ContainerT>
-double EmplaceBackContainerTestImpl( )
+void EmplaceBackContainerTestImpl( )
 {
-    constexpr int Iterations = 10000;
-    constexpr int ItemCount = 100000;
-    Stopwatch stopwatch;
-    stopwatch.Start( );
+    constexpr int Iterations = 2;
+    constexpr int ItemCount = 4097;
     for ( int i = 0; i < Iterations; i++ )
     {
         ContainerT container;
@@ -145,47 +143,20 @@ double EmplaceBackContainerTestImpl( )
         }
         BOOST_CHECK( container.size() == ItemCount );
     }
-    stopwatch.Stop( );
-    return stopwatch.Elapsed( ).TotalSeconds( );
 }
 
 
 // --run_test=ListTests/EmplaceBackContainerTest1
 BOOST_AUTO_TEST_CASE( EmplaceBackContainerTest1 )
 {
-    double duration = EmplaceBackContainerTestImpl<List<Foo>>( );
-    printf( "List<Foo>:       %f seconds\n", duration );
-
-    duration = EmplaceBackContainerTestImpl<List<Bar>>( );
-    printf( "List<Bar>:       %f seconds\n", duration );
-
-    duration = EmplaceBackContainerTestImpl<Vector<Foo>>( );
-    printf( "Vector<Foo>:     %f seconds\n", duration );
-
-    duration = EmplaceBackContainerTestImpl<Vector<Bar>>( );
-    printf( "Vector<Bar>:     %f seconds\n", duration );
-
-    
-    duration = EmplaceBackContainerTestImpl<std::vector<Foo>>( );
-    printf( "std::vector<Foo>:%f seconds\n", duration );
-
-    duration = EmplaceBackContainerTestImpl<std::vector<Bar>>( );
-    printf( "std::vector<Bar>:%f seconds\n", duration );
-
-    duration = EmplaceBackContainerTestImpl<small_vector<Foo>>( );
-    printf( "small_vector<Foo>:%f seconds\n", duration );
-
-    duration = EmplaceBackContainerTestImpl<small_vector<Bar>>( );
-    printf( "small_vector<Bar>:%f seconds\n", duration );
-
-
-    /*
-    duration = EmplaceBackContainerTestImpl<std::list<Foo>>( );
-    printf( "std::list<Foo>:%f seconds\n", duration );
-
-    duration = EmplaceBackContainerTestImpl<std::list<Bar>>( );
-    printf( "std::list<Bar>:%f seconds\n", duration );
-    */
+    EmplaceBackContainerTestImpl<List<Foo>>( );
+    EmplaceBackContainerTestImpl<List<Bar>>( );
+    EmplaceBackContainerTestImpl<Vector<Foo>>( );
+    EmplaceBackContainerTestImpl<Vector<Bar>>( );
+    EmplaceBackContainerTestImpl<std::vector<Foo>>( );
+    EmplaceBackContainerTestImpl<std::vector<Bar>>( );
+    EmplaceBackContainerTestImpl<small_vector<Foo>>( );
+    EmplaceBackContainerTestImpl<small_vector<Bar>>( );
 }
 
 // --run_test=ListTests/EmplaceBackContainerTest2
@@ -193,60 +164,34 @@ BOOST_AUTO_TEST_CASE( EmplaceBackContainerTest2 )
 {
     Counted::ctor = 0;
     Counted::dtor = 0;
-    double duration = EmplaceBackContainerTestImpl<List<Counted>>( );
-    printf( "List<Counted>:  %f seconds\n", duration );
-    if ( Counted::ctor != Counted::dtor )
-    {
-        printf( "Counted::ctor(%lld) != Counted::dtor(%lld)  \n", Counted::ctor, Counted::dtor );
-    }
+    EmplaceBackContainerTestImpl<List<Counted>>( );
+    bool listBalanced = Counted::ctor == Counted::dtor;
+    BOOST_TEST( listBalanced );
 
     Counted::ctor = 0;
     Counted::dtor = 0;
-    duration = EmplaceBackContainerTestImpl<Vector<Counted>>( );
-    printf( "Vector<Counted>:%f seconds\n", duration );
-    if ( Counted::ctor != Counted::dtor )
-    {
-        printf( "Counted::ctor(%lld) != Counted::dtor(%lld)  \n", Counted::ctor, Counted::dtor );
-    }
-
-    
-    Counted::ctor = 0;
-    Counted::dtor = 0;
-    duration = EmplaceBackContainerTestImpl<std::vector<Counted>>( );
-    printf( "std::vector<Counted>:%f seconds\n", duration );
-    if ( Counted::ctor != Counted::dtor )
-    {
-        printf( "Counted::ctor(%lld) != Counted::dtor(%lld)  \n", Counted::ctor, Counted::dtor );
-    }
+    EmplaceBackContainerTestImpl<Vector<Counted>>( );
+    bool vectorBalanced = Counted::ctor == Counted::dtor;
+    BOOST_TEST( vectorBalanced );
 
     Counted::ctor = 0;
     Counted::dtor = 0;
-    duration = EmplaceBackContainerTestImpl<small_vector<Counted>>( );
-    printf( "small_vector<Counted>:%f seconds\n", duration );
-    if ( Counted::ctor != Counted::dtor )
-    {
-        printf( "Counted::ctor(%lld) != Counted::dtor(%lld)  \n", Counted::ctor, Counted::dtor );
-    }
+    EmplaceBackContainerTestImpl<std::vector<Counted>>( );
+    bool stdVectorBalanced = Counted::ctor == Counted::dtor;
+    BOOST_TEST( stdVectorBalanced );
 
-    /*
     Counted::ctor = 0;
     Counted::dtor = 0;
-    duration = EmplaceBackContainerTestImpl<std::list<Counted>>( );
-    printf( "std::list<Counted>:%f seconds\n", duration );
-    if ( Counted::ctor != Counted::dtor )
-    {
-        printf( "Counted::ctor(%lld) != Counted::dtor(%lld)  \n", Counted::ctor, Counted::dtor );
-    }
-    */
+    EmplaceBackContainerTestImpl<small_vector<Counted>>( );
+    bool smallVectorBalanced = Counted::ctor == Counted::dtor;
+    BOOST_TEST( smallVectorBalanced );
 }
 
 template<typename ContainerT>
-double EmplaceBackContainerTest3Impl( )
+void EmplaceBackContainerTest3Impl( )
 {
-    constexpr int Iterations = 1000;
-    constexpr int ItemCount = 100000;
-    Stopwatch stopwatch;
-    stopwatch.Start( );
+    constexpr int Iterations = 2;
+    constexpr int ItemCount = 4097;
     for ( int i = 0; i < Iterations; i++ )
     {
         ContainerT container;
@@ -254,40 +199,39 @@ double EmplaceBackContainerTest3Impl( )
         {
             container.emplace_back( std::make_shared<Baz>( ) );
         }
-        BOOST_CHECK( container.size( ) == ItemCount );
+        BOOST_REQUIRE( container.size( ) == ItemCount );
+        auto first = container.begin( );
+        auto second = first;
+        ++second;
+        bool distinctValues = *first && *second && *first != *second;
+        bool allPresent = true;
+        for ( const auto& value : container )
+        {
+            allPresent = allPresent && static_cast<bool>( value );
+        }
+        BOOST_TEST( distinctValues );
+        BOOST_TEST( allPresent );
     }
-    stopwatch.Stop( );
-    return stopwatch.Elapsed( ).TotalSeconds( );
 }
 
 
 // --run_test=ListTests/EmplaceBackContainerTest3
 BOOST_AUTO_TEST_CASE( EmplaceBackContainerTest3 )
 {
-    double duration = EmplaceBackContainerTest3Impl<List<std::shared_ptr<Baz>>>( );
-    printf( "List<std::shared_ptr<Baz>>:        %f seconds\n", duration );
-
-    duration = EmplaceBackContainerTest3Impl<Vector<std::shared_ptr<Baz>>>( );
-    printf( "Vector<std::shared_ptr<Baz>>:      %f seconds\n", duration );
-
-    duration = EmplaceBackContainerTest3Impl<std::vector<std::shared_ptr<Baz>>>( );
-    printf( "std::vector<std::shared_ptr<Baz>>: %f seconds\n", duration );
-
-    duration = EmplaceBackContainerTest3Impl<small_vector<std::shared_ptr<Baz>>>( );
-    printf( "small_vector<std::shared_ptr<Baz>>:%f seconds\n", duration );
+    EmplaceBackContainerTest3Impl<List<std::shared_ptr<Baz>>>( );
+    EmplaceBackContainerTest3Impl<Vector<std::shared_ptr<Baz>>>( );
+    EmplaceBackContainerTest3Impl<std::vector<std::shared_ptr<Baz>>>( );
+    EmplaceBackContainerTest3Impl<small_vector<std::shared_ptr<Baz>>>( );
 }
 
 
 
 template<typename ContainerT>
-std::pair<double,UInt64> IteratorContainerTestImpl1( )
+void IteratorContainerTestImpl1( )
 {
-    constexpr int OuterIterations = 500;
-    constexpr int Iterations = 20;
-    constexpr int ItemCount = 100000;
-    UInt64 counted = 0;
-    Stopwatch stopwatch;
-    stopwatch.Start( );
+    constexpr int OuterIterations = 2;
+    constexpr int Iterations = 2;
+    constexpr int ItemCount = 4097;
     for ( int i = 0; i < OuterIterations; i++ )
     {
         ContainerT container;
@@ -296,57 +240,45 @@ std::pair<double,UInt64> IteratorContainerTestImpl1( )
             container.emplace_back( );
         }
         BOOST_CHECK( container.size( ) == ItemCount );
+        int value = 0;
+        for ( auto& entry : container )
+        {
+            entry.dbl = static_cast<double>( value++ );
+        }
         auto itEnd = container.end( );
         for ( int j = 0; j < Iterations; j++ )
         {
+            int expected = 0;
+            bool ordered = true;
             for( auto it = container.begin(); it != itEnd; ++it )
             {
-                counted++;
+                ordered = ordered && it->dbl == static_cast<double>( expected++ );
             }
+            bool complete = ordered && expected == ItemCount;
+            BOOST_TEST( complete );
         }
     }
-    stopwatch.Stop( );
-    return { stopwatch.Elapsed( ).TotalSeconds( ), counted };
 }
 
 // --run_test=ListTests/IteratorContainerTest1
 BOOST_AUTO_TEST_CASE( IteratorContainerTest1 )
 {
-    auto result = IteratorContainerTestImpl1<List<Foo>>( );
-    printf( "List<Foo>:%f seconds,         count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl1<List<Bar>>( );
-    printf( "List<Bar>:%f seconds,         count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl1<Vector<Foo>>( );
-    printf( "Vector<Foo>:%f seconds,       count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl1<Vector<Bar>>( );
-    printf( "Vector<Bar>:%f seconds,       count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl1<std::vector<Foo>>( );
-    printf( "std::vector<Foo>:%f seconds,  count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl1<std::vector<Bar>>( );
-    printf( "std::vector<Bar>:%f seconds,  count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl1<small_vector<Foo>>( );
-    printf( "small_vector<Foo>:%f seconds, count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl1<small_vector<Bar>>( );
-    printf( "small_vector<Bar>:%f seconds, count %llu\n", result.first, result.second );
-
+    IteratorContainerTestImpl1<List<Foo>>( );
+    IteratorContainerTestImpl1<List<Bar>>( );
+    IteratorContainerTestImpl1<Vector<Foo>>( );
+    IteratorContainerTestImpl1<Vector<Bar>>( );
+    IteratorContainerTestImpl1<std::vector<Foo>>( );
+    IteratorContainerTestImpl1<std::vector<Bar>>( );
+    IteratorContainerTestImpl1<small_vector<Foo>>( );
+    IteratorContainerTestImpl1<small_vector<Bar>>( );
 }
 
 template<typename ContainerT>
-std::pair<double, UInt64> IteratorContainerTestImpl2( )
+void IteratorContainerTestImpl2( )
 {
-    constexpr int OuterIterations = 500;
-    constexpr int Iterations = 20;
-    constexpr int ItemCount = 100000;
-    UInt64 counted = 0;
-    Stopwatch stopwatch;
-    stopwatch.Start( );
+    constexpr int OuterIterations = 2;
+    constexpr int Iterations = 2;
+    constexpr int ItemCount = 4097;
     for ( int i = 0; i < OuterIterations; i++ )
     {
         ContainerT container;
@@ -355,47 +287,36 @@ std::pair<double, UInt64> IteratorContainerTestImpl2( )
             container.emplace_back( );
         }
         BOOST_CHECK( container.size( ) == ItemCount );
-        auto itEnd = container.end( );
+        int value = 0;
+        for ( auto& entry : container )
+        {
+            entry.dbl = static_cast<double>( value++ );
+        }
         for ( int j = 0; j < Iterations; j++ )
         {
+            int expected = 0;
+            bool ordered = true;
             for ( auto& entry : container )
             {
-                counted++;
+                ordered = ordered && entry.dbl == static_cast<double>( expected++ );
             }
+            bool complete = ordered && expected == ItemCount;
+            BOOST_TEST( complete );
         }
     }
-    stopwatch.Stop( );
-    return { stopwatch.Elapsed( ).TotalSeconds( ), counted };
 }
 
 // --run_test=ListTests/IteratorContainerTest2
 BOOST_AUTO_TEST_CASE( IteratorContainerTest2 )
 {
-    auto result = IteratorContainerTestImpl2<List<Foo>>( );
-    printf( "List<Foo>:%f seconds,         count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl2<List<Bar>>( );
-    printf( "List<Bar>:%f seconds,         count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl2<Vector<Foo>>( );
-    printf( "Vector<Foo>:%f seconds,       count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl2<Vector<Bar>>( );
-    printf( "Vector<Bar>:%f seconds,       count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl2<std::vector<Foo>>( );
-    printf( "std::vector<Foo>:%f seconds,  count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl2<std::vector<Bar>>( );
-    printf( "std::vector<Bar>:%f seconds,  count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl2<small_vector<Foo>>( );
-    printf( "small_vector<Foo>:%f seconds, count %llu\n", result.first, result.second );
-
-    result = IteratorContainerTestImpl2<small_vector<Bar>>( );
-    printf( "small_vector<Bar>:%f seconds, count %llu\n", result.first, result.second );
-
-
+    IteratorContainerTestImpl2<List<Foo>>( );
+    IteratorContainerTestImpl2<List<Bar>>( );
+    IteratorContainerTestImpl2<Vector<Foo>>( );
+    IteratorContainerTestImpl2<Vector<Bar>>( );
+    IteratorContainerTestImpl2<std::vector<Foo>>( );
+    IteratorContainerTestImpl2<std::vector<Bar>>( );
+    IteratorContainerTestImpl2<small_vector<Foo>>( );
+    IteratorContainerTestImpl2<small_vector<Bar>>( );
 }
 
 
