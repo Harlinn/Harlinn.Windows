@@ -528,16 +528,12 @@ namespace Harlinn::Common::Core::IO
     // -----------------------------------------------------------------
     WideString Directory::GetTemporary()
     {
-        wchar_t buffer[MAX_PATH + 2] = {};
-        auto rc = GetTempPathW(MAX_PATH + 1, buffer);
-        return WideString(buffer, static_cast<size_t>(rc));
+        return GetTemporaryDirectory<WideString>( );
     }
 
     AnsiString Directory::GetTemporaryA()
     {
-        char buffer[MAX_PATH + 2] = {};
-        auto rc = GetTempPathA(MAX_PATH + 1, buffer);
-        return AnsiString(buffer, static_cast<size_t>(rc));
+        return GetTemporaryDirectory<AnsiString>( );
     }
 
 
@@ -812,14 +808,18 @@ namespace Harlinn::Common::Core::IO
     {
         Seek( 0, SeekOrigin::StartOfFile );
         SetSize( 0 );
-        Write( contents.c_str(), contents.size() );
+        WriteBuffer<FileStream> buffer( *this );
+        buffer.Write( contents.data( ), contents.size( ) );
+        buffer.Flush( );
     }
 
     void FileStream::WriteFile( const std::vector<Byte>& contents ) const
     {
         Seek( 0, SeekOrigin::StartOfFile );
         SetSize( 0 );
-        Write( contents.data( ), contents.size( ) );
+        WriteBuffer<FileStream> buffer( *this );
+        buffer.Write( contents.data( ), contents.size( ) );
+        buffer.Flush( );
     }
 
 

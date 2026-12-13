@@ -262,10 +262,58 @@ BOOST_AUTO_TEST_CASE( ReadTest1 )
     BOOST_CHECK( array2r == array2 );
     BOOST_CHECK( array3r == array3 );
 
-    
+
 }
 
+BOOST_AUTO_TEST_CASE( BoundsAndGrowthAreSafe )
+{
+    IO::MemoryStream stream;
+    BOOST_CHECK_THROW( stream.SetSize( -1 ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( stream.SetCapacity( -1 ), ArgumentOutOfRangeException );
+    const Byte value = 42;
+    stream.Write( &value, 1 );
+    BOOST_CHECK_THROW( stream.Write( &value, ( std::numeric_limits<size_t>::max )( ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( stream.Seek( ( std::numeric_limits<long long>::max )( ), IO::SeekOrigin::CurrentPosition ), ArgumentOutOfRangeException );
+    auto unchanged = stream.Size( ) == 1 && stream.Position( ) == 1 && stream.Buffer( )[0] == value;
+    BOOST_CHECK( unchanged );
+    stream.SetPosition( 0 );
+    Byte result = 0;
+    auto count = stream.Read( &result, ( std::numeric_limits<size_t>::max )( ) );
+    auto boundedRead = count == 1 && result == value;
+    BOOST_CHECK( boundedRead );
+    auto clampedSeek = stream.Seek( ( std::numeric_limits<long long>::min )( ), IO::SeekOrigin::EndOfFile ) == 0;
+    BOOST_CHECK( clampedSeek );
 
+    stream.SetSize( 4 );
+    auto zeroFilled = stream.Buffer( )[1] == 0 && stream.Buffer( )[2] == 0 && stream.Buffer( )[3] == 0;
+    BOOST_CHECK( zeroFilled );
+    stream.SetSize( 1 );
+    stream.SetSize( 4 );
+    zeroFilled = stream.Buffer( )[1] == 0 && stream.Buffer( )[2] == 0 && stream.Buffer( )[3] == 0;
+    BOOST_CHECK( zeroFilled );
+    stream.SetSize( 0 );
+    stream.SetCapacity( 0 );
+    auto released = stream.Capacity( ) == 0 && stream.Buffer( ) == nullptr;
+    BOOST_CHECK( released );
+}
+
+BOOST_AUTO_TEST_CASE( CopyAssignmentCopiesPosition )
+{
+    IO::MemoryStream source;
+    const Byte bytes[] = { 1, 2, 3 };
+    source.Write( bytes, sizeof( bytes ) );
+    IO::MemoryStream destination;
+    destination = source;
+    auto samePosition = destination.Position( ) == 3;
+    BOOST_CHECK( samePosition );
+    source.SetPosition( 1 );
+    destination = source;
+    samePosition = destination.Position( ) == 1;
+    BOOST_CHECK( samePosition );
+    IO::MemoryStream moved( std::move( source ) );
+    auto movePreservesPosition = moved.Position( ) == 1 && source.Position( ) == 0;
+    BOOST_CHECK( movePreservesPosition );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )
 

@@ -25,6 +25,10 @@
 #include <HCCIOBufferStream.h>
 #include <HCCLib.h>
 
+#include <exception>
+#include <limits>
+#include <vector>
+
 #pragma comment(lib,"Shlwapi.lib")
 
 namespace Harlinn::Common::Core::IO
@@ -242,7 +246,7 @@ namespace Harlinn::Common::Core::IO
     template<SimpleStringLike StringT, typename FindDataT=std::conditional_t<std::is_same_v<typename StringT::value_type,wchar_t>, WIN32_FIND_DATAW, WIN32_FIND_DATAA>>
     [[nodiscard]] inline  HANDLE FindFirstFileEntry( const StringT& fileName, FINDEX_INFO_LEVELS infoLevel, FindDataT* findData, FINDEX_SEARCH_OPS searchOp, DWORD additionalFlags )
     {
-        return FindFirstFileEntry( fileName.c_str(), infoLevel, findData, searchOp, nullptr, additionalFlags );
+        return FindFirstFileEntry( fileName.c_str(), infoLevel, findData, searchOp, additionalFlags );
     }
 
 
@@ -325,31 +329,32 @@ namespace Harlinn::Common::Core::IO
 
     [[nodiscard]] inline  HANDLE FindFirstVolumeEntry( char* volumeName, DWORD volumeNameLength )
     {
-        boost::container::small_vector<wchar_t, 20> data;
-        data.resize( volumeNameLength );
-        auto result = FindFirstVolumeW( data.data(), volumeNameLength );
-        auto ansiData = ToAnsiString( data.data( ) );
-        memcpy( volumeName, ansiData.c_str( ), std::min(volumeNameLength, static_cast<DWORD>(ansiData.size()) ));
-        return result;
+        return FindFirstVolumeA( volumeName, volumeNameLength );
     }
 
     template<WideStringLike StringT>
     [[nodiscard]] inline  HANDLE FindFirstVolumeEntry( StringT& resultString )
     {
-        boost::container::small_vector<wchar_t, 20> data;
-        data.resize( 20 );
-        auto resultHandle = FindFirstVolumeW( data.data( ), 20 );
-        resultString = data.data( );
+        wchar_t data[ MAX_PATH + 1 ] = {};
+        auto resultHandle = FindFirstVolumeW( data, ARRAYSIZE( data ) );
+        if ( resultHandle != INVALID_HANDLE_VALUE )
+        {
+            try { resultString = data; }
+            catch ( ... ) { FindVolumeClose( resultHandle ); throw; }
+        }
         return resultHandle;
     }
 
     template<AnsiStringLike StringT>
     [[nodiscard]] inline  HANDLE FindFirstVolumeEntry( StringT& resultString )
     {
-        boost::container::small_vector<wchar_t, 20> data;
-        data.resize( 20 );
-        auto resultHandle = FindFirstVolumeW( data.data( ), 20 );
-        resultString = ToAnsiString<StringT>( data.data( ) );
+        char data[ MAX_PATH + 1 ] = {};
+        auto resultHandle = FindFirstVolumeA( data, ARRAYSIZE( data ) );
+        if ( resultHandle != INVALID_HANDLE_VALUE )
+        {
+            try { resultString = data; }
+            catch ( ... ) { FindVolumeClose( resultHandle ); throw; }
+        }
         return resultHandle;
     }
 
@@ -361,32 +366,31 @@ namespace Harlinn::Common::Core::IO
 
     [[nodiscard]] inline  bool FindNextVolumeEntry( HANDLE findHandle, char* volumeName, DWORD volumeNameLength )
     {
-        boost::container::small_vector<wchar_t, 20> data;
-        data.resize( volumeNameLength );
-        auto result = FindNextVolumeW( findHandle, data.data( ), volumeNameLength );
-        auto ansiData = ToAnsiString( data.data( ) );
-        memcpy( volumeName, ansiData.c_str( ), std::min( volumeNameLength, static_cast< DWORD >( ansiData.size( ) ) ) );
-        return result;
+        return FindNextVolumeA( findHandle, volumeName, volumeNameLength );
     }
 
     template<WideStringLike StringT>
     [[nodiscard]] inline  bool FindNextVolumeEntry( HANDLE findHandle, StringT& resultString )
     {
-        boost::container::small_vector<wchar_t, 20> data;
-        data.resize( 20 );
-        auto result = FindNextVolumeW( findHandle, data.data( ), 20 );
-        resultString = data.data( );
-        return result;
+        wchar_t data[ MAX_PATH + 1 ] = {};
+        auto result = FindNextVolumeW( findHandle, data, ARRAYSIZE( data ) );
+        if ( result )
+        {
+            resultString = data;
+        }
+        return result != FALSE;
     }
 
     template<AnsiStringLike StringT>
     [[nodiscard]] inline  bool FindNextVolumeEntry( HANDLE findHandle, StringT& resultString )
     {
-        boost::container::small_vector<wchar_t, 20> data;
-        data.resize( 20 );
-        auto result = FindNextVolumeW( findHandle, data.data( ), 20 );
-        resultString = ToAnsiString<StringT>( data.data( ) );
-        return result;
+        char data[ MAX_PATH + 1 ] = {};
+        auto result = FindNextVolumeA( findHandle, data, ARRAYSIZE( data ) );
+        if ( result )
+        {
+            resultString = data;
+        }
+        return result != FALSE;
     }
 
     [[nodiscard]] inline  bool QueryDiskFreeSpace( const char* rootPathName, LPDWORD sectorsPerCluster, LPDWORD bytesPerSector, LPDWORD numberOfFreeClusters, LPDWORD totalNumberOfClusters )
@@ -631,7 +635,12 @@ namespace Harlinn::Common::Core::IO
         public:
             Data( )
                 : ownsData_( true ), capacity_( 8192 ), size_( 0 ), data_( (Byte*)CoTaskMemAlloc( 8192 ) )
-            { }
+            {
+                if ( !data_ )
+                {
+                    throw OutOfMemoryException( );
+                }
+            }
             Data( Byte* buffer, size_t bufferSize )
                 : ownsData_( false ), capacity_( bufferSize ), size_( bufferSize ), data_( buffer )
             { }
@@ -694,6 +703,10 @@ namespace Harlinn::Common::Core::IO
             }
             void SetCapacity( long long size )
             {
+                if ( size < 0 )
+                {
+                    throw ArgumentOutOfRangeException( L"size" );
+                }
                 size_t newCapacity = static_cast<size_t>( size );
                 if ( ( newCapacity == capacity_ ) || ( newCapacity < size_ ) )
                 {
@@ -702,6 +715,13 @@ namespace Harlinn::Common::Core::IO
                 if ( !ownsData_ )
                 {
                     throw InvalidOperationException( "Buffer is read only" );
+                }
+                if ( newCapacity == 0 )
+                {
+                    CoTaskMemFree( data_ );
+                    data_ = nullptr;
+                    capacity_ = 0;
+                    return;
                 }
                 Byte* ptr = (Byte*)CoTaskMemRealloc( data_, newCapacity );
                 if ( ptr == nullptr )
@@ -717,6 +737,10 @@ namespace Harlinn::Common::Core::IO
             }
             void SetSize( long long size )
             {
+                if ( size < 0 )
+                {
+                    throw ArgumentOutOfRangeException( L"size" );
+                }
                 size_t newSize = static_cast<size_t>( size );
                 if ( newSize == size_ )
                 {
@@ -724,8 +748,13 @@ namespace Harlinn::Common::Core::IO
                 }
                 if ( newSize > capacity_ )
                 {
-                    size_t newCapacity = allocationByteCount( newSize );
+                    const auto maxSize = static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) );
+                    size_t newCapacity = newSize > maxSize - CapacityDelta2 ? newSize : allocationByteCount( newSize );
                     SetCapacity( static_cast<long long>( newCapacity ) );
+                }
+                if ( ownsData_ && newSize > size_ )
+                {
+                    MemSet( reinterpret_cast<char*>( data_ + size_ ), 0, newSize - size_ );
                 }
                 size_ = newSize;
             }
@@ -734,7 +763,7 @@ namespace Harlinn::Common::Core::IO
                 size_t currentPosition = static_cast<size_t>( position );
                 if ( currentPosition < size_ )
                 {
-                    if ( currentPosition + numberOfBytesToRead > size_ )
+                    if ( numberOfBytesToRead > size_ - currentPosition )
                     {
                         numberOfBytesToRead = size_ - currentPosition;
                     }
@@ -756,6 +785,11 @@ namespace Harlinn::Common::Core::IO
                     throw InvalidOperationException( "Buffer is read only" );
                 }
                 size_t currentPosition = static_cast<size_t>( position );
+                const auto maxSize = static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) );
+                if ( numberOfBytesToWrite > maxSize - currentPosition )
+                {
+                    throw ArgumentOutOfRangeException( L"numberOfBytesToWrite" );
+                }
                 size_t sizeRequired = currentPosition + numberOfBytesToWrite;
                 if ( sizeRequired > size_ )
                 {
@@ -768,27 +802,25 @@ namespace Harlinn::Common::Core::IO
             }
             long long Seek( long long& position, long long offset, SeekOrigin seekOrigin )
             {
-                long long newPosition = 0;
-                size_t currentPosition = static_cast<size_t>( position );
+                long long basePosition = 0;
                 switch ( seekOrigin )
                 {
                     case SeekOrigin::StartOfFile:
-                        if ( offset > 0 )
-                        {
-                            newPosition = offset;
-                        }
                         break;
                     case SeekOrigin::CurrentPosition:
-                        newPosition = position + offset;
+                        basePosition = position;
                         break;
                     case SeekOrigin::EndOfFile:
-                        newPosition = size_ + offset;
+                        basePosition = static_cast<long long>( size_ );
                         break;
+                    default:
+                        throw ArgumentOutOfRangeException( L"seekOrigin" );
                 }
-                if ( newPosition < 0 )
+                if ( offset > 0 && basePosition > ( std::numeric_limits<long long>::max )( ) - offset )
                 {
-                    newPosition = 0;
+                    throw ArgumentOutOfRangeException( L"offset" );
                 }
+                long long newPosition = offset < -basePosition ? 0 : basePosition + offset;
                 if ( static_cast<size_t>( newPosition ) > size_ )
                 {
                     SetSize( newPosition );
@@ -844,6 +876,7 @@ namespace Harlinn::Common::Core::IO
             : data_( other.data_ ), position_( other.position_ )
         {
             other.data_ = nullptr;
+            other.position_ = 0;
         }
 
 
@@ -869,6 +902,7 @@ namespace Harlinn::Common::Core::IO
                     data_->AddReference( );
                 }
             }
+            position_ = other.position_;
             return *this;
         }
         MemoryStream& operator = ( MemoryStream&& other ) noexcept
@@ -1145,6 +1179,10 @@ namespace Harlinn::Common::Core::IO
 
         void SetSize( long long size )
         {
+            if ( size < 0 )
+            {
+                throw ArgumentOutOfRangeException( L"size" );
+            }
             ULARGE_INTEGER usize;
             usize.QuadPart = static_cast<unsigned long long>( size );
             auto hr = stream_->SetSize( usize );
@@ -1184,7 +1222,8 @@ namespace Harlinn::Common::Core::IO
         long long Read( void* buffer, size_t numberOfBytesToRead ) 
         {
             ULONG bytesRead = 0;
-            auto hr = stream_->Read( buffer, static_cast<ULONG>( numberOfBytesToRead ), &bytesRead );
+            auto count = static_cast<ULONG>( ( std::min )( numberOfBytesToRead, static_cast<size_t>( MAXDWORD ) ) );
+            auto hr = stream_->Read( buffer, count, &bytesRead );
             if ( FAILED( hr ) )
             {
                 Core::CheckHRESULT( hr );
@@ -1194,7 +1233,8 @@ namespace Harlinn::Common::Core::IO
         long long Write( const void* buffer, size_t numberOfBytesToWrite )
         {
             ULONG bytesWritten = 0;
-            auto hr = stream_->Write( buffer, static_cast<ULONG>( numberOfBytesToWrite ), &bytesWritten );
+            auto count = static_cast<ULONG>( ( std::min )( numberOfBytesToWrite, static_cast<size_t>( MAXDWORD ) ) );
+            auto hr = stream_->Write( buffer, count, &bytesWritten );
             if ( FAILED( hr ) )
             {
                 Core::CheckHRESULT( hr );
@@ -2816,32 +2856,25 @@ namespace Harlinn::Common::Core::IO
             ResultT LongPathNameImpl( const StringT& path )
             {
                 using CharT = typename StringT::value_type;
-                if ( path.empty( ) == false )
+                if ( path.empty( ) )
                 {
-                    CharT buffer[ MAX_PATH + 1 ] = { 0, };
-                    auto length = QueryLongPathName( path.c_str( ), buffer, sizeof( buffer ) / sizeof( CharT ) );
+                    return ResultT( );
+                }
+                std::vector<CharT> buffer( MAX_PATH + 1 );
+                for ( ;; )
+                {
+                    auto length = QueryLongPathName( path.c_str( ), buffer.data( ), static_cast<DWORD>( buffer.size( ) ) );
                     if ( length == 0 )
                     {
                         ThrowLastOSError( );
                     }
-                    if ( length > ( sizeof( buffer ) / sizeof( CharT ) ) )
+                    if ( length >= buffer.size( ) )
                     {
-                        ResultT result;
-                        result.resize( length - 1 );
-                        length = QueryLongPathName( path.c_str( ), result.data( ), length );
-                        if ( length == 0 )
-                        {
-                            ThrowLastOSError( );
-                        }
-                        return result;
+                        buffer.resize( length );
+                        continue;
                     }
-                    else
-                    {
-                        ResultT result( buffer, length );
-                        return result;
-                    }
+                    return ResultT( buffer.data( ), length );
                 }
-                return ResultT( );
             }
         }
 
@@ -2878,8 +2911,8 @@ namespace Harlinn::Common::Core::IO
         [[nodiscard]] inline
         ResultT LongPathName( const CharT* path )
         {
-            std::basic_string_view<CharT> pathView( path );
-            return Internal::LongPathNameImpl<ResultT,std::basic_string_view<CharT> >( pathView );
+            std::basic_string<CharT> pathString( path );
+            return Internal::LongPathNameImpl<ResultT, std::basic_string<CharT>>( pathString );
         }
 
         namespace Internal
@@ -2893,32 +2926,25 @@ namespace Harlinn::Common::Core::IO
             ResultT ShortPathNameImpl( const StringT& path )
             {
                 using CharT = typename ResultT::value_type;
-                if ( path.empty( ) == false )
+                if ( path.empty( ) )
                 {
-                    CharT buffer[ MAX_PATH + 1 ] = { 0, };
-                    auto length = QueryShortPathName( path.c_str( ), buffer, sizeof( buffer ) / sizeof( CharT ) );
+                    return ResultT( );
+                }
+                std::vector<CharT> buffer( MAX_PATH + 1 );
+                for ( ;; )
+                {
+                    auto length = QueryShortPathName( path.c_str( ), buffer.data( ), static_cast<DWORD>( buffer.size( ) ) );
                     if ( length == 0 )
                     {
                         ThrowLastOSError( );
                     }
-                    if ( length > ( sizeof( buffer ) / sizeof( CharT ) ) )
+                    if ( length >= buffer.size( ) )
                     {
-                        ResultT result;
-                        result.resize( length - 1 );
-                        length = QueryShortPathName( path.c_str( ), result.data( ), length );
-                        if ( length == 0 )
-                        {
-                            ThrowLastOSError( );
-                        }
-                        return result;
+                        buffer.resize( length );
+                        continue;
                     }
-                    else
-                    {
-                        ResultT result( buffer, length );
-                        return result;
-                    }
+                    return ResultT( buffer.data( ), length );
                 }
-                return ResultT();
             }
         }
 
@@ -2954,8 +2980,8 @@ namespace Harlinn::Common::Core::IO
         [[nodiscard]] inline
         ResultT ShortPathName( const CharT* path )
         {
-            std::basic_string_view<CharT> pathView( path );
-            return Internal::ShortPathNameImpl<ResultT,std::basic_string_view<CharT> >( pathView );
+            std::basic_string<CharT> pathString( path );
+            return Internal::ShortPathNameImpl<ResultT, std::basic_string<CharT>>( pathString );
         }
 
 
@@ -2971,41 +2997,34 @@ namespace Harlinn::Common::Core::IO
             ResultT FullPathImpl( const StringT& path, typename ResultT::size_type* indexOfFileName = nullptr )
             {
                 using CharT = typename ResultT::value_type;
-                if ( path.empty( ) == false )
+                if ( indexOfFileName )
                 {
-                    CharT* filePart;
-                    CharT buffer[ MAX_PATH + 1 ] = { 0, };
-                    auto length = QueryFullPathName( path.c_str( ), sizeof( buffer ) / sizeof( CharT ), buffer, &filePart );
+                    *indexOfFileName = ResultT::npos;
+                }
+                if ( path.empty( ) )
+                {
+                    return ResultT( );
+                }
+                std::vector<CharT> buffer( MAX_PATH + 1 );
+                for ( ;; )
+                {
+                    CharT* filePart = nullptr;
+                    auto length = QueryFullPathName( path.c_str( ), static_cast<DWORD>( buffer.size( ) ), buffer.data( ), &filePart );
                     if ( length == 0 )
                     {
                         ThrowLastOSError( );
                     }
-                    if ( length >= ( sizeof( buffer ) / sizeof( CharT ) ) )
+                    if ( length >= buffer.size( ) )
                     {
-                        ResultT result;
-                        result.resize( length - 1 );
-                        length = QueryFullPathName( path.c_str( ), length, result.data( ), &filePart );
-                        if ( length == 0 )
-                        {
-                            ThrowLastOSError( );
-                        }
-                        if ( indexOfFileName )
-                        {
-                            *indexOfFileName = filePart - result.c_str( );
-                        }
-                        return result;
+                        buffer.resize( length );
+                        continue;
                     }
-                    else
+                    if ( indexOfFileName && filePart )
                     {
-                        if ( indexOfFileName )
-                        {
-                            *indexOfFileName = filePart - buffer;
-                        }
-                        ResultT result( buffer, length );
-                        return result;
+                        *indexOfFileName = static_cast<typename ResultT::size_type>( filePart - buffer.data( ) );
                     }
+                    return ResultT( buffer.data( ), length );
                 }
-                return ResultT();
             }
         }
         /// <summary>
@@ -3015,9 +3034,9 @@ namespace Harlinn::Common::Core::IO
             requires std::is_same_v<typename StringT::value_type, std::remove_cvref_t< typename ResultT::value_type> > &&
                 ( StringLike<StringT> == false )
         [[nodiscard]] inline
-        StringT FullPath( const StringT& path, typename ResultT::size_type* indexOfFileName = nullptr )
+        ResultT FullPath( const StringT& path, typename ResultT::size_type* indexOfFileName = nullptr )
         {
-            return Internal::FullPathImpl<ResultT, StringT>( path );
+            return Internal::FullPathImpl<ResultT, StringT>( path, indexOfFileName );
         }
 
         /// <summary>
@@ -3026,9 +3045,9 @@ namespace Harlinn::Common::Core::IO
         template<StringLike StringT, StringLike ResultT = StringT>
             requires std::is_same_v<typename StringT::value_type, std::remove_cvref_t< typename ResultT::value_type> > 
         [[nodiscard]] inline
-        StringT FullPath( const StringT& path, typename ResultT::size_type* indexOfFileName = nullptr )
+        ResultT FullPath( const StringT& path, typename ResultT::size_type* indexOfFileName = nullptr )
         {
-            return Internal::FullPathImpl<ResultT, StringT>( path );
+            return Internal::FullPathImpl<ResultT, StringT>( path, indexOfFileName );
         }
 
         /// <summary>
@@ -3040,8 +3059,8 @@ namespace Harlinn::Common::Core::IO
         [[nodiscard]] inline
         ResultT FullPath( const CharT* path, typename ResultT::size_type* indexOfFileName = nullptr )
         {
-            std::basic_string_view<CharT> pathView( path );
-            return Internal::FullPathImpl<ResultT,std::basic_string_view<CharT> >( pathView, indexOfFileName );
+            std::basic_string<CharT> pathString( path );
+            return Internal::FullPathImpl<ResultT, std::basic_string<CharT>>( pathString, indexOfFileName );
         }
 
 
@@ -3050,7 +3069,7 @@ namespace Harlinn::Common::Core::IO
         {
             using CharT = std::remove_cvref_t<typename StringT::value_type>;
             CharT buffer[ MAX_PATH + 1 ];
-            auto rc = QueryRelativePathTo( fromPath, fromAttributes, relativeToPath, toAttributes, buffer );
+            auto rc = QueryRelativePathTo( fromPath.c_str( ), fromAttributes, relativeToPath.c_str( ), toAttributes, buffer );
             if ( !rc )
             {
                 ThrowLastOSError( );
@@ -3085,7 +3104,7 @@ namespace Harlinn::Common::Core::IO
         {
             DWORD fromAttributes = FILE_ATTRIBUTE_DIRECTORY;
             DWORD toAttributes = FILE_ATTRIBUTE_NORMAL;
-            return RelativePath<StringT>( fromDirectory, fromAttributes, relativeToFilePath, toAttributes );
+            return RelativePath<Ch, StringT>( fromDirectory, fromAttributes, relativeToFilePath, toAttributes );
         }
         
         template<StringLike StringT, typename CharT>
@@ -3225,7 +3244,7 @@ namespace Harlinn::Common::Core::IO
         // Determines if a path string is a valid Universal Naming 
         // Convention (UNC) path, as opposed to a path based on a drive letter
         template<SimpleStringLike StringT>
-        inline bool IsUNC( const WideString& path )
+        inline bool IsUNC( const StringT& path )
         {
             return IsUNC( path.c_str( ) );
         }
@@ -3627,21 +3646,32 @@ namespace Harlinn::Common::Core::IO
             using StringType = std::remove_cvref_t<StringT>;
             static constexpr bool IsWide = IsWideString<StringType>;
             using CharT = StringType::value_type;
-            CharT buffer[MAX_PATH + 1] = { 0, };
-            DWORD size = 0;
-            if constexpr (IsWide)
+            std::vector<CharT> buffer( MAX_PATH + 1 );
+            for ( ;; )
             {
-                size = GetModuleFileNameW(nullptr, buffer, sizeof(buffer) / sizeof(CharT));
+                DWORD size = 0;
+                if constexpr (IsWide)
+                {
+                    size = GetModuleFileNameW( nullptr, buffer.data( ), static_cast<DWORD>( buffer.size( ) ) );
+                }
+                else
+                {
+                    size = GetModuleFileNameA( nullptr, buffer.data( ), static_cast<DWORD>( buffer.size( ) ) );
+                }
+                if ( size == 0 )
+                {
+                    ThrowLastOSError( );
+                }
+                if ( size < buffer.size( ) )
+                {
+                    return StringType( buffer.data( ), size );
+                }
+                if ( buffer.size( ) >= 32768 )
+                {
+                    throw InvalidOperationException( "The executable path exceeds the supported length." );
+                }
+                buffer.resize( ( std::min )( buffer.size( ) * 2, size_t( 32768 ) ) );
             }
-            else
-            {
-                size = GetModuleFileNameA(nullptr, buffer, sizeof(buffer) / sizeof(CharT));
-            }
-            if (size == 0)
-            {
-                ThrowLastOSError();
-            }
-            return StringType(buffer, static_cast<size_t>(size));
         }
 
         HCC_EXPORT static void Delete( const wchar_t* filePath );
@@ -3783,17 +3813,29 @@ namespace Harlinn::Common::Core::IO
             using StringType = std::remove_cvref_t<StringT>;
             static constexpr bool isWide = IsWideString<StringType>;
             using CharT = std::conditional_t<isWide, wchar_t, char>;
-            CharT buffer[MAX_PATH + 2] = {};
-            DWORD rc = 0;
-            if constexpr (isWide)
+            std::vector<CharT> buffer( MAX_PATH + 1 );
+            for ( ;; )
             {
-                rc = GetTempPathW(MAX_PATH + 1, buffer);
+                DWORD length = 0;
+                if constexpr ( isWide )
+                {
+                    length = GetTempPathW( static_cast<DWORD>( buffer.size( ) ), buffer.data( ) );
+                }
+                else
+                {
+                    length = GetTempPathA( static_cast<DWORD>( buffer.size( ) ), buffer.data( ) );
+                }
+                if ( length == 0 )
+                {
+                    ThrowLastOSError( );
+                }
+                if ( length >= buffer.size( ) )
+                {
+                    buffer.resize( length );
+                    continue;
+                }
+                return StringType( buffer.data( ), length );
             }
-            else
-            {
-                rc = GetTempPathA(MAX_PATH + 1, buffer);
-            }
-            return StringType(buffer, static_cast<size_t>(rc));
         }
 
         HCC_EXPORT static WideString GetExecutableDirectoryW( );
@@ -3903,14 +3945,11 @@ namespace Harlinn::Common::Core::IO
         FindDataType data_;
     public:
         FileSystemEntries(const StringType& path, const StringType& searchPattern)
-            : path_(path), searchPattern_(searchPattern), searchHandle_(INVALID_HANDLE_VALUE)
+            : path_( Path::FullPath(path) ), searchPattern_(searchPattern), searchHandle_(INVALID_HANDLE_VALUE)
         {
-            while (path_.empty() == false && (path_.back() == '\\' || path_.back() == '/'))
-            {
-                path_.resize(path_.length() - 1);
-            }
-            path_ = Path::FullPath(path);
         }
+        FileSystemEntries( const FileSystemEntries& ) = delete;
+        FileSystemEntries& operator = ( const FileSystemEntries& ) = delete;
         FileSystemEntries( const CharType* path, const CharType* searchPattern )
             : FileSystemEntries( StringType(path), StringType( searchPattern ) )
         { }
@@ -3961,7 +4000,10 @@ namespace Harlinn::Common::Core::IO
             if (searchHandle_ == INVALID_HANDLE_VALUE)
             {
                 StringType s = path_;
-                s += static_cast<CharType>('\\');
+                if ( !s.empty( ) && s.back( ) != static_cast<CharType>('\\') && s.back( ) != static_cast<CharType>('/') )
+                {
+                    s += static_cast<CharType>('\\');
+                }
                 s += searchPattern_;
                 if constexpr (IsWide)
                 {
@@ -4021,7 +4063,10 @@ namespace Harlinn::Common::Core::IO
         StringType FullPath() const
         {
             StringType result = path_;
-            result += static_cast<CharType>('\\');
+            if ( !result.empty( ) && result.back( ) != static_cast<CharType>('\\') && result.back( ) != static_cast<CharType>('/') )
+            {
+                result += static_cast<CharType>('\\');
+            }
             result += data_.cFileName;
             return result;
         }
@@ -4177,7 +4222,10 @@ namespace Harlinn::Common::Core::IO
         {
             long long currentPosition = this->Position( );
             long long newPosition = Seek( size, SeekOrigin::StartOfFile );
-            SetEndOfFile( handle_ );
+            if ( !SetEndOfFile( handle_ ) )
+            {
+                ThrowLastOSError( );
+            }
             if ( currentPosition < newPosition )
             {
                 Seek( currentPosition, SeekOrigin::StartOfFile );
@@ -4195,7 +4243,8 @@ namespace Harlinn::Common::Core::IO
         long long Read( void* buffer, size_t numberOfBytesToRead ) const
         {
             DWORD numberOfBytesRead = 0;
-            if ( ReadFile( handle_, buffer, DWORD( numberOfBytesToRead ), &numberOfBytesRead, nullptr ) == 0 )
+            auto count = static_cast<DWORD>( ( std::min )( numberOfBytesToRead, static_cast<size_t>( MAXDWORD ) ) );
+            if ( ReadFile( handle_, buffer, count, &numberOfBytesRead, nullptr ) == 0 )
             {
                 ThrowLastOSError( );
             }
@@ -4204,7 +4253,8 @@ namespace Harlinn::Common::Core::IO
         long long Write( const void* buffer, size_t numberOfBytesToWrite ) const
         {
             DWORD numberOfBytesWritten = 0;
-            if ( WriteFile( handle_, buffer, DWORD( numberOfBytesToWrite ), &numberOfBytesWritten, nullptr ) == 0 )
+            auto count = static_cast<DWORD>( ( std::min )( numberOfBytesToWrite, static_cast<size_t>( MAXDWORD ) ) );
+            if ( WriteFile( handle_, buffer, count, &numberOfBytesWritten, nullptr ) == 0 )
             {
                 ThrowLastOSError( );
             }
@@ -4237,7 +4287,7 @@ namespace Harlinn::Common::Core::IO
 
         bool CanClose() const
         {
-            return (GetHandleInformation() & HANDLE_FLAG_PROTECT_FROM_CLOSE) != 0;
+            return (GetHandleInformation() & HANDLE_FLAG_PROTECT_FROM_CLOSE) == 0;
         }
         bool Inheritable() const
         {
@@ -4443,66 +4493,93 @@ namespace Harlinn::Common::Core::IO
     static_assert( StreamFeatureTests<FileStream> );
     static_assert( Stream<FileStream> );
 
+    /// <summary>
+    /// Buffers writes to a stream and handles partial writes.
+    /// </summary>
+    /// <typeparam name="StreamT">The type of the underlying stream.</typeparam>
+    /// <typeparam name="bufferSize">The size of the buffer in bytes, which must be nonzero.</typeparam>
+    /// <remarks>
+    /// Flush explicitly to observe write failures. Destruction flushes pending data unless
+    /// an exception is already being unwound; a destruction-time write failure propagates.
+    /// </remarks>
     template<StreamWriter StreamT, size_t bufferSize = 4096>
     class WriteBuffer
     {
+        static_assert( bufferSize > 0 );
         static constexpr size_t BufferSize = bufferSize;
         const StreamT& stream_;
         std::array<Byte, BufferSize> data_;
         size_t position_ = 0;
     public:
-        WriteBuffer( const StreamT& stream )
+        explicit WriteBuffer( const StreamT& stream )
             : stream_( stream )
         { }
+        WriteBuffer( const WriteBuffer& ) = delete;
+        WriteBuffer& operator = ( const WriteBuffer& ) = delete;
 
-        ~WriteBuffer( )
+        ~WriteBuffer( ) noexcept( false )
         {
-            Flush( );
+            if ( std::uncaught_exceptions( ) == 0 )
+            {
+                Flush( );
+            }
         }
 
         void Flush( )
         {
-            if ( position_ )
+            while ( position_ )
             {
-                stream_.Write( data_.data( ), position_ );
-                position_ = 0;
+                auto written = stream_.Write( data_.data( ), position_ );
+                if ( written <= 0 || static_cast<size_t>( written ) > position_ )
+                {
+                    throw InvalidOperationException( "The stream did not make valid write progress." );
+                }
+                position_ -= static_cast<size_t>( written );
+                if ( position_ )
+                {
+                    memmove( data_.data( ), data_.data( ) + written, position_ );
+                }
             }
         }
 
-        size_t Remaining( )
+        size_t Remaining( ) const noexcept
         {
             return BufferSize - position_;
         }
 
-        long long Write( const void* buffer, size_t numberOfBytesToWrite ) 
+        long long Write( const void* buffer, size_t numberOfBytesToWrite )
         {
-            auto remaining = Remaining( );
-            if ( numberOfBytesToWrite <= remaining )
+            if ( numberOfBytesToWrite > static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) )
             {
-                memcpy( data_.data( ) + position_, buffer, numberOfBytesToWrite );
-                position_ += numberOfBytesToWrite;
+                throw ArgumentOutOfRangeException( L"numberOfBytesToWrite" );
             }
-            else
+            auto remaining = numberOfBytesToWrite;
+            auto ptr = static_cast<const Byte*>( buffer );
+            while ( remaining )
             {
-                auto bytesRemainingToWrite = numberOfBytesToWrite;
-                const Byte* ptr = reinterpret_cast<const Byte*>( buffer );
-                memcpy( data_.data( ) + position_, ptr, remaining );
-                ptr += remaining;
-                bytesRemainingToWrite -= remaining;
-                Flush( );
-                if ( bytesRemainingToWrite < BufferSize )
+                if ( position_ == BufferSize )
                 {
-                    memcpy( data_.data( ), ptr, bytesRemainingToWrite );
-                    position_ = bytesRemainingToWrite;
+                    Flush( );
                 }
-                else
+                if ( position_ == 0 && remaining >= BufferSize )
                 {
-                    stream_.Write( ptr, bytesRemainingToWrite );
+                    auto written = stream_.Write( ptr, remaining );
+                    if ( written <= 0 || static_cast<size_t>( written ) > remaining )
+                    {
+                        throw InvalidOperationException( "The stream did not make valid write progress." );
+                    }
+                    ptr += written;
+                    remaining -= static_cast<size_t>( written );
+                    continue;
                 }
+                auto count = ( std::min )( remaining, Remaining( ) );
+                memcpy( data_.data( ) + position_, ptr, count );
+                ptr += count;
+                remaining -= count;
+                position_ += count;
             }
             return static_cast<long long>( numberOfBytesToWrite );
         }
-
     };
 }
 

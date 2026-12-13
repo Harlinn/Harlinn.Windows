@@ -858,7 +858,39 @@ BOOST_AUTO_TEST_CASE( ChangeExtensionTest34 )
     BOOST_CHECK( check );
 }
 
+BOOST_AUTO_TEST_CASE( FullPathReportsFilenameForStringAndPointer )
+{
+    std::wstring name = L"example.txt";
+    std::wstring::size_type index = std::wstring::npos;
+    auto full = IO::Path::FullPath( name, &index );
+    auto valid = index != std::wstring::npos && full.substr( index ) == name;
+    BOOST_CHECK( valid );
+    index = std::wstring::npos;
+    auto fromPointer = IO::Path::FullPath<std::wstring>( name.c_str( ), &index );
+    valid = fromPointer == full && index != std::wstring::npos && fromPointer.substr( index ) == name;
+    BOOST_CHECK( valid );
+    auto root = IO::Path::FullPath<std::wstring>( L"C:\\", &index );
+    valid = !root.empty( ) && index == std::wstring::npos;
+    BOOST_CHECK( valid );
+    auto temporary = IO::Directory::GetTemporary( );
+    auto longName = IO::Path::LongPathName<WideString>( temporary.c_str( ) );
+    auto shortName = IO::Path::ShortPathName<WideString>( temporary.c_str( ) );
+    auto converted = !longName.empty( ) && !shortName.empty( );
+    BOOST_CHECK( converted );
+    std::wstring longInput = L"C:\\" + std::wstring( 300, L'a' ) + L"\\item.txt";
+    auto longFull = IO::Path::FullPath( longInput, &index );
+    auto longPathValid = longFull == longInput && index != std::wstring::npos && longFull.substr( index ) == L"item.txt";
+    BOOST_CHECK( longPathValid );
+}
 
-
+BOOST_AUTO_TEST_CASE( IsUncAcceptsStringTypes )
+{
+    auto wide = IO::Path::IsUNC( WideString( L"\\\\server\\share" ) );
+    auto narrow = IO::Path::IsUNC( std::string( "\\\\server\\share" ) );
+    auto relative = !IO::Path::IsUNC( std::string( "relative" ) );
+    BOOST_CHECK( wide );
+    BOOST_CHECK( narrow );
+    BOOST_CHECK( relative );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )
