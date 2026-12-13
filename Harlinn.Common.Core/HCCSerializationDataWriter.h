@@ -25,10 +25,10 @@ namespace Harlinn::Common::Core::IO::Serialization
     namespace Internal
     {
         template<IO::StreamWriter StreamT, bool networkByteOrder = false, bool use7BitEncodedSize = false>
-        class SerializationWriter : public BinaryWriterBase<BinaryWriter<StreamT, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize>
+        class SerializationWriter : public BinaryWriterBase<SerializationWriter<StreamT, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize>
         {
         public:
-            using Base = BinaryWriterBase<BinaryWriter<StreamT, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize>;
+            using Base = BinaryWriterBase<SerializationWriter<StreamT, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize>;
             using StreamType = StreamT;
         protected:
             StreamType& outStream_;
@@ -51,7 +51,7 @@ namespace Harlinn::Common::Core::IO::Serialization
             using Base::Write;
             void Write(const void* data, size_t dataSize)
             {
-                outStream_.Write(data, dataSize);
+                IO::Internal::WriteStreamAll(outStream_, data, dataSize);
             }
 
         };

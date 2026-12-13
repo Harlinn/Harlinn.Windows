@@ -28,6 +28,8 @@
 #include <HCCVector.h>
 #include <HCCLogging.h>
 #include <HCC7BitEncoding.h>
+#include <limits>
+#include <stdexcept>
 
 
 namespace Harlinn::Common::Core::IO
@@ -87,11 +89,46 @@ namespace Harlinn::Common::Core::IO
     /// The template can also read length prefixed data from the underlying stream 
     /// into std::vector, std::array and c-style arrays, where the value type
     /// is any of the above.
+    /// Typed reads accumulate partial reads and throw EndOfStreamException if the stream ends early.
+    /// Invalid byte counts and misaligned string lengths cause an IOException. Excessive lengths
+    /// cause a length_error. Collection destinations other than strings can be partially modified
+    /// if reading fails. String destinations are replaced only after a complete read.
+    /// Read values in the order written with matching networkByteOrder and use7BitEncodedSize
+    /// settings. String views and zero-terminated string pointers are read into owning strings of
+    /// the same character type. Raw data must be read with its externally supplied length.
     /// </remarks>
     template<typename Derived, bool networkByteOrder, bool use7BitEncodedSize>
     class BinaryReaderBase
     {
-        static constexpr long long TicksMask = 0x3FFFFFFFFFFFFFFF;
+        constexpr void ReadExact( void* buffer, size_t size )
+        {
+            auto* destination = static_cast<Byte*>( buffer );
+            while ( size )
+            {
+                const auto request = ( std::min )( size, static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) );
+                const auto bytesRead = static_cast<Derived&>( *this ).Read( destination, request );
+                if ( bytesRead < 0 || static_cast<unsigned long long>( bytesRead ) > request )
+                {
+                    HCC_THROW( IO::IOException, L"Invalid stream read result" );
+                }
+                if ( bytesRead == 0 )
+                {
+                    HCC_THROW( IO::EndOfStreamException );
+                }
+                destination += static_cast<size_t>( bytesRead );
+                size -= static_cast<size_t>( bytesRead );
+            }
+        }
+
+        template<typename T>
+        static size_t CheckedByteCount( size_t count )
+        {
+            if ( count > ( std::numeric_limits<size_t>::max )( ) / sizeof( T ) )
+            {
+                throw std::length_error( "Binary element count exceeds the supported size" );
+            }
+            return count * sizeof( T );
+        }
     public:
         static constexpr bool NetworkByteOrder = networkByteOrder;
         static constexpr bool Use7BitEncodedSize = use7BitEncodedSize;
@@ -119,8 +156,12 @@ namespace Harlinn::Common::Core::IO
         {
             if constexpr ( Use7BitEncodedSize )
             {
-                size_t size = Read7BitEncoded( );
-                return size;
+                const auto size = Read7BitEncoded( );
+                if ( size > ( std::numeric_limits<size_t>::max )( ) )
+                {
+                    throw std::length_error( "Binary size exceeds the supported size" );
+                }
+                return static_cast<size_t>( size );
             }
             else
             {
@@ -140,13 +181,9 @@ namespace Harlinn::Common::Core::IO
             requires IsBoolean<T>
         T Read( )
         {
-            Byte v;
-            auto bytesRead = static_cast<Derived&>( *this ).Read( &v, 1 );
-            if ( bytesRead == 0 )
-            {
-                HCC_THROW( IO::EndOfStreamException );
-            }
-            return v ? true : false;
+            Byte value;
+            ReadExact( &value, 1 );
+            return value != 0;
         }
         /// <summary>
         /// Reads a boolean value from the stream and writes it to the 
@@ -163,13 +200,7 @@ namespace Harlinn::Common::Core::IO
             requires IsBoolean<T>
         void Read( T& value )
         {
-            Byte v;
-            auto bytesRead = static_cast<Derived&>( *this ).Read( &v, 1 );
-            if ( bytesRead == 0 )
-            {
-                HCC_THROW( IO::EndOfStreamException );
-            }
-            value = v ? true : false;
+            value = Read<bool>( );
         }
 
         /// <summary>
@@ -187,11 +218,7 @@ namespace Harlinn::Common::Core::IO
             requires ( ( IsBasicType<T> && sizeof( std::remove_cvref_t<T> ) == 1 ) && IsNotBoolean<T> )
         constexpr void Read( T& value )
         {
-            auto bytesRead = static_cast<Derived&>( *this ).Read( &value, 1 );
-            if ( bytesRead == 0 )
-            {
-                HCC_THROW( IO::EndOfStreamException );
-            }
+            ReadExact( &value, 1 );
         }
 
         /// <summary>
@@ -207,11 +234,7 @@ namespace Harlinn::Common::Core::IO
         constexpr std::remove_cvref_t<T> Read( )
         {
             std::remove_cvref_t<T> value;
-            auto bytesRead = static_cast<Derived&>( *this ).Read( &value, 1 );
-            if ( bytesRead == 0 )
-            {
-                HCC_THROW( IO::EndOfStreamException );
-            }
+            Read( value );
             return value;
         }
 
@@ -239,23 +262,17 @@ namespace Harlinn::Common::Core::IO
                 Read( v );
                 value = static_cast<Type>( v );
             }
-            else if constexpr ( NetworkByteOrder )
-            {
-                
-                Type val;
-                auto bytesRead = static_cast<Derived&>( *this ).Read( &val, sizeof( Type ) );
-                if ( bytesRead < sizeof( Type ) )
-                {
-                    HCC_THROW( IO::EndOfStreamException );
-                }
-                value = ByteSwap( val );
-            }
             else
             {
-                auto bytesRead = static_cast<Derived&>( *this ).Read( &value, sizeof( Type ) );
-                if ( bytesRead < sizeof( Type ) )
+                Type readValue;
+                ReadExact( &readValue, sizeof( Type ) );
+                if constexpr ( NetworkByteOrder )
                 {
-                    HCC_THROW( IO::EndOfStreamException );
+                    value = ByteSwap( readValue );
+                }
+                else
+                {
+                    value = readValue;
                 }
             }
         }
@@ -273,31 +290,8 @@ namespace Harlinn::Common::Core::IO
             requires ( (IsBasicType<T> || std::is_enum_v<T>) && sizeof( std::remove_cvref_t<T> ) > 1 )
         constexpr std::remove_cvref_t<T> Read( )
         {
-            using Type = std::remove_cvref_t<T>;
-            Type value;
-            if constexpr ( std::is_enum_v<Type> )
-            {
-                return static_cast<Type>( Read<std::underlying_type_t<Type>>( ) );
-            }
-            else if constexpr ( NetworkByteOrder )
-            {
-                
-                Type val;
-                auto bytesRead = static_cast<Derived&>( *this ).Read( &val, sizeof( Type ) );
-                if ( bytesRead < sizeof( Type ) )
-                {
-                    HCC_THROW( IO::EndOfStreamException );
-                }
-                value = ByteSwap( val );
-            }
-            else
-            {
-                auto bytesRead = static_cast<Derived&>( *this ).Read( &value, sizeof( Type ) );
-                if ( bytesRead < sizeof( Type ) )
-                {
-                    HCC_THROW( IO::EndOfStreamException );
-                }
-            }
+            std::remove_cvref_t<T> value;
+            Read( value );
             return value;
         }
 
@@ -306,7 +300,7 @@ namespace Harlinn::Common::Core::IO
         /// in the variable referenced by the argument.
         /// </summary>
         /// <typeparam name="T">
-        /// One of the basic data types. 
+        /// An optional containing a default-constructible type supported by Read.
         /// </typeparam>
         /// <param name="value">
         /// A reference to the variable that will receive the value read from the stream.
@@ -318,7 +312,9 @@ namespace Harlinn::Common::Core::IO
             auto hasValue = Read<bool>( );
             if ( hasValue )
             {
-                value = Read<typename T::value_type>( );
+                typename T::value_type replacement{};
+                Read( replacement );
+                value = std::move( replacement );
             }
             else
             {
@@ -329,7 +325,7 @@ namespace Harlinn::Common::Core::IO
         /// Reads a std::optional from the stream and returns the result.
         /// </summary>
         /// <typeparam name="T">
-        /// One of the basic data types. 
+        /// An optional containing a default-constructible type supported by Read.
         /// </typeparam>
         /// <returns>
         /// The result.
@@ -338,15 +334,9 @@ namespace Harlinn::Common::Core::IO
             requires IsStdOptional<T>
         std::remove_cvref_t<T> Read( )
         {
-            auto hasValue = Read<bool>( );
-            if ( hasValue )
-            {
-                return Read<typename T::value_type>( );
-            }
-            else
-            {
-                return std::remove_cvref_t<T>( );
-            }
+            std::remove_cvref_t<T> result;
+            Read( result );
+            return result;
         }
 
 
@@ -364,37 +354,41 @@ namespace Harlinn::Common::Core::IO
         void Read( T& result )
         {
             using ValueType = typename T::value_type;
-            // Length of the string bytes
-            auto byteLength = Read7BitEncoded( );
-
-            if ( byteLength != 0 )
+            const auto byteLength = Read7BitEncoded( );
+            if ( byteLength % sizeof( ValueType ) != 0 )
             {
-                size_t stringLength = static_cast< size_t >( byteLength ) / sizeof( ValueType );
-                result.resize( stringLength );
-                if constexpr ( IsBasicString<T> )
+                HCC_THROW( IO::IOException, L"Invalid string byte length" );
+            }
+            if ( byteLength > ( std::numeric_limits<size_t>::max )( ) )
+            {
+                throw std::length_error( "Binary string length exceeds the supported size" );
+            }
+            const auto stringLength = static_cast<size_t>( byteLength ) / sizeof( ValueType );
+            if ( stringLength > static_cast<size_t>( ( std::numeric_limits<typename T::size_type>::max )( ) ) )
+            {
+                throw std::length_error( "Binary string length exceeds the destination maximum" );
+            }
+            if constexpr ( requires { result.max_size( ); } )
+            {
+                if ( stringLength > static_cast<size_t>( result.max_size( ) ) )
                 {
-                    result.EnsureUnique( );
+                    throw std::length_error( "Binary string length exceeds the destination maximum" );
                 }
-                auto bytesRead = static_cast<Derived&>( *this ).Read( result.data( ), static_cast<size_t>(byteLength) );
-                if ( bytesRead < static_cast<long long>( byteLength ) )
+            }
+            T replacement;
+            replacement.resize( static_cast<typename T::size_type>( stringLength ) );
+            if ( byteLength )
+            {
+                ReadExact( replacement.data( ), static_cast<size_t>( byteLength ) );
+                if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
                 {
-                    HCC_THROW( IO::EndOfStreamException );
-                }
-                if constexpr ( NetworkByteOrder && sizeof( typename T::value_type ) > 1 )
-                {
-                    auto ptr = result.data( );
-                    auto endPtr = ptr + stringLength;
-                    while ( ptr < endPtr )
+                    for ( auto& character : replacement )
                     {
-                        *ptr = ByteSwap( *ptr );
-                        ++ptr;
+                        character = ByteSwap( character );
                     }
                 }
             }
-            else
-            {
-                result.clear( );
-            }
+            result = std::move( replacement );
         }
 
         /// <summary>
@@ -409,31 +403,8 @@ namespace Harlinn::Common::Core::IO
         template<StringLike T>
         std::remove_cvref_t<T> Read( )
         {
-            using ValueType = typename T::value_type;
-            using Type = std::remove_cvref_t<T>;
-            // Length of the string in bytes
-            auto byteLength = Read7BitEncoded( );
-            Type result;
-            if ( byteLength != 0 )
-            {
-                size_t stringLength = static_cast< size_t >( byteLength ) / sizeof( ValueType );
-                result.resize( stringLength );
-                auto bytesRead = static_cast<Derived&>( *this ).Read( result.data( ), static_cast< size_t >( byteLength ) );
-                if ( bytesRead < static_cast<long long>( byteLength ) )
-                {
-                    HCC_THROW( IO::EndOfStreamException );
-                }
-                if constexpr ( NetworkByteOrder && sizeof( typename T::value_type ) > 1 )
-                {
-                    auto ptr = result.data( );
-                    auto endPtr = ptr + stringLength;
-                    while ( ptr < endPtr )
-                    {
-                        *ptr = ByteSwap( *ptr );
-                        ++ptr;
-                    }
-                }
-            }
+            std::remove_cvref_t<T> result;
+            Read( result );
             return result;
         }
 
@@ -451,20 +422,16 @@ namespace Harlinn::Common::Core::IO
             requires ( IsStdVector<T>&& IsBoolean<typename T::value_type> )
         void Read( T& result )
         {
-            auto count = ReadSize( );
-
-            if ( count != 0 )
+            const auto count = ReadSize( );
+            if ( count > result.max_size( ) )
             {
-                result.reserve( count );
-                for ( size_t i = 0; i < count; ++i )
-                {
-                    auto value = Read<bool>( );
-                    result.emplace_back( value );
-                }
+                throw std::length_error( "Binary element count exceeds the destination maximum" );
             }
-            else
+            result.clear( );
+            result.reserve( count );
+            for ( size_t i = 0; i < count; ++i )
             {
-                result.clear( );
+                result.emplace_back( Read<bool>( ) );
             }
         }
 
@@ -484,31 +451,56 @@ namespace Harlinn::Common::Core::IO
         void Read( T& result )
         {
             using ValueType = typename T::value_type;
-            auto count = ReadSize( );
-
-            if ( count != 0 )
+            const auto count = ReadSize( );
+            const auto numberOfBytesToRead = CheckedByteCount<ValueType>( count );
+            if ( count > static_cast<size_t>( result.max_size( ) ) ||
+                count > static_cast<size_t>( ( std::numeric_limits<typename T::size_type>::max )( ) ) )
             {
-                result.resize( static_cast<T::size_type>( count ) );
-                auto numberOfBytesToRead = static_cast<size_t>( count ) * sizeof( ValueType );
-                auto bytesRead = static_cast<Derived&>( *this ).Read( result.data( ), numberOfBytesToRead );
-                if ( bytesRead < static_cast<long long>( numberOfBytesToRead ) )
+                throw std::length_error( "Binary element count exceeds the destination maximum" );
+            }
+            result.resize( static_cast<typename T::size_type>( count ) );
+            if ( count )
+            {
+                if constexpr ( IsBoolean<ValueType> )
                 {
-                    HCC_THROW( IO::EndOfStreamException );
-                }
-
-                if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
-                {
-                    ValueType* data = result.data( );
                     for ( size_t i = 0; i < count; ++i )
                     {
-                        data[i] = ByteSwap( data[i] );
+                        result[ static_cast<typename T::size_type>( i ) ] = Read<bool>( );
+                    }
+                }
+                else
+                {
+                    ReadExact( result.data( ), numberOfBytesToRead );
+                    if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
+                    {
+                        ValueType* data = result.data( );
+                        for ( size_t i = 0; i < count; ++i )
+                        {
+                            data[i] = ByteSwap( data[i] );
+                        }
                     }
                 }
             }
-            else
+        }
+
+        /// <summary>Reads length-prefixed binary data into a fixed-capacity buffer.</summary>
+        /// <typeparam name="maxSize">The destination capacity in bytes.</typeparam>
+        /// <param name="result">The destination buffer.</param>
+        /// <exception cref="std::length_error">The encoded length exceeds the destination capacity.</exception>
+        template<size_t maxSize>
+        void Read( FixedBinary<maxSize>& result )
+        {
+            const auto count = ReadSize( );
+            if ( count > maxSize )
             {
-                result.clear( );
+                throw std::length_error( "Binary element count exceeds the destination maximum" );
             }
+            FixedBinary<maxSize> replacement;
+            if ( count )
+            {
+                ReadExact( replacement.data( ), count );
+            }
+            result = FixedBinary<maxSize>( replacement.data( ), count );
         }
 
         /// <summary>
@@ -534,19 +526,23 @@ namespace Harlinn::Common::Core::IO
 
             if ( count != 0 )
             {
-                auto numberOfBytesToRead = static_cast<size_t>( count ) * sizeof( ValueType );
-                auto bytesRead = static_cast<Derived&>( *this ).Read( result.data( ), numberOfBytesToRead );
-                if ( bytesRead < static_cast<long long>( numberOfBytesToRead ) )
+                if constexpr ( IsBoolean<ValueType> )
                 {
-                    HCC_THROW( IO::EndOfStreamException );
-                }
-
-                if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
-                {
-                    ValueType* data = result.data( );
-                    for ( size_t i = 0; i < count; ++i )
+                    for ( auto& value : result )
                     {
-                        data[i] = ByteSwap( data[i] );
+                        value = Read<bool>( );
+                    }
+                }
+                else
+                {
+                    ReadExact( result.data( ), CheckedByteCount<ValueType>( count ) );
+                    if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
+                    {
+                        ValueType* data = result.data( );
+                        for ( size_t i = 0; i < count; ++i )
+                        {
+                            data[i] = ByteSwap( data[i] );
+                        }
                     }
                 }
             }
@@ -576,18 +572,22 @@ namespace Harlinn::Common::Core::IO
 
             if ( arraySize != 0 )
             {
-                constexpr auto numberOfBytesToRead = static_cast<size_t>( arraySize ) * sizeof( ValueType );
-                auto bytesRead = static_cast<Derived&>( *this ).Read( result, numberOfBytesToRead );
-                if ( bytesRead < static_cast<long long>( numberOfBytesToRead ) )
+                if constexpr ( IsBoolean<ValueType> )
                 {
-                    HCC_THROW( IO::EndOfStreamException );
-                }
-
-                if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
-                {
-                    for ( size_t i = 0; i < arraySize; ++i )
+                    for ( auto& value : result )
                     {
-                        result[i] = ByteSwap( result[i] );
+                        value = Read<bool>( );
+                    }
+                }
+                else
+                {
+                    ReadExact( result, CheckedByteCount<ValueType>( arraySize ) );
+                    if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
+                    {
+                        for ( size_t i = 0; i < arraySize; ++i )
+                        {
+                            result[i] = ByteSwap( result[i] );
+                        }
                     }
                 }
             }
@@ -596,6 +596,12 @@ namespace Harlinn::Common::Core::IO
     };
 
 
+    /// <summary>A buffered binary reader for a stream.</summary>
+    /// <typeparam name="StreamT">The underlying stream type.</typeparam>
+    /// <typeparam name="BufferSizeValue">The nonzero buffer capacity in bytes.</typeparam>
+    /// <typeparam name="networkByteOrder">Whether multi-byte values use network byte order.</typeparam>
+    /// <typeparam name="use7BitEncodedSize">Whether collection sizes use 7-bit encoding.</typeparam>
+    /// <remarks>Reading from the underlying stream directly can skip bytes already buffered by this reader.</remarks>
     template<typename StreamT, size_t BufferSizeValue, bool networkByteOrder = false, bool use7BitEncodedSize = true>
     class BufferedBinaryReader : public BinaryReaderBase<BufferedBinaryReader<StreamT, BufferSizeValue, networkByteOrder, use7BitEncodedSize >, networkByteOrder, use7BitEncodedSize >
     {
@@ -603,54 +609,81 @@ namespace Harlinn::Common::Core::IO
         using Base = BinaryReaderBase<BufferedBinaryReader<StreamT, BufferSizeValue, networkByteOrder, use7BitEncodedSize >, networkByteOrder, use7BitEncodedSize >;
         using StreamType = StreamT;
         static constexpr size_t BufferSize = BufferSizeValue;
+        static_assert( BufferSize > 0 && BufferSize <= static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) );
     protected:
         Byte buffer_[BufferSize];
         size_t bufferPosition_;
         size_t bytesInBuffer_;
         StreamType& inStream_;
     public:
+        /// <summary>Constructs a buffered reader for the specified stream.</summary>
+        /// <param name="stream">The underlying stream, which must outlive the reader.</param>
         BufferedBinaryReader( StreamType& stream )
-            : inStream_( stream ), bufferPosition_( 0 ), bytesInBuffer_(0)
+            : bufferPosition_( 0 ), bytesInBuffer_( 0 ), inStream_( stream )
         {
         }
 
+        /// <summary>Returns the underlying stream.</summary>
+        /// <returns>The underlying stream.</returns>
         StreamType& BaseStream( )
         {
             return inStream_;
         }
         using Base::Read;
+        /// <summary>Reads up to the requested number of bytes, including any buffered bytes.</summary>
+        /// <param name="buffer">The destination buffer, or null when bufferSize is zero.</param>
+        /// <param name="bufferSize">The maximum number of bytes to read.</param>
+        /// <returns>The number of bytes read; zero indicates end of stream.</returns>
         long long Read( void* buffer, size_t bufferSize )
         {
-            size_t remainingInBuffer = bytesInBuffer_ - bufferPosition_;
-            if ( bufferSize <= remainingInBuffer )
+            if ( bufferSize > static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) )
             {
-                memcpy( buffer, &buffer_[bufferPosition_], bufferSize );
-                bufferPosition_ += bufferSize;
-                return static_cast<long long>( bufferSize );
+                throw std::length_error( "Binary read size exceeds the supported size" );
             }
-            Byte* ptr = (Byte*)buffer;
-            size_t bytesRead = 0;
-            if ( remainingInBuffer )
+            if ( !bufferSize )
             {
-                memcpy( ptr, &buffer_[bufferPosition_], remainingInBuffer );
-                ptr += remainingInBuffer;
-                bufferSize -= remainingInBuffer;
-                bytesRead = remainingInBuffer;
-                bufferPosition_ = 0; 
-                bytesInBuffer_ = 0;
+                return 0;
             }
-            if ( bufferSize > BufferSize)
+            if ( !buffer )
             {
-                bytesRead += static_cast<size_t>(inStream_.Read( ptr, bufferSize ));
+                throw std::invalid_argument( "Binary read buffer cannot be null" );
             }
-            else
+            auto* destination = static_cast<Byte*>( buffer );
+            const auto available = bytesInBuffer_ - bufferPosition_;
+            const auto buffered = ( std::min )( available, bufferSize );
+            if ( buffered )
             {
-                bytesInBuffer_ = static_cast<size_t>( inStream_.Receive( buffer_, BufferSize ,bufferSize ) );
-                memcpy( buffer, buffer_, bufferSize );
-                bufferPosition_ = bufferSize;
-                bytesRead += bufferSize;
+                memcpy( destination, buffer_ + bufferPosition_, buffered );
+                bufferPosition_ += buffered;
             }
-            return static_cast<long long>( bytesRead );
+            if ( buffered == bufferSize )
+            {
+                return static_cast<long long>( buffered );
+            }
+            destination += buffered;
+            const auto remaining = bufferSize - buffered;
+            bufferPosition_ = 0;
+            bytesInBuffer_ = 0;
+            const bool direct = remaining >= BufferSize;
+            const auto request = direct ? remaining : BufferSize;
+            const auto received = static_cast<long long>( inStream_.Read( direct ? destination : buffer_, request ) );
+            if ( received < 0 || static_cast<unsigned long long>( received ) > request )
+            {
+                HCC_THROW( IO::IOException, L"Invalid stream read result" );
+            }
+            const auto count = static_cast<size_t>( received );
+            if ( direct )
+            {
+                return static_cast<long long>( buffered + count );
+            }
+            bytesInBuffer_ = count;
+            const auto copied = ( std::min )( count, remaining );
+            if ( copied )
+            {
+                memcpy( destination, buffer_, copied );
+                bufferPosition_ = copied;
+            }
+            return static_cast<long long>( buffered + copied );
         }
     };
 

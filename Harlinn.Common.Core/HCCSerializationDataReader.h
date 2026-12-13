@@ -25,10 +25,10 @@ namespace Harlinn::Common::Core::IO::Serialization
     namespace Internal
     {
         template< IO::StreamReader StreamT, bool networkByteOrder = false, bool use7BitEncodedSize = false >
-        class SerializationReader : public BinaryReaderBase<BinaryReader<StreamT, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize>
+        class SerializationReader : public BinaryReaderBase<SerializationReader<StreamT, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize>
         {
         public:
-            using Base = BinaryReaderBase<BinaryReader<StreamT, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize>;
+            using Base = BinaryReaderBase<SerializationReader<StreamT, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize>;
             using StreamType = StreamT;
         protected:
             StreamType& inStream_;

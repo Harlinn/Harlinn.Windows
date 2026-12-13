@@ -903,7 +903,7 @@ namespace Harlinn::Common::Core
         { 
             { r.Read( b ) };
         }
-    inline constexpr UInt64 Read7BitEncodedUInt64( Reader& reader) noexcept
+    inline constexpr UInt64 Read7BitEncodedUInt64( Reader& reader)
     {
         UInt64 resultValue = 0;
         Byte byteValue = 0;
@@ -977,7 +977,7 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr Int64 Read7BitEncodedInt64( Reader& reader ) noexcept
+    inline constexpr Int64 Read7BitEncodedInt64( Reader& reader )
     {
         UInt64 resVal = Read7BitEncodedUInt64( reader );
         Int64 resultValue = std::bit_cast< Int64 >( ( resVal >> 1 ) | ( resVal << 63 ) );
@@ -1098,7 +1098,7 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr UInt32 Read7BitEncodedUInt32( Reader& reader ) noexcept
+    inline constexpr UInt32 Read7BitEncodedUInt32( Reader& reader )
     {
         UInt32 resultValue = 0;
         Byte byteValue = 0;
@@ -1152,7 +1152,7 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr Int32 Read7BitEncodedInt32( Reader& reader ) noexcept
+    inline constexpr Int32 Read7BitEncodedInt32( Reader& reader )
     {
         UInt32 resVal = Read7BitEncodedUInt32( reader );
         Int32 resultValue = std::bit_cast< Int32 >( ( resVal >> 1 ) | ( resVal << 31 ) );
@@ -1279,7 +1279,7 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr UInt16 Read7BitEncodedUInt16( Reader& reader ) noexcept
+    inline constexpr UInt16 Read7BitEncodedUInt16( Reader& reader )
     {
         UInt16 resultValue = 0;
         Byte byteValue = 0;
@@ -1323,10 +1323,10 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr Int16 Read7BitEncodedInt16( Reader& reader ) noexcept
+    inline constexpr Int16 Read7BitEncodedInt16( Reader& reader )
     {
         UInt16 resVal = Read7BitEncodedUInt16( reader );
-        Int16 resultValue = std::bit_cast< Int16 >( ( resVal >> 1 ) | ( resVal << 15 ) );
+        Int16 resultValue = std::bit_cast< Int16 >( static_cast<UInt16>( ( resVal >> 1 ) | ( resVal << 15 ) ) );
         return resultValue;
     }
 
@@ -1350,7 +1350,7 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr wchar_t Read7BitEncodedWChar( Reader& reader ) noexcept
+    inline constexpr wchar_t Read7BitEncodedWChar( Reader& reader )
     {
         return std::bit_cast< wchar_t >( Read7BitEncodedUInt16( reader ) );
     }
@@ -1473,7 +1473,7 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr Byte Read7BitEncodedByte( Reader& reader ) noexcept
+    inline constexpr Byte Read7BitEncodedByte( Reader& reader )
     {
         Byte resultValue = 0;
         Byte byteValue = 0;
@@ -1507,10 +1507,10 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr SByte Read7BitEncodedSByte( Reader& reader ) noexcept
+    inline constexpr SByte Read7BitEncodedSByte( Reader& reader )
     {
         Byte resVal = Read7BitEncodedByte( reader );
-        SByte resultValue = std::bit_cast< SByte >( ( resVal >> 1 ) | ( resVal << 7 ) );
+        SByte resultValue = std::bit_cast< SByte >( static_cast<Byte>( ( resVal >> 1 ) | ( resVal << 7 ) ) );
         return resultValue;
     }
 
@@ -1540,10 +1540,10 @@ namespace Harlinn::Common::Core
         {
             { r.Read( b ) };
         }
-    inline constexpr char Read7BitEncodedChar( Reader& reader ) noexcept
+    inline constexpr char Read7BitEncodedChar( Reader& reader )
     {
         Byte resVal = Read7BitEncodedByte( reader );
-        SByte resultValue = std::bit_cast< SByte >( ( resVal >> 1 ) | ( resVal << 7 ) );
+        SByte resultValue = std::bit_cast< SByte >( static_cast<Byte>( ( resVal >> 1 ) | ( resVal << 7 ) ) );
         return resultValue;
     }
 

@@ -28,9 +28,42 @@
 #include <HCCVector.h>
 #include <HCCLogging.h>
 #include <HCC7BitEncoding.h>
+#include <limits>
+#include <stdexcept>
 
 namespace Harlinn::Common::Core::IO
 {
+    namespace Internal
+    {
+        template<IO::StreamWriter StreamT>
+        size_t WriteStreamChunk( StreamT& stream, const Byte* data, size_t size )
+        {
+            const auto request = ( std::min )( size, static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) );
+            const auto written = static_cast<long long>( stream.Write( data, request ) );
+            if ( written <= 0 || static_cast<unsigned long long>( written ) > request )
+            {
+                HCC_THROW( IO::IOException, L"Invalid stream write result" );
+            }
+            return static_cast<size_t>( written );
+        }
+
+        template<IO::StreamWriter StreamT>
+        void WriteStreamAll( StreamT& stream, const void* data, size_t size )
+        {
+            if ( size && !data )
+            {
+                throw std::invalid_argument( "Binary write data cannot be null" );
+            }
+            auto* source = static_cast<const Byte*>( data );
+            while ( size )
+            {
+                const auto written = WriteStreamChunk( stream, source, size );
+                source += written;
+                size -= written;
+            }
+        }
+    }
+
     /// <summary>
     /// <para>
     /// This template is used to implement serialization
@@ -81,12 +114,26 @@ namespace Harlinn::Common::Core::IO
     /// </list>
     /// The template can also write length prefixed data to the underlying stream 
     /// from std::vector, std::array and c-style arrays, where the value type
-    /// is any of the above.
+    /// is any of the above. A write failure may leave a partially written value in the stream.
+    /// Fixed-width collection sizes that do not fit in UInt32 and byte counts that overflow
+    /// size_t are rejected with length_error before the length prefix is written.
+    /// Read typed values in the same order with matching networkByteOrder and use7BitEncodedSize
+    /// settings. Strings, including views and zero-terminated pointers, use a 7-bit byte length
+    /// regardless of use7BitEncodedSize and can be read into an owning string of the same character
+    /// type. Other collections use an element count. Raw writes carry no type or length information.
     /// </remarks>
     template<typename Derived, bool networkByteOrder, bool use7BitEncodedSize>
     class BinaryWriterBase
     {
-        static constexpr long long TicksMask = 0x3FFFFFFFFFFFFFFF;
+        template<typename T>
+        static size_t CheckedByteCount( size_t count )
+        {
+            if ( count > ( std::numeric_limits<size_t>::max )( ) / sizeof( T ) )
+            {
+                throw std::length_error( "Binary element count exceeds the supported size" );
+            }
+            return count * sizeof( T );
+        }
     public:
         static constexpr bool NetworkByteOrder = networkByteOrder;
         static constexpr bool Use7BitEncodedSize = use7BitEncodedSize;
@@ -138,14 +185,16 @@ namespace Harlinn::Common::Core::IO
                     static_cast<Derived&>( *this ).Write( reinterpret_cast<const Byte*>( buffer.data( ) ), BufferSize * sizeof( DestType ) );
                     source += BufferSize;
                 }
-                for ( size_t j = 0; j < remainingElements; ++j )
+                if ( remainingElements )
                 {
-                    buffer[j] = ByteSwap( source[j] );
+                    for ( size_t j = 0; j < remainingElements; ++j )
+                    {
+                        buffer[j] = ByteSwap( source[j] );
+                    }
+                    static_cast<Derived&>( *this ).Write( reinterpret_cast<const Byte*>( buffer.data( ) ), remainingElements * sizeof( DestType ) );
                 }
-                static_cast<Derived&>( *this ).Write( reinterpret_cast<const Byte*>( buffer.data( ) ), remainingElements * sizeof( DestType ) );
-
             }
-            else
+            else if ( dataSize )
             {
                 static_cast<Derived&>( *this ).Write( reinterpret_cast<const Byte*>( data ), size_t( dataSize ) );
             }
@@ -173,7 +222,11 @@ namespace Harlinn::Common::Core::IO
         {
             using ValueType = typename SpanT::value_type;
             size_t count = value.size( );
-            auto len = count *sizeof( ValueType );
+            auto len = CheckedByteCount<ValueType>( count );
+            if ( len && !value.data( ) )
+            {
+                throw std::invalid_argument( "Binary write data cannot be null" );
+            }
             Write7BitEncoded( len );
             if ( len )
             {
@@ -200,6 +253,10 @@ namespace Harlinn::Common::Core::IO
             requires ( std::is_same_v<char,T> || std::is_same_v<wchar_t, T> )
         void Write( const T* str )
         {
+            if ( !str )
+            {
+                throw std::invalid_argument( "Binary string cannot be null" );
+            }
             std::basic_string_view stringView( str );
             Write( stringView );
         }
@@ -207,9 +264,17 @@ namespace Harlinn::Common::Core::IO
         /// <summary>
         /// Writes size information to the stream.
         /// </summary>
-        /// <param name="size"></param>
+        /// <param name="size">The number of elements to encode.</param>
+        /// <exception cref="std::length_error">The size does not fit the selected representation.</exception>
         void WriteSize( size_t size )
         {
+            if constexpr ( !Use7BitEncodedSize )
+            {
+                if ( size > ( std::numeric_limits<PersistedSizeType>::max )( ) )
+                {
+                    throw std::length_error( "Binary element count exceeds the persisted size" );
+                }
+            }
             if constexpr ( Use7BitEncodedSize )
             {
                 Write7BitEncoded( size );
@@ -364,14 +429,22 @@ namespace Harlinn::Common::Core::IO
         {
             using ValueType = typename T::value_type;
             auto count = static_cast<size_t>( values.size( ) );
-            WriteSize( count );
-            if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
+            const auto byteCount = CheckedByteCount<ValueType>( count );
+            if ( byteCount && !values.data( ) )
             {
-                WriteInNetworkByteOrder( values.data( ), count );
+                throw std::invalid_argument( "Binary write data cannot be null" );
             }
-            else
+            WriteSize( count );
+            if ( byteCount )
             {
-                static_cast<Derived&>( *this ).Write( values.data(), count * sizeof( T::value_type ) );
+                if constexpr ( NetworkByteOrder && sizeof( ValueType ) > 1 )
+                {
+                    WriteInNetworkByteOrder( values.data( ), count );
+                }
+                else
+                {
+                    static_cast<Derived&>( *this ).Write( values.data( ), byteCount );
+                }
             }
         }
 
@@ -394,13 +467,20 @@ namespace Harlinn::Common::Core::IO
             constexpr auto count = N; 
             using ValueType = std::remove_cvref_t<T>;
             WriteSize( count );
-            if constexpr ( NetworkByteOrder )
+            if constexpr ( IsBoolean<ValueType> )
+            {
+                for ( const auto value : values )
+                {
+                    Write( value );
+                }
+            }
+            else if constexpr ( NetworkByteOrder )
             {
                 WriteInNetworkByteOrder( values, count );
             }
             else
             {
-                static_cast<Derived&>( *this ).Write( values, count * sizeof( ValueType ) );
+                static_cast<Derived&>( *this ).Write( values, CheckedByteCount<ValueType>( count ) );
             }
         }
 
@@ -412,6 +492,20 @@ namespace Harlinn::Common::Core::IO
     };
 
 
+    /// <summary>A buffered binary writer for a stream.</summary>
+    /// <typeparam name="StreamWriterT">The underlying stream type.</typeparam>
+    /// <typeparam name="BufferSizeValue">The nonzero buffer capacity in bytes.</typeparam>
+    /// <typeparam name="networkByteOrder">Whether multi-byte values use network byte order.</typeparam>
+    /// <typeparam name="use7BitEncodedSize">Whether collection sizes use 7-bit encoding.</typeparam>
+    /// <remarks>
+    /// Flush explicitly to observe errors before destruction. Destruction flushes pending data and
+    /// can throw; a failed explicit flush is not retried by the destructor. A destructor flush that
+    /// throws during stack unwinding terminates the process. After a failed flush, call Flush again
+    /// to retry the unwritten buffered bytes before issuing further writes. A failed Write can also
+    /// leave part of its input unaccepted, including data sent directly to the stream; Flush only
+    /// retries bytes retained in the buffer. The stream must report the exact number of bytes accepted
+    /// by each successful write and must not accept unreported bytes when it throws.
+    /// </remarks>
     template<IO::StreamWriter StreamWriterT, size_t BufferSizeValue, bool networkByteOrder = false, bool use7BitEncodedSize = true >
     class BufferedBinaryWriter : public BinaryWriterBase< BufferedBinaryWriter<StreamWriterT, BufferSizeValue, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize >
     {
@@ -419,67 +513,102 @@ namespace Harlinn::Common::Core::IO
         using Base = BinaryWriterBase< BufferedBinaryWriter<StreamWriterT, BufferSizeValue, networkByteOrder, use7BitEncodedSize>, networkByteOrder, use7BitEncodedSize >;
 
         static constexpr size_t BufferSize = BufferSizeValue;
+        static_assert( BufferSize > 0 && BufferSize <= static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) );
     private:
         Byte buffer_[BufferSize];
         size_t bufferPosition_;
         StreamWriterT& outStream_;
+        bool flushFailed_ = false;
     public:
+        /// <summary>Constructs a buffered writer for a stream.</summary>
+        /// <param name="output">The output stream, which must outlive the writer.</param>
         BufferedBinaryWriter( StreamWriterT& output )
-            : outStream_( output ), bufferPosition_( 0 )
+            : bufferPosition_( 0 ), outStream_( output )
         {
         }
 
-        ~BufferedBinaryWriter( )
+        BufferedBinaryWriter( const BufferedBinaryWriter& ) = delete;
+        BufferedBinaryWriter& operator=( const BufferedBinaryWriter& ) = delete;
+        BufferedBinaryWriter( BufferedBinaryWriter&& ) = delete;
+        BufferedBinaryWriter& operator=( BufferedBinaryWriter&& ) = delete;
+
+        ~BufferedBinaryWriter( ) noexcept( false )
         {
-            Flush( );
+            if ( !flushFailed_ )
+            {
+                Flush( );
+            }
         }
 
         using Base::Write;
+        /// <summary>Writes data to the buffer and underlying stream.</summary>
+        /// <param name="data">The bytes to write, or null when dataSize is zero.</param>
+        /// <param name="dataSize">The number of bytes to write.</param>
         void Write( const void* data, size_t dataSize )
         {
-            if ( dataSize <= BufferSize - bufferPosition_ )
+            if ( flushFailed_ )
             {
-                memcpy( &buffer_[bufferPosition_], data, dataSize );
-                bufferPosition_ += dataSize;
+                HCC_THROW( IO::IOException, L"Retry the failed buffered flush before writing" );
             }
-            else
+            if ( !dataSize )
             {
-                Byte* ptr = (Byte*)data;
-                if ( bufferPosition_ < BufferSize )
-                {
-                    size_t remaining = BufferSize - bufferPosition_;
-                    memcpy( &buffer_[bufferPosition_], ptr, remaining );
-                    ptr += remaining;
-                    dataSize -= remaining;
-                    bufferPosition_ = BufferSize;
-                }
-                WriteToStream( buffer_, bufferPosition_ );
-                bufferPosition_ = 0;
-                if ( dataSize > BufferSize )
-                {
-                    WriteToStream( ptr, dataSize );
-                }
-                else
-                {
-                    memcpy( buffer_, ptr, dataSize );
-                    bufferPosition_ = dataSize;
-                }
+                return;
+            }
+            if ( !data )
+            {
+                throw std::invalid_argument( "Binary write data cannot be null" );
+            }
+            auto* source = static_cast<const Byte*>( data );
+            const auto available = BufferSize - bufferPosition_;
+            if ( dataSize <= available )
+            {
+                memcpy( buffer_ + bufferPosition_, source, dataSize );
+                bufferPosition_ += dataSize;
+                return;
+            }
+            if ( available )
+            {
+                memcpy( buffer_ + bufferPosition_, source, available );
+                source += available;
+                dataSize -= available;
+                bufferPosition_ += available;
+            }
+            Flush( );
+            if ( dataSize >= BufferSize )
+            {
+                Internal::WriteStreamAll( outStream_, source, dataSize );
+            }
+            else if ( dataSize )
+            {
+                memcpy( buffer_, source, dataSize );
+                bufferPosition_ = dataSize;
             }
         }
 
+        /// <summary>Writes all pending buffered bytes to the underlying stream.</summary>
+        /// <remarks>On failure, successfully written bytes are removed and the remaining bytes can be retried.</remarks>
         void Flush( )
         {
-            if ( bufferPosition_ )
+            size_t written = 0;
+            try
             {
-                WriteToStream( buffer_, bufferPosition_ );
-                bufferPosition_ = 0;
+                while ( written < bufferPosition_ )
+                {
+                    written += Internal::WriteStreamChunk( outStream_, buffer_ + written, bufferPosition_ - written );
+                }
             }
-        }
-
-    private:
-        void WriteToStream( const void* data, size_t dataSize )
-        {
-            outStream_.Write( data, dataSize );
+            catch ( ... )
+            {
+                if ( written )
+                {
+                    bufferPosition_ -= written;
+                    memmove( buffer_, buffer_ + written, bufferPosition_ );
+                }
+                flushFailed_ = true;
+                throw;
+            }
+            bufferPosition_ = 0;
+            flushFailed_ = false;
         }
     };
 
@@ -543,7 +672,7 @@ namespace Harlinn::Common::Core::IO
         /// </param>
         void Write( const void* data, size_t dataSize )
         {
-            outStream_.Write( data, dataSize );
+            Internal::WriteStreamAll( outStream_, data, dataSize );
         }
 
     };

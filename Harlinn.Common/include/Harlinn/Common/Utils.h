@@ -490,7 +490,7 @@ namespace Harlinn::Common
     {
         using Type = std::remove_cvref_t<T>;
         using UIntType = MakeUnsigned<Type>;
-        std::bit_cast<Type>( ByteSwap( std::bit_cast<UIntType>( value ) ) );
+        return std::bit_cast<Type>( ByteSwap( std::bit_cast<UIntType>( value ) ) );
     }
 
 

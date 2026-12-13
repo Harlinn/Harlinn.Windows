@@ -29,9 +29,47 @@ namespace
         LocalFixture() {}
         ~LocalFixture() {}
     };
+
+    class ShortWriteStream
+    {
+    public:
+        IO::MemoryStream stream;
+        long long Write(const void* data, size_t size)
+        {
+            return stream.Write(data, (std::min)(size, size_t(1)));
+        }
+    };
 }
 
 BOOST_FIXTURE_TEST_SUITE(SerializationRWTests, LocalFixture)
+
+BOOST_AUTO_TEST_CASE(SerializationReaderUsesItsOwnCrTPBase)
+{
+    using Reader = Harlinn::Common::Core::IO::Serialization::Internal::SerializationReader<IO::MemoryStream>;
+    bool result = std::is_same_v<Reader::Base, IO::BinaryReaderBase<Reader, false, false>>;
+    BOOST_TEST(result);
+}
+
+BOOST_AUTO_TEST_CASE(SerializationWriterUsesItsOwnCrTPBase)
+{
+    using Writer = Harlinn::Common::Core::IO::Serialization::Internal::SerializationWriter<IO::MemoryStream>;
+    bool result = std::is_same_v<Writer::Base, IO::BinaryWriterBase<Writer, false, false>>;
+    BOOST_TEST(result);
+}
+
+BOOST_AUTO_TEST_CASE(SerializationWriterHandlesShortWrites)
+{
+    ShortWriteStream output;
+    DataWriter writer(output);
+    writer.Write(UInt32(0x12345678));
+    writer.Write(WideString(L"short writes"));
+    output.stream.SetPosition(0);
+    DataReader reader(output.stream);
+    auto number = reader.Read<UInt32>();
+    auto text = reader.Read<WideString>();
+    bool result = number == 0x12345678 && text == L"short writes";
+    BOOST_TEST(result);
+}
 
 // --run_test=SerializationRWTests/BoolTest1
 BOOST_AUTO_TEST_CASE(BoolTest1)
