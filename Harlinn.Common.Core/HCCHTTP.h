@@ -4901,15 +4901,15 @@ namespace Harlinn::Common::Core::Http
         public:
             using Base = RequestQueueHandler<RequestQueueDispatcher>;
 
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, ReceiveRequest* request )> OnReceiveCompleted;
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, ReceiveBodyRequest* request )> OnReceiveBodyCompleted;
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, SendRequest* request )> OnSendCompleted;
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, SendBodyRequest* request )> OnSendBodyCompleted;
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, ReceiveClientCertificateRequest* request )> OnReceiveClientCertificateCompleted;
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, WaitForDisconnectRequest* request )> OnWaitForDisconnectCompleted;
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, WaitForDisconnectExRequest* request )> OnWaitForDisconnectExCompleted;
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, CancelRequest* request )> OnCancelCompleted;
-            boost::signals2::signal<void( const RequestQueueDispatcher& dispatcher, WaitForDemandStartRequest* request )> OnWaitForDemandStartCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, ReceiveRequest* request )> OnReceiveCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, ReceiveBodyRequest* request )> OnReceiveBodyCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, SendRequest* request )> OnSendCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, SendBodyRequest* request )> OnSendBodyCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, ReceiveClientCertificateRequest* request )> OnReceiveClientCertificateCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, WaitForDisconnectRequest* request )> OnWaitForDisconnectCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, WaitForDisconnectExRequest* request )> OnWaitForDisconnectExCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, CancelRequest* request )> OnCancelCompleted;
+            ::Harlinn::Common::Core::Signal<void( const RequestQueueDispatcher& dispatcher, WaitForDemandStartRequest* request )> OnWaitForDemandStartCompleted;
 
             RequestQueueDispatcher( const std::shared_ptr<IO::Context>& context, Http::RequestQueue& requestQueue )
                 : Base( context, requestQueue )

@@ -2340,8 +2340,8 @@ namespace Harlinn::Common::Core
         using InterfaceType = Base::InterfaceType;
         using ContainerType = Base::ContainerType;
 
-        boost::signals2::signal<void( const ContainerType& objects )> OnIndicate;
-        boost::signals2::signal<void( long flags, HRESULT hResult, const SysString& paramName, const WbemClassObject& paramObject )> OnSetStatus;
+        ::Harlinn::Common::Core::Signal<void( const ContainerType& objects )> OnIndicate;
+        ::Harlinn::Common::Core::Signal<void( long flags, HRESULT hResult, const SysString& paramName, const WbemClassObject& paramObject )> OnSetStatus;
     protected:
         void HandleIndicate( const ContainerType& objects )
         {

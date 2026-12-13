@@ -7847,8 +7847,8 @@ namespace Harlinn::Common::Core::Ese
         mutable bool initialized_;
         InitFlags initFlags_;
     public:
-        boost::signals2::signal<void( const Instance* instance )> BeforeInit;
-        boost::signals2::signal<void( const Instance* instance )> AfterInit;
+        ::Harlinn::Common::Core::Signal<void( const Instance* instance )> BeforeInit;
+        ::Harlinn::Common::Core::Signal<void( const Instance* instance )> AfterInit;
         Instance(  ) noexcept
             : instance_( JET_instanceNil ), initialized_( false ), initFlags_( InitFlags::None )
         {

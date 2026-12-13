@@ -17,6 +17,8 @@
    limitations under the License.
 */
 
+#include <HCCSignal.h>
+
 #include <HWControl.h>
 #include <HWStdCtrls.h>
 #include <HWApplication.h>
@@ -113,9 +115,9 @@ namespace Harlinn::Windows
         D3D12Fence fence_;
         uint64_t fenceValues_[NumFrames] = {};
 
-        boost::signals2::connection onHandleCreatedConnection_;
-        boost::signals2::connection onBeforeHandleDestroyConnection_;
-        boost::signals2::connection onSizeConnection_;
+        Harlinn::Common::Core::SignalConnection onHandleCreatedConnection_;
+        Harlinn::Common::Core::SignalConnection onBeforeHandleDestroyConnection_;
+        Harlinn::Common::Core::SignalConnection onSizeConnection_;
     public:
         SkiaContext( ControlType& control, SkiaDisplayParams displayParams )
             : control_( control ), displayParams_( displayParams ), fenceEvent_( false, false )
@@ -377,8 +379,8 @@ namespace Harlinn::Windows
         SkiaContext skiaContext_;
         bool doOnBeforeFirstRenderCalled_ = false;
     public:
-        boost::signals2::signal<void( Control* sender, SkCanvas* canvas )> OnRender;
-        boost::signals2::signal<void( Control* sender, SkCanvas* canvas )> OnBeforeFirstRender;
+        Harlinn::Common::Core::Signal<void( Control* sender, SkCanvas* canvas )> OnRender;
+        Harlinn::Common::Core::Signal<void( Control* sender, SkCanvas* canvas )> OnBeforeFirstRender;
 
         SkiaControl( )
             : Base( ), skiaContext_( *this, SkiaDisplayParams( ) )

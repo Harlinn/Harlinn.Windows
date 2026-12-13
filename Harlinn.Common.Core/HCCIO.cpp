@@ -512,7 +512,8 @@ namespace Harlinn::Common::Core::IO
     {
         wchar_t buffer[ (2*MAX_PATH) + 1 ] = { 0, };
         GetModuleFileNameW( nullptr, buffer, sizeof( buffer ) / sizeof( wchar_t ) );
-        return WideString(buffer);
+        auto length = wcslen( buffer );
+        return WideString(buffer, length);
     }
     AnsiString File::GetExecutableA( )
     {

@@ -92,8 +92,8 @@ namespace Harlinn::Common::Core
         const std::shared_ptr<ApplicationOptions> options_;
         
     public:
-        boost::signals2::signal<void( UInt32 attachedThreadId )> OnThreadAttached;
-        boost::signals2::signal<void( UInt32 detachedThreadId )> OnThreadDetached;
+        ::Harlinn::Common::Core::Signal<void( UInt32 attachedThreadId )> OnThreadAttached;
+        ::Harlinn::Common::Core::Signal<void( UInt32 detachedThreadId )> OnThreadDetached;
         HCC_EXPORT Application( const std::shared_ptr<ApplicationOptions>& options );
         HCC_EXPORT Application( );
         HCC_EXPORT ~Application( );

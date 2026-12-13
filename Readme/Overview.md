@@ -245,7 +245,7 @@ The code in *HCCPersistent.h*, which is used by the code in *HCCLogger.h*, relie
   - ``class FileRequest``: Base class for file related asynchronous I/O requests.
   - ``class ReadFileRequest``: Represents an asynchronous file read request.
   - ``class WriteFileRequest``: Represents an asynchronous file write request.
-  - ``class FileDispatcher``: Derived from ``FileHandler``, broadcasts I/O completion events to callbacks attached to ``boost::signals2::signal<>`` handlers.
+  - ``class FileDispatcher``: Derived from ``FileHandler``, broadcasts I/O completion events to callbacks attached to ``Harlinn::Common::Core::Signal<>`` handlers.
 - **HCCLib.h:** provides a number of useful funtions:
   - ``ByteSwap``: 
     ```C++
@@ -661,6 +661,7 @@ The code in *HCCPersistent.h*, which is used by the code in *HCCLogger.h*, relie
 - **HCCReference.h:** support for intrusive reference counted objects.
 - **HCCSecurity.h:** classes for working with [Windows Security and identity](https://docs.microsoft.com/en-us/windows/apps/develop/security-and-identity) 
 - **HCCShell.h:** classes for working with the [Windows Shell API](https://docs.microsoft.com/en-us/previous-versions/windows/desktop/legacy/bb773177(v=vs.85)).
+- **HCCSignal.h:** provides ``Signal<void(...)>``, ``SignalConnection``, and ``ScopedSignalConnection`` for event subscriptions. Public events previously using Boost.Signals2 now use these types; rebuild dependent binaries and adapt code relying on Boost-specific features or connection types. Include Boost.Signals2 explicitly if it is still needed separately.
 - **HCCSocket.h:** Synchronous and synchronous I/O using sockets.
 - **HCCSync.h:** classes for working with synchronization.
 - **HCCThread.h:** classes for working with threads.

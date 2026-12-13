@@ -17,6 +17,8 @@
    limitations under the License.
 */
 
+#include <HCCSignal.h>
+
 #include <HWContainerControl.h>
 #include <HWMenu.h>
 
@@ -62,22 +64,22 @@ namespace Harlinn::Windows
         HW_EXPORT Form& GetMenuBarInfo( LONG idObject, LONG idItem, MENUBARINFO& pmbi );
         HW_EXPORT MENUBARINFO GetMenuBarInfo( LONG idObject, LONG idItem );
 
-        boost::signals2::signal<void( Form* form, Message& message )> OnActivate;
-        boost::signals2::signal<void( Form* form, Message& message )> OnActivateApp;
-        boost::signals2::signal<void( Form* form, Message& message )> OnDevModeChange;
-        boost::signals2::signal<void( Form* form, Message& message )> OnEndSession;
-        boost::signals2::signal<void( Form* form, Message& message )> OnFontChange;
-        boost::signals2::signal<void( Form* form, Message& message )> OnGetMinMaxInfo;
-        boost::signals2::signal<void( Form* form, Message& message )> OnIconEraseBackground;
-        boost::signals2::signal<void( Form* form, Message& message )> OnMouseActivate;
-        boost::signals2::signal<void( Form* form, Message& message )> OnPaintIcon;
-        boost::signals2::signal<void( Form* form, Message& message )> OnPowerBroadcast;
-        boost::signals2::signal<void( Form* form, Message& message )> OnQueryDragIcon;
-        boost::signals2::signal<void( Form* form, Message& message )> OnQueryEndSession;
-        boost::signals2::signal<void( Form* form, Message& message )> OnQueryOpen;
-        boost::signals2::signal<void( Form* form, Message& message )> OnSettingChange;
-        boost::signals2::signal<void( Form* form )> OnShown;
-        boost::signals2::signal<void( Form* form, Message& message )> OnTimeChange;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnActivate;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnActivateApp;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnDevModeChange;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnEndSession;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnFontChange;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnGetMinMaxInfo;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnIconEraseBackground;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnMouseActivate;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnPaintIcon;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnPowerBroadcast;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnQueryDragIcon;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnQueryEndSession;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnQueryOpen;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnSettingChange;
+        Harlinn::Common::Core::Signal<void( Form* form )> OnShown;
+        Harlinn::Common::Core::Signal<void( Form* form, Message& message )> OnTimeChange;
     protected:
         HW_EXPORT virtual void DoOnHandleCreated( );
 

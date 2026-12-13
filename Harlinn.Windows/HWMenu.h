@@ -17,6 +17,8 @@
    limitations under the License.
 */
 
+#include <HCCSignal.h>
+
 #include <HWHandles.h>
 #include <HWmessage.h>
 
@@ -191,9 +193,9 @@ namespace Harlinn::Windows
             return *this;
         }
 
-        boost::signals2::signal<void( MenuItem* sender )> OnClick;
-        boost::signals2::signal<void( MenuItem* sender, MEASUREITEMSTRUCT& measureItemStruct )> OnMeasureItem;
-        boost::signals2::signal<void( MenuItem* sender, DRAWITEMSTRUCT& drawItemStruct )> OnDrawItem;
+        Harlinn::Common::Core::Signal<void( MenuItem* sender )> OnClick;
+        Harlinn::Common::Core::Signal<void( MenuItem* sender, MEASUREITEMSTRUCT& measureItemStruct )> OnMeasureItem;
+        Harlinn::Common::Core::Signal<void( MenuItem* sender, DRAWITEMSTRUCT& drawItemStruct )> OnDrawItem;
     protected:
         HW_EXPORT virtual void DoOnAdd( ) const;
         HW_EXPORT virtual void DoOnRemove( ) const;
@@ -558,9 +560,9 @@ namespace Harlinn::Windows
             return items_.AddSubMenu( text );
         }
 
-        boost::signals2::signal<void( Message& message )> OnMenuCommand;
-        boost::signals2::signal<void( Message& message )> OnInitMenu;
-        boost::signals2::signal<void( Message& message )> OnInitMenuPopup;
+        Harlinn::Common::Core::Signal<void( Message& message )> OnMenuCommand;
+        Harlinn::Common::Core::Signal<void( Message& message )> OnInitMenu;
+        Harlinn::Common::Core::Signal<void( Message& message )> OnInitMenuPopup;
     };
 
     inline SubMenuItem::SubMenuItem( Harlinn::Windows::Menu* parentMenu, const wchar_t* text )

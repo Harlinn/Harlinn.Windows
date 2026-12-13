@@ -17,6 +17,8 @@
    limitations under the License.
 */
 
+#include <HCCSignal.h>
+
 #include <HWMessage.h>
 #include <HWForm.h>
 #include <HWWindowClass.h>
@@ -55,7 +57,7 @@ namespace Harlinn::Windows
     class PeekMessageLoop : public MessageLoop
     {
     public:
-        boost::signals2::signal<void( PeekMessageLoop* sender )> OnIdle;
+        Harlinn::Common::Core::Signal<void( PeekMessageLoop* sender )> OnIdle;
 
         HW_EXPORT PeekMessageLoop( );
         HW_EXPORT virtual ~PeekMessageLoop( );
@@ -81,7 +83,7 @@ namespace Harlinn::Windows
     public:
         using Base = Common::Core::Application;
         HW_EXPORT Application( const std::shared_ptr<Windows::ApplicationOptions>& options, COINIT comInitalizationFlags = COINIT::COINIT_APARTMENTTHREADED );
-        HW_EXPORT Application( );
+        HW_EXPORT Application( COINIT comInitalizationFlags = COINIT::COINIT_APARTMENTTHREADED );
         HW_EXPORT virtual ~Application( );
 
         static Application& Instance( )

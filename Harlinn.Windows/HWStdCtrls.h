@@ -18,6 +18,8 @@
    limitations under the License.
 */
 
+#include <HCCSignal.h>
+
 
 #include <HWControl.h>
 #include <HWMenu.h>
@@ -921,6 +923,8 @@ namespace Harlinn::Windows
         }
         */
 
+#include <HCCSignal.h>
+
     };
 
     // --------------------------------------------------------------------
@@ -952,7 +956,7 @@ namespace Harlinn::Windows
         HW_EXPORT const ButtonBase& GetIdealSize( SIZE& preferredSize ) const;
         HW_EXPORT SIZE GetIdealSize( ) const;
 
-        boost::signals2::signal<void( Control* sender )> OnClick;
+        Harlinn::Common::Core::Signal<void( Control* sender )> OnClick;
 
     protected:
         HW_EXPORT virtual void DoOnSetEnabled( bool theValue );
@@ -977,7 +981,7 @@ namespace Harlinn::Windows
         HW_EXPORT bool IsDefault( ) const;
         HW_EXPORT PushButtonBase& SetDefault( bool theValue );
 
-        boost::signals2::signal<void( Control* sender, bool theValue )> OnDefaultChanged;
+        Harlinn::Common::Core::Signal<void( Control* sender, bool theValue )> OnDefaultChanged;
     protected:
         HW_EXPORT virtual void DoOnSetDefault( bool theValue );
         HW_EXPORT virtual void DoOnDefaultChanged( bool theValue );
@@ -1054,7 +1058,7 @@ namespace Harlinn::Windows
         HW_EXPORT StateButton& Toggle( );
 
         HW_EXPORT virtual void HandleMessage( Message& message );
-        boost::signals2::signal<void( Control* sender, Windows::CheckState theCheckState )> OnCheckStateChanged;
+        Harlinn::Common::Core::Signal<void( Control* sender, Windows::CheckState theCheckState )> OnCheckStateChanged;
     protected:
         HW_EXPORT virtual void DoOnHandleCreated( );
         HW_EXPORT virtual void DoOnCheckStateChanged( Windows::CheckState theCheckState );
@@ -1143,7 +1147,7 @@ namespace Harlinn::Windows
         HW_EXPORT LinkLabel( );
 
 
-        boost::signals2::signal<void( LinkLabel* sender, NMLINK* pNMLINK )> OnClick;
+        Harlinn::Common::Core::Signal<void( LinkLabel* sender, NMLINK* pNMLINK )> OnClick;
     protected:
         HW_EXPORT virtual WindowClass* GetWindowClass( ) const;
         HW_EXPORT virtual DWORD GetStyle( ) const;
@@ -1421,28 +1425,28 @@ namespace Harlinn::Windows
         const HeaderControlItems* Items( ) const { return items_; };
         HeaderControlItems* Items( ) { return items_; };
 
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnBeginDrag;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnBeginFilterEdit;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnBeginTrack;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnDividerDoubleClick;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnDropDown;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnEndDrag;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnEndFilterEdit;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnEndTrack;
-        boost::signals2::signal<void( HeaderControl* sender, NMHDFILTERBTNCLICK* pNMHDFILTERBTNCLICK, HeaderControlItem& item ) > OnFilterButtonClicked;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnFilterChange;
-        boost::signals2::signal<void( HeaderControl* sender, NMHDDISPINFO* pNMHDDISPINFO, HeaderControlItem& item ) > OnGetDispInfo;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemChanged;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemChanging;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemClicked;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemDoubleClicked;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemKeyDown;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemStateIconClicked;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemOverflowButtonClicked;
-        boost::signals2::signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnTrack;
-        boost::signals2::signal<void( HeaderControl* sender, NMCUSTOMDRAW* pNMCUSTOMDRAW ) > OnCustomDraw;
-        boost::signals2::signal<void( HeaderControl* sender, const Point& mousePosition ) > OnRightClicked;
-        boost::signals2::signal<void( HeaderControl* sender, const Point& mousePosition ) > OnCaptureReleased;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnBeginDrag;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnBeginFilterEdit;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnBeginTrack;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnDividerDoubleClick;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnDropDown;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnEndDrag;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnEndFilterEdit;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnEndTrack;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHDFILTERBTNCLICK* pNMHDFILTERBTNCLICK, HeaderControlItem& item ) > OnFilterButtonClicked;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnFilterChange;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHDDISPINFO* pNMHDDISPINFO, HeaderControlItem& item ) > OnGetDispInfo;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemChanged;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemChanging;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemClicked;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemDoubleClicked;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemKeyDown;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemStateIconClicked;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnItemOverflowButtonClicked;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMHEADER* pNMHEADER, HeaderControlItem& item ) > OnTrack;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, NMCUSTOMDRAW* pNMCUSTOMDRAW ) > OnCustomDraw;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, const Point& mousePosition ) > OnRightClicked;
+        Harlinn::Common::Core::Signal<void( HeaderControl* sender, const Point& mousePosition ) > OnCaptureReleased;
 
     protected:
         HW_EXPORT virtual WindowClass* GetWindowClass( ) const;
@@ -1735,7 +1739,7 @@ namespace Harlinn::Windows
         HW_EXPORT bool Enabled( ) const;
         HW_EXPORT Timer& SetEnabled( bool value = true );
 
-        boost::signals2::signal<void( Timer* sender )> OnTick;
+        Harlinn::Common::Core::Signal<void( Timer* sender )> OnTick;
     protected:
         HW_EXPORT virtual void DoOnTick( );
 

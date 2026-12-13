@@ -83,7 +83,7 @@ public: \
     private:
         using DerivedType = DerivedT;
     public:
-        boost::signals2::signal<void( DerivedT* sender, uint64_t key, void* data )> OnChanged;
+        ::Harlinn::Common::Core::Signal<void( DerivedT* sender, uint64_t key, void* data )> OnChanged;
     protected:
         constexpr Observable( ) = default;
     public:

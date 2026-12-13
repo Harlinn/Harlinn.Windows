@@ -546,8 +546,8 @@ namespace Harlinn::Common::Core::IO
         friend class FileHandler;
     public:
         using Base = FileHandler<FileDispatcher>;
-        boost::signals2::signal<void( const FileDispatcher& dispatcher, ReadFileRequest* request )> OnReadCompleted;
-        boost::signals2::signal<void( const FileDispatcher& dispatcher, WriteFileRequest* request )> OnWriteCompleted;
+        ::Harlinn::Common::Core::Signal<void( const FileDispatcher& dispatcher, ReadFileRequest* request )> OnReadCompleted;
+        ::Harlinn::Common::Core::Signal<void( const FileDispatcher& dispatcher, WriteFileRequest* request )> OnWriteCompleted;
 
         FileDispatcher( std::shared_ptr<IO::Context>& context, FileStream& fileStream )
             : Base( context, fileStream )

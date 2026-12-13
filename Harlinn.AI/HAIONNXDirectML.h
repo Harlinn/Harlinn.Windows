@@ -21,6 +21,7 @@
 #include "HAIONNX.h"
 #include "HAIDirectML.h"
 
+#include <HCCSignal.h>
 #include <winml/dml_provider_factory.h>
 
 namespace Harlinn::AI::ONNX::DirectML
@@ -161,7 +162,7 @@ namespace Harlinn::AI::ONNX::DirectML
         const OrtDmlApi* ortDmlApi_ = nullptr;
         std::shared_ptr<Model> model_;
     public:
-        boost::signals2::signal<void( ComputeNode* sender, Model* model )> OnComputeDone;
+        ::Harlinn::Common::Core::Signal<void( ComputeNode* sender, Model* model )> OnComputeDone;
 
         HAI_EXPORT ComputeNode( const std::shared_ptr<ComputeEngine>& engine, const WideString& computeNodeName, const DXCore::Adapter1& adapter, const std::shared_ptr<ONNX::SessionOptions>& sessionOptions, D3D_FEATURE_LEVEL featureLevel = D3D_FEATURE_LEVEL_12_1 );
 

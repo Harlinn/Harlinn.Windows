@@ -22,6 +22,8 @@
 #include "HAITensor.h"
 #include "winml/onnxruntime_cxx_api.h"
 
+#include <HCCSignal.h>
+
 #pragma comment(lib,"Microsoft.Windows.AI.MachineLearning.lib")
 #pragma comment(lib,"onnxruntime.lib")
 
@@ -701,7 +703,7 @@ namespace Harlinn::AI::ONNX
     {
     public:
         using Base = ResultSink;
-        boost::signals2::signal<void( TimeSpan, const std::shared_ptr<NodeOutput>& )> OnProcess;
+        ::Harlinn::Common::Core::Signal<void( TimeSpan, const std::shared_ptr<NodeOutput>& )> OnProcess;
 
         virtual void Process( TimeSpan computeTime, const std::shared_ptr<NodeOutput>& outputs ) override
         {

@@ -15,8 +15,10 @@
 */
 
 #include <HWCommon.h>
+#include <HWMenu.h>
 #include <HCCDateTime.h>
 #include <HCCGuid.h>
+#include <vector>
 
 #define BOOST_TEST_DYN_LINK
 #include <boost/test/unit_test.hpp>
@@ -38,6 +40,33 @@ namespace
 
 BOOST_FIXTURE_TEST_SUITE( HWCommonTests, LocalFixture )
 
+BOOST_AUTO_TEST_CASE( MenuItemSignalDispatchAndDisconnect )
+{
+    class TestMenuItem : public MenuItem
+    {
+    public:
+        TestMenuItem( ) : MenuItem( nullptr ) { }
+        using MenuItem::DoOnMenuCommand;
+        using MenuItem::DoOnMeasureItem;
+    };
+    TestMenuItem item;
+    std::vector<int> calls;
+    auto removed = item.OnClick.connect( [&]( MenuItem* ) { calls.push_back( 0 ); } );
+    item.OnClick.connect( [&]( MenuItem* sender ) { calls.push_back( sender == &item ? 1 : -1 ); } );
+    item.OnClick.connect( [&]( MenuItem* ) { calls.push_back( 2 ); } );
+    item.OnMeasureItem.connect( []( MenuItem*, MEASUREITEMSTRUCT& data ) { data.itemWidth = 42; } );
+    removed.disconnect( );
+    Message message;
+    item.DoOnMenuCommand( message );
+    MEASUREITEMSTRUCT measure{};
+    item.DoOnMeasureItem( measure );
+    bool ordered = calls == std::vector<int>{ 1, 2 };
+    bool modified = measure.itemWidth == 42;
+    bool disconnected = !removed.connected( );
+    BOOST_TEST( ordered );
+    BOOST_TEST( modified );
+    BOOST_TEST( disconnected );
+}
 
 // --run_test=HWCommonTests/PointConstructorTest1
 BOOST_AUTO_TEST_CASE( PointConstructorTest1 )

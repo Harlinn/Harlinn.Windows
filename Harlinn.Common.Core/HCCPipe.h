@@ -1311,10 +1311,10 @@ namespace Harlinn::Common::Core::IO
         friend class PipeHandler;
     public:
         using Base = PipeHandler<PipeDispatcher>;
-        boost::signals2::signal<void( const PipeDispatcher& dispatcher, ReadPipeRequest* request )> OnReadCompleted;
-        boost::signals2::signal<void( const PipeDispatcher& dispatcher, WritePipeRequest* request )> OnWriteCompleted;
-        boost::signals2::signal<void( const PipeDispatcher& dispatcher, ConnectPipeRequest* request )> OnConnectCompleted;
-        boost::signals2::signal<void( const PipeDispatcher& dispatcher, TransactPipeRequest* request )> OnTransactCompleted;
+        ::Harlinn::Common::Core::Signal<void( const PipeDispatcher& dispatcher, ReadPipeRequest* request )> OnReadCompleted;
+        ::Harlinn::Common::Core::Signal<void( const PipeDispatcher& dispatcher, WritePipeRequest* request )> OnWriteCompleted;
+        ::Harlinn::Common::Core::Signal<void( const PipeDispatcher& dispatcher, ConnectPipeRequest* request )> OnConnectCompleted;
+        ::Harlinn::Common::Core::Signal<void( const PipeDispatcher& dispatcher, TransactPipeRequest* request )> OnTransactCompleted;
 
         PipeDispatcher( const std::shared_ptr<IO::Context>& context, Pipe& pipe )
             : Base( context, pipe )

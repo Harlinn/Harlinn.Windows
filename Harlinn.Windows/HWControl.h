@@ -17,6 +17,8 @@
    limitations under the License.
 */
 
+#include <HCCSignal.h>
+
 #include <HWDef.h>
 #include <HWMessage.h>
 #include <HWKeys.h>
@@ -414,74 +416,74 @@ namespace Harlinn::Windows
         HW_EXPORT Control& Initialize( );
         HW_EXPORT Control& Initialize( Control* owner );
 
-        boost::signals2::signal<void( Control* sender )> OnHandleCreated;
-        boost::signals2::signal<void( Control* sender )> OnBeforeHandleDestroy;
+        Harlinn::Common::Core::Signal<void( Control* sender )> OnHandleCreated;
+        Harlinn::Common::Core::Signal<void( Control* sender )> OnBeforeHandleDestroy;
 
 
-        boost::signals2::signal<void( Control* sender, Message& message )> OnCancelMode;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnChar;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnCharToItem;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnClose;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnCompareItem;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnCommand;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnCopyData;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnDeadChar;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnDeleteItem;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnDestroy;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnDisplayChange;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnDrawItem;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnEnable;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnEnterSizeMove;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnEraseBackground;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnExitSizeMove;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnGetHotKey;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnGetText;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnGetTextLength;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnInitMenu;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnInitMenuPopup;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnKeyDown;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnKeyUp;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnKillFocus;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMeasureItem;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMenuCommand;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseMove;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseLeftButtonDown;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseLeftButtonUp;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseLeftButtonDoubleClick;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseMiddleButtonDown;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseMiddleButtonUp;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseMiddleButtonDoubleClick;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseRightButtonDown;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseRightButtonUp;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseRightButtonDoubleClick;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseXButtonDown;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseXButtonUp;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseXButtonDoubleClick;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMouseWheel;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMove;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnMoving;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnNcActivate;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnNcCalcSize;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnNcDestroy;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnNotify;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnPaint;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSetCursor;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSetFocus;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSetHotKey;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSetRedraw;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSetText;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnShowWindow;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSize;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSizing;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSysChar;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSysCommand;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSysDeadChar;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSysKeyDown;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnSysKeyUp;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnUniChar;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnVKeyToItem;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnWindowPosChanging;
-        boost::signals2::signal<void( Control* sender, Message& message )> OnWindowPosChanged;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnCancelMode;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnChar;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnCharToItem;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnClose;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnCompareItem;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnCommand;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnCopyData;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnDeadChar;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnDeleteItem;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnDestroy;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnDisplayChange;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnDrawItem;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnEnable;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnEnterSizeMove;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnEraseBackground;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnExitSizeMove;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnGetHotKey;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnGetText;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnGetTextLength;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnInitMenu;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnInitMenuPopup;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnKeyDown;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnKeyUp;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnKillFocus;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMeasureItem;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMenuCommand;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseMove;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseLeftButtonDown;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseLeftButtonUp;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseLeftButtonDoubleClick;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseMiddleButtonDown;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseMiddleButtonUp;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseMiddleButtonDoubleClick;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseRightButtonDown;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseRightButtonUp;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseRightButtonDoubleClick;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseXButtonDown;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseXButtonUp;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseXButtonDoubleClick;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMouseWheel;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMove;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnMoving;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnNcActivate;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnNcCalcSize;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnNcDestroy;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnNotify;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnPaint;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSetCursor;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSetFocus;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSetHotKey;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSetRedraw;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSetText;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnShowWindow;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSize;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSizing;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSysChar;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSysCommand;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSysDeadChar;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSysKeyDown;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnSysKeyUp;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnUniChar;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnVKeyToItem;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnWindowPosChanging;
+        Harlinn::Common::Core::Signal<void( Control* sender, Message& message )> OnWindowPosChanged;
 
     protected:
         HW_EXPORT virtual bool IsInputChar( wchar_t charCode );

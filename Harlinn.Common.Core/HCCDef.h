@@ -268,7 +268,7 @@
 #define XXH_INLINE_ALL
 #include <xxhash.h>
 
-#include <boost/signals2.hpp>
+#include <HCCSignal.h>
 #include <boost/uuid/uuid.hpp>
 #include <boost/container/small_vector.hpp>
 #include <boost/container/flat_map.hpp>

@@ -17,6 +17,8 @@
    limitations under the License.
 */
 
+#include <HCCSignal.h>
+
 #include <HWDef.h>
 #include <HCCComImpl.h>
 #include <HCCException.h>
@@ -453,19 +455,19 @@ namespace Harlinn::Windows
         }
 
 
-        boost::signals2::signal<void( FileDialog* sender, bool& accept ) > OnFileOk;
+        Harlinn::Common::Core::Signal<void( FileDialog* sender, bool& accept ) > OnFileOk;
 
-        boost::signals2::signal<void( FileDialog* sender, const ShellItem& newFolder, bool& allow ) > OnFolderChanging;
+        Harlinn::Common::Core::Signal<void( FileDialog* sender, const ShellItem& newFolder, bool& allow ) > OnFolderChanging;
 
-        boost::signals2::signal<void( FileDialog* sender ) > OnFolderChange;
+        Harlinn::Common::Core::Signal<void( FileDialog* sender ) > OnFolderChange;
 
-        boost::signals2::signal<void( FileDialog* sender ) > OnSelectionChange;
+        Harlinn::Common::Core::Signal<void( FileDialog* sender ) > OnSelectionChange;
 
-        boost::signals2::signal<void( FileDialog* sender, const ShellItem& shellItem, FDE_SHAREVIOLATION_RESPONSE& response ) > OnShareViolation;
+        Harlinn::Common::Core::Signal<void( FileDialog* sender, const ShellItem& shellItem, FDE_SHAREVIOLATION_RESPONSE& response ) > OnShareViolation;
 
-        boost::signals2::signal<void( FileDialog* sender ) > OnTypeChange;
+        Harlinn::Common::Core::Signal<void( FileDialog* sender ) > OnTypeChange;
 
-        boost::signals2::signal<void( FileDialog* sender, const ShellItem& shellItem, FDE_OVERWRITE_RESPONSE& response ) > OnOverwrite;
+        Harlinn::Common::Core::Signal<void( FileDialog* sender, const ShellItem& shellItem, FDE_OVERWRITE_RESPONSE& response ) > OnOverwrite;
 
     protected:
         HW_EXPORT virtual void DoOnFileOk( bool& accept );

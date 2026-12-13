@@ -958,8 +958,8 @@ namespace Harlinn::Common::Core::Http::Server
     class HttpRequestDispatcher : public HttpRequestHandler
     {
     public:
-        boost::signals2::signal<void( const HttpRequestDispatcher& dispatcher, const HttpRequest& request, bool canHandleRequest )> OnCanHandle;
-        boost::signals2::signal<void( const HttpRequestDispatcher& dispatcher, const HttpRequest& request, HttpResponse& response )> OnProcess;
+        ::Harlinn::Common::Core::Signal<void( const HttpRequestDispatcher& dispatcher, const HttpRequest& request, bool canHandleRequest )> OnCanHandle;
+        ::Harlinn::Common::Core::Signal<void( const HttpRequestDispatcher& dispatcher, const HttpRequest& request, HttpResponse& response )> OnProcess;
 
         virtual bool CanHandle( const HttpRequest& request ) const final override
         {

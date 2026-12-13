@@ -44,23 +44,28 @@ namespace Harlinn::Common::Core
 
         static WideString DefaultConfigurationFilename( )
         {
-            return IO::File::GetExecutableW( ) + L".options";
+            auto executable = IO::File::GetExecutableW( );
+            auto result = executable + L".options";
+            return result;
         }
 
 
         void Load( const WideString& filename )
         {
-            Xml::Dom::Document document = Xml::Dom::Document::Create( );
-            document.SetAsync( false );
-            document.SetValidateOnParse( false );
-            document.SetResolveExternals( false );
-            document.SetPreserveWhiteSpace( false );
-            if ( document.Load( filename ) )
+            if ( IO::File::Exist( filename ) )
             {
-                auto documentElement = document.DocumentElement( );
-                if ( documentElement )
+                Xml::Dom::Document document = Xml::Dom::Document::Create( );
+                document.SetAsync( false );
+                document.SetValidateOnParse( false );
+                document.SetResolveExternals( false );
+                document.SetPreserveWhiteSpace( false );
+                if ( document.Load( filename ) )
                 {
-                    this->ReadFrom( documentElement );
+                    auto documentElement = document.DocumentElement( );
+                    if ( documentElement )
+                    {
+                        this->ReadFrom( documentElement );
+                    }
                 }
             }
         }
@@ -78,22 +83,25 @@ namespace Harlinn::Common::Core
             requires std::is_base_of_v<ApplicationOptions, ApplicationOptionsT>
         static std::shared_ptr<ApplicationOptionsT> LoadFromFile( const WideString& filename, const WideString& elementTagName )
         {
-            Xml::Dom::Document document = Xml::Dom::Document::Create( );
-            document.SetAsync( false );
-            document.SetValidateOnParse( false );
-            document.SetResolveExternals( false );
-            document.SetPreserveWhiteSpace( false );
-            if ( document.Load( filename ) )
+            if ( IO::File::Exist( filename ) )
             {
-                auto documentElement = document.DocumentElement( );
-                if ( documentElement )
+                Xml::Dom::Document document = Xml::Dom::Document::Create( );
+                document.SetAsync( false );
+                document.SetValidateOnParse( false );
+                document.SetResolveExternals( false );
+                document.SetPreserveWhiteSpace( false );
+                if ( document.Load( filename ) )
                 {
-                    auto element = documentElement.FindElement( elementTagName.c_str( ) );
-                    if ( element )
+                    auto documentElement = document.DocumentElement( );
+                    if ( documentElement )
                     {
-                        auto result = std::make_shared<ApplicationOptionsT>( );
-                        result->ReadFrom( element );
-                        return result;
+                        auto element = documentElement.FindElement( elementTagName.c_str( ) );
+                        if ( element )
+                        {
+                            auto result = std::make_shared<ApplicationOptionsT>( );
+                            result->ReadFrom( element );
+                            return result;
+                        }
                     }
                 }
             }
@@ -104,19 +112,22 @@ namespace Harlinn::Common::Core
             requires std::is_base_of_v<ApplicationOptions, ApplicationOptionsT>
         static std::shared_ptr<ApplicationOptionsT> LoadFromFile( const WideString& filename )
         {
-            Xml::Dom::Document document = Xml::Dom::Document::Create( );
-            document.SetAsync( false );
-            document.SetValidateOnParse( false );
-            document.SetResolveExternals( false );
-            document.SetPreserveWhiteSpace( false );
-            if ( document.Load( filename ) )
+            if ( IO::File::Exist( filename ) )
             {
-                auto documentElement = document.DocumentElement( );
-                if ( documentElement )
+                Xml::Dom::Document document = Xml::Dom::Document::Create( );
+                document.SetAsync( false );
+                document.SetValidateOnParse( false );
+                document.SetResolveExternals( false );
+                document.SetPreserveWhiteSpace( false );
+                if ( document.Load( filename ) )
                 {
-                    auto result = std::make_shared<ApplicationOptionsT>( );
-                    result->ReadFrom( documentElement );
-                    return result;
+                    auto documentElement = document.DocumentElement( );
+                    if ( documentElement )
+                    {
+                        auto result = std::make_shared<ApplicationOptionsT>( );
+                        result->ReadFrom( documentElement );
+                        return result;
+                    }
                 }
             }
             return {};

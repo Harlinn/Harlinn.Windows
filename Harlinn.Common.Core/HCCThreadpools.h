@@ -985,7 +985,7 @@ namespace Harlinn::Common::Core::ThreadPools
         friend class TimerHandler;
     public:
         using Base = TimerHandler<TimerDispatcher>;
-        boost::signals2::signal<void( const TimerDispatcher& dispatcher, const CallbackInstance& instance )> OnCallback;
+        ::Harlinn::Common::Core::Signal<void( const TimerDispatcher& dispatcher, const CallbackInstance& instance )> OnCallback;
         TimerDispatcher( Environment& environment )
             : Base( environment )
         { }
@@ -1060,7 +1060,7 @@ namespace Harlinn::Common::Core::ThreadPools
         friend class WorkHandler;
     public:
         using Base = WorkHandler<WorkDispatcher>;
-        boost::signals2::signal<void( const WorkDispatcher& dispatcher, const CallbackInstance& instance )> OnCallback;
+        ::Harlinn::Common::Core::Signal<void( const WorkDispatcher& dispatcher, const CallbackInstance& instance )> OnCallback;
         WorkDispatcher( Environment& environment )
             : Base( environment )
         {
@@ -1146,7 +1146,7 @@ namespace Harlinn::Common::Core::ThreadPools
         friend class WaitHandler;
     public:
         using Base = WaitHandler<WaitDispatcher>;
-        boost::signals2::signal<void( const WaitDispatcher& dispatcher, const CallbackInstance& instance, bool timedout )> OnCallback;
+        ::Harlinn::Common::Core::Signal<void( const WaitDispatcher& dispatcher, const CallbackInstance& instance, bool timedout )> OnCallback;
         WaitDispatcher( Environment& environment )
             : Base( environment )
         {
@@ -1515,8 +1515,8 @@ namespace Harlinn::Common::Core::ThreadPools
     public:
         using Base = FileHandler<FileDispatcher>;
         
-        boost::signals2::signal<void( const FileDispatcher& dispatcher, const CallbackInstance& instance, ReadFileRequest* request )> OnRead;
-        boost::signals2::signal<void( const FileDispatcher& dispatcher, const CallbackInstance& instance, WriteFileRequest* request )> OnWrite;
+        ::Harlinn::Common::Core::Signal<void( const FileDispatcher& dispatcher, const CallbackInstance& instance, ReadFileRequest* request )> OnRead;
+        ::Harlinn::Common::Core::Signal<void( const FileDispatcher& dispatcher, const CallbackInstance& instance, WriteFileRequest* request )> OnWrite;
 
         FileDispatcher( HANDLE handle, Environment& environment )
             : Base( handle, environment )
@@ -2163,15 +2163,15 @@ namespace Harlinn::Common::Core::ThreadPools
     public:
         using Base = SocketHandler<SocketDispatcher>;
 
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketConnectRequest* request )> OnConnect;
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketAcceptRequest* request )> OnAccept;
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketDisconnectRequest* request )> OnDisconnect;
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketReceiveRequest* request )> OnReceive;
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketReceiveFromRequest* request )> OnReceiveFrom;
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketReceiveMsgRequest* request )> OnReceiveMsg;
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketSendRequest* request )> OnSend;
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketSendToRequest* request )> OnSendTo;
-        boost::signals2::signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketSendMsgRequest* request )> OnSendMsg;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketConnectRequest* request )> OnConnect;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketAcceptRequest* request )> OnAccept;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketDisconnectRequest* request )> OnDisconnect;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketReceiveRequest* request )> OnReceive;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketReceiveFromRequest* request )> OnReceiveFrom;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketReceiveMsgRequest* request )> OnReceiveMsg;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketSendRequest* request )> OnSend;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketSendToRequest* request )> OnSendTo;
+        ::Harlinn::Common::Core::Signal<void( const SocketDispatcher& dispatcher, const CallbackInstance& instance, SocketSendMsgRequest* request )> OnSendMsg;
 
         SocketDispatcher( SOCKET socket, Environment& environment )
             : Base( socket, environment )

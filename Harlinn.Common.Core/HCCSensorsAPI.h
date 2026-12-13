@@ -780,7 +780,7 @@ namespace Harlinn::Common::Core
     public:
         using Base = SensorManagerEventSinkBase;
 
-        boost::signals2::signal<void( const Sensor& sensor, SensorState state )> OnSensorEnter;
+        ::Harlinn::Common::Core::Signal<void( const Sensor& sensor, SensorState state )> OnSensorEnter;
 
         SensorManagerEventSink( const Core::SensorManager& sensorManager )
             : Base( sensorManager )
@@ -890,10 +890,10 @@ namespace Harlinn::Common::Core
     class SensorEventSink : public SensorEventSinkBase
     {
     public:
-        boost::signals2::signal<void( const Core::Sensor& sensor, SensorState state )> OnStateChanged;
-        boost::signals2::signal<void( const Core::Sensor& sensor, const SensorDataReport& newData )> OnDataUpdated;
-        boost::signals2::signal<void( const Core::Sensor& sensor, const Guid& eventID, const PortableDeviceValues& eventData )> OnEvent;
-        boost::signals2::signal<void( const Guid& sensorId )> OnLeave;
+        ::Harlinn::Common::Core::Signal<void( const Core::Sensor& sensor, SensorState state )> OnStateChanged;
+        ::Harlinn::Common::Core::Signal<void( const Core::Sensor& sensor, const SensorDataReport& newData )> OnDataUpdated;
+        ::Harlinn::Common::Core::Signal<void( const Core::Sensor& sensor, const Guid& eventID, const PortableDeviceValues& eventData )> OnEvent;
+        ::Harlinn::Common::Core::Signal<void( const Guid& sensorId )> OnLeave;
 
         using Base = SensorEventSinkBase;
 

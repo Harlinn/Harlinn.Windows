@@ -549,7 +549,7 @@ namespace Harlinn::Common::Core::ZeroMq
         AnsiString serverInprocEndpoint_;
         Thread thread_;
     public:
-        boost::signals2::signal<void( ZMQServer* sender, IO::MemoryStream& requestStream, IO::MemoryStream& replyStream, IO::MemoryStream& errorStream )> OnProcess;
+        ::Harlinn::Common::Core::Signal<void( ZMQServer* sender, IO::MemoryStream& requestStream, IO::MemoryStream& replyStream, IO::MemoryStream& errorStream )> OnProcess;
 
         ZMQServer( ZeroMq::Context& context, const WideString& threadName, const AnsiString& serverEndpoint, const AnsiString& serverInprocEndpoint )
             : context_( context ), threadName_( threadName ), serverEndpoint_( serverEndpoint ), serverInprocEndpoint_( serverInprocEndpoint )

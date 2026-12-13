@@ -45,8 +45,10 @@ public:
 
     void InitializeDX( )
     {
-        UINT creationFlags = D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_DEBUG;
-
+        UINT creationFlags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+#ifdef _DEBUG
+        creationFlags |= D3D11_CREATE_DEVICE_DEBUG;
+#endif
 
         D3D_FEATURE_LEVEL featureLevels[] =
         {
@@ -59,18 +61,32 @@ public:
             D3D_FEATURE_LEVEL_9_1
         };
 
+        auto createDevice = [this]( UINT flags, const D3D_FEATURE_LEVEL* levels, UINT levelCount )
+        {
+            d3dDevice_.ResetPtr( );
+            return D3D11CreateDevice(
+                nullptr,
+                D3D_DRIVER_TYPE_HARDWARE,
+                nullptr,
+                flags,
+                levels,
+                levelCount,
+                D3D11_SDK_VERSION,
+                &d3dDevice_,
+                &featureLevel_,
+                nullptr );
+        };
 
-        auto hr = D3D11CreateDevice(
-            nullptr,                    // specify null to use the default adapter
-            D3D_DRIVER_TYPE_HARDWARE,
-            0,
-            creationFlags,              // optionally set debug and Direct2D compatibility flags
-            featureLevels,              // list of feature levels this app can support
-            ARRAYSIZE( featureLevels ),   // number of possible feature levels
-            D3D11_SDK_VERSION,
-            &d3dDevice_,                    // returns the Direct3D device created
-            &featureLevel_,            // returns feature level of device created
-            nullptr );                    // returns the device immediate context
+        auto hr = createDevice( creationFlags, featureLevels, ARRAYSIZE( featureLevels ) );
+        if ( hr == DXGI_ERROR_SDK_COMPONENT_MISSING && ( creationFlags & D3D11_CREATE_DEVICE_DEBUG ) )
+        {
+            creationFlags &= ~D3D11_CREATE_DEVICE_DEBUG;
+            hr = createDevice( creationFlags, featureLevels, ARRAYSIZE( featureLevels ) );
+        }
+        if ( hr == E_INVALIDARG )
+        {
+            hr = createDevice( creationFlags, featureLevels + 1, ARRAYSIZE( featureLevels ) - 1 );
+        }
 
         CheckHRESULT( hr );
     }
@@ -143,6 +159,10 @@ public:
         deviceContext_.ResetPtr( );
         dxgiSwapChain_.ResetPtr( );
     }
+    bool IsInitialized( ) const
+    {
+        return deviceContext_ && dxgiSwapChain_;
+    }
     void Present( )
     {
         dxgiSwapChain_.Present( 1, 0 );
@@ -181,9 +201,16 @@ public:
     {
         if ( dxgiSwapChain_ )
         {
+            auto clientRect = control_->GetClientRect( );
+            auto width = clientRect.right - clientRect.left;
+            auto height = clientRect.bottom - clientRect.top;
+            if ( width <= 0 || height <= 0 )
+            {
+                return;
+            }
+
             deviceContext_.SetTarget( nullptr );
-            dxgiSwapChain_.ResetPtr( );
-            InitializeSwapChain( );
+            dxgiSwapChain_.ResizeBuffers( 0, static_cast<UINT>( width ), static_cast<UINT>( height ), DXGI_FORMAT_UNKNOWN, 0 );
             InitializeTargetBitmap( );
         }
     }
@@ -370,7 +397,7 @@ void MyForm::DoOnDestroy( Message& message )
 {
     Base::DoOnDestroy( message );
     blackBrush_.ResetPtr( );
-    
+    backgroundBrush_.ResetPtr( );
     direct2DControl_.Reset( );
 }
 
@@ -384,15 +411,27 @@ void MyForm::DoOnPaint( Message& message )
     Base::DoOnPaint( message );
     ValidateRect( );
 
+    if ( !direct2DControl_.IsInitialized( ) )
+    {
+        return;
+    }
+
     auto& deviceContext = direct2DControl_.DeviceContext( );
     auto size = deviceContext.GetSize( );
+    if ( size.width <= 0 || size.height <= 0 )
+    {
+        return;
+    }
+
     float margin = 50;
+    auto horizontalMargin = size.width > margin * 2 ? margin : size.width * 0.5f;
+    auto verticalMargin = size.height > margin * 2 ? margin : size.height * 0.5f;
 
     deviceContext.BeginDraw( );
 
     deviceContext.Clear( D2D1::ColorF( D2D1::ColorF::White ) );
 
-    Graphics::RectangleF layoutRect( margin, margin, size.width - margin, size.height - margin );
+    Graphics::RectangleF layoutRect( horizontalMargin, verticalMargin, size.width - horizontalMargin, size.height - verticalMargin );
 
     deviceContext.FillRectangle( layoutRect, backgroundBrush_ );
 
@@ -429,13 +468,13 @@ int APIENTRY wWinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCm
         application->Stop( );
         return result;
     }
-    catch ( std::exception& exc )
+    catch ( const std::exception& exc )
     {
-        std::cout << exc.what( ) << std::endl;
+        MessageBoxA( nullptr, exc.what( ), "Direct2D Primitives", MB_OK | MB_ICONERROR );
     }
     catch ( ... )
     {
-
+        MessageBoxW( nullptr, L"An unexpected error occurred.", L"Direct2D Primitives", MB_OK | MB_ICONERROR );
     }
-    return 0;
+    return 1;
 }

@@ -116,8 +116,8 @@ namespace Harlinn::Windows
 
     }
 
-    Application::Application( )
-        : Application( Windows::ApplicationOptions::LoadFromFile<Windows::ApplicationOptions>( ) )
+    Application::Application( COINIT comInitalizationFlags )
+        : Application( Windows::ApplicationOptions::LoadFromFile<Windows::ApplicationOptions>( ), comInitalizationFlags )
     {
     }
 

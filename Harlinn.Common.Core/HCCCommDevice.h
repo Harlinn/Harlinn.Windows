@@ -1180,9 +1180,9 @@ namespace Harlinn::Common::Core::IO
         friend class CommDeviceHandler;
     public:
         using Base = CommDeviceHandler<CommDeviceDispatcher>;
-        boost::signals2::signal<void( const CommDeviceDispatcher& dispatcher, ReadCommDeviceRequest* request )> OnReadCompleted;
-        boost::signals2::signal<void( const CommDeviceDispatcher& dispatcher, WriteCommDeviceRequest* request )> OnWriteCompleted;
-        boost::signals2::signal<void( const CommDeviceDispatcher& dispatcher, WaitEventCommDeviceRequest* request )> OnWaitEventCompleted;
+        ::Harlinn::Common::Core::Signal<void( const CommDeviceDispatcher& dispatcher, ReadCommDeviceRequest* request )> OnReadCompleted;
+        ::Harlinn::Common::Core::Signal<void( const CommDeviceDispatcher& dispatcher, WriteCommDeviceRequest* request )> OnWriteCompleted;
+        ::Harlinn::Common::Core::Signal<void( const CommDeviceDispatcher& dispatcher, WaitEventCommDeviceRequest* request )> OnWaitEventCompleted;
 
         CommDeviceDispatcher( const std::shared_ptr<IO::Context>& context, CommDeviceStream& commDeviceStream )
             : Base( context, commDeviceStream )

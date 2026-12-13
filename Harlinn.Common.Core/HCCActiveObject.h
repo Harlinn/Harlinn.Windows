@@ -298,7 +298,7 @@ namespace Harlinn::Common::Core::Concurrency
         using ConcurrentQueue = BlockingConcurrentQueue<MessageT>;
 #endif
         template<typename CallbackT>
-        using Event = boost::signals2::signal<CallbackT>;
+        using Event = ::Harlinn::Common::Core::Signal<CallbackT>;
     private:
         ConcurrentQueue messages_;
 

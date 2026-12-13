@@ -17,6 +17,8 @@
    limitations under the License.
 */
 
+#include <HCCSignal.h>
+
 #include "HWApplication.h"
 #include "HWDXGI.h"
 #include "HWGraphicsD3D12.h"
@@ -64,10 +66,10 @@ namespace Harlinn::Windows
         FrameContext* currentFrameContext_ = nullptr;
         UINT backBufferIdx_ = 0;
     public:
-        boost::signals2::signal<void( DXContext* context )> OnInvalidateDeviceObjects;
-        boost::signals2::signal<void( DXContext* context )> OnCreateDeviceObjects;
-        boost::signals2::signal<void( DXContext* context, Graphics::D3D12::RootSignature& rootSignature )> OnCreateRootSignature;
-        boost::signals2::signal<void( DXContext* context, Graphics::D3D12::PipelineState& pipelineState )> OnCreatePipelineState;
+        Harlinn::Common::Core::Signal<void( DXContext* context )> OnInvalidateDeviceObjects;
+        Harlinn::Common::Core::Signal<void( DXContext* context )> OnCreateDeviceObjects;
+        Harlinn::Common::Core::Signal<void( DXContext* context, Graphics::D3D12::RootSignature& rootSignature )> OnCreateRootSignature;
+        Harlinn::Common::Core::Signal<void( DXContext* context, Graphics::D3D12::PipelineState& pipelineState )> OnCreatePipelineState;
 
 
         DXContext()
@@ -233,9 +235,9 @@ namespace Harlinn::Windows
         bool onFirstRenderCalled_ = false;
         static DXMessageLoop* instance_;
     public:
-        boost::signals2::signal<void( DXMessageLoop* sender )> OnFirstRender;
-        boost::signals2::signal<void( DXMessageLoop* sender )> OnRender;
-        boost::signals2::signal<void( DXMessageLoop* sender )> OnQuit;
+        Harlinn::Common::Core::Signal<void( DXMessageLoop* sender )> OnFirstRender;
+        Harlinn::Common::Core::Signal<void( DXMessageLoop* sender )> OnRender;
+        Harlinn::Common::Core::Signal<void( DXMessageLoop* sender )> OnQuit;
 
         HW_EXPORT DXMessageLoop( );
         HW_EXPORT virtual ~DXMessageLoop( );
@@ -255,8 +257,8 @@ namespace Harlinn::Windows
         DXMessageLoop* messageLoop_ = nullptr;
     public:
         using Base = Windows::Application;
-        boost::signals2::signal<void( DXApplication* sender )> OnInit;
-        boost::signals2::signal<void( DXApplication* sender )> OnExit;
+        Harlinn::Common::Core::Signal<void( DXApplication* sender )> OnInit;
+        Harlinn::Common::Core::Signal<void( DXApplication* sender )> OnExit;
 
         HW_EXPORT DXApplication( const std::shared_ptr<Windows::ApplicationOptions>& options, std::unique_ptr<DXContext> dxContext = std::make_unique<DXContext>() );
         HW_EXPORT DXApplication( std::unique_ptr<DXContext> dxContext = std::make_unique<DXContext>( ) );
@@ -290,14 +292,14 @@ namespace Harlinn::Windows
     {
     public:
         using Base = Windows::Form;
-        boost::signals2::signal<void( DXForm* sender )> OnRender;
+        Harlinn::Common::Core::Signal<void( DXForm* sender )> OnRender;
     private:
         DXContext* context_ = nullptr;
-        boost::signals2::connection onRenderConnection_;
-        boost::signals2::connection onInvalidateDeviceObjectsConnection_;
-        boost::signals2::connection onCreateDeviceObjectsConnection_;
-        boost::signals2::connection onCreateRootSignatureConnection_;
-        boost::signals2::connection onCreatePipelineStateConnection_;
+        Harlinn::Common::Core::SignalConnection onRenderConnection_;
+        Harlinn::Common::Core::SignalConnection onInvalidateDeviceObjectsConnection_;
+        Harlinn::Common::Core::SignalConnection onCreateDeviceObjectsConnection_;
+        Harlinn::Common::Core::SignalConnection onCreateRootSignatureConnection_;
+        Harlinn::Common::Core::SignalConnection onCreatePipelineStateConnection_;
     public:
         HW_EXPORT virtual WideString GetAssetPath( const WideString& assetName, bool checkExist = true );
 

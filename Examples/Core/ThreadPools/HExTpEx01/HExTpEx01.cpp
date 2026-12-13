@@ -169,7 +169,7 @@ int main()
             simpleServer.Start( );
             TCPClient client( environment );
             EventWaitHandle clientDisconnectedEvent( true );
-            client.OnDisconnected.connect( [&clientDisconnectedEvent]( )
+            client.OnDisconnected.Connect( [&clientDisconnectedEvent]( )
             {
                 clientDisconnectedEvent.Signal( );
             } );

@@ -343,4 +343,24 @@ BOOST_AUTO_TEST_CASE( RegisteredExceptionHandlerAllowsProcessingToContinue )
     BOOST_TEST( result );
 }
 
+BOOST_AUTO_TEST_CASE( ProcessMessageSignalSupportsOrderedHandlersAndDisconnect )
+{
+    auto worker = std::make_shared<TestActiveObject>( );
+    std::vector<int> observed;
+    auto first = worker->OnProcessMessage.connect( [&]( auto*, const auto& args ) { observed.push_back( args.Message( ) ); } );
+    auto second = worker->OnProcessMessage.connect( [&]( auto*, const auto& args ) { observed.push_back( args.Message( ) * 10 ); } );
+    worker->OnProcessMessage.connect( [&]( auto*, const auto& args ) { observed.push_back( args.Message( ) * 100 ); } );
+    first.disconnect( );
+    bool started = worker->Start( LongTimeout );
+    bool posted = worker->PostMessage( 7 );
+    bool stopped = worker->Stop( LongTimeout );
+    bool delivered = observed == std::vector<int>{ 70, 700 };
+    bool connections = !first.connected( ) && second.connected( );
+    BOOST_TEST( started );
+    BOOST_TEST( posted );
+    BOOST_TEST( stopped );
+    BOOST_TEST( delivered );
+    BOOST_TEST( connections );
+}
+
 BOOST_AUTO_TEST_SUITE_END( )

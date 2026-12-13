@@ -19,6 +19,7 @@
 
 #include <HCCThreadpools.h>
 #include <HCCIO.h>
+#include <HCCSignal.h>
 #include <HExTypes.h>
 
 
@@ -146,7 +147,7 @@ private:
     std::unique_ptr<ClientSendRequest> sendRequest_;
     std::unique_ptr<ClientDisconnectRequest> disconnectRequest_;
 public:
-    boost::signals2::signal<void( )> OnDisconnected;
+    Signal<void( )> OnDisconnected;
 
     TCPClient( Base::Socket&& socket, ThreadPools::Environment& environment )
         : Base( socket, environment ), socket_( std::move( socket ) ), header_( TotalSensorValueCount, 1 ), headerBytesSent_(0)

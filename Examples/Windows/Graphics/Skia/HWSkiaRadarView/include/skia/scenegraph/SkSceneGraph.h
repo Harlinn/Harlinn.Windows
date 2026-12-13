@@ -33,6 +33,7 @@
 #include <math.h>
 
 #include <HCCObservable.h>
+#include <HCCSignal.h>
 #include <HCCDataSource.h>
 
 
@@ -997,7 +998,7 @@ namespace Harlinn::Windows::Skia::SceneGraph
             ReferenceCountedPtr<Chart::DiagramStyle> style_;
             SeriesCollection series_;
             ViewCollection views_;
-            boost::signals2::connection styleConnection_;
+            SignalConnection styleConnection_;
         public:
             Diagram( Node* owner, ReferenceCountedPtr<Chart::DiagramStyle> style )
                 : Base( owner ), style_( std::move( style ) ), series_( this ), views_( this )
@@ -1020,7 +1021,7 @@ namespace Harlinn::Windows::Skia::SceneGraph
             {
                 if ( style_ )
                 {
-                    styleConnection_ = style_->OnChanged.connect( [this]( Chart::DiagramStyle* diagramStyle, uint64_t key, void* data )
+                    styleConnection_ = style_->OnChanged.Connect( [this]( Chart::DiagramStyle* diagramStyle, uint64_t key, void* data )
                     {
                         this->DoOnStyleChanged( diagramStyle );
                     } );
@@ -1030,9 +1031,9 @@ namespace Harlinn::Windows::Skia::SceneGraph
             }
             void DetachFromStyle( )
             {
-                if ( styleConnection_.connected( ) )
+                if ( styleConnection_.IsConnected( ) )
                 {
-                    styleConnection_.disconnect( );
+                    styleConnection_.Disconnect( );
                 }
                 style_.ResetPtr( );
                 this->DoOnStyleChanged( nullptr );
