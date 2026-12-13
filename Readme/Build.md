@@ -19,8 +19,13 @@ To build the solution you need:
 - [nVidia CUDA toolkit](https://developer.nvidia.com/cuda-toolkit)
 - [International Components for Unicode](https://github.com/unicode-org/icu)
 
-Make sure you install 64-bit binaries, libraries and headers.
+Make sure you install 64-bit binaries, libraries and headers. The pbrto and imgtool projects also require the [NVIDIA OptiX SDK](https://developer.nvidia.com/optix); Java-related projects require a 64-bit JDK.
 
+### Local prerequisite check
+
+From the repository root, run `.\sripts\local_setup.ps1` in PowerShell. The script checks the current process environment, reports missing or incorrect settings, and offers installation using Windows Package Manager where supported or opens the official download page. It does not change environment variables. Installers and libraries that need manual configuration, including Boost's Debug and Release builds, must be completed separately. Open a new shell after installation or environment changes, then run the check again.
+
+Use `-NoInstall` for a non-interactive check; the script exits with code 1 if checks fail. Add `-IncludeOracle` and/or `-IncludeJulia` when building the Oracle- or Julia-dependent projects (including Oracle-enabled GDAL). The check is not a substitute for building the solution. The build rules require commands named `flex.exe` and `bison.exe` on `PATH`; verify those names when installing WinFlexBison.
 
 Before building you need to set a few environment variables:
 - **BOOST_ROOT** must point to the root of your boost C++ installation
@@ -38,7 +43,12 @@ Before building you need to set a few environment variables:
 - **OPENSSL_HOME** must point to the root of your openssl 3.x installation, which is the directory containing the bin, include and lib directories.
 - **INTEL_MKL_INCLUDE** must point to the directory containing the Intel Math Kernel Library include files
 - **INTEL_MKL_LIB** must point to the directory containing the Intel Math Kernel Library *.lib files
+- **ONEAPI_ROOT** must point to the oneAPI root, with a trailing backslash; `mkl\latest\include` must exist beneath it.
 - **PYTHON_HOME** must point to the root folder of your python installation.
+- **CUDA_PATH** must point to the CUDA toolkit root.
+- **JAVA_HOME** must point to the 64-bit JDK root for Java-related projects.
+- **OPTIX_HOME** must point to the OptiX SDK include directory for pbrto and imgtool.
+- **OPTIX_LIB_DIR** must point to the directory containing the `Debug` and `Release` builds of `optixDenoiser.lib` for pbrto and imgtool.
 
 The PATH environment variable must be updated to reference:
 - **%BOOST_ROOT%**\stage\lib
