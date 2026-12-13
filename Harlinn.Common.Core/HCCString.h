@@ -22,7 +22,7 @@
 #include <Harlinn/Common/Concepts.h>
 #include <HCCException.h>
 #include <HCCIterator.h>
-#include <functional>
+#include <HCCBufferAlgorithms.h>
 
 
 namespace Harlinn::Common::Core
@@ -675,12 +675,7 @@ namespace Harlinn::Common::Core
             }
             constexpr bool Contains( const CharType* ptr, size_t startPosition ) noexcept
             {
-                if ( !ptr || startPosition > size_ )
-                {
-                    return false;
-                }
-                std::less<const CharType*> less;
-                return !less( ptr, buffer_ + startPosition ) && !less( buffer_ + size_, ptr );
+                return BufferAlgorithms<CharType>::Contains( buffer_, size_, ptr, startPosition );
             }
 
         };
@@ -1087,11 +1082,11 @@ namespace Harlinn::Common::Core
         Data* data_;
 
         static constexpr size_type MaximumLength =
-            ( static_cast<size_type>( MaxInt64 ) - ( AllocationGranularity - 1 ) - NonTextBufferByteCount ) / sizeof( CharType );
+            Internal::BufferAlgorithms<CharType>::MaximumLength( NonTextBufferByteCount, AllocationGranularity );
 
         static size_type CheckedLengthSum( size_type first, size_type second )
         {
-            if ( first > MaximumLength || second > MaximumLength - first )
+            if ( !Internal::BufferAlgorithms<CharType>::CanAdd( first, second, MaximumLength ) )
             {
                 throw ArgumentOutOfRangeException( L"String length exceeds the maximum supported size" );
             }
@@ -1120,7 +1115,7 @@ namespace Harlinn::Common::Core
         /// </remarks>
         static constexpr size_type AllocationByteCount( size_type length ) noexcept
         {
-            return length ? ( ( NonTextBufferByteCount + length * sizeof( CharType ) ) + ( AllocationGranularity - 1 ) ) & ~( AllocationGranularity - 1 ) : 0;
+            return length ? Internal::BufferAlgorithms<CharType>::AllocationSize( length, NonTextBufferByteCount, AllocationGranularity ) : 0;
         }
 
 
@@ -1143,7 +1138,7 @@ namespace Harlinn::Common::Core
         /// </remarks>
         static constexpr size_type AllocationByteCountForLengthNotZero( size_type length ) noexcept
         {
-            return ( ( NonTextBufferByteCount + length * sizeof( CharType ) ) + ( AllocationGranularity - 1 ) ) & ~( AllocationGranularity - 1 );
+            return Internal::BufferAlgorithms<CharType>::AllocationSize( length, NonTextBufferByteCount, AllocationGranularity );
         }
 
         /// <summary>
@@ -9900,15 +9895,8 @@ namespace Harlinn::Common::Core
                 return ( start <= dataSize ) ? start : npos;
             }
 
-            if ( !data_ || searchString == nullptr || start > dataSize || searchStringLength > ( dataSize - start ) )
-            {
-                return npos;
-            }
-            auto result = std::ranges::search(data_->buffer_ + start, data_->buffer_ + data_->size_, searchString, searchString + searchStringLength);
-            if(result.empty()) {
-                return npos;
-			}
-			return static_cast<size_type>( result.begin( ) - data_->buffer_ );
+			return Internal::BufferAlgorithms<CharType>::Find( data_ ? data_->buffer_ : nullptr, dataSize,
+				searchString, searchStringLength, start, npos );
         }
 
         /// <summary>

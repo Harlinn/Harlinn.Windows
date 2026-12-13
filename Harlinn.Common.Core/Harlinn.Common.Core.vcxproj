@@ -210,6 +210,7 @@
     <ClInclude Include="HCCBitConverter.h" />
     <ClInclude Include="HCCBits.h" />
     <ClInclude Include="HCCBlocks.h" />
+    <ClInclude Include="HCCBufferAlgorithms.h" />
     <ClInclude Include="HCCComImpl.h" />
     <ClInclude Include="HCCComInterfaces.h" />
     <ClInclude Include="HCCComModule.h" />

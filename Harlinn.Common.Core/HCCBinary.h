@@ -21,18 +21,32 @@
 #include <HCCIterator.h>
 #include <HCCLib.h>
 #include <HCCExport.h>
+#include <HCCBufferAlgorithms.h>
+#include <atomic>
+#include <iterator>
+#include <new>
+#include <stdexcept>
+#include <vector>
 
 namespace Harlinn::Common::Core
 {
     /// <summary>
-    /// A reference counted buffer, primarily intended for binary data.
+    /// A reference-counted, copy-on-write buffer of arbitrary bytes.
     /// </summary>
+    /// <remarks>
+    /// All bytes, including zero, are data. Comparisons use unsigned-byte lexicographic order.
+    /// Copies share storage until mutation, unless a writable view has been exposed; subsequent
+    /// copies then own independent storage. As with other containers, mutation may invalidate views.
+    /// Concurrent access to the same Binary object requires external synchronization.
+    /// </remarks>
     class Binary
     {
         struct Data
         {
             size_t referenceCount_ = 1;
-            size_t size_;
+            size_t size_ = 0;
+            size_t capacity_ = 0;
+            bool writableViewExposed_ = false;
 #pragma warning(push)
 #pragma warning(disable:4200)
             Byte buffer_[ 0 ];
@@ -40,24 +54,28 @@ namespace Harlinn::Common::Core
 
             size_t AddRef( ) noexcept
             {
-                return InterlockedIncrementSizeT( &referenceCount_ );
+                return std::atomic_ref<size_t>( referenceCount_ ).fetch_add( 1, std::memory_order_relaxed ) + 1;
             }
 
             size_t DecRef( ) noexcept
             {
-                return InterlockedDecrementSizeT( &referenceCount_ );
+                return std::atomic_ref<size_t>( referenceCount_ ).fetch_sub( 1, std::memory_order_acq_rel ) - 1;
+            }
+
+            size_t ReferenceCount( ) noexcept
+            {
+                return std::atomic_ref<size_t>( referenceCount_ ).load( std::memory_order_acquire );
             }
 
             constexpr bool Contains( const Byte* ptr ) noexcept
             {
-                return ptr >= buffer_ && ptr <= ( buffer_ + size_ );
+                return Internal::BufferAlgorithms<Byte>::Contains( buffer_, size_, ptr );
             }
             constexpr bool Contains( const Byte* ptr, size_t startPosition ) noexcept
             {
-                return ptr >= ( buffer_ + startPosition ) && ptr <= ( buffer_ + size_ );
+                return Internal::BufferAlgorithms<Byte>::Contains( buffer_, size_, ptr, startPosition );
             }
         };
-    public:
     public:
         using value_type = Byte;
 
@@ -79,106 +97,50 @@ namespace Harlinn::Common::Core
         
         static constexpr size_t BufferHeaderSize = offsetof( Data, buffer_ );
     private:
-    private:
         Data* data_ = nullptr;
+
+        static constexpr size_type MaximumLength = Internal::BufferAlgorithms<Byte>::MaximumLength( BufferHeaderSize, AllocationGranularity );
+
+        static size_type CheckedLengthSum( size_type first, size_type second )
+        {
+            if ( !Internal::BufferAlgorithms<Byte>::CanAdd( first, second, MaximumLength ) )
+            {
+                throw std::length_error( "Binary length exceeds the maximum supported size" );
+            }
+            return first + second;
+        }
 
         static constexpr size_type AllocationByteCountForLengthNotZero( size_type length ) noexcept
         {
-            return ( ( BufferHeaderSize + length ) + ( AllocationGranularity - 1 ) ) & ~( AllocationGranularity - 1 );
+            return Internal::BufferAlgorithms<Byte>::AllocationSize( length, BufferHeaderSize, AllocationGranularity );
         }
 
-        static constexpr size_type AllocationByteCount( size_type length ) noexcept
+        static Data* Allocate( size_type size, size_type capacity )
         {
-            return length ? ( ( BufferHeaderSize + length ) + ( AllocationGranularity - 1 ) ) & ~( AllocationGranularity - 1 ) : 0;
-        }
-
-        static Data* Allocate( size_t size )
-        {
-            size_t allocationByteCount = AllocationByteCount( size );
-            Data* data = ( Data* )malloc( allocationByteCount );
-            if ( !data )
+            CheckedLengthSum( capacity, 0 );
+            const auto allocationByteCount = AllocationByteCountForLengthNotZero( capacity );
+            auto* memory = malloc( allocationByteCount );
+            if ( !memory )
             {
                 throw std::bad_alloc( );
             }
-            data->referenceCount_ = 1;
+            auto* data = ::new ( memory ) Data;
             data->size_ = size;
+            data->capacity_ = ( std::min )( allocationByteCount - BufferHeaderSize, MaximumLength );
             return data;
         }
 
-        static Data* Allocate( size_type allocationByteCount, size_t size )
+        static Data* Allocate( size_type size )
         {
-            Data* data = ( Data* )malloc( allocationByteCount );
-            if ( !data )
-            {
-                throw std::bad_alloc( );
-            }
-            data->referenceCount_ = 1;
-            data->size_ = size;
-            return data;
+            return Allocate( size, size );
         }
 
         static void ReleaseData( Data* data )
         {
             if ( data && data->DecRef( ) == 0 )
             {
-                
+                data->~Data( );
                 free( data );
-            }
-        }
-
-        Byte* ExpandIntoNewBuffer( size_t offset, size_t expandSize )
-        {
-            auto currentSize = data_->size_;
-            auto newSize = currentSize + expandSize;
-            auto newData = Allocate( newSize );
-            memcpy( newData->buffer_, data_->buffer_, offset );
-            auto remaining = currentSize - offset;
-            memcpy( &newData->buffer_[ offset + expandSize ], &data_->buffer_[ offset ], remaining );
-            auto* tmp = data_;
-            data_ = newData;
-            ReleaseData( tmp );
-            return &newData->buffer_[ offset ];
-        }
-
-        Byte* ExpandCurrentBuffer( size_t offset, size_t expandSize )
-        {
-            auto currentSize = data_->size_;
-            auto remaining = currentSize - offset;
-            memmove( &data_->buffer_[ offset + expandSize ], &data_->buffer_[ offset ], remaining );
-            data_->size_ += expandSize;
-            return &data_->buffer_[ offset ];
-        }
-
-
-        Byte* Expand( size_t offset, size_t expandSize )
-        {
-            if ( data_ )
-            {
-                if ( data_->referenceCount_ > 1 )
-                {
-                    return ExpandIntoNewBuffer( offset, expandSize );
-                }
-                else
-                {
-                    auto currentSize = data_->size_;
-                    auto newSize = currentSize + expandSize;
-                    auto currentBufferSize = AllocationByteCountForLengthNotZero( currentSize );
-                    auto newBufferSize = AllocationByteCountForLengthNotZero( newSize );
-                    if ( currentBufferSize == newBufferSize )
-                    {
-                        return ExpandCurrentBuffer( offset, expandSize );
-                    }
-                    else
-                    {
-                        return ExpandIntoNewBuffer( offset, expandSize );
-                    }
-
-                }
-            }
-            else
-            {
-                data_ = Allocate( expandSize );
-                return data_->buffer_;
             }
         }
 
@@ -186,8 +148,11 @@ namespace Harlinn::Common::Core
         {
             auto currentSize = data_->size_;
             auto newSize = currentSize + extendSize;
-            auto newData = Allocate( newSize );
-            memcpy( newData->buffer_, data_->buffer_, currentSize );
+            auto newData = Allocate( newSize, ( std::max )( newSize, data_->capacity_ ) );
+            if ( currentSize )
+            {
+                memcpy( newData->buffer_, data_->buffer_, currentSize );
+            }
             auto* tmp = data_;
             data_ = newData;
             ReleaseData( tmp );
@@ -203,53 +168,24 @@ namespace Harlinn::Common::Core
 
         Byte* Extend( size_t extendSize )
         {
+            const auto newSize = CheckedLengthSum( data_ ? data_->size_ : 0, extendSize );
             if ( data_ )
             {
-                if ( data_->referenceCount_ > 1 )
+                if ( data_->ReferenceCount( ) == 1 && newSize <= data_->capacity_ )
                 {
-                    return ExtendIntoNewBuffer( extendSize );
+                    return ExtendCurrentBuffer( extendSize );
                 }
-                else
-                {
-                    auto currentSize = data_->size_;
-                    auto newSize = currentSize + extendSize;
-                    auto currentBufferSize = AllocationByteCountForLengthNotZero( currentSize );
-                    auto newBufferSize = AllocationByteCountForLengthNotZero( newSize );
-                    if ( currentBufferSize == newBufferSize )
-                    {
-                        return ExtendCurrentBuffer( extendSize );
-                    }
-                    else
-                    {
-                        return ExtendIntoNewBuffer( extendSize );
-                    }
-
-                }
+                return ExtendIntoNewBuffer( extendSize );
             }
-            else
-            {
-                data_ = Allocate( extendSize );
-                return data_->buffer_;
-            }
+            data_ = Allocate( extendSize );
+            return data_->buffer_;
         }
 
-        void RangeCheck( const_iterator position )
+        void RangeCheck( const_iterator position ) const
         {
-            if ( data_ )
+            if ( ToIndex( position ) == size( ) )
             {
-                if ( position.ptr_ < data_->buffer_ )
-                {
-                    throw std::out_of_range( "position < begin()" );
-                }
-                auto currentSize = data_->size_;
-                if ( position.ptr_ >= &data_->buffer_[ currentSize ] )
-                {
-                    throw std::out_of_range( "position >= end()" );
-                }
-            }
-            else
-            {
-                throw std::out_of_range( "buffer is empty" );
+                throw std::out_of_range( "position >= end()" );
             }
         }
 
@@ -257,71 +193,78 @@ namespace Harlinn::Common::Core
 
         Byte* Erase( size_t offset, size_t numberOfCharactersToErase )
         {
-            if ( data_ )
+            if ( !data_ )
             {
-                auto currentSize = data_->size_;
-
-                if ( offset < currentSize )
-                {
-                    if ( ( offset + numberOfCharactersToErase ) > currentSize )
-                    {
-                        numberOfCharactersToErase = currentSize - offset;
-                    }
-                    size_t newSize = currentSize - numberOfCharactersToErase;
-                    if ( newSize )
-                    {
-                        auto currentBufferSize = AllocationByteCountForLengthNotZero( currentSize );
-                        auto newBufferSize = AllocationByteCountForLengthNotZero( newSize );
-
-                        if ( ( data_->referenceCount_ == 1 ) && ( currentBufferSize == newBufferSize ) )
-                        {
-                            size_t remainingSize = currentSize - ( offset + numberOfCharactersToErase );
-                            if ( remainingSize )
-                            {
-                                auto* dest = &data_->buffer_[ offset ];
-                                memcpy( dest, dest + numberOfCharactersToErase, remainingSize );
-                            }
-                            data_->size_ = newSize;
-                        }
-                        else
-                        {
-                            auto* newData = Allocate( newSize );
-                            if ( offset )
-                            {
-                                memcpy( newData->buffer_, data_->buffer_, offset );
-                            }
-                            size_t remainingSize = currentSize - ( offset + numberOfCharactersToErase );
-                            if ( remainingSize )
-                            {
-                                memcpy( &newData->buffer_[ offset ], &data_->buffer_[ offset + numberOfCharactersToErase ], remainingSize );
-                            }
-                            ReleaseData( data_ );
-                            data_ = newData;
-                        }
-                        return &data_->buffer_[ offset ];
-
-                    }
-                    else
-                    {
-                        ReleaseData( data_ );
-                        data_ = nullptr;
-                    }
-                }
-                else
-                {
-                    return &data_->buffer_[ currentSize ];
-                }
+                return nullptr;
             }
-            return nullptr;
+            const auto currentSize = data_->size_;
+            if ( offset >= currentSize )
+            {
+                return data_->buffer_ + currentSize;
+            }
+            const auto count = ( std::min )( numberOfCharactersToErase, currentSize - offset );
+            if ( !count )
+            {
+                return data_->buffer_ + offset;
+            }
+            const auto newSize = currentSize - count;
+            const auto remainingSize = currentSize - offset - count;
+            if ( data_->ReferenceCount( ) == 1 )
+            {
+                if ( remainingSize )
+                {
+                    memmove( data_->buffer_ + offset, data_->buffer_ + offset + count, remainingSize );
+                }
+                data_->size_ = newSize;
+            }
+            else
+            {
+                auto* replacement = Allocate( newSize, data_->capacity_ );
+                CopyBytes( replacement->buffer_, data_->buffer_, offset );
+                CopyBytes( replacement->buffer_ + offset, data_->buffer_ + offset + count, remainingSize );
+                ReleaseData( data_ );
+                data_ = replacement;
+            }
+            return data_->buffer_ + offset;
         }
 
 
-        static Data* Initialize( const Byte* string, size_type size )
+        static void ValidateSource( const Byte* source, size_type size )
+        {
+            if ( size && !source )
+            {
+                throw std::invalid_argument( "Binary source cannot be null" );
+            }
+        }
+
+        static void CopyBytes( Byte* destination, const Byte* source, size_type size ) noexcept
         {
             if ( size )
             {
+                memcpy( destination, source, size );
+            }
+        }
+
+        static size_type RangeLength( const Byte* first, const Byte* last )
+        {
+            if ( first == last )
+            {
+                return 0;
+            }
+            if ( !first || !last || std::less<const Byte*>{}( last, first ) )
+            {
+                throw std::invalid_argument( "Invalid Binary source range" );
+            }
+            return static_cast<size_type>( last - first );
+        }
+
+        static Data* Initialize( const Byte* string, size_type size )
+        {
+            ValidateSource( string, size );
+            if ( size )
+            {
                 Data* data = Allocate( size );
-                memcpy( data->buffer_, string, size );
+                CopyBytes( data->buffer_, string, size );
                 return data;
             }
             else
@@ -345,12 +288,14 @@ namespace Harlinn::Common::Core
 
         static Data* Initialize( const Byte* string1, size_type size1, const Byte* string2, size_type size2 )
         {
-            auto size = size1 + size2;
+            auto size = CheckedLengthSum( size1, size2 );
+            ValidateSource( string1, size1 );
+            ValidateSource( string2, size2 );
             if ( size )
             {
                 Data* data = Allocate( size );
-                memcpy( data->buffer_, string1, size1 );
-                memcpy( data->buffer_ + size1, string2, size2 );
+                CopyBytes( data->buffer_, string1, size1 );
+                CopyBytes( data->buffer_ + size1, string2, size2 );
                 return data;
             }
             else
@@ -361,12 +306,13 @@ namespace Harlinn::Common::Core
 
         static Data* Initialize( Byte value, size_type count, const Byte* string2, size_type size2 )
         {
-            auto size = count + size2;
+            auto size = CheckedLengthSum( count, size2 );
+            ValidateSource( string2, size2 );
             if ( size )
             {
                 Data* data = Allocate( size );
                 memset( data->buffer_, value, count );
-                memcpy( data->buffer_ + count, string2, size2 );
+                CopyBytes( data->buffer_ + count, string2, size2 );
                 return data;
             }
             else
@@ -377,11 +323,12 @@ namespace Harlinn::Common::Core
 
         static Data* Initialize( const Byte* string1, size_type size1, Byte value, size_type count )
         {
-            auto size = size1 + count;
+            auto size = CheckedLengthSum( size1, count );
+            ValidateSource( string1, size1 );
             if ( size )
             {
                 Data* data = Allocate( size );
-                memcpy( data->buffer_, string1, size1 );
+                CopyBytes( data->buffer_, string1, size1 );
                 memset( data->buffer_ + size1, value, count );
                 return data;
             }
@@ -395,13 +342,16 @@ namespace Harlinn::Common::Core
 
         static Data* Initialize( const Byte* string1, size_type size1, const Byte* string2, size_type size2, const Byte* string3, size_type size3 )
         {
-            auto size = size1 + size2 + size3;
+            auto size = CheckedLengthSum( CheckedLengthSum( size1, size2 ), size3 );
+            ValidateSource( string1, size1 );
+            ValidateSource( string2, size2 );
+            ValidateSource( string3, size3 );
             if ( size )
             {
                 Data* data = Allocate( size );
-                memcpy( data->buffer_, string1, size1 );
-                memcpy( data->buffer_ + size1, string2, size2 );
-                memcpy( data->buffer_ + size1 + size2, string3, size3 );
+                CopyBytes( data->buffer_, string1, size1 );
+                CopyBytes( data->buffer_ + size1, string2, size2 );
+                CopyBytes( data->buffer_ + size1 + size2, string3, size3 );
                 return data;
             }
             else
@@ -412,13 +362,15 @@ namespace Harlinn::Common::Core
 
         static Data* Initialize( Byte value, size_type count, const Byte* string2, size_type size2, const Byte* string3, size_type size3 )
         {
-            auto size = count + size2 + size3;
+            auto size = CheckedLengthSum( CheckedLengthSum( count, size2 ), size3 );
+            ValidateSource( string2, size2 );
+            ValidateSource( string3, size3 );
             if ( size )
             {
                 Data* data = Allocate( size );
                 memset( data->buffer_, value, count );
-                memcpy( data->buffer_ + count, string2, size2 );
-                memcpy( data->buffer_ + count + size2, string3, size3 );
+                CopyBytes( data->buffer_ + count, string2, size2 );
+                CopyBytes( data->buffer_ + count + size2, string3, size3 );
                 return data;
             }
             else
@@ -430,13 +382,15 @@ namespace Harlinn::Common::Core
 
         static Data* Initialize( const Byte* string1, size_type size1, Byte value, size_type count, const Byte* string3, size_type size3 )
         {
-            auto size = size1 + count + size3;
+            auto size = CheckedLengthSum( CheckedLengthSum( size1, count ), size3 );
+            ValidateSource( string1, size1 );
+            ValidateSource( string3, size3 );
             if ( size )
             {
                 Data* data = Allocate( size );
-                memcpy( data->buffer_, string1, size1 );
+                CopyBytes( data->buffer_, string1, size1 );
                 memset( data->buffer_ + size1, value, count );
-                memcpy( data->buffer_ + size1 + count, string3, size3 );
+                CopyBytes( data->buffer_ + size1 + count, string3, size3 );
                 return data;
             }
             else
@@ -447,12 +401,14 @@ namespace Harlinn::Common::Core
 
         static Data* Initialize( const Byte* string1, size_type size1, const Byte* string2, size_type size2, Byte value, size_type count )
         {
-            auto size = size1 + size2 + count;
+            auto size = CheckedLengthSum( CheckedLengthSum( size1, size2 ), count );
+            ValidateSource( string1, size1 );
+            ValidateSource( string2, size2 );
             if ( size )
             {
                 Data* data = Allocate( size );
-                memcpy( data->buffer_, string1, size1 );
-                memcpy( data->buffer_ + size1, string2, size2 );
+                CopyBytes( data->buffer_, string1, size1 );
+                CopyBytes( data->buffer_ + size1, string2, size2 );
                 memset( data->buffer_ + size1 + size2, value, count );
                 return data;
             }
@@ -467,17 +423,12 @@ namespace Harlinn::Common::Core
         template<typename InputIt>
         static Data* Initialize( InputIt first, InputIt last )
         {
-            auto size = std::distance( first, last );
-            if ( size )
+            std::vector<Byte> values;
+            for ( ; first != last; ++first )
             {
-                Data* data = Allocate( size );
-                std::copy( first, last, data->buffer_ );
-                return data;
+                values.push_back( *first );
             }
-            else
-            {
-                return nullptr;
-            }
+            return Initialize( values.data( ), values.size( ) );
         }
 
 
@@ -496,13 +447,29 @@ namespace Harlinn::Common::Core
             }
         }
 
-        Binary( Data* data, bool addRef = true ) noexcept
-            : data_( data )
+        static Data* CopyData( Data* source )
         {
-            if ( addRef && data )
+            if ( !source )
             {
-                data->AddRef( );
+                return nullptr;
             }
+            if ( source->writableViewExposed_ )
+            {
+                auto* copy = Allocate( source->size_, source->capacity_ );
+                CopyBytes( copy->buffer_, source->buffer_, source->size_ );
+                return copy;
+            }
+            source->AddRef( );
+            return source;
+        }
+
+        iterator WritableIterator( Byte* position ) noexcept
+        {
+            if ( data_ )
+            {
+                data_->writableViewExposed_ = true;
+            }
+            return iterator( position );
         }
     public:
         constexpr Binary( ) noexcept = default;
@@ -674,16 +641,17 @@ namespace Harlinn::Common::Core
 
 
         Binary( const_iterator first, const_iterator last )
-            : data_( Initialize( first.ptr_, first <= last ? static_cast< size_type >( last - first ) : 0 ) )
+            : Binary( first.ptr_, last.ptr_ )
         {
         }
 
         Binary( const_pointer first, const_pointer last )
-            : data_( Initialize( first, first <= last ? static_cast< size_type >( last - first ) : 0 ) )
+            : data_( Initialize( first, RangeLength( first, last ) ) )
         {
         }
 
-        template<typename InputIt>
+        template<std::input_iterator InputIt>
+            requires ( !std::is_convertible_v<InputIt, const_pointer> )
         Binary( InputIt first, InputIt last )
             : data_( Initialize( first, last ) )
         {
@@ -695,19 +663,20 @@ namespace Harlinn::Common::Core
         {
         }
 
-        Binary( const Binary& other ) noexcept
-            : data_( other.data_ )
+        Binary( const Binary& other )
+            : data_( CopyData( other.data_ ) )
         {
-            if ( data_ )
-            {
-                data_->AddRef( );
-            }
         }
 
         Binary( Binary&& other ) noexcept
             : data_( other.data_ )
         {
             other.data_ = nullptr;
+        }
+
+        ~Binary( )
+        {
+            ReleaseData( data_ );
         }
 
         Binary& operator = ( nullptr_t )
@@ -724,15 +693,9 @@ namespace Harlinn::Common::Core
         {
             if ( other.data_ != data_ )
             {
-                if ( data_ )
-                {
-                    ReleaseData( data_ );
-                }
-                data_ = other.data_;
-                if ( data_ )
-                {
-                    data_->AddRef( );
-                }
+                auto* replacement = CopyData( other.data_ );
+                ReleaseData( data_ );
+                data_ = replacement;
             }
             return *this;
         }
@@ -745,7 +708,7 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] bool IsUnique( ) const noexcept
         {
-            return data_ ? data_->referenceCount_ == 1 : false;
+            return data_ ? data_->ReferenceCount( ) == 1 : false;
         }
 
         [[nodiscard]] Binary Clone( ) const
@@ -757,22 +720,29 @@ namespace Harlinn::Common::Core
             return {};
         }
 
-        [[nodiscard]] std::span<value_type> ToSpan( ) const
+        /// <summary>Returns a writable view, detaching shared storage if necessary.</summary>
+        /// <returns>A view of all bytes in this buffer.</returns>
+        [[nodiscard]] std::span<value_type> ToSpan( )
         {
-            if ( data_ )
-            {
-                return std::span<value_type>( data_->buffer_, data_->size_ );
-            }
-            return {};
+            auto* buffer = data( );
+            return data_ ? std::span<value_type>( buffer, data_->size_ ) : std::span<value_type>( );
+        }
+
+        /// <summary>Returns a read-only view of the bytes.</summary>
+        /// <returns>A view of all bytes in this buffer.</returns>
+        [[nodiscard]] std::span<const value_type> ToSpan( ) const noexcept
+        {
+            return data_ ? std::span<const value_type>( data_->buffer_, data_->size_ ) : std::span<const value_type>( );
         }
 
         void EnsureUnique( )
         {
-            if ( data_ && data_->referenceCount_ > 1 )
+            if ( data_ && data_->ReferenceCount( ) > 1 )
             {
-                auto tmp = Initialize( data_->buffer_, data_->size_ );
+                auto* replacement = Allocate( data_->size_, data_->capacity_ );
+                CopyBytes( replacement->buffer_, data_->buffer_, data_->size_ );
                 ReleaseData( data_ );
-                data_ = tmp;
+                data_ = replacement;
             }
         }
 
@@ -822,14 +792,20 @@ namespace Harlinn::Common::Core
             return data_ ? data_->buffer_ : nullptr;
         }
 
-        [[nodiscard]] constexpr Byte* data( ) noexcept
+        [[nodiscard]] Byte* data( )
         {
-            return data_ ? data_->buffer_ : nullptr;
+            EnsureUnique( );
+            if ( data_ )
+            {
+                data_->writableViewExposed_ = true;
+                return data_->buffer_;
+            }
+            return nullptr;
         }
 
         [[nodiscard]] size_t Hash( ) const noexcept
         {
-            if ( data_ )
+            if ( data_ && data_->size_ )
             {
                 return XXH3_64bits( data_->buffer_, data_->size_ );
             }
@@ -840,14 +816,15 @@ namespace Harlinn::Common::Core
         }
 
 
-        [[nodiscard]] constexpr iterator begin( ) noexcept
+        [[nodiscard]] iterator begin( )
         {
-            return iterator( data_ ? data_->buffer_ : nullptr );
+            return iterator( data( ) );
         }
 
-        [[nodiscard]] constexpr iterator end( ) noexcept
+        [[nodiscard]] iterator end( )
         {
-            return iterator( data_ ? &data_->buffer_[ data_->size_ ] : nullptr );
+            auto* buffer = data( );
+            return iterator( buffer ? buffer + data_->size_ : nullptr );
         }
 
         [[nodiscard]] constexpr const_iterator begin( ) const noexcept
@@ -870,12 +847,12 @@ namespace Harlinn::Common::Core
             return end( );
         }
 
-        [[nodiscard]] constexpr reverse_iterator rbegin( ) noexcept
+        [[nodiscard]] reverse_iterator rbegin( )
         {
             return reverse_iterator( end( ) );
         }
 
-        [[nodiscard]] constexpr reverse_iterator rend( ) noexcept
+        [[nodiscard]] reverse_iterator rend( )
         {
             return reverse_iterator( begin( ) );
         }
@@ -906,23 +883,23 @@ namespace Harlinn::Common::Core
         {
             return *begin( );
         }
-        [[nodiscard]] constexpr Byte front( )
+        [[nodiscard]] Byte front( )
         {
-            return *begin( );
+            return static_cast<const Binary&>( *this ).front( );
         }
         [[nodiscard]] constexpr Byte back( ) const
         {
             return *( end( ) - 1 );
         }
-        [[nodiscard]] constexpr Byte back( )
+        [[nodiscard]] Byte back( )
         {
-            return *( end( ) - 1 );
+            return static_cast<const Binary&>( *this ).back( );
         }
 
 
         [[nodiscard]] constexpr size_type max_size( ) const noexcept
         {
-            return ( MaxInt64 / sizeof( Byte ) ) - BufferHeaderSize;
+            return MaximumLength;
         }
 
 
@@ -931,13 +908,28 @@ namespace Harlinn::Common::Core
             return data_ ? data_->size_ : 0;
         }
 
+        /// <summary>Returns the number of bytes that fit in the current allocation.</summary>
+        /// <returns>The current byte capacity.</returns>
         [[nodiscard]] constexpr size_type capacity( ) const noexcept
         {
-            return data_ ? AllocationByteCount( data_->size_ ) : 0;
+            return data_ ? data_->capacity_ : 0;
         }
 
-        constexpr void reserve( size_type ) const noexcept
+        /// <summary>Ensures that the buffer can hold at least the requested number of bytes.</summary>
+        /// <param name="requestedCapacity">The minimum byte capacity.</param>
+        void reserve( size_type requestedCapacity )
         {
+            CheckedLengthSum( requestedCapacity, 0 );
+            if ( requestedCapacity > capacity( ) )
+            {
+                auto* replacement = Allocate( size( ), requestedCapacity );
+                if ( data_ )
+                {
+                    CopyBytes( replacement->buffer_, data_->buffer_, data_->size_ );
+                    ReleaseData( data_ );
+                }
+                data_ = replacement;
+            }
         }
 
 
@@ -952,48 +944,23 @@ namespace Harlinn::Common::Core
 
         void SetLength( size_type newLength )
         {
+            CheckedLengthSum( newLength, 0 );
+            if ( newLength == size( ) )
+            {
+                return;
+            }
+            if ( data_ && data_->ReferenceCount( ) == 1 && newLength <= data_->capacity_ )
+            {
+                data_->size_ = newLength;
+                return;
+            }
+            auto* replacement = Allocate( newLength, ( std::max )( newLength, capacity( ) ) );
             if ( data_ )
             {
-                if ( newLength )
-                {
-                    if ( data_->referenceCount_ > 1 )
-                    {
-                        auto tmp = data_;
-                        data_ = Allocate( newLength );
-                        auto copyLength = std::min( newLength, tmp->size_ );
-                        memcpy( data_->buffer_, tmp->buffer_, copyLength );
-                        ReleaseData( tmp );
-                    }
-                    else
-                    {
-                        auto currentSize = data_->size_;
-                        auto currentByteCount = AllocationByteCountForLengthNotZero( currentSize );
-                        auto newByteCount = AllocationByteCountForLengthNotZero( newLength );
-                        if ( currentByteCount == newByteCount )
-                        {
-                            data_->size_ = newLength;
-                            data_->buffer_[ newLength ] = 0;
-                        }
-                        else
-                        {
-                            auto tmp = data_;
-                            data_ = Allocate( newLength );
-                            auto copyLength = std::min( newLength, tmp->size_ );
-                            memcpy( data_->buffer_, tmp->buffer_, copyLength );
-                            ReleaseData( tmp );
-                        }
-                    }
-                }
-                else
-                {
-                    ReleaseData( data_ );
-                    data_ = nullptr;
-                }
+                CopyBytes( replacement->buffer_, data_->buffer_, ( std::min )( newLength, data_->size_ ) );
+                ReleaseData( data_ );
             }
-            else if ( newLength )
-            {
-                data_ = Allocate( newLength );
-            }
+            data_ = replacement;
         }
 
         void resize( size_type newLength )
@@ -1019,9 +986,9 @@ namespace Harlinn::Common::Core
         }
 
 
-        [[nodiscard]] reference operator[]( size_type offset ) noexcept
+        [[nodiscard]] reference operator[]( size_type offset )
         {
-            return data_->buffer_[ offset ];
+            return data( )[ offset ];
         }
         [[nodiscard]] const_reference operator[]( size_type offset ) const noexcept
         {
@@ -1057,8 +1024,26 @@ namespace Harlinn::Common::Core
 
         void Append( const Byte* other, size_t otherLength )
         {
-            auto* dest = Extend( otherLength );
-            memcpy( dest, other, otherLength );
+            if ( !otherLength )
+            {
+                return;
+            }
+            if ( !other )
+            {
+                throw std::invalid_argument( "Binary source cannot be null" );
+            }
+            CheckedLengthSum( size( ), otherLength );
+            if ( data_ && data_->Contains( other ) )
+            {
+                std::vector<Byte> copy( other, other + otherLength );
+                auto* dest = Extend( otherLength );
+                memcpy( dest, copy.data( ), otherLength );
+            }
+            else
+            {
+                auto* dest = Extend( otherLength );
+                memcpy( dest, other, otherLength );
+            }
         }
 
         void append( const Byte* other, size_t otherLength )
@@ -1068,10 +1053,7 @@ namespace Harlinn::Common::Core
 
         void Append( const Byte* first, const Byte* last )
         {
-            if ( first < last )
-            {
-                Append( first, static_cast< size_type >( last - first ) );
-            }
+            Append( first, RangeLength( first, last ) );
         }
         void append( const Byte* first, const Byte* last )
         {
@@ -1082,9 +1064,7 @@ namespace Harlinn::Common::Core
             requires std::is_same_v<std::remove_cvref_t<typename T::value_type>, Byte>
         void Append( const T& other )
         {
-            auto otherLength = other.size( );
-            auto* dest = Extend( otherLength );
-            memcpy( dest, other.data( ), otherLength );
+            Append( other.data( ), other.size( ) );
         }
 
         template<SimpleSpanLike T>
@@ -1131,64 +1111,33 @@ namespace Harlinn::Common::Core
 
         iterator Insert( size_type index, const Byte* buffer, size_type bufferLength, Byte padByte = 0 )
         {
-            auto size = Length( );
-            if ( size )
+            const auto currentSize = size( );
+            CheckedLengthSum( ( std::max )( currentSize, index ), bufferLength );
+            ValidateSource( buffer, bufferLength );
+            if ( !bufferLength && index <= currentSize )
             {
-                if ( index < size )
-                {
-                    if ( bufferLength )
-                    {
-                        auto endPtr = Extend( bufferLength );
-                        auto startPtr = data_->buffer_;
-                        auto positionPtr = startPtr + index;
-                        memmove( positionPtr + bufferLength, positionPtr, static_cast< size_t >( endPtr - positionPtr ) );
-                        memcpy( positionPtr, buffer, bufferLength );
-                        return iterator( positionPtr );
-                    }
-                    else
-                    {
-                        return iterator( data_->buffer_ + index );
-                    }
-                }
-                else if ( index == size )
-                {
-                    if ( bufferLength )
-                    {
-                        auto endPtr = Extend( bufferLength );
-                        memcpy( endPtr, buffer, bufferLength );
-                        return iterator( endPtr );
-                    }
-                    else
-                    {
-                        return iterator( data_->buffer_ + index );
-                    }
-                }
-                else
-                {
-                    auto padding = index - size;
-                    auto endPtr = Extend( padding + bufferLength );
-                    memset( endPtr, padByte, padding );
-                    auto positionPtr = endPtr + padding;
-                    memcpy( positionPtr, buffer, bufferLength );
-                    return iterator( positionPtr );
-                }
+                EnsureUnique( );
+                return WritableIterator( data_ ? data_->buffer_ + index : nullptr );
             }
-            else
+            std::vector<Byte> copy;
+            if ( bufferLength && data_ && data_->Contains( buffer ) )
             {
-                auto endPtr = Extend( index + bufferLength );
-                if ( index )
-                {
-                    memset( endPtr, padByte, index );
-                    auto positionPtr = endPtr + index;
-                    memcpy( positionPtr, buffer, bufferLength );
-                    return iterator( positionPtr );
-                }
-                else
-                {
-                    memcpy( endPtr, buffer, bufferLength );
-                    return iterator( endPtr );
-                }
+                copy.assign( buffer, buffer + bufferLength );
+                buffer = copy.data( );
             }
+            const auto padding = index > currentSize ? index - currentSize : 0;
+            auto* oldEnd = Extend( padding + bufferLength );
+            auto* position = data_->buffer_ + index;
+            if ( index < currentSize )
+            {
+                memmove( position + bufferLength, position, currentSize - index );
+            }
+            if ( padding )
+            {
+                memset( oldEnd, padByte, padding );
+            }
+            CopyBytes( position, buffer, bufferLength );
+            return WritableIterator( position );
         }
 
         iterator insert( size_type index, const Byte* buffer, size_type bufferLength, Byte padByte = 0 )
@@ -1212,64 +1161,29 @@ namespace Harlinn::Common::Core
 
         iterator Insert( size_type index, size_type count, Byte value, Byte padByte = 0 )
         {
-            auto size = Length( );
-            if ( size )
+            const auto currentSize = size( );
+            CheckedLengthSum( ( std::max )( currentSize, index ), count );
+            if ( !count && index <= currentSize )
             {
-                if ( index < size )
-                {
-                    if ( count )
-                    {
-                        auto endPtr = Extend( count );
-                        auto startPtr = data_->buffer_;
-                        auto positionPtr = startPtr + index;
-                        memmove( positionPtr + count, positionPtr, static_cast< size_t >( endPtr - positionPtr ) );
-                        memset( positionPtr, value, count );
-                        return iterator( positionPtr );
-                    }
-                    else
-                    {
-                        return iterator( data_->buffer_ + index );
-                    }
-                }
-                else if ( index == size )
-                {
-                    if ( count )
-                    {
-                        auto endPtr = Extend( count );
-                        memset( endPtr, value, count );
-                        return iterator( endPtr );
-                    }
-                    else
-                    {
-                        return iterator( data_->buffer_ + index );
-                    }
-                }
-                else
-                {
-                    auto padding = index - size;
-                    auto endPtr = Extend( padding + count );
-                    memset( endPtr, padByte, padding );
-                    auto positionPtr = endPtr + padding;
-                    memset( positionPtr, value, count );
-                    return iterator( positionPtr );
-                }
+                EnsureUnique( );
+                return WritableIterator( data_ ? data_->buffer_ + index : nullptr );
             }
-            else
+            const auto padding = index > currentSize ? index - currentSize : 0;
+            auto* oldEnd = Extend( padding + count );
+            auto* position = data_->buffer_ + index;
+            if ( index < currentSize )
             {
-                auto endPtr = Extend( index + count );
-                if ( index )
-                {
-                    memset( endPtr, padByte, index );
-                    auto positionPtr = endPtr + index;
-                    memset( positionPtr, value, count );
-                    return iterator( positionPtr );
-                }
-                else
-                {
-                    memset( endPtr, value, count );
-                    return iterator( endPtr );
-                }
+                memmove( position + count, position, currentSize - index );
             }
+            if ( padding )
+            {
+                memset( oldEnd, padByte, padding );
+            }
+            if ( count )
+            {
+                memset( position, value, count );
+            }
+            return WritableIterator( position );
         }
 
         iterator insert( size_type index, size_type count, Byte value, Byte padByte = 0 )
@@ -1291,7 +1205,22 @@ namespace Harlinn::Common::Core
     private:
         size_type ToIndex( const_iterator position ) const
         {
-            return static_cast< size_type >( position.ptr_ - data( ) );
+            if ( !data_ )
+            {
+                if ( !position.ptr_ )
+                {
+                    return 0;
+                }
+                throw std::out_of_range( "iterator does not belong to Binary" );
+            }
+            const auto* first = data_->buffer_;
+            const auto* last = first + data_->size_;
+            std::less<const Byte*> less;
+            if ( less( position.ptr_, first ) || less( last, position.ptr_ ) )
+            {
+                throw std::out_of_range( "iterator does not belong to Binary" );
+            }
+            return static_cast< size_type >( position.ptr_ - first );
         }
     public:
         iterator Insert( const_iterator position, const Byte* buffer, size_type bufferLength, Byte padByte = 0 )
@@ -1346,34 +1275,13 @@ namespace Harlinn::Common::Core
     private:
         [[nodiscard]] static bool AreEqual( const Data* first, const Byte* second, size_type secondSize ) noexcept
         {
-            if ( first )
-            {
-                if ( second )
-                {
-                    if ( first->size_ == secondSize )
-                    {
-                        return memcmp( first->buffer_, second, secondSize ) == 0;
-                    }
-                }
-                return false;
-            }
-            return second && secondSize ? false : true;
+            const auto firstSize = first ? first->size_ : 0;
+            return firstSize == secondSize && ( firstSize == 0 || ( second && memcmp( first->buffer_, second, firstSize ) == 0 ) );
         }
 
         [[nodiscard]] static bool AreEqual( const Byte* first, size_type firstSize, const Data* second ) noexcept
         {
-            if ( second )
-            {
-                if ( first && firstSize )
-                {
-                    if ( second->size_ == firstSize )
-                    {
-                        return memcmp( first, second->buffer_, second->size_ ) == 0;
-                    }
-                }
-                return false;
-            }
-            return first && firstSize ? false : true;
+            return AreEqual( second, first, firstSize );
         }
     public:
         template<SimpleSpanLike T>
@@ -1406,48 +1314,23 @@ namespace Harlinn::Common::Core
     private:
         [[nodiscard]] static int Compare( const Data* first, const Byte* second, size_type secondSize ) noexcept
         {
-            if ( first )
+            const auto firstSize = first ? first->size_ : 0;
+            const auto compareSize = ( std::min )( firstSize, secondSize );
+            if ( compareSize && second )
             {
-                if ( second && secondSize )
+                const auto result = memcmp( first->buffer_, second, compareSize );
+                if ( result )
                 {
-                    auto compareSize = std::min( first->size_, secondSize );
-                    auto cmpResult = memcmp( first->buffer_, second, compareSize );
-                    if ( cmpResult == 0 && first->size_ != secondSize )
-                    {
-                        if ( first->size_ > secondSize )
-                        {
-                            return 1;
-                        }
-                        return -1;
-                    }
-                    return cmpResult;
+                    return result;
                 }
-                return 1;
             }
-            return second && secondSize ? -1 : 0;
+            return firstSize < secondSize ? -1 : ( firstSize > secondSize ? 1 : 0 );
         }
 
         [[nodiscard]] static int Compare( const Byte* first, size_type firstSize, const Data* second ) noexcept
         {
-            if ( first && firstSize )
-            {
-                if ( second )
-                {
-                    auto compareSize = std::min( firstSize, second->size_ );
-                    auto cmpResult = memcmp( first, second->buffer_, compareSize );
-                    if ( cmpResult == 0 && firstSize != second->size_ )
-                    {
-                        if ( firstSize > second->size_ )
-                        {
-                            return 1;
-                        }
-                        return -1;
-                    }
-                    return cmpResult;
-                }
-                return 1;
-            }
-            return second ? -1 : 0;
+            const auto result = Compare( second, first, firstSize );
+            return result < 0 ? 1 : ( result > 0 ? -1 : 0 );
         }
     public:
         template<SimpleSpanLike T>
@@ -1531,7 +1414,7 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] size_type IndexOfAnyOf( const Byte* searchValues, size_type numberOfSearchValues, size_type start ) const
         {
-            if ( data_ && searchValues && numberOfSearchValues )
+            if ( data_ && start < data_->size_ && searchValues && numberOfSearchValues )
             {
                 auto ptr = data_->buffer_ + start;
                 auto endPtr = data_->buffer_ + data_->size_;
@@ -1627,7 +1510,7 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] size_type LastIndexOfAnyOf( const Byte* searchValues, size_type numberOfSearchValues, size_type start ) const
         {
-            if ( data_ && searchValues && numberOfSearchValues )
+            if ( data_ && data_->size_ && searchValues && numberOfSearchValues )
             {
                 if ( start >= data_->size_ )
                 {
@@ -1671,11 +1554,19 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] size_type LastIndexOfAnyBut( const Byte* searchValues, size_type numberOfSearchValues, size_type start ) const
         {
-            if ( data_ )
+            if ( data_ && data_->size_ )
             {
                 if ( start >= data_->size_ )
                 {
                     start = data_->size_ - 1;
+                }
+                if ( numberOfSearchValues == 0 )
+                {
+                    return start;
+                }
+                if ( !searchValues )
+                {
+                    return npos;
                 }
                 do
                 {
@@ -1698,34 +1589,8 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] size_type IndexOf( const Byte* searchSequence, size_type searchSequenceLength, size_type start ) const
         {
-            if ( data_ )
-            {
-                auto dataSize = data_->size_;
-                if ( ( start + searchSequenceLength ) <= dataSize )
-                {
-                    const auto* ptr = data_->buffer_ + start;
-                    auto endPtr = data_->buffer_ + dataSize - searchSequenceLength;
-
-                    while ( ptr <= endPtr )
-                    {
-                        auto* p = reinterpret_cast< const Byte* >( memchr( ptr, *searchSequence, static_cast< size_type >( endPtr - ptr ) + searchSequenceLength ) );
-                        if ( p && p <= endPtr )
-                        {
-                            auto compareLength = searchSequenceLength - 1;
-                            if ( memcmp( p + 1, searchSequence + 1, compareLength ) == 0 )
-                            {
-                                return static_cast< size_type >( p - data_->buffer_ );
-                            }
-                            ptr = p + 1;
-                        }
-                        else
-                        {
-                            break;
-                        }
-                    }
-                }
-            }
-            return npos;
+            return Internal::BufferAlgorithms<Byte>::Find( data_ ? data_->buffer_ : nullptr, size( ),
+                searchSequence, searchSequenceLength, start, npos );
         }
 
         template<SimpleSpanLike T>
@@ -1753,7 +1618,11 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] size_type LastIndexOf( const Byte* searchSequence, size_type searchSequenceLength, size_type start ) const
         {
-            if ( data_ && ( searchSequenceLength <= data_->size_ ) )
+            if ( searchSequenceLength == 0 )
+            {
+                return ( std::min )( start, size( ) );
+            }
+            if ( data_ && searchSequence && ( searchSequenceLength <= data_->size_ ) )
             {
                 if ( start > ( data_->size_ - searchSequenceLength ) )
                 {
@@ -1827,7 +1696,11 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] bool StartsWith( const Byte* buffer, size_t bufferSize ) const
         {
-            if ( buffer && bufferSize && data_ && data_->size_ >= bufferSize )
+            if ( bufferSize == 0 )
+            {
+                return true;
+            }
+            if ( buffer && data_ && data_->size_ >= bufferSize )
             {
                 const auto* p = data_->buffer_;
                 const auto* endOfBuffer = buffer + bufferSize;
@@ -1849,7 +1722,7 @@ namespace Harlinn::Common::Core
             requires std::is_same_v<std::remove_cvref_t<typename T::value_type>, Byte>
         [[nodiscard]] bool StartsWith( const T& buffer ) const
         {
-            return StartsWith( buffer.data( ), StartsWith.size( ) );
+            return StartsWith( buffer.data( ), buffer.size( ) );
         }
 
         [[nodiscard]] bool EndsWith( const Byte b ) const
@@ -1872,7 +1745,11 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] bool EndsWith( const Byte* buffer, size_t bufferSize ) const
         {
-            if ( buffer && bufferSize && data_ && data_->size_ && data_->size_ >= bufferSize )
+            if ( bufferSize == 0 )
+            {
+                return true;
+            }
+            if ( buffer && data_ && data_->size_ >= bufferSize )
             {
                 return memcmp( &data_->buffer_[ data_->size_ - bufferSize ], buffer, bufferSize ) == 0;
             }
@@ -1882,14 +1759,14 @@ namespace Harlinn::Common::Core
             requires std::is_same_v<std::remove_cvref_t<typename T::value_type>, Byte>
         [[nodiscard]] bool EndsWith( const T& buffer ) const
         {
-            return EndsWith( buffer.data( ), StartsWith.size( ) );
+            return EndsWith( buffer.data( ), buffer.size( ) );
         }
 
         template<SimpleSpanLike T>
             requires std::is_same_v<std::remove_cvref_t<typename T::value_type>, Byte>
         [[nodiscard]] bool ends_with( const T& buffer ) const
         {
-            return EndsWith( buffer.data( ), StartsWith.size( ) );
+            return EndsWith( buffer.data( ), buffer.size( ) );
         }
 
         [[nodiscard]] Binary SubString( size_type start, size_type length = npos ) const
@@ -1902,7 +1779,7 @@ namespace Harlinn::Common::Core
                 }
                 if ( ( start == 0 ) && ( length == data_->size_ ) )
                 {
-                    return Binary( data_ );
+                    return Binary( *this );
                 }
                 else
                 {
@@ -1928,9 +1805,8 @@ namespace Harlinn::Common::Core
 
         iterator erase( const_iterator position )
         {
-            // RangeCheck throws if data_ is nullptr
             RangeCheck( position );
-            return iterator(Erase( static_cast< size_type >( position - begin( ) ), 1 ));
+            return WritableIterator( Erase( ToIndex( position ), 1 ) );
         }
 
 
@@ -1963,108 +1839,67 @@ namespace Harlinn::Common::Core
 
         void Replace( size_type replaceAtPosition, size_type replaceLength, const Byte* with, size_type withLength, Byte padValue = '\x0' )
         {
-            if ( data_ )
+            if ( withLength && !with )
             {
-                auto currentLength = data_->size_;
-                auto currentAllocationSize = AllocationByteCount( currentLength );
-                if ( ( data_->referenceCount_ == 1 ) &&
-                    ( data_->Contains( with, replaceAtPosition ) == false ) )
-                {
-                    if ( replaceAtPosition < currentLength )
-                    {
-                        auto maxReplaceLength = currentLength - replaceAtPosition;
-                        if ( maxReplaceLength < replaceLength )
-                        {
-                            replaceLength = maxReplaceLength;
-                        }
-                        if ( withLength != replaceLength )
-                        {
-                            auto newLength = currentLength + withLength - replaceLength;
-                            auto curentRemainingPosition = replaceAtPosition + replaceLength;
-                            auto remainingLength = currentLength - curentRemainingPosition;
-                            auto newRemainingPosition = replaceAtPosition + withLength;
-                            size_type newAllocationSize = AllocationByteCount( newLength );
-                            if ( newAllocationSize == currentAllocationSize )
-                            {
-                                memmove( data_->buffer_ + newRemainingPosition, data_->buffer_ + curentRemainingPosition, remainingLength );
-                                memmove( data_->buffer_ + replaceAtPosition, with, withLength );
-                                data_->size_ = newLength;
-                            }
-                            else
-                            {
-                                std::unique_ptr<Data> tmp( Allocate( newAllocationSize, newLength ) );
-                                memcpy( tmp->buffer_, data_->buffer_, replaceAtPosition );
-                                memcpy( tmp->buffer_ + newRemainingPosition, data_->buffer_ + curentRemainingPosition, remainingLength );
-                                memcpy( tmp->buffer_ + replaceAtPosition, with, withLength );
-                                ReleaseData( data_ );
-                                data_ = tmp.release( );
-                            }
-                        }
-                        else
-                        {
-                            // No change in size, just overwrite
-                            memmove( data_->buffer_ + replaceAtPosition, with, withLength );
-                        }
-                    }
-                    else
-                    {
-                        if ( withLength )
-                        {
-                            auto newLength = replaceAtPosition + withLength;
-                            size_type newAllocationSize = AllocationByteCount( newLength );
-                            if ( newAllocationSize == currentAllocationSize )
-                            {
-                                memset( data_->buffer_ + data_->size_, padValue, replaceAtPosition - data_->size_ );
-                                memcpy( data_->buffer_ + replaceAtPosition, with, withLength );
-                                data_->size_ = newLength;
-                            }
-                            else
-                            {
-                                std::unique_ptr<Data> tmp( Initialize( data_->buffer_, data_->size_, padValue, replaceAtPosition, with, withLength ) );
-                                ReleaseData( data_ );
-                                data_ = tmp.release( );
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    if ( replaceAtPosition < currentLength )
-                    {
-                        auto maxReplaceLength = currentLength - replaceAtPosition;
-                        if ( maxReplaceLength < replaceLength )
-                        {
-                            replaceLength = maxReplaceLength;
-                        }
-
-                        auto newLength = currentLength + withLength - replaceLength;
-                        auto curentRemainingPosition = replaceAtPosition + replaceLength;
-                        auto remainingLength = currentLength - curentRemainingPosition;
-                        auto newRemainingPosition = replaceAtPosition + withLength;
-                        size_type newAllocationSize = AllocationByteCount( newLength );
-
-                        std::unique_ptr<Data> tmp( Allocate( newAllocationSize, newLength ) );
-                        memcpy( tmp->buffer_, data_->buffer_, replaceAtPosition );
-                        memcpy( tmp->buffer_ + newRemainingPosition, data_->buffer_ + curentRemainingPosition, remainingLength );
-                        memcpy( tmp->buffer_ + replaceAtPosition, with, withLength );
-                        ReleaseData( data_ );
-                        data_ = tmp.release( );
-                    }
-                    else
-                    {
-                        if ( withLength )
-                        {
-                            std::unique_ptr<Data> tmp( Initialize( data_->buffer_, data_->size_, padValue, replaceAtPosition - data_->size_, with, withLength ) );
-                            ReleaseData( data_ );
-                            data_ = tmp.release( );
-                        }
-                    }
-                }
+                throw std::invalid_argument( "Binary source cannot be null" );
             }
-            else
+            const auto currentLength = size( );
+            const auto prefixLength = ( std::min )( replaceAtPosition, currentLength );
+            const auto removed = ( std::min )( replaceLength, currentLength - prefixLength );
+            if ( replaceAtPosition >= currentLength && !withLength )
             {
-                data_ = Initialize( padValue, replaceAtPosition, with, withLength );
+                return;
             }
+            const auto newLength = CheckedLengthSum( ( std::max )( currentLength, replaceAtPosition ) - removed, withLength );
+            if ( newLength == 0 )
+            {
+                SetLength( 0 );
+                return;
+            }
+            const auto tailStart = prefixLength + removed;
+            const auto tailLength = currentLength - tailStart;
+            std::vector<Byte> copy;
+            if ( withLength && data_ && data_->Contains( with ) )
+            {
+                copy.assign( with, with + withLength );
+                with = copy.data( );
+            }
+            if ( data_ && data_->ReferenceCount( ) == 1 && newLength <= data_->capacity_ )
+            {
+                if ( tailLength )
+                {
+                    memmove( data_->buffer_ + replaceAtPosition + withLength, data_->buffer_ + tailStart, tailLength );
+                }
+                if ( replaceAtPosition > currentLength )
+                {
+                    memset( data_->buffer_ + currentLength, padValue, replaceAtPosition - currentLength );
+                }
+                if ( withLength )
+                {
+                    memcpy( data_->buffer_ + replaceAtPosition, with, withLength );
+                }
+                data_->size_ = newLength;
+                return;
+            }
+            auto* replacement = Allocate( newLength, ( std::max )( newLength, capacity( ) ) );
+            if ( prefixLength )
+            {
+                memcpy( replacement->buffer_, data_->buffer_, prefixLength );
+            }
+            if ( replaceAtPosition > currentLength )
+            {
+                memset( replacement->buffer_ + currentLength, padValue, replaceAtPosition - currentLength );
+            }
+            if ( withLength )
+            {
+                memcpy( replacement->buffer_ + replaceAtPosition, with, withLength );
+            }
+            if ( tailLength )
+            {
+                memcpy( replacement->buffer_ + replaceAtPosition + withLength, data_->buffer_ + tailStart, tailLength );
+            }
+            ReleaseData( data_ );
+            data_ = replacement;
         }
 
         void replace( size_type replaceAtPosition, size_type replaceLength, const Byte* with, size_type withLength, Byte padValue = '\x0' )
@@ -2074,9 +1909,13 @@ namespace Harlinn::Common::Core
 
         void Replace( const_iterator replaceFirst, const_iterator replaceLast, const Byte* with, size_type withLength, Byte padValue = '\x0' )
         {
-            size_type replaceAtPosition = std::distance( cbegin( ), replaceFirst );
-            size_type replaceLength = replaceLast.ptr_ - replaceFirst.ptr_;
-            Replace( replaceAtPosition, replaceLength, with, withLength, padValue );
+            const auto first = ToIndex( replaceFirst );
+            const auto last = ToIndex( replaceLast );
+            if ( last < first )
+            {
+                throw std::out_of_range( "invalid Binary iterator range" );
+            }
+            Replace( first, last - first, with, withLength, padValue );
         }
 
         template<SimpleSpanLike SpanT>
@@ -2145,7 +1984,14 @@ namespace Harlinn::Common::Core
         explicit FixedBinary( const Byte* buffer, size_t size )
             : size_( CheckSize( size ) )
         {
-            memcpy( data_.data( ), buffer, size );
+            if ( size )
+            {
+                if ( !buffer )
+                {
+                    throw std::invalid_argument( "Binary source cannot be null" );
+                }
+                memcpy( data_.data( ), buffer, size );
+            }
         }
 
         template<typename T>
@@ -2156,9 +2002,8 @@ namespace Harlinn::Common::Core
             { v.size( ) }->std::convertible_to<size_t>;
         }
         explicit FixedBinary( const T& buffer )
-            : size_( CheckSize( buffer.size( ) ) )
+            : FixedBinary( buffer.data( ), buffer.size( ) )
         {
-            memcpy( data_.data( ), buffer.data( ), size_ );
         }
 
         template<typename T>
@@ -2170,8 +2015,16 @@ namespace Harlinn::Common::Core
         }
         FixedBinary& operator = ( const T& buffer )
         {
-            size_ = CheckSize( buffer.size( ) );
-            memcpy( data_.data( ), buffer.data( ), size_ );
+            auto length = CheckSize( buffer.size( ) );
+            if ( length )
+            {
+                if ( !buffer.data( ) )
+                {
+                    throw std::invalid_argument( "Binary source cannot be null" );
+                }
+                memmove( data_.data( ), buffer.data( ), length );
+            }
+            size_ = length;
             return *this;
         }
 
@@ -2261,13 +2114,21 @@ namespace Harlinn::Common::Core
             return data_.data( );
         }
 
-        [[nodiscard]] constexpr reference at( size_type index ) noexcept
+        [[nodiscard]] constexpr reference at( size_type index )
         {
-            return data_.at( index );
+            if ( index >= size( ) )
+            {
+                throw std::out_of_range( "Binary index exceeds length" );
+            }
+            return data_[ index ];
         }
-        [[nodiscard]] constexpr const_reference at( size_type index ) const noexcept
+        [[nodiscard]] constexpr const_reference at( size_type index ) const
         {
-            return data_.at( index );
+            if ( index >= size( ) )
+            {
+                throw std::out_of_range( "Binary index exceeds length" );
+            }
+            return data_[ index ];
         }
 
         [[nodiscard]] constexpr reference operator[]( size_type index ) noexcept

@@ -14,6 +14,7 @@
    limitations under the License.
 */
 #include "pch.h"
+#include <sstream>
 
 using namespace Harlinn::Common;
 using namespace Harlinn::Common::Core;
@@ -28,6 +29,210 @@ namespace
 }
 
 BOOST_FIXTURE_TEST_SUITE( BinaryRWTests, LocalFixture )
+
+BOOST_AUTO_TEST_CASE( BinaryEmbeddedZeroAndComparison )
+{
+    const std::array<Byte, 4> bytes{ 0, 0x80, 0, 0xff };
+    const std::array<Byte, 4> smaller{ 0, 0x7f, 0xff, 0xff };
+    const std::array<Byte, 3> prefix{ 0, 0x80, 0 };
+    Binary value( bytes );
+    bool result = value == bytes && value > smaller && smaller < value && value > prefix;
+    BOOST_TEST( result );
+    result = value.StartsWith( prefix ) && value.EndsWith( std::span<const Byte>( bytes.data( ) + 2, 2 ) );
+    BOOST_TEST( result );
+    const std::array<Byte, 2> pattern{ 0x80, 0 };
+    result = value.IndexOf( pattern ) == 1 && value.LastIndexOf( pattern ) == 1 && value.IndexOf( Byte( 0 ), 1 ) == 2;
+    BOOST_TEST( result );
+    result = value.IndexOf( nullptr, 0, 4 ) == 4 && value.IndexOf( nullptr, 0, 5 ) == Binary::npos;
+    BOOST_TEST( result );
+    result = value.LastIndexOf( nullptr, 0, Binary::npos ) == 4 && value.IndexOfAnyOf( pattern, Binary::npos ) == Binary::npos;
+    BOOST_TEST( result );
+    Binary empty;
+    result = empty.StartsWith( nullptr, 0 ) && empty.EndsWith( nullptr, 0 ) && empty.IndexOf( nullptr, 0, 0 ) == 0;
+    BOOST_TEST( result );
+    Binary joined = empty + value;
+    result = joined == bytes && empty == std::span<const Byte>( );
+    BOOST_TEST( result );
+    BOOST_CHECK_THROW( Binary( nullptr, size_t( 1 ) ), std::invalid_argument );
+}
+
+BOOST_AUTO_TEST_CASE( BinaryMutationCopyAndBounds )
+{
+    const std::array<Byte, 4> bytes{ 1, 0, 2, 0 };
+    Binary value( bytes );
+    Binary original = value;
+    value[ 0 ] = 9;
+    bool result = original[ 0 ] == 1 && value[ 0 ] == 9;
+    BOOST_TEST( result );
+    value = original;
+    value.ToSpan( )[ 1 ] = 9;
+    result = static_cast<const Binary&>( original )[ 1 ] == 0 && value[ 1 ] == 9;
+    BOOST_TEST( result );
+    value = original;
+    *value.begin( ) = 7;
+    result = static_cast<const Binary&>( original )[ 0 ] == 1 && value[ 0 ] == 7;
+    BOOST_TEST( result );
+    const auto& originalView = original;
+    value = original;
+    value.Append( originalView.data( ) + 1, 3 );
+    const std::array<Byte, 7> appended{ 1, 0, 2, 0, 0, 2, 0 };
+    result = value == appended && original == bytes;
+    BOOST_TEST( result );
+    const auto& valueView = value;
+    value.Insert( 2, valueView.data( ) + 1, size_t( 3 ) );
+    const std::array<Byte, 10> inserted{ 1, 0, 0, 2, 0, 2, 0, 0, 2, 0 };
+    result = value == inserted;
+    BOOST_TEST( result );
+    const auto& insertView = value;
+    value.Replace( 1, 3, insertView.data( ) + 5, 3 );
+    const std::array<Byte, 10> replaced{ 1, 2, 0, 0, 0, 2, 0, 0, 2, 0 };
+    result = value == replaced;
+    BOOST_TEST( result );
+    value.Remove( 2 );
+    result = value.size( ) == 2 && value[ 0 ] == 1 && value[ 1 ] == 2;
+    BOOST_TEST( result );
+    Binary exact( 47 );
+    exact.SetLength( 48 );
+    exact.SetLength( 47 );
+    result = exact.size( ) == 47;
+    BOOST_TEST( result );
+    BOOST_CHECK_THROW( value.SetLength( Binary::npos ), std::length_error );
+    BOOST_CHECK_THROW( value.Insert( Binary::npos, size_t( 1 ), Byte( 0 ) ), std::length_error );
+    BOOST_CHECK_THROW( value.Replace( 0, 0, bytes.data( ), Binary::npos ), std::length_error );
+}
+
+BOOST_AUTO_TEST_CASE( BinaryWritableViewsRemainIndependentAfterCopy )
+{
+    const std::array<Byte, 3> bytes{ 1, 2, 3 };
+    Binary value( bytes );
+    auto* pointer = value.data( );
+    Binary copied = value;
+    pointer[ 0 ] = 9;
+    bool result = copied == bytes && static_cast<const Binary&>( value )[ 0 ] == 9;
+    BOOST_TEST( result );
+
+    auto& reference = value[ 1 ];
+    Binary assigned;
+    assigned = value;
+    auto substring = value.SubString( 0 );
+    reference = 8;
+    result = static_cast<const Binary&>( assigned )[ 1 ] == 2 && static_cast<const Binary&>( substring )[ 1 ] == 2;
+    BOOST_TEST( result );
+
+    auto span = value.ToSpan( );
+    Binary spanCopy = value;
+    span[ 2 ] = 7;
+    result = static_cast<const Binary&>( spanCopy )[ 2 ] == 3;
+    BOOST_TEST( result );
+
+    Binary inserted( bytes );
+    auto insertedPosition = inserted.Insert( size_t( 1 ), Byte( 4 ) );
+    Binary insertedCopy = inserted;
+    *insertedPosition = 5;
+    result = static_cast<const Binary&>( insertedCopy )[ 1 ] == 4;
+    BOOST_TEST( result );
+
+    Binary erased( bytes );
+    auto erasedPosition = erased.erase( erased.cbegin( ) );
+    Binary erasedCopy = erased;
+    *erasedPosition = 6;
+    result = static_cast<const Binary&>( erasedCopy )[ 0 ] == 2;
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( BinaryCapacityAndEmptyReserve )
+{
+    Binary value;
+    value.reserve( 100 );
+    const auto reserved = value.capacity( );
+    const auto* initial = static_cast<const Binary&>( value ).data( );
+    Binary empty;
+    bool result = reserved >= 100 && value.empty( ) && value == empty && value.Hash( ) == empty.Hash( );
+    BOOST_TEST( result );
+    result = !( value < empty ) && !( empty < value ) && value.LastIndexOfAnyOf( Byte( 1 ) ) == Binary::npos;
+    BOOST_TEST( result );
+    for ( size_t i = 0; i < reserved; ++i )
+    {
+        value.Append( Byte( i ) );
+    }
+    result = value.size( ) == reserved && static_cast<const Binary&>( value ).data( ) == initial;
+    BOOST_TEST( result );
+    value.resize( 1 );
+    result = value.capacity( ) == reserved && static_cast<const Binary&>( value ).data( ) == initial;
+    BOOST_TEST( result );
+    Binary copy = value;
+    copy.Append( Byte( 42 ) );
+    result = value.size( ) == 1 && copy.size( ) == 2 && copy.capacity( ) >= reserved;
+    BOOST_TEST( result );
+    value.erase( size_t( 0 ) );
+    result = value.empty( ) && value.capacity( ) == reserved && static_cast<const Binary&>( value ).data( ) == initial;
+    BOOST_TEST( result );
+    Binary shared = copy;
+    copy.resize( 0 );
+    result = copy.empty( ) && copy.capacity( ) >= reserved && copy == empty && shared.size( ) == 2;
+    BOOST_TEST( result );
+    Binary sharedAgain = shared;
+    shared.erase( size_t( 0 ) );
+    result = shared.empty( ) && shared.capacity( ) >= reserved && sharedAgain.size( ) == 2;
+    BOOST_TEST( result );
+    BOOST_CHECK_THROW( value.reserve( Binary::npos ), std::length_error );
+}
+
+BOOST_AUTO_TEST_CASE( BinaryIteratorRanges )
+{
+    std::istringstream input( std::string( "a\0b", 3 ) );
+    Binary value( std::istreambuf_iterator<char>{ input }, std::istreambuf_iterator<char>{} );
+    const std::array<Byte, 3> expected{ 'a', 0, 'b' };
+    bool result = value == expected;
+    BOOST_TEST( result );
+
+    const Byte* null = nullptr;
+    Binary empty( null, null );
+    empty.Replace( empty.cbegin( ), empty.cend( ), expected.data( ), expected.size( ) );
+    result = empty == expected;
+    BOOST_TEST( result );
+    BOOST_CHECK_THROW( Binary( null, expected.data( ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( value.Append( expected.data( ) + 1, expected.data( ) ), std::invalid_argument );
+    Binary other( expected );
+    Binary iteratorCopy( other.begin( ), other.end( ) );
+    result = iteratorCopy == expected;
+    BOOST_TEST( result );
+    Binary repeated( 3, 4 );
+    result = repeated.size( ) == 3 && static_cast<const Binary&>( repeated )[ 2 ] == 4;
+    BOOST_TEST( result );
+    BOOST_CHECK_THROW( value.Insert( other.cbegin( ), Byte( 1 ) ), std::out_of_range );
+    BOOST_CHECK_THROW( value.erase( value.cend( ) ), std::out_of_range );
+    BOOST_CHECK_THROW( value.Replace( value.cend( ), value.cbegin( ), nullptr, 0 ), std::out_of_range );
+}
+
+BOOST_AUTO_TEST_CASE( BinarySerializationPreservesZeros )
+{
+    const std::array<Byte, 5> bytes{ 0, 4, 0, 0xff, 0 };
+    Binary value( bytes );
+    IO::MemoryStream stream;
+    IO::BinaryWriter writer( stream );
+    writer.Write( value );
+    stream.SetPosition( 0 );
+    IO::BinaryReader reader( stream );
+    Binary restored;
+    reader.Read( restored );
+    bool result = restored == bytes;
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( FixedBinaryPreservesZeroAndOverlap )
+{
+    const std::array<Byte, 4> bytes{ 0, 1, 0, 2 };
+    FixedBinary<8> value( bytes );
+    value = std::span<const Byte>( value.data( ) + 1, 3 );
+    const std::array<Byte, 3> expected{ 1, 0, 2 };
+    bool result = value.size( ) == expected.size( ) && std::equal( value.begin( ), value.end( ), expected.begin( ) );
+    BOOST_TEST( result );
+    FixedBinary<4> equal( expected );
+    result = value == equal;
+    BOOST_TEST( result );
+    BOOST_CHECK_THROW( static_cast<void>( value.at( 3 ) ), std::out_of_range );
+}
 
 // --run_test=BinaryRWTests/BoolTest1
 BOOST_AUTO_TEST_CASE( BoolTest1 )

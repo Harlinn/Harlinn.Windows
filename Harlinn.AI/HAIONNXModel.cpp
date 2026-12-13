@@ -490,7 +490,9 @@ namespace Harlinn::AI::ONNX
     HAI_EXPORT void Model::Compute( const Binary& inputTensorData, const Math::Vector2f& viewportSize )
     {
         auto session = Session( );
-        auto inputBuffer = inputTensorData.ToSpan( );
+        // ONNX requires a writable tensor buffer even for an input tensor.
+        auto inputCopy = inputTensorData.Clone( );
+        auto inputBuffer = inputCopy.ToSpan( );
         // Convert image to tensor format (original texture -> model input)
         const size_t inputElementSize = inputDataType_ == TensorElementType::Float ? sizeof( float ) : sizeof( uint16_t );
         
