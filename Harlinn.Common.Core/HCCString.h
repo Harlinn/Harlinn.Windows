@@ -22,7 +22,7 @@
 #include <Harlinn/Common/Concepts.h>
 #include <HCCException.h>
 #include <HCCIterator.h>
-
+#include <functional>
 
 
 namespace Harlinn::Common::Core
@@ -671,11 +671,16 @@ namespace Harlinn::Common::Core
 
             constexpr bool Contains( const CharType* ptr ) noexcept
             {
-                return ptr >= buffer_ && ptr <= (buffer_ + size_);
+                return Contains( ptr, 0 );
             }
             constexpr bool Contains( const CharType* ptr, size_t startPosition ) noexcept
             {
-                return ptr >= (buffer_ + startPosition ) && ptr <= ( buffer_ + size_ );
+                if ( !ptr || startPosition > size_ )
+                {
+                    return false;
+                }
+                std::less<const CharType*> less;
+                return !less( ptr, buffer_ + startPosition ) && !less( buffer_ + size_, ptr );
             }
 
         };
@@ -1081,6 +1086,18 @@ namespace Harlinn::Common::Core
     private:
         Data* data_;
 
+        static constexpr size_type MaximumLength =
+            ( static_cast<size_type>( MaxInt64 ) - ( AllocationGranularity - 1 ) - NonTextBufferByteCount ) / sizeof( CharType );
+
+        static size_type CheckedLengthSum( size_type first, size_type second )
+        {
+            if ( first > MaximumLength || second > MaximumLength - first )
+            {
+                throw ArgumentOutOfRangeException( L"String length exceeds the maximum supported size" );
+            }
+            return first + second;
+        }
+
         /// <summary>
         /// Computes the required allocation size in bytes for a buffer that can hold
         /// the specified number of characters plus the non-text buffer header.
@@ -1156,6 +1173,7 @@ namespace Harlinn::Common::Core
         /// </exception>
         static Data* Allocate( size_t size )
         {
+            CheckedLengthSum( size, 0 );
 #ifdef _DEBUG
             if ( size == 0 )
             {
@@ -1461,6 +1479,12 @@ namespace Harlinn::Common::Core
         /// </exception>
         CharType* Expand( size_t offset, size_t expandSize )
         {
+            auto currentLength = data_ ? data_->size_ : 0;
+            if ( offset > currentLength )
+            {
+                throw ArgumentOutOfRangeException( L"offset" );
+            }
+            CheckedLengthSum( currentLength, expandSize );
             if ( data_ )
             {
                 if ( data_->referenceCount_ > 1 )
@@ -1665,6 +1689,7 @@ namespace Harlinn::Common::Core
         /// </exception>
         CharType* Extend( size_t extendSize )
         {
+            CheckedLengthSum( data_ ? data_->size_ : 0, extendSize );
             if ( data_ )
             {
                 if ( data_->referenceCount_ > 1 )
@@ -1954,7 +1979,7 @@ namespace Harlinn::Common::Core
         /// </exception>
         static Data* Initialize( const CharType* string1, size_type size1, const CharType* string2, size_type size2 )
         {
-            auto size = size1 + size2;
+            auto size = CheckedLengthSum( size1, size2 );
             if ( size )
             {
                 Data* data = Allocate( size );
@@ -2011,7 +2036,7 @@ namespace Harlinn::Common::Core
         /// </exception>
         static Data* Initialize( CharType value, size_type count, const CharType* string2, size_type size2 )
         {
-            auto size = count + size2;
+            auto size = CheckedLengthSum( count, size2 );
             if ( size )
             {
                 Data* data = Allocate( size );
@@ -2049,7 +2074,7 @@ namespace Harlinn::Common::Core
         /// <exception cref="...">Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>) may throw on failure.</exception>
         static Data* Initialize( const CharType* string1, size_type size1, CharType value, size_type count )
         {
-            auto size = size1 + count;
+            auto size = CheckedLengthSum( size1, count );
             if ( size )
             {
                 Data* data = Allocate( size );
@@ -2096,7 +2121,7 @@ namespace Harlinn::Common::Core
         /// <exception cref="...">Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>) may throw on failure.</exception>
         static Data* Initialize( const CharType* string1, size_type size1, const CharType* string2, size_type size2, const CharType* string3, size_type size3 )
         {
-            auto size = size1 + size2 + size3;
+            auto size = CheckedLengthSum( CheckedLengthSum( size1, size2 ), size3 );
             if ( size )
             {
                 Data* data = Allocate( size );
@@ -2162,7 +2187,7 @@ namespace Harlinn::Common::Core
         /// <exception cref="...">Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>) may throw on failure.</exception>
         static Data* Initialize( CharType value, size_type count, const CharType* string2, size_type size2, const CharType* string3, size_type size3 )
         {
-            auto size = count + size2 + size3;
+            auto size = CheckedLengthSum( CheckedLengthSum( count, size2 ), size3 );
             if ( size )
             {
                 Data* data = Allocate( size );
@@ -2227,7 +2252,7 @@ namespace Harlinn::Common::Core
         /// </exception>
         static Data* Initialize( const CharType* string1, size_type size1, CharType value, size_type count, const CharType* string3, size_type size3 )
         {
-            auto size = size1 + count + size3;
+            auto size = CheckedLengthSum( CheckedLengthSum( size1, count ), size3 );
             if ( size )
             {
                 Data* data = Allocate( size );
@@ -2272,7 +2297,7 @@ namespace Harlinn::Common::Core
         /// <exception cref="...">Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>) may throw on allocation failure.</exception>
         static Data* Initialize( const CharType* string1, size_type size1, const CharType* string2, size_type size2, CharType value, size_type count )
         {
-            auto size = size1 + size2 + count;
+            auto size = CheckedLengthSum( CheckedLengthSum( size1, size2 ), count );
             if ( size )
             {
                 Data* data = Allocate( size );
@@ -5308,19 +5333,17 @@ namespace Harlinn::Common::Core
         /// Gets the theoretical maximum number of characters that this string type can address.
         /// </summary>
         /// <returns>
-        /// The maximum number of characters that can be stored, computed as the integer
-        /// maximum addressable units divided by the size of the character type, minus the
-        /// number of bytes reserved for the non-text buffer header.
+        /// The maximum number of characters that can be stored after accounting for
+        /// the buffer header, terminator and allocation rounding.
         /// </returns>
         /// <remarks>
         /// <para>
         /// The returned value is a compile-time calculable upper bound expressed in characters.
         /// The formula used is:
         /// <code>
-        /// ( MaxInt64 / sizeof(CharType) ) - NonTextBufferByteCount
+        /// ( MaxInt64 - (AllocationGranularity - 1) - NonTextBufferByteCount ) / sizeof(CharType)
         /// </code>
-        /// where <c>MaxInt64</c> is the platform maximum 64-bit signed integer and
-        /// <c>NonTextBufferByteCount</c> is the number of bytes reserved for internal header/metadata.
+        /// where <c>NonTextBufferByteCount</c> includes the internal header and terminator.
         /// </para>
         /// <para>
         /// This value represents a theoretical limit. Practical limits will be lower due to
@@ -5334,7 +5357,7 @@ namespace Harlinn::Common::Core
         /// </remarks>
         [[nodiscard]] constexpr size_type max_size( ) const noexcept
         {
-            return ( MaxInt64 / sizeof( CharType ) ) - NonTextBufferByteCount;
+            return MaximumLength;
         }
 
 
@@ -5467,6 +5490,7 @@ namespace Harlinn::Common::Core
         /// </example>
         void SetLength( size_type newLength )
         {
+            CheckedLengthSum( newLength, 0 );
             if ( data_ )
             {
                 if ( newLength )
@@ -5788,29 +5812,14 @@ namespace Harlinn::Common::Core
         /// <exception cref="SystemException">
         /// Thrown when allocation for the expanded buffer fails (propagated from <c>Extend</c> / underlying allocation helpers).
         /// </exception>
-        void Append( const CharType* other )
-        {
-            auto otherLength = LengthOf( other );
-            if ( otherLength )
-            {
-				if ( data_ && data_->Contains( other, otherLength ) )
-                {
-                    // special case: appending from our own buffer
-                    boost::container::small_vector<CharType, 32> temp;
-					temp.assign( other, other + otherLength );
-                    auto* dest = Extend( otherLength );
-                    MemCopy( dest, temp.data( ), otherLength );
-                }
-                else
-                {
-                    auto* dest = Extend( otherLength );
-                    MemCopy( dest, other, otherLength );
-                }
-                auto* dest = Extend( otherLength );
-                MemCopy( dest, other, otherLength );
-            }
-            
-        }
+		void Append( const CharType* other )
+		{
+			auto otherLength = LengthOf( other );
+			if ( otherLength )
+			{
+				Append( other, otherLength );
+			}
+		}
         /// <summary>
         /// Alias for <see cref="Append(const CharType*)"/>.
         /// </summary>
@@ -5833,22 +5842,26 @@ namespace Harlinn::Common::Core
         /// <exception cref="SystemException">
         /// Thrown when allocation for the expanded buffer fails (propagated from <c>Extend</c> / underlying allocation helpers).
         /// </exception>
-        void Append( const CharType* other, size_t otherLength )
-        {
-            if ( data_ && data_->Contains( other, otherLength ) )
-            {
-                // special case: appending from our own buffer
-                boost::container::small_vector<CharType, 32> temp( otherLength );
+		void Append( const CharType* other, size_t otherLength )
+		{
+			if ( !otherLength )
+			{
+				return;
+			}
+			CheckedLengthSum( Length( ), otherLength );
+			if ( data_ && data_->Contains( other ) )
+			{
+				boost::container::small_vector<CharType, 32> temp;
 				temp.assign( other, other + otherLength );
-                auto* dest = Extend( otherLength );
-                MemCopy( dest, temp.data( ), otherLength );
-            }
-            else
-            {
-                auto* dest = Extend( otherLength );
-                MemCopy( dest, other, otherLength );
-            }
-        }
+				auto* dest = Extend( otherLength );
+				MemCopy( dest, temp.data( ), otherLength );
+			}
+			else
+			{
+				auto* dest = Extend( otherLength );
+				MemCopy( dest, other, otherLength );
+			}
+		}
 
         /// <summary>
         /// Alias for <see cref="Append(const CharType*,size_t)"/>.
@@ -5934,8 +5947,11 @@ namespace Harlinn::Common::Core
         /// </exception>
         void Append( size_type count, CharType c )
         {
-            auto* dest = Extend( count );
-            MemSet( dest, c, count );
+            if ( count )
+            {
+                auto* dest = Extend( count );
+                MemSet( dest, c, count );
+            }
         }
 
         /// <summary>
@@ -6199,11 +6215,22 @@ namespace Harlinn::Common::Core
         iterator Insert( size_type index, const CharType* str, size_type strLength, CharType padCharacter = DefaultPadCharacter )
         {
             auto size = Length( );
-            // Used to check if pointer lies inside the current buffer
-            auto isWithinBuffer = [ & ]( const CharType* p ) noexcept
+            CheckedLengthSum( ( std::max )( size, index ), strLength );
+            if ( size && index <= size && strLength == 0 )
             {
-                return p && data_->Contains( p );
-            };
+                EnsureUnique( );
+                return iterator( data_->buffer_ + index );
+            }
+            boost::container::small_vector<CharType, 256> sourceCopy;
+            if ( strLength && data_ && str && data_->Contains( str ) )
+            {
+                sourceCopy.assign( str, str + strLength );
+                str = sourceCopy.data( );
+            }
+            if ( size == 0 && index == 0 && strLength == 0 )
+            {
+                return iterator( data_ ? data_->buffer_ : nullptr );
+            }
 
             // If we're inserting nothing into an existing string, possibly just return iterator or fill pad
             if ( size )
@@ -6212,15 +6239,6 @@ namespace Harlinn::Common::Core
                 {
                     if ( strLength )
                     {
-                        // If source points into current buffer, copy it to a temporary small_vector first.
-                        const CharType* src = str;
-                        boost::container::small_vector<CharType, 256> tmp;
-                        if ( isWithinBuffer( str ) )
-                        {
-                            tmp.assign( str, str + strLength );
-                            src = tmp.data( );
-                        }
-
                         // Allocate space for inserted characters
                         auto endPtr = Extend( strLength );
                         auto startPtr = data_->buffer_;
@@ -6234,7 +6252,7 @@ namespace Harlinn::Common::Core
 
                         // Copy the new characters into place
                         MemCopyOrZero( positionPtr,
-                                src,
+                                str,
                                 strLength );
 
                         return iterator( positionPtr );
@@ -6250,17 +6268,7 @@ namespace Harlinn::Common::Core
                     if ( strLength )
                     {
                         auto endPtr = Extend( strLength );
-                        
-                        // if str points into buffer it cannot point into endPtr region (we extended), but protect anyway
-                        const CharType* src = str;
-                        boost::container::small_vector<CharType, 256> tmp;
-                        if ( isWithinBuffer( str ) )
-                        {
-                            tmp.assign( str, str + strLength );
-                            src = tmp.data( );
-                        }
-                        MemCopyOrZero( endPtr, src, strLength );
-                        
+                        MemCopyOrZero( endPtr, str, strLength );
                         return iterator( endPtr );
                     }
                     else
@@ -6280,18 +6288,7 @@ namespace Harlinn::Common::Core
                     MemSet( endPtr, padCharacter, padding );
 
                     auto positionPtr = endPtr + padding;
-                    
-                    // handle overlap if str points into original buffer (note data_->Contains checks against old buffer)
-                    const CharType* src = str;
-                    boost::container::small_vector<CharType, 256> tmp;
-                    if ( isWithinBuffer( str ) )
-                    {
-                        tmp.assign( str, str + strLength );
-                        src = tmp.data( );
-                    }
-                    MemCopyOrZero( positionPtr, src, strLength );
-                    
-
+                    MemCopyOrZero( positionPtr, str, strLength );
                     return iterator( positionPtr );
                 }
             }
@@ -6479,6 +6476,12 @@ namespace Harlinn::Common::Core
         iterator Insert( size_type index, size_type count, CharType ch, CharType padCharacter = DefaultPadCharacter )
         {
             auto currentSize = Length( );
+            CheckedLengthSum( ( std::max )( currentSize, index ), count );
+            if ( currentSize && index <= currentSize && count == 0 )
+            {
+                EnsureUnique( );
+                return iterator( data_->buffer_ + index );
+            }
 
             // No-op: inserting zero characters at position zero in an empty string should not allocate.
             if ( currentSize == 0 && ( index + count ) == 0 )
@@ -8702,13 +8705,18 @@ namespace Harlinn::Common::Core
 
             const CharType* ptr = data_->buffer_ + start;
             const CharType* endPtr = data_->buffer_ + data_->size_;
-            const size_type remaining = static_cast<size_type>( endPtr - ptr );
 
             // Single-character fast path
             if ( numberOfSearchChars == 1 )
             {
-                auto p = MemChr( ptr, *searchChars, remaining );
-                return p ? static_cast<size_type>( p - data_->buffer_ ) : npos;
+                for ( const CharType* p = ptr; p < endPtr; ++p )
+                {
+                    if ( *p != *searchChars )
+                    {
+                        return static_cast<size_type>( p - data_->buffer_ );
+                    }
+                }
+                return npos;
             }
 
             // Optimized path for narrow characters: build 256-entry lookup table (no heap, constant time per char)
@@ -8905,11 +8913,11 @@ namespace Harlinn::Common::Core
         /// <summary>
         /// Finds the first character that is not contained in the provided <see cref="BasicString"/> search set.
         /// </summary>
-        /// <param name="searchChars">A <see cref="BasicString"/> whose characters form the search set. When empty the function returns <paramref name="start"/>.</param>
+        /// <param name="searchChars">A <see cref="BasicString"/> whose characters form the search set.</param>
         /// <param name="start">Zero-based index at which to begin the search. Defaults to 0.</param>
         /// <returns>
         /// The zero-based index of the first character not present in <paramref name="searchChars"/>.
-        /// If <paramref name="searchChars"/> is empty this function returns <paramref name="start"/>.
+        /// If <paramref name="searchChars"/> is empty and <paramref name="start"/> is within the string, returns <paramref name="start"/>.
         /// Returns <see cref="BasicString::npos"/> when the search fails (for example when this string is empty or no qualifying character is found).
         /// </returns>
         /// <remarks>
@@ -8919,21 +8927,17 @@ namespace Harlinn::Common::Core
         [[nodiscard]] size_type IndexOfAnyBut( const BasicString& searchChars, size_type start = 0 ) const
         {
             auto* searchData = searchChars.data_;
-            if ( searchData )
-            {
-                return IndexOfAnyBut( searchData->buffer_, searchData->size_, start );
-            }
-            return start;
+            return IndexOfAnyBut( searchData ? searchData->buffer_ : nullptr, searchData ? searchData->size_ : 0, start );
         }
 
         /// <summary>
         /// Finds the first character that is not contained in the provided <see cref="BasicString"/> search set.
         /// </summary>
-        /// <param name="searchChars">A <see cref="BasicString"/> whose characters form the search set. When empty the function returns <paramref name="start"/>.</param>
+        /// <param name="searchChars">A <see cref="BasicString"/> whose characters form the search set.</param>
         /// <param name="start">Zero-based index at which to begin the search. Defaults to 0.</param>
         /// <returns>
         /// The zero-based index of the first character not present in <paramref name="searchChars"/>.
-        /// If <paramref name="searchChars"/> is empty this function returns <paramref name="start"/>.
+        /// If <paramref name="searchChars"/> is empty and <paramref name="start"/> is within the string, returns <paramref name="start"/>.
         /// Returns <see cref="BasicString::npos"/> when the search fails.
         /// </returns>
         /// <remarks>
@@ -8947,11 +8951,11 @@ namespace Harlinn::Common::Core
         /// <summary>
         /// Performs a case-insensitive search for the first character that is not contained in the provided <see cref="BasicString"/> search set.
         /// </summary>
-        /// <param name="searchChars">A <see cref="BasicString"/> whose characters form the case-insensitive search set. When empty the function returns <paramref name="start"/>.</param>
+        /// <param name="searchChars">A <see cref="BasicString"/> whose characters form the case-insensitive search set.</param>
         /// <param name="start">Zero-based index at which to begin the search. Defaults to 0.</param>
         /// <returns>
         /// The zero-based index of the first character not present (case-insensitively) in <paramref name="searchChars"/>.
-        /// If <paramref name="searchChars"/> is empty this function returns <paramref name="start"/>.
+        /// If <paramref name="searchChars"/> is empty and <paramref name="start"/> is within the string, returns <paramref name="start"/>.
         /// Returns <see cref="BasicString::npos"/> when the search fails.
         /// </returns>
         /// <remarks>
@@ -8960,11 +8964,7 @@ namespace Harlinn::Common::Core
         [[nodiscard]] size_type IIndexOfAnyBut( const BasicString& searchChars, size_type start = 0 ) const
         {
             auto* searchData = searchChars.data_;
-            if ( searchData )
-            {
-                return IIndexOfAnyBut( searchData->buffer_, searchData->size_, start );
-            }
-            return start;
+            return IIndexOfAnyBut( searchData ? searchData->buffer_ : nullptr, searchData ? searchData->size_ : 0, start );
         }
 
         /// <summary>
@@ -9766,11 +9766,7 @@ namespace Harlinn::Common::Core
         [[nodiscard]] size_type LastIndexOfAnyBut( const BasicString& searchChars, size_type start = npos ) const
         {
             auto* searchData = searchChars.data_;
-            if ( searchData )
-            {
-                return LastIndexOfAnyBut( searchData->buffer_, searchData->size_, start );
-            }
-            return data_ ? data_->size_ - 1 : npos;
+            return LastIndexOfAnyBut( searchData ? searchData->buffer_ : nullptr, searchData ? searchData->size_ : 0, start );
         }
 
         /// <summary>
@@ -9810,11 +9806,7 @@ namespace Harlinn::Common::Core
         [[nodiscard]] size_type ILastIndexOfAnyBut( const BasicString& searchChars, size_type start = npos ) const
         {
             auto* searchData = searchChars.data_;
-            if ( searchData )
-            {
-                return ILastIndexOfAnyBut( searchData->buffer_, searchData->size_, start );
-            }
-            return data_ ? data_->size_ - 1 : npos;
+            return ILastIndexOfAnyBut( searchData ? searchData->buffer_ : nullptr, searchData ? searchData->size_ : 0, start );
         }
 
         /// <summary>
@@ -9853,11 +9845,7 @@ namespace Harlinn::Common::Core
         [[nodiscard]] size_type LastIndexOfAnyBut( const CharType* searchChars, size_type start = npos ) const
         {
             size_type length = LengthOf( searchChars );
-            if ( length )
-            {
-                return LastIndexOfAnyBut( searchChars, length, start );
-            }
-            return data_ ? data_->size_ - 1 : npos;
+            return LastIndexOfAnyBut( searchChars, length, start );
         }
 
         /// <summary>
@@ -9875,11 +9863,7 @@ namespace Harlinn::Common::Core
         [[nodiscard]] size_type ILastIndexOfAnyBut( const CharType* searchChars, size_type start = npos ) const
         {
             size_type length = LengthOf( searchChars );
-            if ( length )
-            {
-                return ILastIndexOfAnyBut( searchChars, length, start );
-            }
-            return data_ ? data_->size_ - 1 : npos;
+            return ILastIndexOfAnyBut( searchChars, length, start );
         }
 
 
@@ -14437,39 +14421,17 @@ namespace Harlinn::Common::Core
                     replaceLength = 0;
                 }
 
-                // Helper: determine if source region [with, with+withLength) overlaps the replacement region
-                auto SourceOverlapsReplacement = [ & ]( ) noexcept -> bool
+                if ( replaceAtPosition < currentLength )
                 {
-                    if ( !with || withLength == 0 )
-                    {
-                        return false;
-                    }
-                    const CharType* buf = data_->buffer_;
-                    const CharType* bufEnd = buf + data_->size_;
+                    CheckedLengthSum( currentLength - replaceLength, withLength );
+                }
+                else if ( withLength )
+                {
+                    CheckedLengthSum( replaceAtPosition, withLength );
+                }
 
-                    // If 'with' is outside the buffer entirely there is no overlap.
-                    if ( with < buf || with >= bufEnd )
-                    {
-                        return false;
-                    }
-
-                    // 'with' starts inside buffer. Compute offsets safely.
-                    size_type srcStart = static_cast<size_type>( with - buf );
-                    // If withLength extends beyond the buffer, treat as overlap (and force allocation path)
-                    if ( withLength > data_->size_ - srcStart )
-                    {
-                        return true;
-                    }
-                    size_type srcEnd = srcStart + withLength; // one past last source character
-
-                    size_type replaceStart = replaceAtPosition;
-                    size_type replaceEnd = replaceStart + replaceLength;
-
-                    // overlap if intervals intersect
-                    return !( srcEnd <= replaceStart || srcStart >= replaceEnd );
-                };
-
-                bool sourceOverlaps = SourceOverlapsReplacement( );
+                // Moving the tail can overwrite an aliased source even outside the replaced range.
+                bool sourceOverlaps = withLength && data_->Contains( with );
 
                 // Ensure no integer overflow when computing new length: newLength = currentLength - replaceLength + withLength
                 auto SafeComputeNewLength = [ & ]( size_type& outNewLength ) -> bool
@@ -15188,7 +15150,10 @@ namespace Harlinn::Common::Core
         void Assign( const CharType* str, size_type length )
         {
             size_ = ConvertSizeToInternalSize( CheckSize( length ) );
-            MemCopy( data_.data( ), str, length );
+            if ( length )
+            {
+                MemMove( data_.data( ), str, length );
+            }
             data_[ length ] = static_cast< CharType >( 0 );
         }
 
@@ -15203,10 +15168,7 @@ namespace Harlinn::Common::Core
 
         FixedString& operator = ( const CharType* str )
         {
-            auto sz = CheckSize( LengthOf(str) );
-            size_ = ConvertSizeToInternalSize( sz );
-            MemCopy( data_.data( ), str.data( ), sz );
-            data_[ sz ] = static_cast< CharType >( 0 );
+            Assign( str, LengthOf( str ) );
             return *this;
         }
 
@@ -16645,17 +16607,33 @@ namespace Harlinn::Common::Core
     }
 
 
+    /// <summary>
+    /// Replaces all non-overlapping occurrences of a sequence in a string.
+    /// </summary>
+    /// <typeparam name="CharT">The string character type.</typeparam>
+    /// <param name="str">The source string.</param>
+    /// <param name="what">The sequence to find. An empty sequence leaves the source unchanged.</param>
+    /// <param name="with">The replacement sequence.</param>
+    /// <returns>A new string containing the replacements.</returns>
     template<typename CharT>
     std::basic_string<CharT> FindAndReplace( const std::basic_string<CharT>& str, const std::basic_string<CharT>& what, const std::basic_string<CharT>& with )
     {
-        if ( what.length( ) )
-        {
-
-        }
-        else
+        if ( what.empty( ) )
         {
             return str;
         }
+        std::basic_string<CharT> result;
+        typename std::basic_string<CharT>::size_type position = 0;
+        auto match = str.find( what, position );
+        while ( match != std::basic_string<CharT>::npos )
+        {
+            result.append( str, position, match - position );
+            result.append( with );
+            position = match + what.size( );
+            match = str.find( what, position );
+        }
+        result.append( str, position, std::basic_string<CharT>::npos );
+        return result;
     }
 
 

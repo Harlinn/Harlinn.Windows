@@ -43,7 +43,129 @@ namespace
 
 BOOST_FIXTURE_TEST_SUITE( StringTests, LocalFixture )
 
+BOOST_AUTO_TEST_CASE( AppendAndInsertAliasedSources )
+{
+    AnsiString text( "abc" );
+    text.Append( "de" );
+    bool result = text == "abcde";
+    BOOST_TEST( result );
+    text.Append( text.c_str( ) + 1 );
+    result = text == "abcdebcde";
+    BOOST_TEST( result );
 
+    AnsiString appended( "abc" );
+    AnsiString shared = appended;
+    appended.Insert( appended.size( ), appended.c_str( ) + 1, AnsiString::size_type( 2 ) );
+    result = appended == "abcbc" && shared == "abc";
+    BOOST_TEST( result );
+
+    WideString padded( L"abc" );
+    WideString wideShared = padded;
+    padded.Insert( 5, padded.c_str( ), 3, L'.' );
+    result = padded == L"abc..abc" && wideShared == L"abc";
+    BOOST_TEST( result );
+
+    AnsiString middle( "abcd" );
+    middle.Insert( 1, middle.c_str( ) + 2, AnsiString::size_type( 2 ) );
+    result = middle == "acdbcd";
+    BOOST_TEST( result );
+    AnsiString alias( "abcdefghijklmnop" );
+    alias.Append( alias.c_str( ) + 1, 15 );
+    result = alias == "abcdefghijklmnopbcdefghijklmnop";
+    BOOST_TEST( result );
+    AnsiString empty;
+    empty.Append( nullptr, size_t( 0 ) );
+    empty.Append( size_t( 0 ), 'x' );
+    result = empty.empty( );
+    BOOST_TEST( result );
+
+    AnsiString original( "abc" );
+    AnsiString copy = original;
+    auto position = copy.Insert( 1, "", size_t( 0 ) );
+    *position = 'X';
+    result = original == "abc" && copy == "aXc";
+    BOOST_TEST( result );
+    copy = original;
+    auto end = copy.Insert( copy.size( ), size_t( 0 ), 'x' );
+    *( end - 1 ) = 'Z';
+    result = original == "abc" && copy == "abZ";
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( OversizedLengthsAreRejected )
+{
+    const auto tooLarge = AnsiString::npos;
+    AnsiString text( "abc" );
+    BOOST_CHECK_THROW( text.Append( tooLarge, 'x' ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( text.SetLength( tooLarge ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( text.Insert( tooLarge, size_t( 1 ), 'x' ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( text.Insert( tooLarge, "x", size_t( 1 ), '.' ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( text.Replace( 1, 1, "x", tooLarge ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( AnsiString( "x", tooLarge, "y", size_t( 1 ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( WideString( L"x", tooLarge ), ArgumentOutOfRangeException );
+    bool result = text == "abc";
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( ReplaceAliasedSourceOutsideReplacedRange )
+{
+    AnsiString text( "abcdef" );
+    text.Replace( 1, 3, text.c_str( ) + 4, 2 );
+    bool result = text == "aefef";
+    BOOST_TEST( result );
+    WideString wide( L"abcdef" );
+    wide.Replace( 3, 1, wide.c_str( ), 2 );
+    result = wide == L"abcabef";
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( FirstNotOfSingleAndEmptySets )
+{
+    AnsiString text( "aaab" );
+    bool result = text.IndexOfAnyBut( 'a' ) == 3 && text.find_first_not_of( 'a', 1 ) == 3;
+    BOOST_TEST( result );
+    result = text.IndexOfAnyBut( 'b', 3 ) == AnsiString::npos;
+    BOOST_TEST( result );
+    WideString wide( L"xxY" );
+    result = wide.IndexOfAnyBut( L'x' ) == 2;
+    BOOST_TEST( result );
+    AnsiString emptySet;
+    result = text.IndexOfAnyBut( emptySet, 2 ) == 2 && text.IIndexOfAnyBut( emptySet, 4 ) == AnsiString::npos;
+    BOOST_TEST( result );
+    AnsiString empty;
+    result = empty.IndexOfAnyBut( emptySet ) == AnsiString::npos;
+    BOOST_TEST( result );
+    result = text.LastIndexOfAnyBut( emptySet, 1 ) == 1 && text.ILastIndexOfAnyBut( "", 2 ) == 2;
+    BOOST_TEST( result );
+    result = empty.LastIndexOfAnyBut( emptySet ) == AnsiString::npos;
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( FixedStringPointerAssignmentAndOverlap )
+{
+    FixedAnsiString<16> text;
+    text = "abcdef";
+    text = text.data( ) + 2;
+    bool result = std::string_view( text.data( ), text.size( ) ) == "cdef" && text.data( )[ text.size( ) ] == 0;
+    BOOST_TEST( result );
+    FixedString<wchar_t, 16, true> wide;
+    wide = L"wide";
+    wide.Assign( wide.data( ) + 1, 3 );
+    result = std::wstring_view( wide.data( ), wide.size( ) ) == L"ide" && wide.data( )[ wide.size( ) ] == 0;
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( FindAndReplaceAllOccurrences )
+{
+    bool result = FindAndReplace( std::string( "aaaa" ), std::string( "aa" ), std::string( "b" ) ) == "bb";
+    BOOST_TEST( result );
+    result = FindAndReplace( std::wstring( L"ababa" ), std::wstring( L"ba" ), std::wstring( L"xyz" ) ) == L"axyzxyz";
+    BOOST_TEST( result );
+    result = FindAndReplace( std::string( "abc" ), std::string( ), std::string( "x" ) ) == "abc";
+    BOOST_TEST( result );
+    result = FindAndReplace( std::string( "a\0ba\0b", 6 ), std::string( "\0b", 2 ), std::string( "!" ) ) == "a!a!";
+    BOOST_TEST( result );
+}
 
 // --run_test=StringTests/BufferHeaderSizeTest1
 BOOST_AUTO_TEST_CASE( BufferHeaderSizeTest1 )
