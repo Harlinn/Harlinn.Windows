@@ -5,11 +5,11 @@ The provided code has been tried and tested on Windows 11 and Windows 2022 serve
  
 ## Requirements
 To build the solution you need:
-- [Visual Studio 18.1.1](https://visualstudio.microsoft.com/vs/) Ensure that you have installed support for .Net 8, 64-bit C++ development and 64-bit python development. 
+- [Visual Studio 18.12.2](https://visualstudio.microsoft.com/vs/) Ensure that you have installed support for .Net 10, 64-bit C++ development and 64-bit python development. 
 - [boost c++ libraries](https://www.boost.org/)
 - [nasm](https://www.nasm.us/) 
 - [yasm](https://yasm.tortall.net/)
-- [julia](https://julialang.org/) version 1.11 - Only needed to build `Harlinn.Julia` and related projects.
+- [julia](https://julialang.org/) version 1.13 - Only needed to build `Harlinn.Julia` and related projects.
 - [Oracle OCI](https://www.oracle.com/downloads/) - Only needed to build `Harlinn.OCI` and related projects.
 - [Intel® oneAPI Base Toolkit](https://software.intel.com/content/www/us/en/develop/tools/oneapi/base-toolkit/download.html)
 - [WinFlexBison - Flex and Bison for Microsoft Windows](https://github.com/lexxmark/winflexbison)
@@ -75,12 +75,15 @@ address sanitizer and sdl enabled, while the second performs a dll release build
 
 ## Make sure x64 is selected in the *Solution Platforms* drop-down in Visual Studio
 Make sure you compile for x64 by selecting x64 from the solution platforms drop-down 
-in Visual Studio, and if you plan to test the code on a system that does not support 
-AVX2, you need to change the **Enable Enhanced Instruction Set** setting under 
-**C/C++ ⇒ Code Generation** to a value suitable for your system.
+in Visual Studio, and do a release build first. Harlinn.GeographicLib.Net needs a 
+release build of Harlinn.GeographicLib to be available before it can be built.
+
+If you plan to test the code on a system that does not support AVX2, you need to change 
+the **Enable Enhanced Instruction Set** setting under **C/C++ ⇒ Code Generation** 
+to a value suitable for your system.
  
-## .Net 9.0 support
-The [.Net 9.0](https://dotnet.microsoft.com/download/dotnet/9.0) SDK, or newer, is 
+## .Net 10.0 support
+The [.Net 10.0](https://dotnet.microsoft.com/download/dotnet/10.0) SDK, or newer, is 
 required to build the C# code.
 
 ## Julia support
