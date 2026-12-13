@@ -15,6 +15,8 @@
 */
 
 #include "pch.h"
+#include <boost/interprocess/offset_ptr.hpp>
+#include <thread>
 
 using namespace Harlinn::Common;
 using namespace Harlinn::Common::Core;
@@ -1676,7 +1678,159 @@ BOOST_AUTO_TEST_CASE( ExtractBitsTest1 )
     BOOST_CHECK( extracted1 == extracted2 );
 }
 
+namespace
+{
+    struct ConvertibleValue
+    {
+        int value;
+    };
 
+    class LibReferenceNode : public ReferenceCountedThreadSafe
+    {
+    public:
+        int* destroyed_;
+        ReferenceCountedPtr<LibReferenceNode> child_;
+
+        explicit LibReferenceNode( int& destroyed ) : destroyed_( &destroyed ) { }
+        ~LibReferenceNode( ) override { ++*destroyed_; }
+    };
+}
+
+BOOST_AUTO_TEST_CASE( CharacterAndHexEdgeCases )
+{
+    for ( unsigned int i = 0; i != 256; ++i )
+    {
+        const char c = static_cast<char>( static_cast<unsigned char>( i ) );
+        const auto input = reinterpret_cast<LPSTR>( static_cast<ULONG_PTR>( i ) );
+        const char upper = static_cast<char>( reinterpret_cast<ULONG_PTR>( CharUpperA( input ) ) );
+        const char lower = static_cast<char>( reinterpret_cast<ULONG_PTR>( CharLowerA( input ) ) );
+        const bool matches = ToUpper( c ) == upper && ToLower( c ) == lower;
+        BOOST_TEST( matches );
+    }
+    const bool emptySearches = MemIChr( static_cast<char*>( nullptr ), 'a', 0 ) == nullptr &&
+        MemIChr( static_cast<const char*>( nullptr ), 'a', 0 ) == nullptr &&
+        MemIChr( static_cast<wchar_t*>( nullptr ), L'a', 0 ) == nullptr &&
+        MemIChr( static_cast<const wchar_t*>( nullptr ), L'a', 0 ) == nullptr;
+    BOOST_TEST( emptySearches );
+    char text[] = { 'a', '\0', 'b' };
+    ToUpper( text, 3 );
+    const bool converted = text[ 0 ] == 'A' && text[ 1 ] == '\0' && text[ 2 ] == 'B';
+    BOOST_TEST( converted );
+    ToLower( static_cast<wchar_t*>( nullptr ), 0 );
+    BOOST_CHECK_THROW( ToUpper( static_cast<char*>( nullptr ), 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( ToLower( text, static_cast<size_t>( MAXDWORD ) + 1 ), std::length_error );
+
+    std::vector<Byte> bytes{ 9, 8 };
+    const bool valid = HexToBinary( "00aF10", 6, bytes );
+    const bool decoded = valid && bytes == std::vector<Byte>{ 0, 0xaf, 0x10 };
+    BOOST_TEST( decoded );
+    const auto previous = bytes;
+    const bool invalid = !HexToBinary( L"12x4", 4, bytes ) && bytes == previous &&
+        !HexToBinary( "1", 1, bytes ) && bytes == previous &&
+        !HexToBinary( static_cast<const char*>( nullptr ), 2, bytes ) && bytes == previous;
+    BOOST_TEST( invalid );
+    bytes = { '4', '1', '4', '2' };
+    const bool alias = HexToBinary( reinterpret_cast<const char*>( bytes.data( ) ), bytes.size( ), bytes ) &&
+        bytes == std::vector<Byte>{ 0x41, 0x42 };
+    BOOST_TEST( alias );
+    const bool empty = HexToBinary( static_cast<const char*>( nullptr ), 0, bytes ) && bytes.empty( );
+    BOOST_TEST( empty );
+}
+
+BOOST_AUTO_TEST_CASE( HashAndGuidEdgeCases )
+{
+    constexpr GUID first{ 1, 2, 3, { 4, 5, 6, 7, 8, 9, 10, 11 } };
+    constexpr GUID second{ 2, 2, 3, { 4, 5, 6, 7, 8, 9, 10, 11 } };
+    static_assert( Compare( first, first ) == 0 );
+    static_assert( Compare( first, second ) < 0 );
+    Guid guid( first );
+    const bool guidComparison = Compare( guid, first ) == 0 && Compare( first, guid ) == 0 && Compare( first, second ) < 0;
+    BOOST_TEST( guidComparison );
+    const int integers[]{ 1, 2 };
+    const int larger[]{ 1, 3 };
+    const ConvertibleValue values[]{ { 1 }, { 3 } };
+    const bool sequenceComparison = Compare( integers, 2, larger, 2 ) < 0 && Compare( integers, 1, integers, 2 ) < 0;
+    BOOST_TEST( sequenceComparison );
+    const bool convertedComparison = Compare( integers, 2, values, 2, []( ConvertibleValue value ) { return value.value; } ) < 0;
+    BOOST_TEST( convertedComparison );
+
+    std::string text( "A\0B", 3 );
+    std::wstring wide( L"A\0B", 3 );
+    XXH64Hasher hasher;
+    hasher.Add( text );
+    const bool stringHash = hasher.Digest( ) == XXH64( text.data( ), text.size( ), 0 );
+    BOOST_TEST( stringHash );
+    hasher.Reset( );
+    hasher.Add( wide );
+    const bool wideHash = hasher.Digest( ) == XXH64( wide.data( ), wide.size( ) * sizeof( wchar_t ), 0 );
+    BOOST_TEST( wideHash );
+    hasher.Reset( );
+    hasher.Add( std::string_view( text ) );
+    const bool viewHash = hasher.Digest( ) == XXH64( text.data( ), text.size( ), 0 );
+    BOOST_TEST( viewHash );
+    const auto before = hasher.Digest( );
+    hasher.Update( nullptr, 0 );
+    const bool unchanged = before == hasher.Digest( );
+    BOOST_TEST( unchanged );
+    BOOST_CHECK_THROW( hasher.Update( nullptr, 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( hasher.Add( static_cast<const wchar_t*>( nullptr ), ( std::numeric_limits<size_t>::max )( ) ), std::length_error );
+}
+
+BOOST_AUTO_TEST_CASE( AtomicAndReferenceOwnershipEdges )
+{
+    volatile Byte byte = 255;
+    const bool byteWrap = Atomic::Increment( &byte ) == 0 && Atomic::Decrement( &byte ) == 255;
+    BOOST_TEST( byteWrap );
+    volatile SByte signedByte = 127;
+    const bool signedWrap = Atomic::Increment( &signedByte ) == -128 && Atomic::Decrement( &signedByte ) == 127;
+    BOOST_TEST( signedWrap );
+    volatile UInt32 word = 0;
+    const bool wordCounter = Atomic::Increment( &word ) == 1 && Atomic::Decrement( &word ) == 0;
+    BOOST_TEST( wordCounter );
+    AtomicReferenceCount<Int32> signedCount( ( std::numeric_limits<Int32>::max )( ) );
+    const bool signedCountWrap = signedCount.Increment( ) == ( std::numeric_limits<Int32>::min )( ) &&
+        signedCount.Decrement( ) == ( std::numeric_limits<Int32>::max )( );
+    BOOST_TEST( signedCountWrap );
+    AtomicReferenceCount<UInt32> count( 1 );
+    std::vector<std::thread> threads;
+    for ( int i = 0; i < 4; ++i )
+    {
+        threads.emplace_back( [&count]( ) { for ( int j = 0; j < 10000; ++j ) { count.Increment( ); count.Decrement( ); } } );
+    }
+    for ( auto& thread : threads ) thread.join( );
+    const bool countIsOne = count.IsOne( );
+    BOOST_TEST( countIsOne );
+
+    std::unique_ptr<int> nullPointer;
+    const bool unwrappedNull = UnwrapPointer( nullPointer ) == nullptr;
+    BOOST_TEST( unwrappedNull );
+    int target = 42;
+    using FancyPointer = boost::interprocess::offset_ptr<int>;
+    auto fancyNull = WrapPointer<FancyPointer>( nullptr );
+    auto fancyValue = WrapPointer<FancyPointer>( &target );
+    const bool fancyPointers = UnwrapPointer( fancyNull ) == nullptr && UnwrapPointer( fancyValue ) == &target;
+    BOOST_TEST( fancyPointers );
+    int destroyed = 0;
+    {
+        auto owner = MakeReferenceCounted<LibReferenceNode>( destroyed );
+        owner->child_ = MakeReferenceCounted<LibReferenceNode>( destroyed );
+        owner = owner->child_;
+        const bool copySafe = destroyed == 1 && owner && owner->HasOneRef( );
+        BOOST_TEST( copySafe );
+    }
+    const bool copyDestroyed = destroyed == 2;
+    BOOST_TEST( copyDestroyed );
+    destroyed = 0;
+    {
+        auto owner = MakeReferenceCounted<LibReferenceNode>( destroyed );
+        owner->child_ = MakeReferenceCounted<LibReferenceNode>( destroyed );
+        owner = std::move( owner->child_ );
+        const bool moveSafe = destroyed == 1 && owner && owner->HasOneRef( );
+        BOOST_TEST( moveSafe );
+    }
+    const bool moveDestroyed = destroyed == 2;
+    BOOST_TEST( moveDestroyed );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )
 

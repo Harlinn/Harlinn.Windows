@@ -1,6 +1,6 @@
 #pragma once
-#ifndef HARLINN_COMMON_CORE_HCCBITVECTOR_H_
-#define HARLINN_COMMON_CORE_HCCBITVECTOR_H_
+#ifndef HARLINN_COMMON_CORE_HCCBITS_H_
+#define HARLINN_COMMON_CORE_HCCBITS_H_
 /*
    Copyright 2024-2026 Espen Harlinn
 
@@ -18,6 +18,14 @@
 */
 
 #include <HCCLib.h>
+#include <Harlinn/Common/Utils.h>
+
+#include <array>
+#include <bit>
+#include <functional>
+#include <limits>
+#include <stdexcept>
+#include <vector>
 
 namespace Harlinn::Common::Core
 {
@@ -39,30 +47,43 @@ namespace Harlinn::Common::Core
         requires std::is_integral_v<BitsT>
     inline constexpr bool BitsToBool( const BitsT bits, const UInt32 startIndex )
     {
-        using UnsignedType = std::make_unsigned_t<BitsT>;
-        if constexpr ( sizeof( BitsT ) <= 4 )
+        if constexpr ( std::is_same_v<BitsT, bool> )
         {
-            return static_cast< bool >( ExtractBits32( static_cast< UInt32 >( std::bit_cast< UnsignedType >( bits ) ), startIndex, 1 ) );
+            return startIndex == 0 && bits;
         }
         else
         {
-            return static_cast< bool >( ExtractBits64( static_cast< UInt64 >( std::bit_cast< UnsignedType >( bits ) ), startIndex, 1 ) );
+            using UnsignedType = std::make_unsigned_t<BitsT>;
+            if constexpr ( sizeof( BitsT ) <= 4 )
+            {
+                return static_cast<bool>( ExtractBits32( static_cast<UInt32>( std::bit_cast<UnsignedType>( bits ) ), startIndex, 1 ) );
+            }
+            else
+            {
+                return static_cast<bool>( ExtractBits64( static_cast<UInt64>( std::bit_cast<UnsignedType>( bits ) ), startIndex, 1 ) );
+            }
         }
-
     }
 
     template<typename ResultT, typename BitsT>
         requires ( std::is_integral_v<BitsT> && std::is_enum_v<ResultT> )
     inline constexpr ResultT BitsToEnum( const BitsT bits, const UInt32 startIndex, const UInt32 bitCount )
     {
-        using UnsignedType = std::make_unsigned_t<BitsT>;
-        if constexpr ( sizeof( BitsT ) <= 4 )
+        if constexpr ( std::is_same_v<BitsT, bool> )
         {
-            return static_cast< ResultT >( ExtractBits32( static_cast< UInt32 >( std::bit_cast< UnsignedType >( bits ) ), startIndex, bitCount ) );
+            return static_cast<ResultT>( ExtractBits32( bits ? 1U : 0U, startIndex, bitCount ) );
         }
         else
         {
-            return static_cast< ResultT >( ExtractBits64( static_cast< UInt64 >( std::bit_cast< UnsignedType >( bits ) ), startIndex, bitCount ) );
+            using UnsignedType = std::make_unsigned_t<BitsT>;
+            if constexpr ( sizeof( BitsT ) <= 4 )
+            {
+                return static_cast<ResultT>( ExtractBits32( static_cast<UInt32>( std::bit_cast<UnsignedType>( bits ) ), startIndex, bitCount ) );
+            }
+            else
+            {
+                return static_cast<ResultT>( ExtractBits64( static_cast<UInt64>( std::bit_cast<UnsignedType>( bits ) ), startIndex, bitCount ) );
+            }
         }
     }
 
@@ -71,32 +92,48 @@ namespace Harlinn::Common::Core
         requires ( std::is_integral_v<BitsT>&& std::is_integral_v<ResultT>&& std::is_unsigned_v<ResultT> )
     inline constexpr ResultT BitsToUnsigned( const BitsT bits, const UInt32 startIndex, const UInt32 bitCount )
     {
-        using UnsignedType = std::make_unsigned_t<BitsT>;
-        if constexpr ( sizeof( BitsT ) <= 4 )
+        if constexpr ( std::is_same_v<BitsT, bool> )
         {
-            return static_cast< ResultT >( ExtractBits32( static_cast< UInt32 >( std::bit_cast< UnsignedType >( bits ) ), startIndex, bitCount ) );
+            return static_cast<ResultT>( ExtractBits32( bits ? 1U : 0U, startIndex, bitCount ) );
         }
         else
         {
-            return static_cast< ResultT >( ExtractBits64( static_cast< UInt64 >( std::bit_cast< UnsignedType >( bits ) ), startIndex, bitCount ) );
+            using UnsignedType = std::make_unsigned_t<BitsT>;
+            if constexpr ( sizeof( BitsT ) <= 4 )
+            {
+                return static_cast<ResultT>( ExtractBits32( static_cast<UInt32>( std::bit_cast<UnsignedType>( bits ) ), startIndex, bitCount ) );
+            }
+            else
+            {
+                return static_cast<ResultT>( ExtractBits64( static_cast<UInt64>( std::bit_cast<UnsignedType>( bits ) ), startIndex, bitCount ) );
+            }
         }
     }
 
+    /// <summary>Extracts a sign-magnitude field into a signed integer.</summary>
+    /// <typeparam name="ResultT">The signed result type.</typeparam>
+    /// <typeparam name="BitsT">The integral source type.</typeparam>
+    /// <param name="bits">The source value.</param>
+    /// <param name="startIndex">The index of the least significant field bit.</param>
+    /// <param name="bitCount">The field width; widths exceeding the result width are truncated.</param>
+    /// <returns>The decoded value. A one-bit field is interpreted as zero or one.</returns>
     template<typename ResultT, typename BitsT>
         requires ( std::is_integral_v<BitsT>&& std::is_integral_v<ResultT>&& std::is_signed_v<ResultT> )
     inline constexpr ResultT BitsToSigned( const BitsT bits, const UInt32 startIndex, const UInt32 bitCount )
     {
         using UnsignedType = std::make_unsigned_t<ResultT>;
-        auto value = static_cast< ResultT >(BitsToUnsigned<UnsignedType>( bits, startIndex, bitCount ));
-        if ( bitCount > 1 )
+        constexpr UInt32 width = sizeof( ResultT ) * CHAR_BIT;
+        const UInt32 effectiveCount = ( std::min )( bitCount, width );
+        const auto value = BitsToUnsigned<UnsignedType>( bits, startIndex, bitCount );
+        if ( effectiveCount > 1 )
         {
-            auto signMask = static_cast< ResultT >( static_cast< UnsignedType >(1U) << ( bitCount - 1 ) );
+            const auto signMask = static_cast<UnsignedType>( UnsignedType( 1 ) << ( effectiveCount - 1 ) );
             if ( value & signMask )
             {
-                value = -( value & ~signMask );
+                return static_cast<ResultT>( -static_cast<ResultT>( value & static_cast<UnsignedType>( ~signMask ) ) );
             }
         }
-        return value;
+        return static_cast<ResultT>( value );
     }
 
     template<typename BitsT>
@@ -193,6 +230,8 @@ namespace Harlinn::Common::Core
     /// </summary>
     /// <remarks>
     /// This template was intentionally designed for a little-endian architecture.
+    /// Indices must be less than bitCount. Negative shifts and shifts at least
+    /// as large as bitCount produce zero.
     /// </remarks>
     template<size_t bitCount>
     class Bits
@@ -232,6 +271,11 @@ namespace Harlinn::Common::Core
 
             reference( ) = delete;
             reference( const reference& ) = default;
+
+            constexpr reference& operator=( const reference& other ) noexcept
+            {
+                return *this = static_cast<bool>( other );
+            }
 
             template<size_t N>
             constexpr reference& operator=( const typename Bits<N>::reference& other ) noexcept
@@ -323,14 +367,28 @@ namespace Harlinn::Common::Core
             requires std::is_integral_v<T>
         constexpr Bits& operator<<=( const T& val ) noexcept
         {
-            value_ = (value_ << val) & Mask;
+            if ( val < 0 || static_cast<UInt64>( val ) >= Size )
+            {
+                value_ = 0;
+            }
+            else
+            {
+                value_ = static_cast<word_type>( static_cast<UInt64>( value_ ) << val ) & Mask;
+            }
             return *this;
         }
         template<typename T>
             requires std::is_integral_v<T>
         constexpr Bits& operator>>=( const T& val ) noexcept
         {
-            value_ >>= val;
+            if ( val < 0 || static_cast<UInt64>( val ) >= Size )
+            {
+                value_ = 0;
+            }
+            else
+            {
+                value_ >>= val;
+            }
             return *this;
         }
 
@@ -338,46 +396,14 @@ namespace Harlinn::Common::Core
 
         constexpr void reverse( ) noexcept
         {
-            value_ <<= ( BitsPerWord - Size );
-            if constexpr ( BytesPerWord == 8 )
+            UInt64 source = static_cast<UInt64>( value_ ) << ( BitsPerWord - Size );
+            UInt64 result = 0;
+            for ( size_t i = 0; i < BytesPerWord; ++i )
             {
-                const auto* srcBytes = reinterpret_cast<Byte*>( &value_ );
-                word_type dest;
-                auto* destBytes = reinterpret_cast<Byte*>( &dest );
-                destBytes[0] = ReverseBits( srcBytes[7] );
-                destBytes[1] = ReverseBits( srcBytes[6] );
-                destBytes[2] = ReverseBits( srcBytes[5] );
-                destBytes[3] = ReverseBits( srcBytes[4] );
-                destBytes[4] = ReverseBits( srcBytes[3] );
-                destBytes[5] = ReverseBits( srcBytes[2] );
-                destBytes[6] = ReverseBits( srcBytes[1] );
-                destBytes[7] = ReverseBits( srcBytes[0] );
-                value_ = dest;
+                result = ( result << BitsPerByte ) | ReverseBits( static_cast<Byte>( source ) );
+                source >>= BitsPerByte;
             }
-            else if constexpr ( BytesPerWord == 4 )
-            {
-                const auto* srcBytes = reinterpret_cast<Byte*>( &value_ );
-                word_type dest;
-                auto* destBytes = reinterpret_cast<Byte*>( &dest );
-                destBytes[0] = ReverseBits( srcBytes[3] );
-                destBytes[1] = ReverseBits( srcBytes[2] );
-                destBytes[2] = ReverseBits( srcBytes[1] );
-                destBytes[3] = ReverseBits( srcBytes[0] );
-                value_ = dest;
-            }
-            else if constexpr ( BytesPerWord == 2 )
-            {
-                const auto* srcBytes = reinterpret_cast<Byte*>( &value_ );
-                word_type dest;
-                auto* destBytes = reinterpret_cast<Byte*>( &dest );
-                destBytes[0] = ReverseBits( srcBytes[1] );
-                destBytes[1] = ReverseBits( srcBytes[0] );
-                value_ = dest;
-            }
-            else
-            {
-                value_ = ReverseBits( value_ );
-            }
+            value_ = static_cast<word_type>( result );
         }
         constexpr Bits reversed( ) const noexcept
         {
@@ -425,29 +451,7 @@ namespace Harlinn::Common::Core
 
         constexpr size_t count( ) const noexcept
         {
-            if ( std::is_constant_evaluated( ) )
-            {
-                size_t result = 0;
-                for ( size_t i = 0; i < Size; ++i )
-                {
-                    if ( value_ & ( 1 << i ) )
-                    {
-                        result++;
-                    }
-                }
-                return result;
-            }
-            else
-            {
-                if constexpr ( sizeof( value_type ) == 8 )
-                {
-                    return static_cast<size_t>( _mm_popcnt_u64( value_ ) );
-                }
-                else
-                {
-                    return static_cast<size_t>( _mm_popcnt_u32( value_ ) );
-                }
-            }
+            return static_cast<size_t>( std::popcount( value_ ) );
         }
 
         constexpr void set( ) noexcept
@@ -503,13 +507,17 @@ namespace Harlinn::Common::Core
         requires std::is_integral_v<T>
     constexpr Bits<N> operator << ( const Bits<N>& lhs, const T& rhs ) noexcept
     {
-        return Bits<N>( lhs.Value( ) << rhs );
+        Bits<N> result( lhs );
+        result <<= rhs;
+        return result;
     }
     template<typename T, size_t N>
         requires std::is_integral_v<T>
     constexpr Bits<N> operator >> ( const Bits<N>& lhs, const T& rhs ) noexcept
     {
-        return Bits<N>( lhs.Value( ) >> rhs );
+        Bits<N> result( lhs );
+        result >>= rhs;
+        return result;
     }
 
     namespace Internal
@@ -530,6 +538,9 @@ namespace Harlinn::Common::Core
     /// </typeparam>
     /// <remarks>
     /// This template was intentionally designed for a little-endian architecture.
+    /// Bit indices passed to indexing and test must be less than size().
+    /// Logical operations zero-extend the shorter operand to the longer size.
+    /// Pointer inputs must contain at least ceil(bitCount / CHAR_BIT) readable bytes.
     /// </remarks>
     template<typename VectorT>
         requires requires( VectorT vec )
@@ -564,7 +575,7 @@ namespace Harlinn::Common::Core
         static constexpr size_t BytesPerWord = sizeof( word_type );
         static constexpr size_t BitsPerByte = CHAR_BIT;
         static constexpr size_t BitsPerWord = sizeof( word_type ) * BitsPerByte;
-        static constexpr word_type One = static_cast<word_type>( 1 );
+        static constexpr std::make_unsigned_t<word_type> One = 1;
     private:
         /// <summary>
         /// Number of bits in the bit-vector
@@ -573,6 +584,32 @@ namespace Harlinn::Common::Core
         VectorType data_;
     public:
         BitVector( ) = default;
+        BitVector( const BitVector& ) = default;
+        BitVector& operator=( const BitVector& ) = default;
+
+        /// <summary>Moves the bits and leaves the source empty.</summary>
+        /// <param name="other">The vector to move from.</param>
+        BitVector( BitVector&& other ) noexcept( std::is_nothrow_move_constructible_v<VectorType> && noexcept( std::declval<VectorType&>( ).clear( ) ) )
+            : size_( other.size_ ), data_( std::move( other.data_ ) )
+        {
+            other.data_.clear( );
+            other.size_ = 0;
+        }
+
+        /// <summary>Moves the bits and leaves the source empty.</summary>
+        /// <param name="other">The vector to move from.</param>
+        /// <returns>This vector.</returns>
+        BitVector& operator=( BitVector&& other ) noexcept( std::is_nothrow_move_assignable_v<VectorType> && noexcept( std::declval<VectorType&>( ).clear( ) ) )
+        {
+            if ( this != &other )
+            {
+                data_ = std::move( other.data_ );
+                size_ = other.size_;
+                other.data_.clear( );
+                other.size_ = 0;
+            }
+            return *this;
+        }
 
         explicit BitVector( bool value )
         {
@@ -583,30 +620,30 @@ namespace Harlinn::Common::Core
             requires std::is_integral_v<T>
         explicit BitVector( const T bits, size_t bitCount )
         {
-            emplace_back( bits, bitCount );
+            append( bits, bitCount );
         }
 
         template<typename T>
             requires std::is_integral_v<T>
         explicit BitVector( const T* bits, size_t bitCount )
-            : size_( bitCount ), data_( reinterpret_cast<const word_type*>( bits ), reinterpret_cast<const word_type*>( bits ) + (bitCount % BitsPerWord ? (bitCount / BitsPerWord) + 1 : bitCount / BitsPerWord) )
         {
-            size_t remainingBits = bitCount % BitsPerWord;
-            if ( remainingBits )
-            {
-                word_type mask = CreateMask( remainingBits );
-                data_[bitCount / BitsPerWord] &= mask;
-            }
+            append( bits, bitCount );
         }
 
         explicit BitVector( const VectorType& bits, size_t bitCount )
-            : size_( bitCount ), data_( bits )
         {
-            size_t remainingBits = bitCount % BitsPerWord;
+            const size_t words = bitCount / BitsPerWord + ( bitCount % BitsPerWord != 0 );
+            if ( words > bits.size( ) )
+            {
+                throw std::invalid_argument( "BitVector input is too small" );
+            }
+            data_ = bits;
+            data_.resize( words );
+            size_ = bitCount;
+            const size_t remainingBits = bitCount % BitsPerWord;
             if ( remainingBits )
             {
-                word_type mask = CreateMask( remainingBits );
-                data_[bitCount / BitsPerWord] &= mask;
+                data_[words - 1] &= CreateMask( remainingBits );
             }
         }
 
@@ -689,7 +726,7 @@ namespace Harlinn::Common::Core
                 size_t fullByteSize = size_ / BitsPerByte;
                 if ( fullByteSize )
                 {
-                    if ( memcmp( data_.data( ), other.Vector( ).data( ), fullByteSize ) != 0 )
+                    if ( MemCmp( reinterpret_cast<const char*>( data_.data( ) ), reinterpret_cast<const char*>( other.Vector( ).data( ) ), fullByteSize ) != 0 )
                     {
                         return false;
                     }
@@ -755,40 +792,18 @@ namespace Harlinn::Common::Core
 
         constexpr size_t count( ) const noexcept
         {
-            const size_t fullByteCount = size_ / BitsPerByte;
-            const size_t fullByteOverflowBitCount = size_ % BitsPerByte;
-            const size_t fullUInt64Count = fullByteCount / sizeof( UInt64 );
-            const size_t fullUInt64OverflowByteCount = fullByteCount % sizeof( UInt64 );
-            const UInt64* uint64Ptr = reinterpret_cast<const UInt64*>( data( ) );
-            const UInt64* uint64EndPtr = uint64Ptr + fullUInt64Count;
+            using UnsignedWord = std::make_unsigned_t<word_type>;
+            const size_t fullWords = size_ / BitsPerWord;
             size_t result = 0;
-            while ( uint64Ptr < uint64EndPtr )
+            for ( size_t i = 0; i < fullWords; ++i )
             {
-                result += static_cast<size_t>( _mm_popcnt_u64( *uint64Ptr ) );
-                uint64Ptr++;
+                result += static_cast<size_t>( std::popcount( static_cast<UnsignedWord>( data_[i] ) ) );
             }
-            if ( fullUInt64OverflowByteCount )
+            const size_t remaining = size_ % BitsPerWord;
+            if ( remaining )
             {
-                UInt64 value = 0;
-                if ( fullByteOverflowBitCount )
-                {
-                    memcpy( &value, uint64Ptr, fullUInt64OverflowByteCount + 1 );
-                    Byte* bytePtr = reinterpret_cast<Byte*>( &value );
-                    const Byte byteMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( fullByteOverflowBitCount ) ) );
-                    bytePtr[fullUInt64OverflowByteCount] &= byteMask;
-                }
-                else
-                {
-                    memcpy( &value, uint64Ptr, fullUInt64OverflowByteCount );
-                }
-                result += static_cast<size_t>( _mm_popcnt_u64( value ) );
-            }
-            else if ( fullByteOverflowBitCount )
-            {
-                const Byte* bytePtr = reinterpret_cast<const Byte*>( uint64Ptr );
-                const Byte byteMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( fullByteOverflowBitCount ) ) );
-                Byte byteValue = *bytePtr & byteMask;
-                result += static_cast<size_t>( _mm_popcnt_u32( byteValue ) );
+                const auto value = static_cast<UnsignedWord>( data_[fullWords] ) & static_cast<UnsignedWord>( CreateMask( remaining ) );
+                result += static_cast<size_t>( std::popcount( static_cast<UnsignedWord>( value ) ) );
             }
             return result;
         }
@@ -811,188 +826,35 @@ namespace Harlinn::Common::Core
 
         bool all( ) const noexcept
         {
-            if ( size_ )
+            using UnsignedWord = std::make_unsigned_t<word_type>;
+            const size_t fullWords = size_ / BitsPerWord;
+            for ( size_t i = 0; i < fullWords; ++i )
             {
-                size_t fullWordSize = size_ / BitsPerWord;
-                if ( fullWordSize == 0 )
+                if ( static_cast<UnsignedWord>( data_[i] ) != ( std::numeric_limits<UnsignedWord>::max )( ) )
                 {
-                    word_type bitsMask = CreateMask( size_ );
-                    return ( *data_.data( ) & bitsMask ) == bitsMask;
-                }
-                else
-                {
-                    size_t remainingBitsInLastWord = size_ % BitsPerWord;
-                    size_t fullUInt64Size = fullWordSize / (sizeof( UInt64 )/sizeof(word_type) );
-                    
-                    if ( fullUInt64Size == 0 )
-                    {
-                        constexpr word_type wordMask = ~word_type( 0 );
-                        const word_type* words = data_.data( );
-                        const word_type* fullWordsEnd = words + fullWordSize;
-                        while ( words < fullWordsEnd )
-                        {
-                            if ( *words != wordMask )
-                            {
-                                return false;
-                            }
-                            words++;
-                        }
-                        if ( remainingBitsInLastWord )
-                        {
-                            word_type bitsMask = CreateMask( remainingBitsInLastWord );
-                            return ( *words & bitsMask ) == bitsMask;
-                        }
-                        else
-                        {
-                            return true;
-                        }
-                    }
-                    else
-                    {
-                        size_t remainingWords = fullWordSize % ( sizeof( UInt64 ) / sizeof( word_type ) );
-
-                        constexpr UInt64 uint64Mask = ~UInt64( 0 );
-                        const UInt64* uint64s = reinterpret_cast<const UInt64*>(data_.data( ));
-                        const UInt64* uint64sEnd = uint64s + fullUInt64Size;
-                        while ( uint64s < uint64sEnd )
-                        {
-                            if ( *uint64s != uint64Mask )
-                            {
-                                return false;
-                            }
-                            uint64s++;
-                        }
-                        if ( remainingWords )
-                        {
-                            constexpr word_type wordMask = ~word_type( 0 );
-                            const word_type* words = reinterpret_cast<const word_type*>( uint64s );
-                            const word_type* wordsEnd = words + remainingWords;
-                            while ( words < wordsEnd )
-                            {
-                                if ( *words != wordMask )
-                                {
-                                    return false;
-                                }
-                                words++;
-                            }
-                            if ( remainingBitsInLastWord )
-                            {
-                                word_type bitsMask = CreateMask( remainingBitsInLastWord );
-                                return ( *words & bitsMask ) == bitsMask;
-                            }
-                            else
-                            {
-                                return true;
-                            }
-                        }
-                        if ( remainingBitsInLastWord )
-                        {
-                            const word_type* words = reinterpret_cast<const word_type*>( uint64s );
-                            word_type bitsMask = CreateMask( remainingBitsInLastWord );
-                            return ( *words & bitsMask ) == bitsMask;
-                        }
-                        else
-                        {
-                            return true;
-                        }
-                    }
+                    return false;
                 }
             }
-            else
+            const size_t remaining = size_ % BitsPerWord;
+            if ( remaining )
             {
-                return true;
+                const auto mask = static_cast<UnsignedWord>( CreateMask( remaining ) );
+                return ( static_cast<UnsignedWord>( data_[fullWords] ) & mask ) == mask;
             }
+            return true;
         }
         bool none( ) const noexcept
         {
-            if ( size_ )
+            const size_t fullWords = size_ / BitsPerWord;
+            for ( size_t i = 0; i < fullWords; ++i )
             {
-                size_t fullWordSize = size_ / BitsPerWord;
-                if ( fullWordSize == 0 )
+                if ( data_[i] != 0 )
                 {
-                    word_type bitsMask = CreateMask( size_ );
-                    return ( *data_.data( ) & bitsMask ) == 0;
-                }
-                else
-                {
-                    size_t remainingBitsInLastWord = size_ % BitsPerWord;
-                    size_t fullUInt64Size = fullWordSize / ( sizeof( UInt64 ) / sizeof( word_type ) );
-
-                    if ( fullUInt64Size == 0 )
-                    {
-                        const word_type* words = data_.data( );
-                        const word_type* fullWordsEnd = words + fullWordSize;
-                        while ( words < fullWordsEnd )
-                        {
-                            if ( *words != static_cast<word_type>( 0 ) )
-                            {
-                                return false;
-                            }
-                            words++;
-                        }
-                        if ( remainingBitsInLastWord )
-                        {
-                            word_type bitsMask = CreateMask( remainingBitsInLastWord );
-                            return ( *words & bitsMask ) == 0;
-                        }
-                        else
-                        {
-                            return true;
-                        }
-                    }
-                    else
-                    {
-                        size_t remainingWords = fullWordSize % ( sizeof( UInt64 ) / sizeof( word_type ) );
-
-                        const UInt64* uint64s = reinterpret_cast<const UInt64*>( data_.data( ) );
-                        const UInt64* uint64sEnd = uint64s + fullUInt64Size;
-                        while ( uint64s < uint64sEnd )
-                        {
-                            if ( *uint64s != 0 )
-                            {
-                                return false;
-                            }
-                            uint64s++;
-                        }
-                        if ( remainingWords )
-                        {
-                            const word_type* words = reinterpret_cast<const word_type*>( uint64s );
-                            const word_type* wordsEnd = words + remainingWords;
-                            while ( words < wordsEnd )
-                            {
-                                if ( *words != 0 )
-                                {
-                                    return false;
-                                }
-                                words++;
-                            }
-                            if ( remainingBitsInLastWord )
-                            {
-                                word_type bitsMask = CreateMask( remainingBitsInLastWord );
-                                return ( *words & bitsMask ) == 0;
-                            }
-                            else
-                            {
-                                return true;
-                            }
-                        }
-                        if ( remainingBitsInLastWord )
-                        {
-                            const word_type* words = reinterpret_cast<const word_type*>( uint64s );
-                            word_type bitsMask = CreateMask( remainingBitsInLastWord );
-                            return ( *words & bitsMask ) == 0;
-                        }
-                        else
-                        {
-                            return true;
-                        }
-                    }
+                    return false;
                 }
             }
-            else
-            {
-                return true;
-            }
+            const size_t remaining = size_ % BitsPerWord;
+            return remaining == 0 || ( data_[fullWords] & CreateMask( remaining ) ) == 0;
         }
 
         bool any( ) const
@@ -1041,12 +903,12 @@ namespace Harlinn::Common::Core
                     if ( currentRemainingBits )
                     {
                         auto mask = CreateMask( currentRemainingBits );
-                        dataPtr[currentFullWordSize] &= mask;
+                        dataPtr[currentFullWordSize] |= static_cast<word_type>( ~mask );
                     }
                     if ( newRemainingBits )
                     {
                         auto mask = CreateMask( newRemainingBits );
-                        dataPtr[newFullWordSize] |= mask;
+                        dataPtr[newFullWordSize] &= mask;
                     }
                 }
                 else
@@ -1116,32 +978,21 @@ namespace Harlinn::Common::Core
             append( values.Value(), Bits<N>::Size );
         }
 
+        /// <summary>Appends low-order bits from an integral value.</summary>
+        /// <typeparam name="T">The integral source type.</typeparam>
+        /// <param name="value">The value whose bits are appended.</param>
+        /// <param name="bitCount">The number of bits, at most the source width.</param>
+        /// <exception cref="std::invalid_argument">The count exceeds the source width.</exception>
         template<typename T>
             requires std::is_integral_v<T>
         void append( const T value, size_t bitCount = sizeof(T) * BitsPerByte )
         {
-            assert( bitCount <= (sizeof( T ) * BitsPerByte) && "bitCount must be less than, or equal, to the number of bits of the value type." );
-            if constexpr ( sizeof( T ) >= sizeof( word_type ) )
+            if ( bitCount > sizeof( T ) * BitsPerByte )
             {
-                if ( (bitCount == sizeof( T ) * BitsPerByte) && ( size( ) == data_.size( ) * BitsPerWord ) )
-                {
-                
-                    constexpr auto wordsPerValue = sizeof( T ) / sizeof( word_type );
-                    const word_type* words = reinterpret_cast<const word_type*>( &value );
-                    for ( size_t i = 0; i < wordsPerValue; i++ )
-                    {
-                        data_.emplace_back( words[i] );
-                    }
-                    size_ += sizeof( T ) * BitsPerByte;
-                    return;
-                }
+                throw std::invalid_argument( "Bit count exceeds the value width" );
             }
-            for ( size_t i = 0; i < bitCount; i++ )
-            {
-                T valueMask = static_cast<T>( 1 ) << i;
-                bool valueHasBitOn = ( value & valueMask ) != 0;
-                push_back( valueHasBitOn );
-            }
+            const auto bytes = std::bit_cast<std::array<Byte, sizeof( T )>>( value );
+            append( bytes.data( ), bitCount );
         }
 
         /*
@@ -1236,13 +1087,40 @@ namespace Harlinn::Common::Core
         }
         */
 
+        /// <summary>Appends bits from a contiguous source, including overlapping storage.</summary>
+        /// <typeparam name="T">The integral source element type.</typeparam>
+        /// <param name="bits">The source buffer, or null when the count is zero.</param>
+        /// <param name="bitCount">The number of source bits to append.</param>
+        /// <exception cref="std::invalid_argument">The buffer is null for a nonzero count.</exception>
+        /// <exception cref="std::length_error">The resulting bit count overflows.</exception>
         template<typename T>
             requires std::is_integral_v<T>
         void append( const T* bits, size_t bitCount )
         {
-            assert( ( bits || bitCount == 0 ) );
             if ( bitCount )
             {
+                if ( !bits )
+                {
+                    throw std::invalid_argument( "BitVector input is null" );
+                }
+                if ( bitCount > ( std::numeric_limits<size_t>::max )( ) - size_ )
+                {
+                    throw std::length_error( "BitVector size overflow" );
+                }
+                const size_t sourceBytes = bitCount / BitsPerByte + ( bitCount % BitsPerByte != 0 );
+                const Byte* source = reinterpret_cast<const Byte*>( bits );
+                std::vector<Byte> snapshot;
+                if ( !data_.empty( ) )
+                {
+                    const Byte* dataBegin = reinterpret_cast<const Byte*>( data_.data( ) );
+                    const Byte* dataEnd = dataBegin + data_.size( ) * sizeof( word_type );
+                    const std::less<const Byte*> less;
+                    if ( less( source, dataEnd ) && less( dataBegin, source + sourceBytes ) )
+                    {
+                        snapshot.assign( source, source + sourceBytes );
+                        source = snapshot.data( );
+                    }
+                }
                 const size_t size = size_;
                 const size_t newSize = size + bitCount;
                 resize( newSize );
@@ -1257,7 +1135,7 @@ namespace Harlinn::Common::Core
                 {
                     const Byte destinationMask = static_cast<Byte>(CreateMask( destinationOverflowBitCount ));
 
-                    const Byte* sourcePtr = reinterpret_cast< const Byte* >( bits );
+                    const Byte* sourcePtr = source;
                     Byte* destPtr = reinterpret_cast< Byte* >( data() ) + destinationFullByteCount;
                     Byte overflowByteValue = (*destPtr) & destinationMask;
                     const size_t overflowValueByteRightShift = 8ULL - destinationOverflowBitCount;
@@ -1298,8 +1176,8 @@ namespace Harlinn::Common::Core
                 {
                     // The trivial case 
                     Byte* destPtr = reinterpret_cast< Byte* >( data( ) ) + destinationFullByteCount;
-                    
-                    memcpy( destPtr, bits, sourceFullByteOverflowBitCount ? sourceFullByteCount + 1 : sourceFullByteCount );
+
+                    MemCopy( reinterpret_cast<char*>( destPtr ), reinterpret_cast<const char*>( source ), sourceFullByteOverflowBitCount ? sourceFullByteCount + 1 : sourceFullByteCount );
                     if ( sourceFullByteOverflowBitCount )
                     {
                         const Byte mask = static_cast< Byte >( CreateMask( static_cast< UInt32 >( sourceFullByteOverflowBitCount ) ) );
@@ -1323,58 +1201,15 @@ namespace Harlinn::Common::Core
 
         void flip( ) noexcept
         {
-            Byte* bytePtr = reinterpret_cast<Byte*>( data_.data( ) );
-            size_t bytesUntil64BitBoundary = AlignedPaddingFor<sizeof( UInt64 )>( data_.data( ) );
-            size_t fullByteSize = size_ / BitsPerByte;
-            if ( fullByteSize <= bytesUntil64BitBoundary )
+            const size_t fullWords = size_ / BitsPerWord;
+            for ( size_t i = 0; i < fullWords; ++i )
             {
-                Byte* byteEndPtr = bytePtr + fullByteSize;
-                while ( bytePtr < byteEndPtr )
-                {
-                    *bytePtr = ~( *bytePtr );
-                    bytePtr++;
-                }
-                auto remainingBits = size_ % BitsPerByte;
-                if ( remainingBits )
-                {
-                    Byte mask = static_cast<Byte>( CreateMask( remainingBits ) );
-                    *bytePtr = mask & ~( *bytePtr );
-                }
+                data_[i] = static_cast<word_type>( ~data_[i] );
             }
-            else
+            const size_t remaining = size_ % BitsPerWord;
+            if ( remaining )
             {
-                Byte* byteEndPtr = bytePtr + bytesUntil64BitBoundary;
-                while ( bytePtr < byteEndPtr )
-                {
-                    *bytePtr = ~( *bytePtr );
-                    bytePtr++;
-                }
-                size_t remainingByteSize = fullByteSize - bytesUntil64BitBoundary;
-                size_t fullUInt64Size = remainingByteSize / sizeof( UInt64 );
-                UInt64* uint64Ptr = reinterpret_cast<UInt64*>( bytePtr );
-                const UInt64* uint64EndPtr = uint64Ptr + fullUInt64Size;
-                while ( uint64Ptr < uint64EndPtr )
-                {
-                    *uint64Ptr = ~( *uint64Ptr );
-                    uint64Ptr++;
-                }
-                bytePtr = reinterpret_cast<Byte*>( uint64Ptr );
-                remainingByteSize %= sizeof( UInt64 );
-                if ( remainingByteSize )
-                {
-                    Byte* byteEndPtr = bytePtr + remainingByteSize;
-                    while ( bytePtr < byteEndPtr )
-                    {
-                        *bytePtr = ~( *bytePtr );
-                        bytePtr++;
-                    }
-                }
-                auto remainingBits = size_ % BitsPerByte;
-                if ( remainingBits )
-                {
-                    Byte mask = static_cast<Byte>( CreateMask( remainingBits ) );
-                    *bytePtr = mask & ~( *bytePtr );
-                }
+                data_[fullWords] = static_cast<word_type>( ~data_[fullWords] ) & CreateMask( remaining );
             }
         }
 
@@ -1389,95 +1224,51 @@ namespace Harlinn::Common::Core
             return flipped( );
         }
 
-        template<typename VectorU>
-        void And( const BitVector<VectorU>& other )
-        {
-            size_t otherSize = other.size( );
-            
-            const UInt64* otherUInt64Ptr = reinterpret_cast<const UInt64*>( other.data( ) );
-
-            if ( otherSize > size_ )
+        private:
+            template<typename VectorU, typename Operation>
+            void ApplyLogical( const BitVector<VectorU>& other, Operation operation )
             {
-                size_t thisSize = size_;
-                resize( otherSize );
-                UInt64* thisUInt64Ptr = reinterpret_cast<UInt64*>( data( ) );
-                size_t thisFullByteSize = thisSize / BitsPerByte;
-                size_t thisRemainingBits = thisSize % BitsPerByte;
-                size_t thisFullUInt64Size = thisFullByteSize / sizeof(UInt64);
-                size_t thisRemainingBytes = thisFullByteSize % sizeof( UInt64 );
-                const UInt64* thisUInt64EndPtr = thisUInt64Ptr + thisFullUInt64Size;
-                while ( thisUInt64Ptr < thisUInt64EndPtr )
+                const size_t leftSize = size_;
+                const size_t rightSize = other.size( );
+                const size_t resultSize = ( std::max )( leftSize, rightSize );
+                if ( resultSize > size_ )
                 {
-                    *thisUInt64Ptr &= *otherUInt64Ptr;
-                    thisUInt64Ptr++;
-                    otherUInt64Ptr++;
+                    resize( resultSize );
                 }
-                Byte* thisPtr = reinterpret_cast<Byte*>( thisUInt64Ptr );
-                const Byte* otherPtr = reinterpret_cast<const Byte*>( otherUInt64Ptr );
-
-                if ( thisRemainingBytes )
+                auto* left = reinterpret_cast<Byte*>( data( ) );
+                const auto* right = reinterpret_cast<const Byte*>( other.data( ) );
+                const size_t commonBytes = ( std::min )( leftSize, rightSize ) / BitsPerByte;
+                size_t i = 0;
+                for ( ; commonBytes - i >= sizeof( UInt64 ); i += sizeof( UInt64 ) )
                 {
-                    const Byte* thisEndPtr = thisPtr + thisRemainingBytes;
-                    while ( thisPtr < thisEndPtr )
-                    {
-                        *thisPtr &= *otherPtr;
-                        thisPtr++;
-                        otherPtr++;
-                    }
+                    UInt64 lhs, rhs;
+                    MemCopy( reinterpret_cast<char*>( &lhs ), reinterpret_cast<const char*>( left + i ), sizeof( lhs ) );
+                    MemCopy( reinterpret_cast<char*>( &rhs ), reinterpret_cast<const char*>( right + i ), sizeof( rhs ) );
+                    const UInt64 result = operation( lhs, rhs );
+                    MemCopy( reinterpret_cast<char*>( left + i ), reinterpret_cast<const char*>( &result ), sizeof( result ) );
                 }
-                if ( thisRemainingBits )
+                for ( ; i < commonBytes; ++i )
                 {
-                    Byte mask = static_cast<Byte>( CreateBitMask32(static_cast<UInt32>( thisRemainingBits )) );
-                    *thisPtr &= ( *otherPtr ) & mask;
+                    left[i] = static_cast<Byte>( operation( left[i], right[i] ) );
+                }
+                const size_t resultBytes = resultSize / BitsPerByte + ( resultSize % BitsPerByte != 0 );
+                for ( ; i < resultBytes; ++i )
+                {
+                    const size_t offset = i * BitsPerByte;
+                    const size_t leftBits = offset < leftSize ? ( std::min )( BitsPerByte, leftSize - offset ) : 0;
+                    const size_t rightBits = offset < rightSize ? ( std::min )( BitsPerByte, rightSize - offset ) : 0;
+                    const Byte lhs = leftBits ? left[i] & static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( leftBits ) ) ) : 0;
+                    const Byte rhs = rightBits ? right[i] & static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( rightBits ) ) ) : 0;
+                    left[i] = static_cast<Byte>( operation( lhs, rhs ) );
                 }
             }
-            else
+
+        public:
+            template<typename VectorU>
+            void And( const BitVector<VectorU>& other )
             {
-                UInt64* thisUInt64Ptr = reinterpret_cast<UInt64*>( data( ) );
-                size_t thisFullByteSize = size_ / BitsPerByte;
-                size_t thisRemainingBits = size_ % BitsPerByte;
-                size_t otherFullByteSize = otherSize / BitsPerByte;
-                size_t otherRemainingBits = otherSize % BitsPerByte;
-                size_t otherFullUInt64Size = otherFullByteSize / sizeof( UInt64 );
-                size_t otherRemainingBytes = otherFullByteSize % sizeof( UInt64 );
-                const UInt64* otherUInt64EndPtr = otherUInt64Ptr + otherFullUInt64Size;
-
-                while ( otherUInt64Ptr < otherUInt64EndPtr )
-                {
-                    *thisUInt64Ptr &= *otherUInt64Ptr;
-                    thisUInt64Ptr++;
-                    otherUInt64Ptr++;
-                }
-                Byte* thisPtr = reinterpret_cast<Byte*>( thisUInt64Ptr );
-                const Byte* otherPtr = reinterpret_cast<const Byte*>( otherUInt64Ptr );
-
-                if ( otherRemainingBytes )
-                {
-                    const Byte* otherEndPtr = otherPtr + otherRemainingBytes;
-                    while ( otherPtr < otherEndPtr )
-                    {
-                        *thisPtr &= *otherPtr;
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                }
-                if ( otherRemainingBits )
-                {
-                    Byte mask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( otherRemainingBits ) ) );
-                    *thisPtr &= ( *otherPtr ) & mask;
-                    thisPtr++;
-                    otherPtr++;
-                }
-
-                Byte* thisEndPtr = reinterpret_cast<Byte*>( data_.data( ) ) + (sizeof( word_type ) * data_.size( ));
-                if ( thisPtr < thisEndPtr )
-                {
-                    size_t remaining = thisEndPtr - thisPtr;
-                    memset( thisPtr, 0, remaining );
-                    thisPtr += remaining;
-                }
+                ApplyLogical( other, []( auto lhs, auto rhs ) { return lhs & rhs; } );
             }
-        }
 
         template<typename VectorU>
         BitVector& operator &= ( const BitVector<VectorU>& other )
@@ -1489,105 +1280,7 @@ namespace Harlinn::Common::Core
         template<typename VectorU>
         void Or( const BitVector<VectorU>& other )
         {
-            size_t otherSize = other.size( );
-
-            const UInt64* otherUInt64Ptr = reinterpret_cast<const UInt64*>( other.data( ) );
-
-            if ( otherSize > size_ )
-            {
-                size_t thisSize = size_;
-                resize( otherSize );
-                UInt64* thisUInt64Ptr = reinterpret_cast<UInt64*>( data( ) );
-                size_t thisFullByteSize = thisSize / BitsPerByte;
-                size_t thisRemainingBits = thisSize % BitsPerByte;
-                size_t thisFullUInt64Size = thisFullByteSize / sizeof( UInt64 );
-                size_t thisRemainingBytes = thisFullByteSize % sizeof( UInt64 );
-                const UInt64* thisUInt64EndPtr = thisUInt64Ptr + thisFullUInt64Size;
-                size_t otherFullByteSize = otherSize / BitsPerByte;
-                size_t otherRemainingBits = otherSize % BitsPerByte;
-
-                while ( thisUInt64Ptr < thisUInt64EndPtr )
-                {
-                    *thisUInt64Ptr |= *otherUInt64Ptr;
-                    thisUInt64Ptr++;
-                    otherUInt64Ptr++;
-                }
-                Byte* thisPtr = reinterpret_cast<Byte*>( thisUInt64Ptr );
-                const Byte* otherPtr = reinterpret_cast<const Byte*>( otherUInt64Ptr );
-
-                if ( thisRemainingBytes )
-                {
-                    const Byte* thisEndPtr = thisPtr + thisRemainingBytes;
-                    while ( thisPtr < thisEndPtr )
-                    {
-                        *thisPtr |= *otherPtr;
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                }
-
-                const Byte* otherEndPtr = reinterpret_cast<const Byte*>( other.data( ) ) + ( sizeof( BitVector<VectorU>::word_type ) * other.DataSize( ) );
-                if ( thisRemainingBits )
-                {
-                    Byte thisMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( thisRemainingBits ) ) );
-                    if ( thisFullByteSize == otherFullByteSize )
-                    {
-                        Byte otherMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( otherRemainingBits ) ) );
-                        *thisPtr = ( ( *thisPtr ) & thisMask ) | (( *otherPtr ) & otherMask );
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                    else
-                    {
-                        *thisPtr = ( ( *thisPtr ) & thisMask ) | *otherPtr;
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                }
-                if ( otherPtr < otherEndPtr )
-                {
-                    size_t remaining = otherEndPtr - otherPtr;
-                    memcpy( thisPtr, otherPtr, remaining );
-                }
-            }
-            else
-            {
-                UInt64* thisUInt64Ptr = reinterpret_cast<UInt64*>( data( ) );
-                size_t thisFullByteSize = size_ / BitsPerByte;
-                size_t thisRemainingBits = size_ % BitsPerByte;
-                size_t otherFullByteSize = otherSize / BitsPerByte;
-                size_t otherRemainingBits = otherSize % BitsPerByte;
-                size_t otherFullUInt64Size = otherFullByteSize / sizeof( UInt64 );
-                size_t otherRemainingBytes = otherFullByteSize % sizeof( UInt64 );
-                const UInt64* otherUInt64EndPtr = otherUInt64Ptr + otherFullUInt64Size;
-
-                while ( otherUInt64Ptr < otherUInt64EndPtr )
-                {
-                    *thisUInt64Ptr |= *otherUInt64Ptr;
-                    thisUInt64Ptr++;
-                    otherUInt64Ptr++;
-                }
-                Byte* thisPtr = reinterpret_cast<Byte*>( thisUInt64Ptr );
-                const Byte* otherPtr = reinterpret_cast<const Byte*>( otherUInt64Ptr );
-
-                if ( otherRemainingBytes )
-                {
-                    const Byte* otherEndPtr = otherPtr + otherRemainingBytes;
-                    while ( otherPtr < otherEndPtr )
-                    {
-                        *thisPtr |= *otherPtr;
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                }
-                if ( otherRemainingBits )
-                {
-                    Byte mask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( otherRemainingBits ) ) );
-                    *thisPtr |= ( *otherPtr ) & mask;
-                    thisPtr++;
-                    otherPtr++;
-                }
-            }
+            ApplyLogical( other, []( auto lhs, auto rhs ) { return lhs | rhs; } );
         }
 
         template<typename VectorU>
@@ -1600,105 +1293,7 @@ namespace Harlinn::Common::Core
         template<typename VectorU>
         void Xor( const BitVector<VectorU>& other )
         {
-            size_t otherSize = other.size( );
-
-            const UInt64* otherUInt64Ptr = reinterpret_cast<const UInt64*>( other.data( ) );
-
-            if ( otherSize > size_ )
-            {
-                size_t thisSize = size_;
-                resize( otherSize );
-                UInt64* thisUInt64Ptr = reinterpret_cast<UInt64*>( data( ) );
-                size_t thisFullByteSize = thisSize / BitsPerByte;
-                size_t thisRemainingBits = thisSize % BitsPerByte;
-                size_t thisFullUInt64Size = thisFullByteSize / sizeof( UInt64 );
-                size_t thisRemainingBytes = thisFullByteSize % sizeof( UInt64 );
-                const UInt64* thisUInt64EndPtr = thisUInt64Ptr + thisFullUInt64Size;
-                size_t otherFullByteSize = otherSize / BitsPerByte;
-                size_t otherRemainingBits = otherSize % BitsPerByte;
-
-                while ( thisUInt64Ptr < thisUInt64EndPtr )
-                {
-                    *thisUInt64Ptr ^= *otherUInt64Ptr;
-                    thisUInt64Ptr++;
-                    otherUInt64Ptr++;
-                }
-                Byte* thisPtr = reinterpret_cast<Byte*>( thisUInt64Ptr );
-                const Byte* otherPtr = reinterpret_cast<const Byte*>( otherUInt64Ptr );
-
-                if ( thisRemainingBytes )
-                {
-                    const Byte* thisEndPtr = thisPtr + thisRemainingBytes;
-                    while ( thisPtr < thisEndPtr )
-                    {
-                        *thisPtr ^= *otherPtr;
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                }
-
-                const Byte* otherEndPtr = reinterpret_cast<const Byte*>( other.data( ) ) + ( sizeof( BitVector<VectorU>::word_type ) * other.DataSize( ) );
-                if ( thisRemainingBits )
-                {
-                    Byte thisMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( thisRemainingBits ) ) );
-                    if ( thisFullByteSize == otherFullByteSize )
-                    {
-                        Byte otherMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( otherRemainingBits ) ) );
-                        *thisPtr = ( ( *thisPtr ) & thisMask ) ^ ( ( *otherPtr ) & otherMask );
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                    else
-                    {
-                        *thisPtr = ( ( *thisPtr ) & thisMask ) ^ *otherPtr;
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                }
-                if ( otherPtr < otherEndPtr )
-                {
-                    size_t remaining = otherEndPtr - otherPtr;
-                    memcpy( thisPtr, otherPtr, remaining );
-                }
-            }
-            else
-            {
-                UInt64* thisUInt64Ptr = reinterpret_cast<UInt64*>( data( ) );
-                size_t thisFullByteSize = size_ / BitsPerByte;
-                size_t thisRemainingBits = size_ % BitsPerByte;
-                size_t otherFullByteSize = otherSize / BitsPerByte;
-                size_t otherRemainingBits = otherSize % BitsPerByte;
-                size_t otherFullUInt64Size = otherFullByteSize / sizeof( UInt64 );
-                size_t otherRemainingBytes = otherFullByteSize % sizeof( UInt64 );
-                const UInt64* otherUInt64EndPtr = otherUInt64Ptr + otherFullUInt64Size;
-
-                while ( otherUInt64Ptr < otherUInt64EndPtr )
-                {
-                    *thisUInt64Ptr ^= *otherUInt64Ptr;
-                    thisUInt64Ptr++;
-                    otherUInt64Ptr++;
-                }
-                Byte* thisPtr = reinterpret_cast<Byte*>( thisUInt64Ptr );
-                const Byte* otherPtr = reinterpret_cast<const Byte*>( otherUInt64Ptr );
-
-                if ( otherRemainingBytes )
-                {
-                    const Byte* otherEndPtr = otherPtr + otherRemainingBytes;
-                    while ( otherPtr < otherEndPtr )
-                    {
-                        *thisPtr ^= *otherPtr;
-                        thisPtr++;
-                        otherPtr++;
-                    }
-                }
-                if ( otherRemainingBits )
-                {
-                    Byte mask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( otherRemainingBits ) ) );
-                    *thisPtr ^= ( *otherPtr ) & mask;
-                    thisPtr++;
-                    otherPtr++;
-                }
-            }
+            ApplyLogical( other, []( auto lhs, auto rhs ) { return lhs ^ rhs; } );
         }
 
         template<typename VectorU>
@@ -1716,47 +1311,9 @@ namespace Harlinn::Common::Core
     inline typename Core::Internal::BitVectorLogicalResult<BitVector<VectorT>, BitVector<VectorU>>::type operator & ( const BitVector<VectorT>& lhs, const BitVector<VectorU>& rhs )
     {
         using ResultType = typename Core::Internal::BitVectorLogicalResult<BitVector<VectorT>, BitVector<VectorU>>::type;
-        size_t lhsSize = lhs.size( );
-        size_t rhsSize = rhs.size( );
-        size_t maxSize = std::max( lhsSize, rhsSize );
-        size_t minSize = std::min( lhsSize, rhsSize );
-        const Byte* minDataPtr = lhsSize <= rhsSize ? reinterpret_cast<const Byte*>( lhs.data( ) ) : reinterpret_cast<const Byte*>( rhs.data( ) );
-        const Byte* maxDataPtr = lhsSize > rhsSize ? reinterpret_cast<const Byte*>( lhs.data( ) ) : reinterpret_cast<const Byte*>( rhs.data( ) );
         ResultType result;
-        result.resize( maxSize );
-        Byte* resultDataPtr = reinterpret_cast<Byte*>( result.data( ) );
-        size_t minByteSize = minSize / CHAR_BIT;
-        size_t remainingMinBits = minSize % CHAR_BIT;
-        size_t minUInt64Size = minByteSize / sizeof( UInt64 );
-        size_t remainingMinBytes = minByteSize % sizeof( UInt64 );
-
-        const UInt64* minUInt64DataPtr = reinterpret_cast<const UInt64*>( minDataPtr );
-        const UInt64* minUInt64DataEndPtr = minUInt64DataPtr + minUInt64Size;
-        const UInt64* maxUInt64DataPtr = reinterpret_cast<const UInt64*>( maxDataPtr );
-        UInt64* resultUInt64DataPtr = reinterpret_cast<UInt64*>( resultDataPtr );
-        while ( minUInt64DataPtr < minUInt64DataEndPtr )
-        {
-            *resultUInt64DataPtr = *minUInt64DataPtr & *maxUInt64DataPtr;
-            minUInt64DataPtr++;
-            maxUInt64DataPtr++;
-            resultUInt64DataPtr++;
-        }
-        minDataPtr = reinterpret_cast<const Byte*>( minUInt64DataPtr );
-        maxDataPtr = reinterpret_cast<const Byte*>( maxUInt64DataPtr );
-        resultDataPtr = reinterpret_cast<Byte*>( resultUInt64DataPtr );
-        const Byte* minDataEndPtr = minDataPtr + remainingMinBytes;
-        while ( minDataPtr < minDataEndPtr )
-        {
-            *resultDataPtr = *minDataPtr & *maxDataPtr;
-            minDataPtr++;
-            maxDataPtr++;
-            resultDataPtr++;
-        }
-        if ( remainingMinBits )
-        {
-            auto mask = static_cast<Byte>(CreateBitMask32( static_cast<UInt32>( remainingMinBits ) ));
-            *resultDataPtr = ( *minDataPtr & *maxDataPtr ) & mask;
-        }
+        result.append( lhs );
+        result &= rhs;
         return result;
     }
 
@@ -1764,66 +1321,9 @@ namespace Harlinn::Common::Core
     inline typename Core::Internal::BitVectorLogicalResult<BitVector<VectorT>, BitVector<VectorU>>::type operator | ( const BitVector<VectorT>& lhs, const BitVector<VectorU>& rhs )
     {
         using ResultType = typename Core::Internal::BitVectorLogicalResult<BitVector<VectorT>, BitVector<VectorU>>::type;
-        size_t lhsSize = lhs.size( );
-        size_t rhsSize = rhs.size( );
-        size_t maxSize = std::max( lhsSize, rhsSize );
-        size_t minSize = std::min( lhsSize, rhsSize );
-        const Byte* minDataPtr = lhsSize <= rhsSize ? reinterpret_cast<const Byte*>( lhs.data( ) ) : reinterpret_cast<const Byte*>( rhs.data( ) );
-        const Byte* maxDataPtr = lhsSize > rhsSize ? reinterpret_cast<const Byte*>( lhs.data( ) ) : reinterpret_cast<const Byte*>( rhs.data( ) );
         ResultType result;
-        result.resize( maxSize );
-        Byte* resultDataPtr = reinterpret_cast<Byte*>( result.data( ) );
-        size_t minByteSize = minSize / CHAR_BIT;
-        size_t remainingMinBits = minSize % CHAR_BIT;
-        size_t minUInt64Size = minByteSize / sizeof( UInt64 );
-        size_t remainingMinBytes = minByteSize % sizeof( UInt64 );
-
-        size_t maxByteSize = maxSize / CHAR_BIT;
-        size_t remainingMaxBits = maxSize % CHAR_BIT;
-        const Byte* maxDataEndPtr = maxDataPtr + maxByteSize;
-
-        const UInt64* minUInt64DataPtr = reinterpret_cast<const UInt64*>( minDataPtr );
-        const UInt64* minUInt64DataEndPtr = minUInt64DataPtr + minUInt64Size;
-        const UInt64* maxUInt64DataPtr = reinterpret_cast<const UInt64*>( maxDataPtr );
-        UInt64* resultUInt64DataPtr = reinterpret_cast<UInt64*>( resultDataPtr );
-        while ( minUInt64DataPtr < minUInt64DataEndPtr )
-        {
-            *resultUInt64DataPtr = *minUInt64DataPtr | *maxUInt64DataPtr;
-            minUInt64DataPtr++;
-            maxUInt64DataPtr++;
-            resultUInt64DataPtr++;
-        }
-        minDataPtr = reinterpret_cast<const Byte*>( minUInt64DataPtr );
-        maxDataPtr = reinterpret_cast<const Byte*>( maxUInt64DataPtr );
-        resultDataPtr = reinterpret_cast<Byte*>( resultUInt64DataPtr );
-        const Byte* minDataEndPtr = minDataPtr + remainingMinBytes;
-        while ( minDataPtr < minDataEndPtr )
-        {
-            *resultDataPtr = *minDataPtr | *maxDataPtr;
-            minDataPtr++;
-            maxDataPtr++;
-            resultDataPtr++;
-        }
-        if ( remainingMinBits )
-        {
-            if ( maxByteSize != minByteSize )
-            {
-                auto minMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( remainingMinBits ) ) );
-                *resultDataPtr = ( ( *minDataPtr & minMask ) | *maxDataPtr );
-                maxDataPtr++;
-                resultDataPtr++;
-            }
-            else
-            {
-                auto minMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( remainingMinBits ) ) );
-                auto maxMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( remainingMaxBits ) ) );
-                *resultDataPtr = ( (* minDataPtr & minMask ) | ( * maxDataPtr & maxMask ) );
-                maxDataPtr++;
-                resultDataPtr++;
-            }
-        }
-        memcpy( resultDataPtr, maxDataPtr, remainingMaxBits ? ( maxDataEndPtr - maxDataPtr ) + 1 : maxDataEndPtr - maxDataPtr );
-
+        result.append( lhs );
+        result |= rhs;
         return result;
     }
 
@@ -1832,66 +1332,9 @@ namespace Harlinn::Common::Core
     inline typename Core::Internal::BitVectorLogicalResult<BitVector<VectorT>, BitVector<VectorU>>::type operator ^ ( const BitVector<VectorT>& lhs, const BitVector<VectorU>& rhs )
     {
         using ResultType = typename Core::Internal::BitVectorLogicalResult<BitVector<VectorT>, BitVector<VectorU>>::type;
-        size_t lhsSize = lhs.size( );
-        size_t rhsSize = rhs.size( );
-        size_t maxSize = std::max( lhsSize, rhsSize );
-        size_t minSize = std::min( lhsSize, rhsSize );
-        const Byte* minDataPtr = lhsSize <= rhsSize ? reinterpret_cast<const Byte*>( lhs.data( ) ) : reinterpret_cast<const Byte*>( rhs.data( ) );
-        const Byte* maxDataPtr = lhsSize > rhsSize ? reinterpret_cast<const Byte*>( lhs.data( ) ) : reinterpret_cast<const Byte*>( rhs.data( ) );
         ResultType result;
-        result.resize( maxSize );
-        Byte* resultDataPtr = reinterpret_cast<Byte*>( result.data( ) );
-        size_t minByteSize = minSize / CHAR_BIT;
-        size_t remainingMinBits = minSize % CHAR_BIT;
-        size_t minUInt64Size = minByteSize / sizeof( UInt64 );
-        size_t remainingMinBytes = minByteSize % sizeof( UInt64 );
-
-        size_t maxByteSize = maxSize / CHAR_BIT;
-        size_t remainingMaxBits = maxSize % CHAR_BIT;
-        const Byte* maxDataEndPtr = maxDataPtr + maxByteSize;
-
-        const UInt64* minUInt64DataPtr = reinterpret_cast<const UInt64*>( minDataPtr );
-        const UInt64* minUInt64DataEndPtr = minUInt64DataPtr + minUInt64Size;
-        const UInt64* maxUInt64DataPtr = reinterpret_cast<const UInt64*>( maxDataPtr );
-        UInt64* resultUInt64DataPtr = reinterpret_cast<UInt64*>( resultDataPtr );
-        while ( minUInt64DataPtr < minUInt64DataEndPtr )
-        {
-            *resultUInt64DataPtr = *minUInt64DataPtr ^ *maxUInt64DataPtr;
-            minUInt64DataPtr++;
-            maxUInt64DataPtr++;
-            resultUInt64DataPtr++;
-        }
-        minDataPtr = reinterpret_cast<const Byte*>( minUInt64DataPtr );
-        maxDataPtr = reinterpret_cast<const Byte*>( maxUInt64DataPtr );
-        resultDataPtr = reinterpret_cast<Byte*>( resultUInt64DataPtr );
-        const Byte* minDataEndPtr = minDataPtr + remainingMinBytes;
-        while ( minDataPtr < minDataEndPtr )
-        {
-            *resultDataPtr = *minDataPtr ^ *maxDataPtr;
-            minDataPtr++;
-            maxDataPtr++;
-            resultDataPtr++;
-        }
-        if ( remainingMinBits )
-        {
-            if ( maxByteSize != minByteSize )
-            {
-                auto minMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( remainingMinBits ) ) );
-                *resultDataPtr = ( ( *minDataPtr & minMask ) ^ *maxDataPtr );
-                maxDataPtr++;
-                resultDataPtr++;
-            }
-            else
-            {
-                auto minMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( remainingMinBits ) ) );
-                auto maxMask = static_cast<Byte>( CreateBitMask32( static_cast<UInt32>( remainingMaxBits ) ) );
-                *resultDataPtr = ( ( *minDataPtr & minMask ) ^ ( *maxDataPtr & maxMask ) );
-                maxDataPtr++;
-                resultDataPtr++;
-            }
-        }
-        memcpy( resultDataPtr, maxDataPtr, remainingMaxBits ? ( maxDataEndPtr - maxDataPtr ) + 1 : maxDataEndPtr - maxDataPtr );
-
+        result.append( lhs );
+        result ^= rhs;
         return result;
     }
     

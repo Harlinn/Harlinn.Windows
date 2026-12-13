@@ -1001,6 +1001,108 @@ BOOST_AUTO_TEST_CASE( BitVectorCountTest1 )
     BitVectorCountTest<UInt64>( );
 }
 
+BOOST_AUTO_TEST_CASE( ConstructionResizeAndMoveRegressionTest )
+{
+    using Vector = BitVector<std::vector<UInt64>>;
+    const Byte input[] = { 0xA5, 0x01 };
+    Vector fromBytes( input, 9 );
+    const bool sourceOk = fromBytes.size( ) == 9 && fromBytes.count( ) == 5 && fromBytes[8];
+    BOOST_TEST( sourceOk );
+    Vector scalar( UInt16( 0xA5 ), 8 );
+    const bool scalarOk = scalar.size( ) == 8 && scalar.count( ) == 4;
+    BOOST_TEST( scalarOk );
+    BOOST_CHECK_THROW( Vector( std::vector<UInt64>{}, 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( scalar.append( UInt16( 0 ), 17 ), std::invalid_argument );
+    BOOST_CHECK_THROW( Vector( static_cast<const Byte*>( nullptr ), 1 ), std::invalid_argument );
 
+    Vector resized;
+    resized.resize( 2 );
+    resized.resize( 6, true );
+    const bool withinWord = resized.count( ) == 4 && !resized[1] && resized[2] && resized[5];
+    BOOST_TEST( withinWord );
+    resized.resize( 70, true );
+    const bool acrossWords = resized.count( ) == 68 && resized[63] && resized[69];
+    BOOST_TEST( acrossWords );
+    resized.resize( 3 );
+    resized.resize( 68, false );
+    const bool shrinkGrow = resized.count( ) == 1 && resized[2] && !resized[67];
+    BOOST_TEST( shrinkGrow );
+    Vector moved( std::move( resized ) );
+    const bool movedOk = resized.empty( ) && resized.none( ) && moved.size( ) == 68 && moved.count( ) == 1;
+    BOOST_TEST( movedOk );
+    resized.push_back( true );
+    resized = std::move( moved );
+    moved.push_back( false );
+    const bool moveAssignmentOk = resized.size( ) == 68 && resized.count( ) == 1 && moved.size( ) == 1 && moved.none( );
+    BOOST_TEST( moveAssignmentOk );
+}
+
+BOOST_AUTO_TEST_CASE( SelfAppendAndMixedWordRegressionTest )
+{
+    BitVector<std::vector<Byte>> bits( Byte( 0xA5 ), 8 );
+    bits.append( bits );
+    const bool selfAppend = bits.size( ) == 16 && bits.data( )[0] == 0xA5 && bits.data( )[1] == 0xA5;
+    BOOST_TEST( selfAppend );
+    bits.append( bits.data( ), bits.size( ) );
+    const bool pointerAppend = bits.size( ) == 32 && bits.count( ) == 16;
+    BOOST_TEST( pointerAppend );
+    BitVector<std::vector<Byte>> unaligned( Byte( 5 ), 3 );
+    unaligned.append( unaligned );
+    const bool partialSelfAppend = unaligned.size( ) == 6 && unaligned.data( )[0] == 0x2D;
+    BOOST_TEST( partialSelfAppend );
+    BitVector<std::vector<UInt64>> wide( UInt64( 0x1FF ), 9 );
+    BitVector<std::vector<Byte>> narrow( Byte( 1 ), 1 );
+    auto xored = narrow;
+    narrow |= wide;
+    xored ^= wide;
+    const bool orOk = narrow.size( ) == 9 && narrow.count( ) == 9;
+    const bool xorOk = xored.size( ) == 9 && xored.count( ) == 8 && !xored[0];
+    BOOST_TEST( orOk );
+    BOOST_TEST( xorOk );
+}
+
+BOOST_AUTO_TEST_CASE( MixedWidthLogicalBoundaryTest )
+{
+    constexpr std::array<size_t, 9> sizes{ 0, 1, 7, 8, 9, 63, 64, 65, 81 };
+    for ( const auto leftSize : sizes )
+    {
+        for ( const auto rightSize : sizes )
+        {
+            BitVector<std::vector<Byte>> left;
+            BitVector<std::vector<UInt64>> right;
+            for ( size_t i = 0; i < leftSize; ++i )
+            {
+                left.push_back( i % 3 == 0 );
+            }
+            for ( size_t i = 0; i < rightSize; ++i )
+            {
+                right.push_back( i % 5 == 0 );
+            }
+            const auto andResult = left & right;
+            const auto orResult = left | right;
+            const auto xorResult = left ^ right;
+            auto andAssigned = left;
+            auto orAssigned = left;
+            auto xorAssigned = left;
+            andAssigned &= right;
+            orAssigned |= right;
+            xorAssigned ^= right;
+            const size_t resultSize = ( std::max )( leftSize, rightSize );
+            bool correct = andResult.size( ) == resultSize && orResult.size( ) == resultSize && xorResult.size( ) == resultSize;
+            correct = correct && andAssigned == andResult && orAssigned == orResult && xorAssigned == xorResult;
+            for ( size_t i = 0; i < resultSize && correct; ++i )
+            {
+                const bool lhs = i < leftSize && left[i];
+                const bool rhs = i < rightSize && right[i];
+                correct = andResult[i] == ( lhs && rhs ) && orResult[i] == ( lhs || rhs ) && xorResult[i] == ( lhs != rhs );
+            }
+            BOOST_TEST( correct );
+        }
+    }
+    BitVector<std::vector<Byte>> self( UInt64( 0xFEDCBA9876543210ULL ), 64 );
+    self ^= self;
+    const bool selfXor = self.size( ) == 64 && self.none( );
+    BOOST_TEST( selfXor );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )

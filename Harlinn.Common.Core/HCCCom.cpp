@@ -19,79 +19,93 @@
 
 namespace Harlinn::Common::Core
 {
+    namespace
+    {
+        struct TaskStringDeleter
+        {
+            void operator()( wchar_t* value ) const noexcept
+            {
+                CoTaskMemFree( value );
+            }
+        };
+
+        struct TaskStrings
+        {
+            std::vector<LPOLESTR> values;
+            explicit TaskStrings( size_t count ) : values( count, nullptr ) { }
+            ~TaskStrings( )
+            {
+                for ( auto value : values )
+                {
+                    CoTaskMemFree( value );
+                }
+            }
+        };
+    }
+
     bool EnumString::Next( WideString& result ) const
     {
         InterfaceType* pInterface = GetInterface( );
-        ULONG numberOfElementsFetched = 0;
-        LPOLESTR oleString = nullptr;
-        auto hr = pInterface->Next( 1, &oleString, &numberOfElementsFetched );
-        if ( SUCCEEDED( hr ) )
+        ULONG fetched = 0;
+        LPOLESTR value = nullptr;
+        auto hr = pInterface->Next( 1, &value, &fetched );
+        std::unique_ptr<wchar_t, TaskStringDeleter> owner( value );
+        CheckHRESULT( hr, pInterface );
+        if ( fetched > 1 || ( hr == S_OK && ( fetched != 1 || !value ) ) )
         {
-            result = oleString;
-            CoTaskMemFree( oleString );
-            return true;
+            CheckHRESULT( E_UNEXPECTED, pInterface );
         }
-        return false;
+        if ( hr == S_FALSE )
+        {
+            return false;
+        }
+        result = value;
+        return true;
     }
 
     bool EnumString::Next( ULONG celt, LPOLESTR* rgelt, ULONG* pceltFetched ) const
     {
         InterfaceType* pInterface = GetInterface( );
-        ULONG numberOfElementsFetched = 0;
-        auto hr = pInterface->Next( celt, rgelt, &numberOfElementsFetched );
-        if ( SUCCEEDED( hr ) )
+        ULONG fetched = 0;
+        auto hr = pInterface->Next( celt, rgelt, &fetched );
+        if ( pceltFetched )
         {
-            if ( pceltFetched )
-            {
-                *pceltFetched = numberOfElementsFetched;
-            }
-            return true;
+            *pceltFetched = fetched;
         }
-        return false;
+        CheckHRESULT( hr, pInterface );
+        return hr == S_OK;
     }
+
     bool EnumString::Next( ULONG celt, std::vector<WideString>& result ) const
     {
-        
         InterfaceType* pInterface = GetInterface( );
-        ULONG numberOfElementsFetched = 0;
-        LPOLESTR* oleStrings = (LPOLESTR*)_malloca( celt * sizeof( LPOLESTR ) );
-        std::unique_ptr<LPOLESTR, FreeADeleter<LPOLESTR>> elementsPtr( oleStrings );
-        auto hr = pInterface->Next( celt, oleStrings, &numberOfElementsFetched );
-        if ( SUCCEEDED( hr ) )
+        if ( !celt )
         {
-            result.clear( );
-            result.reserve( numberOfElementsFetched );
-            for ( ULONG i = 0; i < numberOfElementsFetched; i++ )
-            {
-                LPOLESTR oleString = oleStrings[i];
-                result.emplace_back( oleString );
-                CoTaskMemFree( oleString );
-            }
-
             return true;
         }
-        return false;
+        TaskStrings strings( celt );
+        ULONG fetched = 0;
+        auto hr = pInterface->Next( celt, strings.values.data( ), &fetched );
+        CheckHRESULT( hr, pInterface );
+        if ( fetched > celt || ( hr == S_OK && fetched != celt ) )
+        {
+            CheckHRESULT( E_UNEXPECTED, pInterface );
+        }
+        for ( ULONG i = 0; i < fetched; ++i )
+        {
+            if ( !strings.values[i] )
+            {
+                CheckHRESULT( E_UNEXPECTED, pInterface );
+            }
+            result.emplace_back( strings.values[i] );
+        }
+        return hr == S_OK;
     }
+
     void EnumString::All( std::vector<WideString>& result ) const
     {
-        result.clear( );
-        InterfaceType* pInterface = GetInterface( );
-
-        LPOLESTR oleStrings[16];
-        HRESULT hr = S_OK;
-        while ( SUCCEEDED( hr ) )
+        while ( Next( 16, result ) )
         {
-            ULONG numberOfElementsFetched = 0;
-            hr = pInterface->Next( 16, oleStrings, &numberOfElementsFetched );
-            if ( SUCCEEDED( hr ) )
-            {
-                for ( ULONG i = 0; i < numberOfElementsFetched; i++ )
-                {
-                    LPOLESTR oleString = oleStrings[i];
-                    result.emplace_back( oleString );
-                    CoTaskMemFree( oleString );
-                }
-            }
         }
     }
     void EnumString::Skip( ULONG celt ) const

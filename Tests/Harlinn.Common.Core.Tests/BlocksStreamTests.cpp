@@ -448,10 +448,9 @@ BOOST_AUTO_TEST_CASE( ReadOnEmptyStreamReturnsZero )
     bool ok = ( read == 0 );
     BOOST_TEST( ok );
 
-    // Reading with nullptr must not crash and should return 0 per implementation
-    auto readNull = s.Read( nullptr, 10 );
-    bool okNull = ( readNull == 0 );
-    BOOST_TEST( okNull );
+    BOOST_CHECK_THROW( s.Read( nullptr, 10 ), ArgumentNullException );
+    const bool emptyRead = s.Read( nullptr, 0 ) == 0;
+    BOOST_TEST( emptyRead );
 }
 
 
@@ -1740,6 +1739,187 @@ BOOST_AUTO_TEST_CASE( GuidTest3 )
 
     reader.Read( values2 );
     BOOST_CHECK( values2.size( ) == 0 );
+}
+
+BOOST_AUTO_TEST_CASE( ShortReadLoadingRegression )
+{
+    struct ShortReader
+    {
+        std::vector<Byte> bytes;
+        size_t position = 0;
+        long long Read( void* buffer, size_t count )
+        {
+            const size_t amount = ( std::min )( ( std::min )( count, size_t( 37 ) ), bytes.size( ) - position );
+            if ( amount )
+            {
+                std::memcpy( buffer, bytes.data( ) + position, amount );
+                position += amount;
+            }
+            return static_cast<long long>( amount );
+        }
+    };
+    const auto expected = MakePatternData( BlocksStream::BlockDataSize + 131 );
+    ShortReader source{ expected };
+    BlocksStream stream;
+    const auto read = stream.LoadFrom( source );
+    const bool lengthOk = read == static_cast<long long>( expected.size( ) ) && stream.Position( ) == read;
+    const bool contentsOk = stream.ToBytes( ) == expected;
+    BOOST_TEST( lengthOk );
+    BOOST_TEST( contentsOk );
+    const Byte extra = 0xA7;
+    stream.Write( &extra, 1 );
+    const bool appendOk = stream.Size( ) == read + 1 && stream.ToBytes( ).back( ) == extra;
+    BOOST_TEST( appendOk );
+    BOOST_CHECK_THROW( stream.LoadFrom( stream ), ArgumentException );
+    const bool preserved = stream.Size( ) == read + 1;
+    BOOST_TEST( preserved );
+}
+
+BOOST_AUTO_TEST_CASE( InvalidSourceCountsRegression )
+{
+    struct InvalidReader
+    {
+        long long result;
+        long long Read( void*, size_t ) { return result; }
+    };
+    BlocksStream stream;
+    InvalidReader negative{ -1 };
+    InvalidReader tooLarge{ static_cast<long long>( BlocksStream::BlockDataSize + 1 ) };
+    BOOST_CHECK_THROW( stream.LoadFrom( negative ), IO::IOException );
+    BOOST_CHECK_THROW( stream.LoadFrom( tooLarge ), IO::IOException );
+    const bool empty = stream.Size( ) == 0 && stream.Position( ) == 0;
+    BOOST_TEST( empty );
+}
+
+BOOST_AUTO_TEST_CASE( OverwritePastPartialTailRegression )
+{
+    const size_t blockSize = BlocksStream::BlockDataSize;
+    auto expected = MakePatternData( blockSize + 15 );
+    BlocksStream stream;
+    stream.Write( expected.data( ), expected.size( ) );
+    const size_t offset = blockSize - 7;
+    const auto replacement = MakePatternData( 60 );
+    stream.SetPosition( static_cast<long long>( offset ) );
+    const auto written = stream.Write( replacement.data( ), replacement.size( ) );
+    expected.resize( offset + replacement.size( ) );
+    std::copy( replacement.begin( ), replacement.end( ), expected.begin( ) + offset );
+    const bool resultOk = written == static_cast<long long>( replacement.size( ) ) && stream.Size( ) == static_cast<long long>( expected.size( ) ) && stream.Position( ) == stream.Size( );
+    const bool bytesOk = stream.ToBytes( ) == expected;
+    BOOST_TEST( resultOk );
+    BOOST_TEST( bytesOk );
+}
+
+BOOST_AUTO_TEST_CASE( GrowthZeroesExposedBytesRegression )
+{
+    BlocksStream stream;
+    const size_t blockSize = BlocksStream::BlockDataSize;
+    const std::vector<Byte> original( blockSize + 20, 0xED );
+    stream.Write( original.data( ), original.size( ) );
+    stream.SetSize( 3 );
+    stream.SetSize( static_cast<long long>( blockSize + 25 ) );
+    auto bytes = stream.ToBytes( );
+    const bool prefix = bytes[0] == 0xED && bytes[1] == 0xED && bytes[2] == 0xED;
+    const bool zeroes = std::all_of( bytes.begin( ) + 3, bytes.end( ), []( Byte b ) { return b == 0; } );
+    BOOST_TEST( prefix );
+    BOOST_TEST( zeroes );
+    BlocksStream empty;
+    empty.SetSize( 5 );
+    std::array<Byte, 5> buffer{ 1, 1, 1, 1, 1 };
+    const auto count = empty.Read( buffer.data( ), buffer.size( ) );
+    const bool readable = count == 5 && std::all_of( buffer.begin( ), buffer.end( ), []( Byte b ) { return b == 0; } );
+    BOOST_TEST( readable );
+    BOOST_CHECK_THROW( stream.Write( nullptr, 1 ), ArgumentNullException );
+    BOOST_CHECK_THROW( stream.Seek( 0, static_cast<BlocksStream::SeekOrigin>( -1 ) ), ArgumentOutOfRangeException );
+    const std::array<Byte, 3> oddBytes{ 0x41, 0x00, 0x42 };
+    BlocksStream wideStream;
+    wideStream.Write( oddBytes.data( ), oddBytes.size( ) );
+    const auto wide = wideStream.ToWideString( );
+    const auto* raw = reinterpret_cast<const Byte*>( wide.data( ) );
+    const bool partialElement = wide.size( ) == 2 && raw[0] == 0x41 && raw[1] == 0 && raw[2] == 0x42 && raw[3] == 0;
+    BOOST_TEST( partialElement );
+}
+
+BOOST_AUTO_TEST_CASE( BlockAllocationAndLinkRegression )
+{
+    using namespace IO::Blocks;
+    Block::UniquePtr first( Block::Allocate( static_cast<Block*>( nullptr ) ) );
+    Block::UniquePtr second( Block::Allocate( nullptr, first.get( ) ) );
+    const bool linked = first->Next( ) == second.get( ) && second->Previous( ) == first.get( ) && second->Next( ) == nullptr;
+    BOOST_TEST( linked );
+    BlockManager manager;
+    first->SetNext( nullptr );
+    second->SetPrevious( nullptr );
+    manager.Append( first.release( ) );
+    manager.Append( second.release( ) );
+    const bool managed = manager.size( ) == 2 && manager.Head( )->Previous( ) == nullptr && manager.Tail( )->Next( ) == nullptr;
+    BOOST_TEST( managed );
+    static_assert( std::bidirectional_iterator<BlockManager::iterator> );
+    static_assert( std::bidirectional_iterator<BlockManager::const_iterator> );
+    BlockManager::iterator iterator;
+    iterator = manager.end( );
+    --iterator;
+    const bool iteratorOk = iterator.operator->( ) == manager.Tail( );
+    BOOST_TEST( iteratorOk );
+    BOOST_CHECK_THROW( manager.Append( nullptr ), ArgumentNullException );
+    manager.Truncate( 1 );
+    const bool truncated = manager.size( ) == 1 && manager.Tail( ) == manager.Head( ) && manager.Tail( )->Next( ) == nullptr;
+    BOOST_TEST( truncated );
+}
+
+BOOST_AUTO_TEST_CASE( MixedOperationsMatchByteVector )
+{
+    BlocksStream stream;
+    std::vector<Byte> expected;
+    size_t position = 0;
+    UInt32 seed = 0x12345678;
+    const auto next = [&seed]( )
+    {
+        seed = seed * 1664525U + 1013904223U;
+        return seed;
+    };
+    for ( size_t iteration = 0; iteration < 300; ++iteration )
+    {
+        const auto operation = next( ) % 4;
+        if ( operation == 0 )
+        {
+            position = next( ) % ( 2 * BlocksStream::BlockDataSize + 50 );
+            if ( position > expected.size( ) )
+            {
+                expected.resize( position, 0 );
+            }
+            stream.SetPosition( static_cast<long long>( position ) );
+        }
+        else if ( operation == 1 )
+        {
+            const size_t newSize = next( ) % ( 2 * BlocksStream::BlockDataSize + 50 );
+            expected.resize( newSize, 0 );
+            position = ( std::min )( position, newSize );
+            stream.SetSize( static_cast<long long>( newSize ) );
+        }
+        else if ( operation == 2 )
+        {
+            const size_t amount = next( ) % 4000;
+            const auto payload = MakePatternData( amount );
+            expected.resize( ( std::max )( expected.size( ), position + amount ), 0 );
+            std::copy( payload.begin( ), payload.end( ), expected.begin( ) + position );
+            const auto written = stream.Write( payload.data( ), payload.size( ) );
+            const bool countOk = written == static_cast<long long>( amount );
+            BOOST_TEST( countOk );
+            position += amount;
+        }
+        else
+        {
+            const size_t amount = next( ) % 4000;
+            std::vector<Byte> actual( amount );
+            const size_t available = ( std::min )( amount, expected.size( ) - position );
+            const auto read = stream.Read( actual.data( ), amount );
+            const bool readOk = read == static_cast<long long>( available ) && std::equal( actual.begin( ), actual.begin( ) + available, expected.begin( ) + position );
+            BOOST_TEST( readOk );
+            position += available;
+        }
+        const bool stateOk = stream.Position( ) == static_cast<long long>( position ) && stream.ToBytes( ) == expected;
+        BOOST_TEST( stateOk );
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END( )

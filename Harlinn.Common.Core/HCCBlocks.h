@@ -58,6 +58,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         Block* next_;
         Block* previous_;
         Byte data_[ DataSize ];
+        Block( ) noexcept = default;
     public:
 
         Block( const Block& other ) = delete;
@@ -70,7 +71,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// </summary>
         /// <returns>Pointer to the allocated block. Ownership is transferred to the caller.</returns>
         /// <remarks>
-        /// The allocated block has its linkage pointers uninitialized.
+        /// The allocated block's linkage pointers are initialized to null.
         /// Caller is responsible for linking the block into a BlockManager and
         /// eventually calling <see cref="Free"/> to release it.
         /// </remarks>
@@ -249,7 +250,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// <summary>
         /// Element type yielded by the iterator.
         /// </summary>
-        using value_type = BlockType;
+        using value_type = std::remove_cv_t<BlockType>;
         /// <summary>
         /// Difference type for the iterator.
         /// </summary>
@@ -267,9 +268,12 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// </summary>
         using iterator_category = std::bidirectional_iterator_tag;
     private:
-        BlockManagerType& blockManager_;
-        pointer current_;
+        BlockManagerType* blockManager_ = nullptr;
+        pointer current_ = nullptr;
     public:
+        /// <summary>Constructs a singular iterator.</summary>
+        constexpr BlockIterator( ) noexcept = default;
+
         /// <summary>
         /// Construct an iterator associated with a block manager and positioned at the end (null).
         /// </summary>
@@ -279,7 +283,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// to the `end()` iterator for the manager.
         /// </remarks>
         constexpr BlockIterator( BlockManagerType& blockManager ) noexcept
-            : blockManager_( blockManager ), current_( nullptr )
+            : blockManager_( &blockManager ), current_( nullptr )
         { }
 
         /// <summary>
@@ -288,7 +292,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// <param name="blockManager">Reference to the block manager the iterator will traverse.</param>
         /// <param name="current">Pointer to the current block (may be nullptr to represent end()).</param>
         constexpr BlockIterator( BlockManagerType& blockManager, pointer current ) noexcept
-            : blockManager_( blockManager ), current_( current )
+            : blockManager_( &blockManager ), current_( current )
         { }
 
         /// <summary>
@@ -324,6 +328,13 @@ namespace Harlinn::Common::Core::IO::Blocks
             return *current_;
         }
 
+        /// <summary>Returns a pointer to the current block.</summary>
+        /// <returns>The current block pointer.</returns>
+        constexpr pointer operator->( ) const noexcept
+        {
+            return current_;
+        }
+
         /// <summary>
         /// Pre-increment: advance the iterator to the next block.
         /// </summary>
@@ -353,11 +364,8 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// </remarks>
         BlockIterator operator++( int ) noexcept
         {
-            BlockIterator result( blockManager_, current_ );
-            if ( current_ )
-            {
-                current_ = (pointer)current_->Next( );
-            }
+            BlockIterator result( *this );
+            ++*this;
             return result;
         }
 
@@ -375,9 +383,9 @@ namespace Harlinn::Common::Core::IO::Blocks
             {
                 current_ = (pointer)current_->Previous( );
             }
-            else
+            else if ( blockManager_ )
             {
-                current_ = (pointer)blockManager_.Tail( );
+                current_ = blockManager_->Tail( );
             }
             return *this;
         }
@@ -394,15 +402,8 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// </remarks>
         BlockIterator operator--( int ) noexcept
         {
-            BlockIterator result( blockManager_, current_ );
-            if ( current_ )
-            {
-                current_ = (pointer)current_->Previous( );
-            }
-            else
-            {
-                current_ = (pointer)blockManager_.Tail( );
-            }
+            BlockIterator result( *this );
+            --*this;
             return result;
         }
 
@@ -544,6 +545,12 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// </remarks>
         void Append( Block* block )
         {
+            if ( !block )
+            {
+                throw ArgumentNullException( "block" );
+            }
+            block->SetNext( nullptr );
+            block->SetPrevious( nullptr );
             if ( !head_ )
             {
                 head_ = block;
@@ -755,6 +762,9 @@ namespace Harlinn::Common::Core::IO::Blocks
         Stream( Stream&& other ) = delete;
         Stream& operator = ( Stream&& other ) = delete;
 
+        /// <summary>Returns the block manager for inspection.</summary>
+        /// <returns>The block manager owned by this stream.</returns>
+        /// <remarks>Modifying the manager directly invalidates the stream's invariants.</remarks>
         BlockManager& Blocks( )
         {
             return blockManager_;
@@ -800,12 +810,15 @@ namespace Harlinn::Common::Core::IO::Blocks
             using value_type = typename T::value_type;
             constexpr size_t elemSize = sizeof( value_type );
 
-            // Allocate enough elements to hold 'count' bytes.
-            // Use ceil(count/elemSize) to avoid writing into a zero-sized buffer.
-            const size_t elementCount = ( count + elemSize - 1 ) / elemSize;
+            // Allocate enough elements to hold 'count' bytes without overflow.
+            const size_t elementCount = count / elemSize + ( count % elemSize != 0 );
             result.resize( elementCount );
 
             auto destPtr = reinterpret_cast<Byte*>( result.data( ) );
+            if ( count % elemSize )
+            {
+                MemSet( reinterpret_cast<char*>( destPtr + ( elementCount - 1 ) * elemSize ), 0, elemSize );
+            }
             size_t copied = 0;
 
             auto head = blockManager_.Head( );
@@ -871,9 +884,9 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// <returns>A `WideString` containing the stream bytes reinterpreted as wide character storage for the repository's
         /// `WideString` type. No automatic encoding conversion is performed.</returns>
         /// <remarks>
-        /// Uses `ConvertTo<WideString>()` internally. The caller is responsible for ensuring that interpreting bytes
-        /// as wide characters is meaningful for their use case. For explicit encoding conversions prefer repository
-        /// conversion helpers before or after obtaining the `WideString`.
+        /// Uses `ConvertTo<WideString>()` internally. If the last character is incomplete, its remaining bytes
+        /// are zero. The caller is responsible for ensuring that interpreting bytes as wide characters is meaningful.
+        /// For explicit encoding conversions prefer repository conversion helpers.
         /// </remarks>
         WideString ToWideString( ) const
         {
@@ -929,6 +942,10 @@ namespace Harlinn::Common::Core::IO::Blocks
                 return;
             }
 
+            if ( static_cast<unsigned long long>( position ) > std::numeric_limits<size_t>::max( ) )
+            {
+                throw ArgumentOutOfRangeException( "position" );
+            }
             const size_t newPosition = static_cast<size_t>( position );
             const size_t sz = size( );
 
@@ -1065,10 +1082,10 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// Set the logical size of the stream in bytes.
         /// </summary>
         /// <param name="newSize">New size in bytes. Negative values are treated as zero. Growing the stream
-        /// will append blocks as needed; shrinking is supported and will free trailing blocks and clamp the current position.</param>
+        /// initializes new bytes to zero; shrinking frees trailing blocks and clamps the current position.</param>
         /// <remarks>
         /// This implementation:
-        /// - Validates and clamps the incoming size to fit in `size_t`.
+        /// - Rejects sizes that cannot be represented by `size_t`.
         /// - Computes the number of blocks required as `ceil(newSize / BlockDataSize)` and only appends
         ///   the difference between current and required blocks (no reallocation/copies) in the grow case.
         /// - When shrinking, frees trailing blocks beyond the required count and clamps the current position.
@@ -1088,7 +1105,7 @@ namespace Harlinn::Common::Core::IO::Blocks
             const unsigned long long maxSizeT = static_cast<unsigned long long>( std::numeric_limits<size_t>::max( ) );
             if ( static_cast<unsigned long long>( newSize ) > maxSizeT )
             {
-                newSize = static_cast<long long>( maxSizeT );
+                throw ArgumentOutOfRangeException( "newSize" );
             }
 
             const size_t requestedSize = static_cast<size_t>( newSize );
@@ -1104,7 +1121,7 @@ namespace Harlinn::Common::Core::IO::Blocks
             {
                 // Grow case.
                 // requiredBlocks = ceil(requestedSize / BlockDataSize)
-                const size_t requiredBlocks = requestedSize ? ( ( requestedSize + BlockDataSize - 1 ) / BlockDataSize ) : 0;
+                const size_t requiredBlocks = requestedSize / BlockDataSize + ( requestedSize % BlockDataSize != 0 );
 
                 // Compute last block size: for non-zero requestedSize,
                 // lastSize = requestedSize % BlockDataSize; if 0 => full block => BlockDataSize
@@ -1120,16 +1137,32 @@ namespace Harlinn::Common::Core::IO::Blocks
 
                 const size_t currentBlocks = blockManager_.size( );
 
-                // Append only necessary blocks.
-                if ( currentBlocks < requiredBlocks )
+                std::vector<Block::UniquePtr> pending;
+                pending.reserve( requiredBlocks - currentBlocks );
+                for ( size_t i = currentBlocks; i < requiredBlocks; ++i )
                 {
-                    for ( size_t i = currentBlocks; i < requiredBlocks; ++i )
-                    {
-                        blockManager_.Append( );
-                    }
+                    pending.emplace_back( Block::Allocate( ) );
+                }
+
+                if ( currentBlocks )
+                {
+                    const size_t tailEnd = requiredBlocks == currentBlocks ? lastSize : BlockDataSize;
+                    MemSet( reinterpret_cast<char*>( blockManager_.Tail( )->data( ) + lastBlockSize_ ), 0, tailEnd - lastBlockSize_ );
+                }
+                for ( size_t i = 0; i < pending.size( ); ++i )
+                {
+                    Block* block = pending[i].get( );
+                    const size_t bytes = i + 1 == pending.size( ) ? lastSize : BlockDataSize;
+                    MemSet( reinterpret_cast<char*>( block->data( ) ), 0, bytes );
+                    blockManager_.Append( block );
+                    pending[i].release( );
                 }
 
                 lastBlockSize_ = lastSize;
+                if ( !currentBlock_ )
+                {
+                    MoveBegin( );
+                }
 
 #ifdef _DEBUG
                 // Sanity checks
@@ -1147,7 +1180,7 @@ namespace Harlinn::Common::Core::IO::Blocks
             else
             {
                 // Shrink case (implemented)
-                const size_t requiredBlocks = requestedSize ? ( ( requestedSize + BlockDataSize - 1 ) / BlockDataSize ) : 0;
+                const size_t requiredBlocks = requestedSize / BlockDataSize + ( requestedSize % BlockDataSize != 0 );
 
                 // Compute last block size for the requested size
                 size_t lastSize = 0;
@@ -1259,12 +1292,20 @@ namespace Harlinn::Common::Core::IO::Blocks
 
         constexpr void Flush( ) const noexcept
         { }
+        /// <summary>Reads bytes from the current stream position.</summary>
+        /// <param name="buffer">Destination buffer, or null for a zero-length read.</param>
+        /// <param name="numberOfBytesToRead">Maximum number of bytes to read.</param>
+        /// <returns>The number of bytes read; zero at end of stream.</returns>
+        /// <exception cref="ArgumentNullException">The buffer is null for a nonzero read.</exception>
         long long Read( void* buffer, size_t numberOfBytesToRead )
         {
-            // Defensive fast-paths
-            if ( buffer == nullptr || numberOfBytesToRead == 0 )
+            if ( numberOfBytesToRead == 0 )
             {
                 return 0;
+            }
+            if ( !buffer )
+            {
+                throw ArgumentNullException( "buffer" );
             }
             if ( currentBlock_ == nullptr )
             {
@@ -1348,6 +1389,12 @@ namespace Harlinn::Common::Core::IO::Blocks
         }
 
 
+        /// <summary>Writes bytes at the current stream position.</summary>
+        /// <param name="buffer">Source buffer, or null for a zero-length write.</param>
+        /// <param name="numberOfBytesToWrite">Number of bytes to write.</param>
+        /// <returns>The number of bytes written.</returns>
+        /// <exception cref="ArgumentNullException">The buffer is null for a nonzero write.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">The resulting position cannot be represented.</exception>
         long long Write( const void* buffer, size_t numberOfBytesToWrite )
         {
             // Fast no-op
@@ -1356,10 +1403,16 @@ namespace Harlinn::Common::Core::IO::Blocks
                 return 0;
             }
 
-#ifdef _DEBUG
-            // Defensive debug check to catch incorrect callers early.
-            assert( buffer != nullptr );
-#endif
+            if ( !buffer )
+            {
+                throw ArgumentNullException( "buffer" );
+            }
+            const auto maxPosition = ( std::min )( static_cast<unsigned long long>( LLONG_MAX ),
+                static_cast<unsigned long long>( std::numeric_limits<size_t>::max( ) ) );
+            if ( numberOfBytesToWrite > maxPosition - position( ) )
+            {
+                throw ArgumentOutOfRangeException( "numberOfBytesToWrite" );
+            }
 
             const Byte* src = reinterpret_cast<const Byte*>( buffer );
             size_t remaining = numberOfBytesToWrite;
@@ -1416,9 +1469,9 @@ namespace Harlinn::Common::Core::IO::Blocks
 
                 if ( remaining )
                 {
-                    // After overwriting, append the rest.
-                    const size_t appended = AppendBlocks( src, remaining );
-                    return static_cast<long long>( toOverwrite + appended );
+                    // Continue through the tail's remaining capacity before adding blocks.
+                    const auto appended = Write( src, remaining );
+                    return static_cast<long long>( toOverwrite ) + appended;
                 }
 
                 return static_cast<long long>( toOverwrite );
@@ -1469,6 +1522,8 @@ namespace Harlinn::Common::Core::IO::Blocks
                     newPosition = safeAdd( sizeLL, offset );
                     break;
                 }
+                default:
+                    throw ArgumentOutOfRangeException( "seekOrigin" );
             }
 
             // Normalize negatives to zero (seek before begin => begin).
@@ -1574,6 +1629,10 @@ namespace Harlinn::Common::Core::IO::Blocks
                 std::memcpy( block->data( ), src, BlockDataSize );
                 src += BlockDataSize;
                 lastAppended = block;
+                currentBlock_ = block;
+                currentNumber_ = blockManager_.size( ) - 1;
+                currentOffset_ = BlockDataSize;
+                lastBlockSize_ = BlockDataSize;
             }
 
             // Append and fill trailing partial block, if any
@@ -1695,38 +1754,37 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// <param name="stream">
         /// Reference to the source stream to read from. The function reads until the source reports EOF (Read returns 0).
         /// </param>
-        /// <remarks>
-        /// </remarks>
-        template<StreamReader T>
-        long long LoadFrom( T& stream )
-        {
-            Clear( );
-			long long totalBytesRead = 0;
-            while ( true )
-            {
-                Block::UniquePtr block( Block::Allocate( ) );
-                const long long readResult = stream.Read( block->data( ), block->Size( ) );
-                const size_t bytesRead = static_cast<size_t>( readResult );
-                if ( bytesRead > 0 )
-                {
-                    currentBlock_ = block.get( );
-                    currentNumber_++;
-                    currentOffset_ = bytesRead;
-                    lastBlockSize_ = bytesRead;
-                    blockManager_.Append( block.release( ) );
-                    totalBytesRead += bytesRead;
-                    
-                }
-                if ( bytesRead < BlockDataSize )
-                {
-                    // Partial read, we're done.
-                    break;
-                }
-            }
-            return totalBytesRead;
-        }
+        /// <returns>The total number of bytes loaded.</returns>
+        /// <remarks>Short reads do not indicate EOF. The destination is cleared first and left at its end.</remarks>
+		/// <exception cref="IOException">The source returns an invalid byte count.</exception>
+		template<StreamReader T>
+		long long LoadFrom( T& stream )
+		{
+			if constexpr ( std::is_same_v<std::remove_cvref_t<T>, Stream> )
+			{
+				if ( &stream == this )
+				{
+					throw ArgumentException( "Cannot load a stream from itself" );
+				}
+			}
+			Clear( );
+			Block::UniquePtr block( Block::Allocate( ) );
+			while ( true )
+			{
+				const long long readResult = stream.Read( block->data( ), block->Size( ) );
+				if ( readResult < 0 || static_cast<unsigned long long>( readResult ) > block->Size( ) )
+				{
+					throw IO::IOException( "Source stream returned an invalid read count" );
+				}
+				if ( readResult == 0 )
+				{
+					return Size( );
+				}
+				Write( block->data( ), static_cast<size_t>( readResult ) );
+			}
+		}
 
-    };
+	};
 
     static_assert( Harlinn::Common::Core::IO::StreamReader<Stream> );
     static_assert( Harlinn::Common::Core::IO::StreamWriter<Stream> );

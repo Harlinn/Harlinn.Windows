@@ -41,7 +41,7 @@ namespace Harlinn::Common::Core
     /// Initializes the COM library for use by the calling thread, 
     /// sets the thread's concurrency model, and creates a new apartment 
     /// for the thread if one is required. Calls CoUninitialize() in
-    /// the destructor.
+    /// the destructor only when initialization succeeded. Inspect Result() for errors.
     /// </summary>
     class ComInitialize
     {
@@ -55,7 +55,10 @@ namespace Harlinn::Common::Core
         }
         ~ComInitialize()
         {
-            CoUninitialize();
+            if ( SUCCEEDED( result_ ) )
+            {
+                CoUninitialize();
+            }
         }
         ComInitialize(const ComInitialize&) = delete;
         ComInitialize& operator = (const ComInitialize&) = delete;
@@ -225,10 +228,7 @@ namespace Harlinn::Common::Core
         /// <summary>
         /// Copy assignment, which does nothing if <c>other</c>
         /// holds the same interface pointer as this object; and 
-        /// if not, calls <c>Release</c> on the currently 
-        /// held interface pointer, then copying the
-        /// interface pointer from <c>other</c>, calling
-        /// <c>AddRef</c> on the newly assigned interface pointer.
+        /// if not, acquires the new reference before releasing the old one.
         /// </summary>
         /// <param name="other">
         /// The source of the copy assignment.
@@ -238,18 +238,7 @@ namespace Harlinn::Common::Core
         /// </returns>
         Unknown& operator = ( const Unknown& other ) noexcept
         {
-            if ( unknown_ != other.unknown_ )
-            {
-                if ( unknown_ )
-                {
-                    unknown_->Release( );
-                }
-                unknown_ = other.unknown_;
-                if ( unknown_ )
-                {
-                    unknown_->AddRef( );
-                }
-            }
+            ResetPtr( other.unknown_, true );
             return *this;
         }
 
@@ -314,14 +303,15 @@ namespace Harlinn::Common::Core
         {
             if ( unknown_ != other )
             {
-                if ( unknown_ )
+                if ( addRef && other )
                 {
-                    unknown_->Release( );
+                    other->AddRef( );
                 }
+                auto previous = unknown_;
                 unknown_ = other;
-                if ( addRef && ( unknown_ != nullptr ) )
+                if ( previous )
                 {
-                    unknown_->AddRef( );
+                    previous->Release( );
                 }
             }
         }
@@ -427,6 +417,7 @@ namespace Harlinn::Common::Core
         /// ComPtr&lt;T&gt; for the interface T, or <c>nullptr</c> if the interface is
         /// not supported.
         /// </returns>
+        /// <exception cref="Exception">QueryInterface failed for a reason other than an unsupported interface.</exception>
         template<typename T>
             requires std::is_base_of_v<IUnknown, T>
         ComPtr<T> As( ) const
@@ -440,6 +431,10 @@ namespace Harlinn::Common::Core
                 if ( hr == S_OK )
                 {
                     result.ResetPtr( pInterface );
+                }
+                else if ( hr != E_NOINTERFACE )
+                {
+                    CheckHRESULT( hr, unknown_ );
                 }
             }
             return result;
@@ -511,6 +506,15 @@ namespace Harlinn::Common::Core
         /// </returns>
         bool QueryInterface( REFIID riid, void** itf ) const
         {
+            if ( !itf )
+            {
+                throw ArgumentNullException( "itf" );
+            }
+            if ( !unknown_ )
+            {
+                *itf = nullptr;
+                ThrowNoInterface( );
+            }
             auto hr = unknown_->QueryInterface( riid, itf );
             if ( hr == S_OK )
             {
@@ -721,7 +725,7 @@ namespace Harlinn::Common::Core
             requires std::is_base_of_v<Unknown, T>
         static T CoCreateInstanceFromClassId( const WideString& clsid, DWORD classContext = CLSCTX_INPROC_SERVER )
         {
-            return CoCreateInstanceFromClassId( clsid.c_str( ), classContext );
+            return CoCreateInstanceFromClassId<T>( clsid.c_str( ), classContext );
         }
 
         /// <summary>
@@ -809,7 +813,7 @@ namespace Harlinn::Common::Core
             requires std::is_base_of_v<Unknown, T>
         static T CoCreateInstanceFromProgId( const WideString& progId, DWORD classContext = CLSCTX_INPROC_SERVER )
         {
-            return CoCreateInstanceFromProgId( progId.c_str(), classContext );
+            return CoCreateInstanceFromProgId<T>( progId.c_str(), classContext );
         }
 
         
@@ -918,11 +922,11 @@ public: \
     {  } \
 public: \
     classType (REFIID iid, const Unknown& unknown, bool throwIfNoInterface = true ) \
-        : Base( iid, reinterpret_cast< const baseClassType & > (unknown), throwIfNoInterface ) \
+        : Base( iid, unknown, throwIfNoInterface ) \
     {  } \
 public: \
     classType ( const Unknown& unknown, bool throwIfNoInterface = true ) \
-        : Base ( __uuidof(interfaceType), reinterpret_cast< const baseClassType & > (unknown), throwIfNoInterface ) \
+        : Base ( __uuidof(interfaceType), unknown, throwIfNoInterface ) \
     {  } \
     classType (const classType & other) noexcept\
         : Base( reinterpret_cast< const baseClassType & > (other) ) \
@@ -1037,7 +1041,7 @@ public: \
 /// HRESULT hr = CoCreateInstance(...);
 /// HCC_COM_CHECK_HRESULT(hr); // throws on failure with source information
 /// </example>
-#define HCC_COM_CHECK_HRESULT( hr ) if ( FAILED( hr ) ) do { CheckHRESULT( hr, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); } while(false)
+#define HCC_COM_CHECK_HRESULT( hr ) do { const auto hccComResult_ = ( hr ); if ( FAILED( hccComResult_ ) ) { CheckHRESULT( hccComResult_, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); } } while(false)
 
 /// <summary>
 /// Checks an HRESULT returned from a COM or Win32 call and invokes <c>CheckHRESULT</c> if it indicates failure.
@@ -1057,7 +1061,7 @@ public: \
 /// HRESULT hr = pSomeItf->SomeMethod();
 /// HCC_COM_CHECK_HRESULT2(hr, pSomeItf); // throws on failure and includes pSomeItf in error context
 /// </example>
-#define HCC_COM_CHECK_HRESULT2( hr, itf ) if ( FAILED( hr ) ) do { CheckHRESULT( hr, itf, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); } while(false)
+#define HCC_COM_CHECK_HRESULT2( hr, itf ) do { const auto hccComResult_ = ( hr ); if ( FAILED( hccComResult_ ) ) { CheckHRESULT( hccComResult_, itf, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); } } while(false)
 
 
     /// <summary>
@@ -1087,7 +1091,7 @@ public: \
         /// An instance holding no interface (nullptr).
         /// </returns>
         constexpr ComPtr( ) noexcept
-            : Base( nullptr )
+            : Base( )
         {
         }
 
@@ -1166,7 +1170,7 @@ public: \
         /// <returns>Reference to the underlying interface object. Behavior is undefined if the pointer is null.</returns>
         std::add_lvalue_reference_t<T> operator* ( ) const noexcept
         {
-            return *unknown_;
+            return *static_cast<T*>( unknown_ );
         }
 
 
@@ -1183,12 +1187,13 @@ public: \
         /// </returns>
         T** operator& ( ) noexcept
         {
-            if ( unknown_ )
+            auto previous = unknown_;
+            unknown_ = nullptr;
+            if ( previous )
             {
-                unknown_->Release( );
-                unknown_ = nullptr;
+                previous->Release( );
             }
-            return (T**)&unknown_;
+            return reinterpret_cast<T**>( &unknown_ );
         }
 
 
@@ -1287,7 +1292,7 @@ public: \
             /// <param name="other">A reference to a base wrapper instance. No AddRef is performed.</param>
             Attached( const Base& other )
             {
-                unknown_ = other.unknown_;
+                unknown_ = other.template GetInterfacePointer<IUnknown>( );
             }
 
             /// <summary>
@@ -1333,7 +1338,7 @@ public: \
             /// <returns>Reference to this instance.</returns>
             Attached& operator = ( const Base& other )
             {
-                unknown_ = other.unknown_;
+                unknown_ = other.template GetInterfacePointer<IUnknown>( );
                 return *this;
             }
 
@@ -1352,9 +1357,9 @@ public: \
             /// </summary>
             /// <param name="other">The base wrapper to compare to.</param>
             /// <returns><c>true</c> if both reference the same underlying interface pointer; otherwise <c>false</c>.</returns>
-            constexpr bool operator == ( const Base& other ) const noexcept
+            bool operator == ( const Base& other ) const noexcept
             {
-                return unknown_ == other.unknown_;
+                return unknown_ == other.template GetInterfacePointer<IUnknown>( );
             }
             /// <summary>
             /// Equality comparison between <c>Attached</c> and a raw interface pointer.
@@ -1638,7 +1643,7 @@ public: \
         {
             using ItfT = typename T::InterfaceType;
             ItfT* ptr = nullptr;
-            CreateInstance( outerUnknown, reinterpret_cast<void**>( &ptr ) );
+            CreateInstance( outerUnknown, &ptr );
             return T( ptr );
         }
 
@@ -1654,7 +1659,7 @@ public: \
             requires std::is_base_of_v<Unknown, T>
         T CreateInstance( ) const
         {
-            return CreateInstance( nullptr );
+            return CreateInstance<T>( static_cast<IUnknown*>( nullptr ) );
         }
 
         /// <summary>
@@ -1688,7 +1693,7 @@ public: \
         }
         using GetClassObject = HRESULT( WINAPI* )( const CLSID& clsid, const IID& iid, void** object );
 
-        GetClassObject dllGetClassObject = reinterpret_cast< GetClassObject >( dll.GetProcAddress( L"DllGetClassObject" ) );
+        GetClassObject dllGetClassObject = reinterpret_cast< GetClassObject >( dll.GetProcAddress( "DllGetClassObject" ) );
         if ( dllGetClassObject == nullptr )
         {
             CheckHRESULT( E_NOTIMPL );
@@ -1699,8 +1704,7 @@ public: \
         CheckHRESULT( hr );
         ClassFactory factory( factoryPtr );
 
-        hr = factory.CreateInstance( NULL, __uuidof( typename T::InterfaceType ), ( void** )&result );
-        CheckHRESULT( hr );
+        factory.CreateInstance( nullptr, __uuidof( typename T::InterfaceType ), ( void** )&result );
         return T( result );
     }
 #pragma warning( pop ) 
@@ -1760,8 +1764,7 @@ public: \
         /// <param name="celt">The maximum number of elements to retrieve.</param>
         /// <param name="rgelt">
         /// Array of <c>LPOLESTR</c> pointers that receives the returned strings.
-        /// The caller is responsible for freeing any returned BSTR/allocated strings
-        /// according to the COM contract used by the provider.
+        /// The caller must free each returned string with <c>CoTaskMemFree</c>.
         /// </param>
         /// <param name="pceltFetched">
         /// Receives the actual number of strings fetched. May be <c>nullptr</c>
@@ -2102,6 +2105,8 @@ public: \
     template <class T>
     class ComAllocator
     {
+        static_assert( alignof( T ) <= MEMORY_ALLOCATION_ALIGNMENT, "ComAllocator does not support over-aligned types" );
+    public:
         using value_type = T;
         using size_type = size_t;
         using difference_type = ptrdiff_t;
@@ -2159,6 +2164,10 @@ public: \
         /// </exception>
         [[nodiscard]] __declspec( allocator ) T* allocate( const size_t count )
         {
+            if ( count > ( std::numeric_limits<size_t>::max )( ) / sizeof( T ) )
+            {
+                throw std::bad_array_new_length( );
+            }
             auto ptr = CoTaskMemAlloc( count * sizeof( T ) );
             if ( !ptr )
             {
@@ -2201,19 +2210,7 @@ public: \
 
         explicit ComString( size_t size )
         {
-            if ( size )
-            {
-                auto ptr = CoTaskMemAlloc( (size + 1 )*sizeof(wchar_t) );
-                if ( !ptr )
-                {
-                    ThrowOSError( ERROR_OUTOFMEMORY );
-                }
-                data_ = reinterpret_cast<wchar_t*>( ptr );
-#pragma warning(push)
-#pragma warning(disable:6011)
-                data_[size] = L'\x0';
-#pragma warning(pop)
-            }
+            resize( size );
         }
 
 
@@ -2236,6 +2233,7 @@ public: \
         ComString& operator = ( ComString&& other ) noexcept
         {
             std::swap( data_, other.data_ );
+            return *this;
         }
 
         size_t size( ) const
@@ -2247,36 +2245,30 @@ public: \
         {
             if ( newSize )
             {
-                if ( data_ )
+                if ( newSize > ( std::numeric_limits<size_t>::max )( ) / sizeof( wchar_t ) - 1 )
                 {
-                    auto ptr = CoTaskMemRealloc( data_, ( newSize + 1 ) * sizeof( wchar_t ) );
-                    if ( !ptr )
-                    {
-                        ThrowOSError( ERROR_OUTOFMEMORY );
-                    }
-                    data_ = reinterpret_cast<wchar_t*>( ptr );
+                    throw std::bad_array_new_length( );
+                }
+                const size_t oldLength = size( );
+                auto ptr = CoTaskMemRealloc( data_, ( newSize + 1 ) * sizeof( wchar_t ) );
+                if ( !ptr )
+                {
+                    ThrowOSError( ERROR_OUTOFMEMORY );
+                }
+                data_ = reinterpret_cast<wchar_t*>( ptr );
+                if ( oldLength < newSize )
+                {
+                    std::fill( data_ + oldLength, data_ + newSize + 1, L'\0' );
                 }
                 else
                 {
-                    auto ptr = CoTaskMemAlloc( ( newSize + 1 ) * sizeof( wchar_t ) );
-                    if ( !ptr )
-                    {
-                        ThrowOSError( ERROR_OUTOFMEMORY );
-                    }
-                    data_ = reinterpret_cast<wchar_t*>( ptr );
+                    data_[newSize] = L'\0';
                 }
-#pragma warning(push)
-#pragma warning(disable:6011)
-                data_[newSize] = L'\x0';
-#pragma warning(pop)
             }
             else
             {
-                if ( data_ )
-                {
-                    CoTaskMemFree( data_ );
-                    data_ = nullptr;
-                }
+                CoTaskMemFree( data_ );
+                data_ = nullptr;
             }
         }
 
@@ -3016,13 +3008,28 @@ public: \
             using iterator_category = std::random_access_iterator_tag;
             using value_type = ItemType;
             using difference_type = std::ptrdiff_t;
-            using pointer = ItemType*;
-            using reference = ItemType&;
+            /// <summary>Owns the value returned by an iterator member-access operation.</summary>
+            class ArrowProxy
+            {
+                ItemType item_;
+            public:
+                /// <summary>Constructs a proxy holding a copy of the current item.</summary>
+                /// <param name="item">The current item.</param>
+                explicit ArrowProxy( const ItemType& item ) : item_( item ) { }
+                /// <summary>Accesses the held item for the duration of the expression.</summary>
+                /// <returns>A pointer to the held item.</returns>
+                ItemType* operator->( ) noexcept { return &item_; }
+                /// <summary>Accesses the held item for the duration of the expression.</summary>
+                /// <returns>A pointer to the held item.</returns>
+                const ItemType* operator->( ) const noexcept { return &item_; }
+            };
+            using pointer = ArrowProxy;
+            using reference = ItemType;
 
             /// <summary>
             /// Constructs an end iterator.
             /// </summary>
-            ListIterator( ) noexcept
+            ListIterator( )
                 : list_( nullptr ), index_( 0 ), item_( )
             {}
 
@@ -3031,7 +3038,7 @@ public: \
             /// </summary>
             /// <param name="list">Pointer to the list being iterated.</param>
             /// <param name="index">The index in the list.</param>
-            ListIterator( const ListType* list, IndexType index ) noexcept
+            ListIterator( const ListType* list, IndexType index )
                 : list_( list ), index_( index )
             {
                 if ( list_ && index_ < TraitsType::Count( *list_ ) )
@@ -3046,37 +3053,38 @@ public: \
             /// <summary>
             /// Dereferences the iterator to get the current item.
             /// </summary>
-            /// <returns>A reference to the current item.</returns>
-            ItemType& operator*( ) noexcept
+            /// <returns>A copy of the current item.</returns>
+            ItemType operator*( ) const
             {
                 return item_;
             }
 
             /// <summary>
-            /// Accesses members of the current item.
+            /// Accesses members of a copy of the current item.
             /// </summary>
-            /// <returns>A pointer to the item object.</returns>
-            ItemType* operator->( ) noexcept
+            /// <returns>An owning proxy valid for the member-access expression.</returns>
+            ArrowProxy operator->( ) const
             {
-                return &item_;
+                return ArrowProxy( item_ );
             }
 
             /// <summary>
             /// Pre-increment operator.
             /// </summary>
             /// <returns>Reference to this iterator after incrementing.</returns>
-            ListIterator& operator++( ) noexcept
+            ListIterator& operator++( )
             {
                 if ( list_ )
                 {
                     auto count = TraitsType::Count( *list_ );
                     if ( index_ < count )
                     {
-                        ++index_;
-                        if ( index_ < count )
+                        const auto nextIndex = index_ + 1;
+                        if ( nextIndex < count )
                         {
-                            item_ = TraitsType::At( *list_, index_ );
+                            item_ = TraitsType::At( *list_, nextIndex );
                         }
+                        index_ = nextIndex;
                     }
                 }
                 return *this;
@@ -3086,7 +3094,7 @@ public: \
             /// Post-increment operator.
             /// </summary>
             /// <returns>A copy of this iterator before incrementing.</returns>
-            ListIterator operator++( int ) noexcept
+            ListIterator operator++( int )
             {
                 ListIterator temp = *this;
                 ++( *this );
@@ -3097,12 +3105,13 @@ public: \
             /// Pre-decrement operator.
             /// </summary>
             /// <returns>Reference to this iterator after decrementing.</returns>
-            ListIterator& operator--( ) noexcept
+            ListIterator& operator--( )
             {
                 if ( list_ && index_ > 0 )
                 {
-                    --index_;
-                    item_ = TraitsType::At( *list_, index_ );
+                    const auto previousIndex = index_ - 1;
+                    item_ = TraitsType::At( *list_, previousIndex );
+                    index_ = previousIndex;
                 }
                 return *this;
             }
@@ -3111,7 +3120,7 @@ public: \
             /// Post-decrement operator.
             /// </summary>
             /// <returns>A copy of this iterator before decrementing.</returns>
-            ListIterator operator--( int ) noexcept
+            ListIterator operator--( int )
             {
                 ListIterator temp = *this;
                 --( *this );
@@ -3123,10 +3132,10 @@ public: \
             /// </summary>
             /// <param name="offset">The offset to add.</param>
             /// <returns>A new iterator at the offset position.</returns>
-            ListIterator operator+( difference_type offset ) const noexcept
+            ListIterator operator+( difference_type offset ) const
             {
                 ListIterator result( *this );
-                result.index_ = static_cast< UINT32 >( static_cast< std::ptrdiff_t >( result.index_ ) + offset );
+                result.index_ = static_cast<IndexType>( static_cast<difference_type>( result.index_ ) + offset );
                 if ( result.list_ && result.index_ < TraitsType::Count( *result.list_ ) )
                 {
                     result.item_ = TraitsType::At( *result.list_, result.index_ );
@@ -3134,12 +3143,21 @@ public: \
                 return result;
             }
 
+            /// <summary>Adds an offset to an iterator.</summary>
+            /// <param name="offset">The offset to add.</param>
+            /// <param name="iterator">The starting iterator.</param>
+            /// <returns>A new iterator at the offset position.</returns>
+            friend ListIterator operator+( difference_type offset, const ListIterator& iterator )
+            {
+                return iterator + offset;
+            }
+
             /// <summary>
             /// Subtraction operator.
             /// </summary>
             /// <param name="offset">The offset to subtract.</param>
             /// <returns>A new iterator at the offset position.</returns>
-            ListIterator operator-( difference_type offset ) const noexcept
+            ListIterator operator-( difference_type offset ) const
             {
                 return operator+( -offset );
             }
@@ -3149,7 +3167,7 @@ public: \
             /// </summary>
             /// <param name="offset">The offset to add.</param>
             /// <returns>Reference to this iterator after adding.</returns>
-            ListIterator& operator+=( difference_type offset ) noexcept
+            ListIterator& operator+=( difference_type offset )
             {
                 *this = operator+( offset );
                 return *this;
@@ -3160,7 +3178,7 @@ public: \
             /// </summary>
             /// <param name="offset">The offset to subtract.</param>
             /// <returns>Reference to this iterator after subtracting.</returns>
-            ListIterator& operator-=( difference_type offset ) noexcept
+            ListIterator& operator-=( difference_type offset )
             {
                 return operator+=( -offset );
             }
@@ -3170,7 +3188,7 @@ public: \
             /// </summary>
             /// <param name="offset">The index offset.</param>
             /// <returns>The item at the offset.</returns>
-            ItemType operator[]( difference_type offset ) const noexcept
+            ItemType operator[]( difference_type offset ) const
             {
                 return *( operator+( offset ) );
             }
@@ -3244,6 +3262,29 @@ public: \
             {
                 return static_cast< difference_type >( index_ ) - static_cast< difference_type >( other.index_ );
             }
+        };
+
+        /// <summary>Preserves the concrete iterator type in inherited iterator operations.</summary>
+        /// <typeparam name="DerivedT">The concrete iterator type.</typeparam>
+        /// <typeparam name="TraitsT">The list and item traits.</typeparam>
+        template<typename DerivedT, typename TraitsT>
+        class ListIteratorAdapter : public ListIterator<TraitsT>
+        {
+            using Base = ListIterator<TraitsT>;
+        public:
+            using Base::Base;
+            using Base::operator-;
+            using difference_type = typename Base::difference_type;
+
+            DerivedT& operator++( ) { Base::operator++( ); return static_cast<DerivedT&>( *this ); }
+            DerivedT operator++( int ) { DerivedT result( static_cast<const DerivedT&>( *this ) ); ++*this; return result; }
+            DerivedT& operator--( ) { Base::operator--( ); return static_cast<DerivedT&>( *this ); }
+            DerivedT operator--( int ) { DerivedT result( static_cast<const DerivedT&>( *this ) ); --*this; return result; }
+            DerivedT& operator+=( difference_type offset ) { Base::operator+=( offset ); return static_cast<DerivedT&>( *this ); }
+            DerivedT& operator-=( difference_type offset ) { Base::operator-=( offset ); return static_cast<DerivedT&>( *this ); }
+            DerivedT operator+( difference_type offset ) const { DerivedT result( static_cast<const DerivedT&>( *this ) ); result += offset; return result; }
+            DerivedT operator-( difference_type offset ) const { DerivedT result( static_cast<const DerivedT&>( *this ) ); result -= offset; return result; }
+            friend DerivedT operator+( difference_type offset, const ListIteratorAdapter& iterator ) { return static_cast<const DerivedT&>( iterator ) + offset; }
         };
     }
 

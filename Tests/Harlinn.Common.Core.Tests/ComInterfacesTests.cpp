@@ -15,6 +15,15 @@
 */
 #include "pch.h"
 
+struct __declspec( uuid( "6A6BE5B7-1163-4379-9955-29F0E7C9913A" ) ) ITestDerivedStream : ISequentialStream
+{
+};
+
+namespace Harlinn::Common::Core::Com::Interfaces
+{
+    HCC_COM_IMPLEMENT_INTERFACE_SPECIALIZATION( ITestDerivedStream, ISequentialStream );
+}
+
 using namespace Harlinn::Common::Core;
 namespace
 {
@@ -29,63 +38,123 @@ namespace
         }
     };
 
-    template<typename ImplT, typename DerivedInterfaceT>
-    struct QueryInterfaceTest
+    template<typename DerivedInterfaceT, typename ComItfT>
+    void CheckNullChain( )
     {
-        static constexpr int expectedValue = 1234561;
-
-        template<typename ComItfT>
-        static void Run( const DerivedInterfaceT* implPtr )
+        using InterfaceType = typename ComItfT::InterfaceType;
+        static_assert( std::is_base_of_v<InterfaceType, DerivedInterfaceT> );
+        const bool nullResult = ComItfT::QueryInterface( __uuidof( InterfaceType ), static_cast<const DerivedInterfaceT*>( nullptr ) ) == nullptr;
+        BOOST_TEST( nullResult );
+        if constexpr ( !std::is_same_v<InterfaceType, IUnknown> )
         {
-            using InterfaceType = typename ComItfT::InterfaceType;
-            InterfaceType* interfacePtr = reinterpret_cast<InterfaceType*>( ComItfT::QueryInterface( __uuidof( InterfaceType ), implPtr ) );
-            BOOST_CHECK( interfacePtr != nullptr );
-            if ( interfacePtr )
-            {
-                int* intPtr = reinterpret_cast<int*>( interfacePtr );
-                int valueAfterCast = *intPtr;
-                BOOST_CHECK( valueAfterCast == expectedValue );
-                using BaseComItfT = typename ComItfT::Base;
-                Run<BaseComItfT>( implPtr );
-            }
+            CheckNullChain<DerivedInterfaceT, typename ComItfT::Base>( );
         }
-        template<>
-        static void Run<Com::Interfaces::Interface<IUnknown>>( const DerivedInterfaceT* implPtr )
-        {
-            using InterfaceType = typename Com::Interfaces::Interface<IUnknown>::InterfaceType;
-            InterfaceType* interfacePtr = reinterpret_cast<InterfaceType*>( Com::Interfaces::Interface<IUnknown>::QueryInterface( __uuidof( InterfaceType ), implPtr ) );
-            BOOST_CHECK( interfacePtr != nullptr );
-            if ( interfacePtr )
-            {
-                int* intPtr = reinterpret_cast<int*>( interfacePtr );
-                int valueAfterCast = *intPtr;
-                BOOST_CHECK( valueAfterCast == expectedValue );
-            }
-        }
-    };
+    }
 
     template<typename ItfT>
     struct ComInterfaceTest
     {
-        static constexpr int expectedValue = 1234561;
-
         static void Execute( )
         {
-            using InterfaceType = ItfT;
-            using ComInterfaceType = Com::Interfaces::Interface<InterfaceType>;
-            struct ImplType : public InterfaceType
-            {
-            };
-            int value = expectedValue;
-            void* valueAddress = &value;
-            const ImplType* implPtr = reinterpret_cast<ImplType*>( valueAddress );
-            QueryInterfaceTest<ImplType, InterfaceType>::template Run<ComInterfaceType>( static_cast<const InterfaceType*>( implPtr ) );
+            using ComInterfaceType = Com::Interfaces::Interface<ItfT>;
+            static_assert( ComInterfaceType::value );
+            CheckNullChain<ItfT, ComInterfaceType>( );
         }
     };
 
+    class MultipleInterfaceObject : public IClassFactory, public ITestDerivedStream
+    {
+    public:
+        ULONG references = 1;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID iid, void** result ) override
+        {
+            if ( !result ) return E_POINTER;
+            *result = nullptr;
+            if ( iid == __uuidof( IUnknown ) || iid == __uuidof( IClassFactory ) )
+                *result = static_cast<IClassFactory*>( this );
+            else if ( iid == __uuidof( ITestDerivedStream ) )
+                *result = static_cast<ITestDerivedStream*>( this );
+            else if ( iid == __uuidof( ISequentialStream ) )
+                *result = static_cast<ISequentialStream*>( this );
+            else
+                return E_NOINTERFACE;
+            AddRef( );
+            return S_OK;
+        }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE CreateInstance( IUnknown*, REFIID, void** ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE LockServer( BOOL ) override { return S_OK; }
+        HRESULT STDMETHODCALLTYPE Read( void*, ULONG, ULONG* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Write( const void*, ULONG, ULONG* ) override { return E_NOTIMPL; }
+    };
+
+    struct OtherBase
+    {
+        virtual ~OtherBase( ) = default;
+    };
+
+    class OffsetStreamObject : public OtherBase, public ITestDerivedStream
+    {
+    public:
+        ULONG references = 1;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE Read( void*, ULONG, ULONG* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Write( const void*, ULONG, ULONG* ) override { return E_NOTIMPL; }
+    };
 }
 
 BOOST_FIXTURE_TEST_SUITE( ComInterfacesTests, LocalFixture )
+
+BOOST_AUTO_TEST_CASE( RealInterfaceHierarchyAndBorrowedOwnership )
+{
+    using Mapping = Com::Interfaces::Interface<ITestDerivedStream>;
+    static_assert( Mapping::value );
+    static_assert( !Com::Interfaces::Interface<MultipleInterfaceObject>::value );
+    MultipleInterfaceObject object;
+    const auto* stream = static_cast<const ITestDerivedStream*>( &object );
+    void* derived = Mapping::QueryInterface( __uuidof( ITestDerivedStream ), stream );
+    void* base = Mapping::QueryInterface( __uuidof( ISequentialStream ), stream );
+    void* identity = Mapping::QueryInterface( __uuidof( IUnknown ), stream );
+    void* unrelated = Mapping::QueryInterface( __uuidof( IClassFactory ), stream );
+    const bool correct = derived == static_cast<ITestDerivedStream*>( &object ) &&
+        base == static_cast<ISequentialStream*>( &object ) &&
+        identity == static_cast<IUnknown*>( static_cast<ITestDerivedStream*>( &object ) ) &&
+        unrelated == nullptr && object.references == 1;
+    BOOST_TEST( correct );
+    IClassFactory* factory = &object;
+    const bool adjusted = Com::Interfaces::Interface<IClassFactory>::QueryInterface( __uuidof( IUnknown ), factory ) ==
+        static_cast<IUnknown*>( factory ) && static_cast<void*>( factory ) != static_cast<void*>( static_cast<ITestDerivedStream*>( &object ) );
+    BOOST_TEST( adjusted );
+}
+
+BOOST_AUTO_TEST_CASE( AdjustsConcreteObjectToInterfaceSubobject )
+{
+    OffsetStreamObject object;
+    using Mapping = Com::Interfaces::Interface<ITestDerivedStream>;
+    const bool adjusted = static_cast<void*>( &object ) != static_cast<void*>( static_cast<ITestDerivedStream*>( &object ) ) &&
+        Mapping::QueryInterface( __uuidof( ITestDerivedStream ), &object ) == static_cast<ITestDerivedStream*>( &object ) &&
+        Mapping::QueryInterface( __uuidof( ISequentialStream ), &object ) == static_cast<ISequentialStream*>( &object ) &&
+        Mapping::QueryInterface( __uuidof( IUnknown ), &object ) == static_cast<IUnknown*>( &object ) &&
+        object.references == 1;
+    BOOST_TEST( adjusted );
+}
+
+BOOST_AUTO_TEST_CASE( RealSystemStreamHierarchy )
+{
+    IStream* stream = nullptr;
+    const HRESULT hr = CreateStreamOnHGlobal( nullptr, TRUE, &stream );
+    BOOST_REQUIRE( SUCCEEDED( hr ) && stream != nullptr );
+    using Mapping = Com::Interfaces::Interface<IStream>;
+    const bool matches = Mapping::QueryInterface( __uuidof( IStream ), stream ) == stream &&
+        Mapping::QueryInterface( __uuidof( ISequentialStream ), stream ) == static_cast<ISequentialStream*>( stream ) &&
+        Mapping::QueryInterface( __uuidof( IUnknown ), stream ) == static_cast<IUnknown*>( stream ) &&
+        Mapping::QueryInterface( __uuidof( IClassFactory ), stream ) == nullptr;
+    BOOST_TEST( matches );
+    stream->Release( );
+}
 
 // --run_test=ComInterfacesTests/IEnumStringTest
 BOOST_AUTO_TEST_CASE( IEnumStringTest )

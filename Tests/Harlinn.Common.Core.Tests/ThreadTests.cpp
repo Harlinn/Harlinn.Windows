@@ -28,6 +28,26 @@ namespace
         LocalFixture( ) {}
         ~LocalFixture( ) {}
     };
+
+    struct ThrowingThreadCallable
+    {
+        ThrowingThreadCallable( ) = default;
+        ThrowingThreadCallable( const ThrowingThreadCallable& ) { throw std::runtime_error( "callable copy failed" ); }
+        void operator()( ) const { }
+    };
+
+    struct BlockingThreadCallable
+    {
+        EventWaitHandle& copying;
+        EventWaitHandle& proceed;
+        BlockingThreadCallable( EventWaitHandle& copyingEvent, EventWaitHandle& proceedEvent ) : copying( copyingEvent ), proceed( proceedEvent ) { }
+        BlockingThreadCallable( const BlockingThreadCallable& other ) : copying( other.copying ), proceed( other.proceed )
+        {
+            copying.Signal( );
+            proceed.Wait( );
+        }
+        void operator()( ) const { }
+    };
 }
 
 BOOST_FIXTURE_TEST_SUITE( ThreadTests, LocalFixture )
@@ -434,10 +454,163 @@ BOOST_AUTO_TEST_CASE( RunThreadTest9 )
     BOOST_CHECK( exitCode == 5 );
 }
 
+BOOST_AUTO_TEST_CASE( ThreadErrorsAndProperties )
+{
+    Thread invalid;
+    BOOST_CHECK_THROW( invalid.QueryCycleTime( ), SystemException );
+    BOOST_CHECK_THROW( (void)invalid.Priority( ), SystemException );
+    BOOST_CHECK_THROW( (void)invalid.Description( ), Exception );
+    BOOST_CHECK_THROW( invalid.SetDescription( L"invalid" ), Exception );
+    BOOST_CHECK_THROW( CurrentThread::Sleep( TimeSpan( -1 ) ), std::out_of_range );
+    BOOST_CHECK_THROW( CurrentThread::sleep( TimeSpan( static_cast<long long>( INFINITE ) * TimeSpan::TicksPerMillisecond ) ), std::out_of_range );
+    CurrentThread::Sleep( TimeSpan( 0 ) );
 
+    auto currentCycle = CurrentThread::QueryCycleTime( );
+    const bool priorityValid = CurrentThread::Priority( ) != static_cast<ThreadPriority>( THREAD_PRIORITY_ERROR_RETURN );
+    BOOST_TEST( priorityValid );
+    (void)currentCycle;
 
+    EventWaitHandle gate( true );
+    Thread worker( [&gate]( ) { gate.Wait( ); return 42; } );
+    worker.SetDescription( L"Harlinn thread regression" );
+    const bool descriptionMatches = worker.Description( ) == L"Harlinn thread regression";
+    BOOST_TEST( descriptionMatches );
+    const bool workerPriorityValid = worker.Priority( ) != static_cast<ThreadPriority>( THREAD_PRIORITY_ERROR_RETURN );
+    BOOST_TEST( workerPriorityValid );
+    auto cycle = worker.QueryCycleTime( );
+    (void)cycle;
+    gate.Signal( );
+    worker.join( );
+    worker.join( );
+    const bool exitCodeCorrect = worker.ExitCode( ) == 42 && worker.joinable( );
+    BOOST_TEST( exitCodeCorrect );
+    Thread aborted( [] { throw ThreadAbortException( 123 ); } );
+    aborted.join( );
+    const bool abortCodeCorrect = aborted.ExitCode( ) == 123;
+    BOOST_TEST( abortCodeCorrect );
+}
 
+BOOST_AUTO_TEST_CASE( ThreadSelfJoinFails )
+{
+    EventWaitHandle start( true );
+    std::atomic<bool> rejected = false;
+    Thread worker;
+    worker = Thread( [&worker, &start, &rejected]( )
+    {
+        start.Wait( );
+        try
+        {
+            worker.join( );
+        }
+        catch ( const std::system_error& error )
+        {
+            rejected = error.code( ) == std::make_error_code( std::errc::resource_deadlock_would_occur );
+        }
+    } );
+    start.Signal( );
+    const bool exited = worker.Wait( 10000 );
+    BOOST_REQUIRE( exited );
+    const bool selfJoinRejected = rejected.load( );
+    BOOST_TEST( selfJoinRejected );
+}
 
+BOOST_AUTO_TEST_CASE( ThreadGroupWaitAndMoveOnlyArguments )
+{
+    ThreadGroup group;
+    const bool emptyWait = group.Wait( 0 );
+    BOOST_TEST( emptyWait );
+    ThrowingThreadCallable callable;
+    BOOST_CHECK_THROW( group.Add( callable ), std::runtime_error );
+    const bool emptyAfterFailure = group.Wait( 0 );
+    BOOST_TEST( emptyAfterFailure );
+    EventWaitHandle gate( true );
+    std::atomic<int> completed = 0;
+    for ( int i = 0; i < MAXIMUM_WAIT_OBJECTS + 6; ++i )
+    {
+        group.Add( [&gate, &completed]( std::unique_ptr<int> value )
+        {
+            gate.Wait( );
+            completed.fetch_add( *value );
+        }, std::make_unique<int>( 1 ) );
+    }
+    const bool timedOut = !group.Wait( 0 );
+    BOOST_TEST( timedOut );
+    gate.Signal( );
+    const bool allExited = group.Wait( 10000 );
+    BOOST_TEST( allExited );
+    group.join( );
+    const bool complete = completed.load( ) == MAXIMUM_WAIT_OBJECTS + 6;
+    BOOST_TEST( complete );
+}
 
+BOOST_AUTO_TEST_CASE( ThreadGroupSnapshotDuringAdd )
+{
+    ThreadGroup group;
+    EventWaitHandle copying( true );
+    EventWaitHandle proceed( true );
+    BlockingThreadCallable callable( copying, proceed );
+    Thread producer( [&group, &callable]( ) { group.Add( callable ); } );
+    const bool copyStarted = copying.Wait( 10000 );
+    BOOST_REQUIRE( copyStarted );
+    const bool emptySnapshot = group.Wait( 0 );
+    BOOST_TEST( emptySnapshot );
+    proceed.Signal( );
+    producer.join( );
+    const bool completed = group.Wait( 10000 );
+    BOOST_TEST( completed );
+}
+
+BOOST_AUTO_TEST_CASE( ThreadGroupConcurrentAddAndWait )
+{
+    ThreadGroup group;
+    EventWaitHandle gate( true );
+    std::atomic<int> completed = 0;
+    std::atomic<bool> done = false;
+    Thread producer( [&group, &gate, &completed, &done]( )
+    {
+        for ( int i = 0; i < 50; ++i )
+        {
+            group.Add( [&gate, &completed]( ) { gate.Wait( ); ++completed; } );
+        }
+        done = true;
+    } );
+    while ( !done.load( ) )
+    {
+        group.Wait( 0 );
+        CurrentThread::Yield( );
+    }
+    producer.join( );
+    const bool pending = !group.Wait( 0 );
+    BOOST_TEST( pending );
+    gate.Signal( );
+    const bool exited = group.Wait( 10000 );
+    BOOST_TEST( exited );
+    const bool complete = completed.load( ) == 50;
+    BOOST_TEST( complete );
+}
+
+BOOST_AUTO_TEST_CASE( ThreadGroupSelfJoinFails )
+{
+    ThreadGroup group;
+    EventWaitHandle start( true );
+    std::atomic<bool> rejected = false;
+    group.Add( [&group, &start, &rejected]( )
+    {
+        start.Wait( );
+        try
+        {
+            group.join( );
+        }
+        catch ( const std::system_error& error )
+        {
+            rejected = error.code( ) == std::make_error_code( std::errc::resource_deadlock_would_occur );
+        }
+    } );
+    start.Signal( );
+    const bool exited = group.Wait( 10000 );
+    BOOST_REQUIRE( exited );
+    const bool selfJoinRejected = rejected.load( );
+    BOOST_TEST( selfJoinRejected );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )

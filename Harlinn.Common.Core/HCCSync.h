@@ -20,10 +20,23 @@
 #include <HCCDef.h>
 #include <HCCSecurity.h>
 #include <HCCDateTime.h>
+#include <limits>
+#include <stdexcept>
 
 namespace Harlinn::Common::Core
 {
-
+    namespace Internal
+    {
+        inline DWORD FiniteMilliseconds( const TimeSpan& value, DWORD maximum )
+        {
+            auto ticks = value.Ticks( );
+            if ( ticks < 0 || ticks / TimeSpan::TicksPerMillisecond > maximum )
+            {
+                throw std::out_of_range( "Duration is outside the supported millisecond range" );
+            }
+            return static_cast<DWORD>( ticks / TimeSpan::TicksPerMillisecond );
+        }
+    }
 
     class ConditionVariable;
     /// <summary>
@@ -441,9 +454,13 @@ namespace Harlinn::Common::Core
             }
         }
 
+        /// <summary>Waits on a critical section for a finite duration.</summary>
+        /// <param name="criticalSection">The critical section held exactly once by the caller.</param>
+        /// <param name="timeout">A nonnegative duration shorter than INFINITE milliseconds.</param>
+        /// <returns>True if awakened, or false on timeout.</returns>
         bool Sleep( const CriticalSection& criticalSection, const TimeSpan& timeout ) const
         {
-            return Sleep( criticalSection, timeout ? static_cast<DWORD>( timeout.ToMilliseconds() ) : 0 );
+            return Sleep( criticalSection, Internal::FiniteMilliseconds( timeout, INFINITE - 1 ) );
         }
 
 
@@ -465,9 +482,14 @@ namespace Harlinn::Common::Core
             }
         }
 
+        /// <summary>Waits on a reader/writer lock for a finite duration.</summary>
+        /// <param name="slimReaderWriterLock">The lock held by the caller.</param>
+        /// <param name="timeout">A nonnegative duration shorter than INFINITE milliseconds.</param>
+        /// <param name="sharedMode">True if the lock is held in shared mode.</param>
+        /// <returns>True if awakened, or false on timeout.</returns>
         bool Sleep( const SlimReaderWriterLock& slimReaderWriterLock, const TimeSpan& timeout, bool sharedMode = false ) const
         {
-            return Sleep( slimReaderWriterLock, timeout ? static_cast<DWORD>( timeout.ToMilliseconds( ) ) : 0, sharedMode );
+            return Sleep( slimReaderWriterLock, Internal::FiniteMilliseconds( timeout, INFINITE - 1 ), sharedMode );
         }
     };
 
@@ -484,6 +506,7 @@ namespace Harlinn::Common::Core
     template<typename T, size_t maxQueueSize>
     class SimpleConcurrentQueue
     {
+        static_assert( maxQueueSize > 0, "Queue capacity must be positive" );
         ConditionVariable queueEmpty_;
         ConditionVariable queueFull_;
         CriticalSection criticalSection_;
@@ -715,10 +738,12 @@ namespace Harlinn::Common::Core
             }
             return rc == WAIT_TIMEOUT ? false : true;
         }
+        /// <summary>Waits for the handle for a finite duration.</summary>
+        /// <param name="timeout">A nonnegative duration shorter than INFINITE milliseconds.</param>
+        /// <returns>True if signaled, or false on timeout.</returns>
         bool Wait( const TimeSpan& timeout ) const
         {
-            UInt32 timeoutInMillis = timeout ? static_cast<DWORD>( timeout.ToMilliseconds( ) ) : 0;
-            return Wait( timeoutInMillis );
+            return Wait( Internal::FiniteMilliseconds( timeout, INFINITE - 1 ) );
         }
 
         bool TryWait( ) const
@@ -1703,9 +1728,19 @@ namespace Harlinn::Common::Core
             return WaitableTimer( handle );
         }
 
+        /// <summary>Sets the timer with a Win32 due time and period.</summary>
+        /// <param name="dueTime">Absolute or relative due time in 100-nanosecond units.</param>
+        /// <param name="interval">Period in milliseconds, not exceeding LONG_MAX; zero disables repetition.</param>
+        /// <param name="completionRoutine">Optional APC completion routine.</param>
+        /// <param name="argToCompletionRoutine">Argument passed to the completion routine.</param>
+        /// <param name="resumeSystemIfSuspended">Whether to request system resume.</param>
         void SetTimer( LARGE_INTEGER dueTime, DWORD interval, PTIMERAPCROUTINE completionRoutine, void* argToCompletionRoutine, bool resumeSystemIfSuspended ) const
         {
-            auto rc = SetWaitableTimer( GetHandle( ), &dueTime, interval, completionRoutine, argToCompletionRoutine, resumeSystemIfSuspended );
+            if ( interval > static_cast<DWORD>( ( std::numeric_limits<LONG>::max )( ) ) )
+            {
+                throw std::out_of_range( "Timer period exceeds LONG_MAX" );
+            }
+            auto rc = SetWaitableTimer( GetHandle( ), &dueTime, static_cast<LONG>( interval ), completionRoutine, argToCompletionRoutine, resumeSystemIfSuspended );
             if ( !rc )
             {
                 ThrowLastOSError( );
@@ -1721,15 +1756,25 @@ namespace Harlinn::Common::Core
         {
             LARGE_INTEGER fileTime;
             fileTime.QuadPart =  dueTime.ToFileTime( );
-            DWORD period = interval ? static_cast<DWORD>( interval.ToMilliseconds( ) ) : 0;
+            DWORD period = Internal::FiniteMilliseconds( interval, ( std::numeric_limits<LONG>::max )( ) );
             SetTimer( fileTime, period, completionRoutine, argToCompletionRoutine, resumeSystemIfSuspended );
         }
 
+        /// <summary>Sets the timer using a relative due time.</summary>
+        /// <param name="dueTime">Nonnegative time until the timer fires.</param>
+        /// <param name="interval">Nonnegative period, at most LONG_MAX whole milliseconds.</param>
+        /// <param name="completionRoutine">Optional APC completion routine.</param>
+        /// <param name="argToCompletionRoutine">Argument passed to the completion routine.</param>
+        /// <param name="resumeSystemIfSuspended">Whether to request system resume.</param>
         void SetTimer( const TimeSpan& dueTime, const TimeSpan& interval, PTIMERAPCROUTINE completionRoutine, void* argToCompletionRoutine, bool resumeSystemIfSuspended ) const
         {
+            if ( dueTime.Ticks( ) < 0 )
+            {
+                throw std::out_of_range( "Relative timer due time must not be negative" );
+            }
             LARGE_INTEGER fileTime;
             fileTime.QuadPart = -dueTime.Ticks( );
-            DWORD period = interval ? static_cast<DWORD>( interval.ToMilliseconds( ) ) : 0;
+            DWORD period = Internal::FiniteMilliseconds( interval, ( std::numeric_limits<LONG>::max )( ) );
             SetTimer( fileTime, period, completionRoutine, argToCompletionRoutine, resumeSystemIfSuspended );
         }
 
@@ -1823,8 +1868,9 @@ namespace Harlinn::Common::Core
         class ArgsTuple : public Args, public std::tuple<Types...>
         {
         public:
-            ArgsTuple( Types&& ...args )
-                : std::tuple<Types...>( std::forward<Types>( args )... )
+            template<typename ...Values>
+            ArgsTuple( Values&& ...args )
+                : std::tuple<Types...>( std::forward<Values>( args )... )
             { }
         };
 
@@ -1897,17 +1943,16 @@ namespace Harlinn::Common::Core
 
         void SetTimer( const DateTime& dueTime, const TimeSpan& period )
         {
-            ULONG dueTimeInMillis = 0; 
-            ULONG periodInMillis = 0;
+            ULONG dueTimeInMillis = 0;
             if ( dueTime )
             {
                 auto when = dueTime - DateTime::UtcNow( );
-                dueTimeInMillis = static_cast<ULONG>( when.TotalMilliseconds( ) );
+                if ( when.Ticks( ) > 0 )
+                {
+                    dueTimeInMillis = Internal::FiniteMilliseconds( when, INFINITE - 1 );
+                }
             }
-            if ( period )
-            {
-                periodInMillis = static_cast<ULONG>( period.TotalMilliseconds( ) );
-            }
+            ULONG periodInMillis = Internal::FiniteMilliseconds( period, ( std::numeric_limits<ULONG>::max )( ) );
             SetTimer( dueTimeInMillis, periodInMillis );
         }
 
@@ -2059,9 +2104,17 @@ namespace Harlinn::Common::Core
             {
                 std::invoke( std::move( std::get<indices>( tuple ) )... );
             }
+            catch ( const Exception& exception )
+            {
+                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+            }
+            catch ( const std::exception& exception )
+            {
+                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+            }
             catch ( ... )
             {
-                    
+                ReportUnknownException( CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
             }
         }
 
@@ -2094,7 +2147,7 @@ namespace Harlinn::Common::Core
             requires ( std::is_same_v<std::remove_cvref_t<Function>, TimerQueue> == false )
         [[nodiscard]] TimerQueueTimer CreateTimer( TimeSpan period, TimerQueueTimerFlags flags, Function&& function, Args&&... args )
         {
-            ULONG periodInMillis = static_cast< ULONG >( period.TotalMilliseconds( ) );
+            ULONG periodInMillis = Internal::FiniteMilliseconds( period, INFINITE - 1 );
             return CreateTimer( periodInMillis, periodInMillis, flags, std::forward<Function>( function ), std::forward<Args>( args )... );
         }
 
@@ -2103,7 +2156,7 @@ namespace Harlinn::Common::Core
         [[nodiscard]] TimerQueueTimer CreateTimer( DateTime dueTime, TimerQueueTimerFlags flags, Function&& function, Args&&... args )
         {
             TimeSpan timeSpan = dueTime - DateTime::UtcNow( );
-            ULONG dueTimeInMillis = static_cast< ULONG >( timeSpan.TotalMilliseconds( ) );
+            ULONG dueTimeInMillis = timeSpan.Ticks( ) > 0 ? Internal::FiniteMilliseconds( timeSpan, INFINITE - 1 ) : 0;
             return CreateTimer( dueTimeInMillis, 0, flags, std::forward<Function>( function ), std::forward<Args>( args )... );
         }
 
@@ -2112,8 +2165,8 @@ namespace Harlinn::Common::Core
         [[nodiscard]] TimerQueueTimer CreateTimer( DateTime dueTime, TimeSpan period, TimerQueueTimerFlags flags, Function&& function, Args&&... args )
         {
             TimeSpan timeSpan = dueTime - DateTime::UtcNow( );
-            ULONG dueTimeInMillis = static_cast< ULONG >( timeSpan.TotalMilliseconds( ) );
-            ULONG periodInMillis = static_cast< ULONG >( period.TotalMilliseconds( ) );
+            ULONG dueTimeInMillis = timeSpan.Ticks( ) > 0 ? Internal::FiniteMilliseconds( timeSpan, INFINITE - 1 ) : 0;
+            ULONG periodInMillis = Internal::FiniteMilliseconds( period, ( std::numeric_limits<ULONG>::max )( ) );
             return CreateTimer( dueTimeInMillis, periodInMillis, flags, std::forward<Function>( function ), std::forward<Args>( args )... );
         }
 
@@ -2285,10 +2338,15 @@ namespace Harlinn::Common::Core
             std::atomic<Int32> count_;
             SemaphoreType semaphore_;
         public:
+            /// <summary>Creates a semaphore with the specified initial permit count.</summary>
+            /// <param name="initialCount">The nonnegative initial permit count.</param>
             LightweightSemaphoreImpl( Int32 initialCount = 0 )
-                : count_( initialCount ), semaphore_( initialCount )
+                : count_( initialCount ), semaphore_( static_cast<Int32>( 0 ) )
             {
-                assert( initialCount >= 0 );
+                if ( initialCount < 0 )
+                {
+                    throw std::invalid_argument( "Semaphore count must not be negative" );
+                }
             }
             const SemaphoreType& Semaphore( ) const
             {
@@ -2408,7 +2466,7 @@ namespace Harlinn::Common::Core
             // Acquires between 0 and (greedily) max, inclusive
             Int32 TryWaitMany( Int32 max )
             {
-                assert( max >= 0 );
+                if ( max < 0 ) throw std::invalid_argument( "Semaphore maximum must not be negative" );
                 Int32 oldCount = count_.load( std::memory_order_relaxed );
                 while ( oldCount > 0 )
                 {
@@ -2424,7 +2482,7 @@ namespace Harlinn::Common::Core
             // Acquires at least one, and (greedily) at most max
             Int32 WaitMany( Int32 max, DWORD timeoutInMilliseconds = INFINITE )
             {
-                assert( max >= 0 );
+                if ( max < 0 ) throw std::invalid_argument( "Semaphore maximum must not be negative" );
                 Int32 result = TryWaitMany( max );
                 if ( result == 0 && max > 0 )
                 {
@@ -2433,11 +2491,24 @@ namespace Harlinn::Common::Core
                 return result;
             }
 
+            /// <summary>Releases permits, waking waiting threads as needed.</summary>
+            /// <param name="count">The nonnegative number of permits to release.</param>
+            /// <exception cref="std::overflow_error">The resulting count would exceed Int32 maximum.</exception>
             void Release( Int32 count = 1 )
             {
-                assert( count >= 0 );
-                Int32 oldCount = count_.fetch_add( count, std::memory_order_release );
-                Int32 toRelease = -oldCount < count ? -oldCount : count;
+                if ( count < 0 )
+                {
+                    throw std::invalid_argument( "Semaphore release count must not be negative" );
+                }
+                Int32 oldCount = count_.load( std::memory_order_relaxed );
+                do
+                {
+                    if ( oldCount > ( std::numeric_limits<Int32>::max )( ) - count )
+                    {
+                        throw std::overflow_error( "Semaphore count overflow" );
+                    }
+                } while ( !count_.compare_exchange_weak( oldCount, oldCount + count, std::memory_order_release, std::memory_order_relaxed ) );
+                Int32 toRelease = oldCount < 0 ? static_cast<Int32>( ( std::min )( -static_cast<Int64>( oldCount ), static_cast<Int64>( count ) ) ) : 0;
                 if ( toRelease > 0 )
                 {
                     semaphore_.Release( toRelease );

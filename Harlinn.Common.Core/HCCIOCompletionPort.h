@@ -67,6 +67,7 @@ namespace Harlinn::Common::Core::IO
                 handle_ = other.handle_;
                 other.handle_ = INVALID_HANDLE_VALUE;
             }
+            return *this;
         }
 
         void Close( ) noexcept
@@ -87,13 +88,14 @@ namespace Harlinn::Common::Core::IO
             DWORD numberOfBytesTransferred_;
             void* data_;
             OVERLAPPED* overlapped_;
+            DWORD errorCode_;
 
             Message()
-                : numberOfBytesTransferred_(0), data_(nullptr), overlapped_( nullptr )
+                : numberOfBytesTransferred_(0), data_(nullptr), overlapped_( nullptr ), errorCode_( ERROR_SUCCESS )
             { }
 
             explicit Message( DWORD numberOfBytesTransferred, void* data = nullptr, OVERLAPPED* overlapped = nullptr )
-                : numberOfBytesTransferred_( numberOfBytesTransferred ), data_( data ), overlapped_( overlapped )
+                : numberOfBytesTransferred_( numberOfBytesTransferred ), data_( data ), overlapped_( overlapped ), errorCode_( ERROR_SUCCESS )
             {
             }
 
@@ -110,6 +112,12 @@ namespace Harlinn::Common::Core::IO
             DWORD NumberOfBytesTransferred( ) const noexcept
             {
                 return numberOfBytesTransferred_;
+            }
+            /// <summary>Returns the Win32 status of the dequeued completion.</summary>
+            /// <returns>ERROR_SUCCESS for a successful completion; otherwise the Win32 error code.</returns>
+            DWORD ErrorCode( ) const noexcept
+            {
+                return errorCode_;
             }
             void* Data( ) const noexcept
             {

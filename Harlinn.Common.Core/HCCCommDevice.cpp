@@ -22,41 +22,42 @@ namespace Harlinn::Common::Core::IO
     WideString SerialPort::Name( ) const
     {
         wchar_t buffer[16];
-        buffer[0] = 0;
-        swprintf_s( buffer, L"COM%d", portNumber_ );
-        return WideString(buffer);
+        const int length = swprintf_s( buffer, L"COM%u", portNumber_ );
+        if ( length < 0 )
+        {
+            throw std::runtime_error( "Unable to format communications port name" );
+        }
+        return WideString( buffer, static_cast<size_t>( length ) );
     }
 
     SerialPorts::SerialPorts( )
     {
-        ULONG portNumbers[32];
-        ULONG portNumbersFound = 0;
-        auto rc = GetCommPorts( portNumbers, 32, &portNumbersFound );
-        if ( rc != ERROR_FILE_NOT_FOUND )
+        std::vector<ULONG> portNumbers( 32 );
+        for ( ;; )
         {
+            ULONG count = 0;
+            const auto rc = GetCommPorts( portNumbers.data( ), static_cast<ULONG>( portNumbers.size( ) ), &count );
+            if ( rc == ERROR_FILE_NOT_FOUND )
+            {
+                return;
+            }
             if ( rc == ERROR_SUCCESS )
             {
-                for ( ULONG i = 0; i < portNumbersFound; ++i )
+                for ( ULONG i = 0; i < count; ++i )
                 {
-                    auto portNumber = portNumbers[i];
-                    emplace_back( SerialPort( portNumber ) );
+                    emplace_back( portNumbers[i] );
                 }
+                return;
             }
-            else
+            if ( rc != ERROR_MORE_DATA )
             {
-                std::vector<ULONG> portNumbersVector;
-                portNumbersVector.resize( portNumbersFound );
-                portNumbersFound = 0;
-                auto rc = GetCommPorts( portNumbersVector.data( ), static_cast<ULONG>( portNumbersVector.size( ) ), &portNumbersFound );
-                if ( rc == ERROR_SUCCESS )
-                {
-                    for ( ULONG i = 0; i < portNumbersFound; ++i )
-                    {
-                        auto portNumber = portNumbersVector[i];
-                        emplace_back( SerialPort( portNumber ) );
-                    }
-                }
+                ThrowOSError( rc );
             }
+            if ( count <= portNumbers.size( ) )
+            {
+                throw std::runtime_error( "GetCommPorts returned an invalid required size" );
+            }
+            portNumbers.resize( count );
         }
     }
 
@@ -103,10 +104,14 @@ namespace Harlinn::Common::Core::IO
 
             dcb.BaudRate = baudRate;
             dcb.Parity = static_cast<BYTE>( parity );
+            dcb.fParity = parity != Parity::None;
+            dcb.fBinary = TRUE;
             dcb.ByteSize = dataBits;
             dcb.StopBits = static_cast<BYTE>( stopBits );
 
-            //Setup the flow control
+            // Remove stale hardware handshaking before applying the selected mode.
+            if ( dcb.fRtsControl == RTS_CONTROL_HANDSHAKE || dcb.fRtsControl == RTS_CONTROL_TOGGLE ) dcb.fRtsControl = RTS_CONTROL_ENABLE;
+            if ( dcb.fDtrControl == DTR_CONTROL_HANDSHAKE ) dcb.fDtrControl = DTR_CONTROL_ENABLE;
             dcb.fDsrSensitivity = FALSE;
             switch ( flowControl )
             {
@@ -166,6 +171,9 @@ namespace Harlinn::Common::Core::IO
                     dcb.fInX = FALSE;
                 }
                 break;
+                default:
+                    CloseHandle( handle );
+                    throw std::invalid_argument( "Invalid communications flow control" );
             }
 
             rc = SetCommState( handle, &dcb );

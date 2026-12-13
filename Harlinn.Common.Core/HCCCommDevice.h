@@ -144,15 +144,19 @@ namespace Harlinn::Common::Core::IO
     {
     private:
         friend class CommDeviceStream;
-        DCB data_ = 
+        DCB data_ =
         {
-            .BaudRate = sizeof( DCB ),
+            .DCBlength = sizeof( DCB ),
             .fBinary = 1,
         };
     public:
         DeviceControlBlock( ) = default;
 
-        inline DeviceControlBlock( const CommDeviceStream& CommDeviceStream );
+        /// <summary>Copies an existing native device control block.</summary>
+        /// <param name="data">The native control block to copy.</param>
+        explicit DeviceControlBlock( const DCB& data ) noexcept : data_( data ) { }
+
+        inline DeviceControlBlock( const CommDeviceStream& commDeviceStream );
 
         [[nodiscard]] DCB* data( ) noexcept
         {
@@ -326,49 +330,51 @@ namespace Harlinn::Common::Core::IO
     };
 
 
+    /// <summary>Owns a variable-sized native communications configuration.</summary>
     class CommConfig
     {
-        std::vector<Byte> data_;
+        std::vector<COMMCONFIG> data_;
+        size_t size_ = sizeof( COMMCONFIG );
     public:
-        CommConfig()
-            : data_( sizeof(COMMCONFIG) )
+        CommConfig( ) : data_( 1 )
         {
-            reinterpret_cast<COMMCONFIG*>( data_.data( ) )->dwSize = sizeof( COMMCONFIG );
+            data( )->dwSize = sizeof( COMMCONFIG );
+            data( )->dcb.DCBlength = sizeof( DCB );
         }
 
-        COMMCONFIG* data( )
+        COMMCONFIG* data( ) noexcept { return data_.data( ); }
+        const COMMCONFIG* data( ) const noexcept { return data_.data( ); }
+
+        /// <summary>Copies the device control block from this configuration.</summary>
+        /// <returns>A copy of the native device control block.</returns>
+        /// <remarks>Use SetDeviceControlBlock to apply changes to the configuration.</remarks>
+        IO::DeviceControlBlock DeviceControlBlock( ) const noexcept
         {
-            return reinterpret_cast<COMMCONFIG*>( data_.data( ) );
-        }
-        const COMMCONFIG* data( ) const
-        {
-            return reinterpret_cast<const COMMCONFIG*>( data_.data( ) );
+            return IO::DeviceControlBlock( data( )->dcb );
         }
 
-        IO::DeviceControlBlock& DeviceControlBlock( )
+        /// <summary>Replaces the configuration's device control block.</summary>
+        /// <param name="value">The control block to copy into the configuration.</param>
+        void SetDeviceControlBlock( const IO::DeviceControlBlock& value ) noexcept
         {
-            return reinterpret_cast< IO::DeviceControlBlock& >( data( )->dcb );
-        }
-        const IO::DeviceControlBlock& DeviceControlBlock( ) const
-        {
-            return reinterpret_cast< const IO::DeviceControlBlock& >( data( )->dcb );
+            data( )->dcb = *value.data( );
         }
 
-
+        /// <summary>Resizes the native configuration buffer.</summary>
+        /// <param name="newSize">The size in bytes, at least sizeof(COMMCONFIG).</param>
+        /// <exception cref="std::invalid_argument">The requested size is outside the Win32 buffer range.</exception>
         void resize( size_t newSize )
         {
-            if ( newSize != data_.size( ) )
+            if ( newSize < sizeof( COMMCONFIG ) || newSize > MAXDWORD )
             {
-                data_.resize( newSize );
+                throw std::invalid_argument( "Invalid communications configuration size" );
             }
+            data_.resize( 1 + ( newSize - 1 ) / sizeof( COMMCONFIG ) );
+            size_ = newSize;
+            data( )->dwSize = static_cast<DWORD>( newSize );
         }
 
-        size_t size( ) const
-        {
-            return data_.size( );
-        }
-
-
+        size_t size( ) const noexcept { return size_; }
     };
 
     
@@ -394,23 +400,20 @@ namespace Harlinn::Common::Core::IO
         {
             auto name = Name( );
             CommConfig result;
-            DWORD dwSize = static_cast<DWORD>( result.size( ) );
-            auto rc = GetDefaultCommConfigW( name.c_str( ), result.data( ), &dwSize );
-            if ( !rc )
+            for ( ;; )
             {
-                auto error = GetLastError( );
-                if ( error != ERROR_MORE_DATA )
+                DWORD size = static_cast<DWORD>( result.size( ) );
+                if ( GetDefaultCommConfigW( name.c_str( ), result.data( ), &size ) )
+                {
+                    return result;
+                }
+                const auto error = GetLastError( );
+                if ( ( error != ERROR_MORE_DATA && error != ERROR_INSUFFICIENT_BUFFER ) || size <= result.size( ) )
                 {
                     ThrowOSError( error );
                 }
-                result.resize( dwSize );
-                rc = GetDefaultCommConfigW( name.c_str( ), result.data( ), &dwSize );
-                if ( !rc )
-                {
-                    ThrowLastOSError( );
-                }
+                result.resize( size );
             }
-            return result;
         }
 
     };
@@ -581,23 +584,20 @@ namespace Harlinn::Common::Core::IO
         CommConfig GetConfig( ) const
         {
             CommConfig result;
-            DWORD dwSize = static_cast<DWORD>( result.size( ) );
-            auto rc = GetCommConfig( Handle( ), result.data( ), &dwSize );
-            if ( !rc )
+            for ( ;; )
             {
-                auto error = GetLastError( );
-                if ( error != ERROR_MORE_DATA )
+                DWORD size = static_cast<DWORD>( result.size( ) );
+                if ( GetCommConfig( Handle( ), result.data( ), &size ) )
+                {
+                    return result;
+                }
+                const auto error = GetLastError( );
+                if ( ( error != ERROR_MORE_DATA && error != ERROR_INSUFFICIENT_BUFFER ) || size <= result.size( ) )
                 {
                     ThrowOSError( error );
                 }
-                result.resize( dwSize );
-                rc = GetCommConfig( Handle( ), result.data( ), &dwSize );
-                if ( !rc )
-                {
-                    ThrowLastOSError( );
-                }
+                result.resize( size );
             }
-            return result;
         }
 
         /// <summary>
@@ -625,7 +625,11 @@ namespace Harlinn::Common::Core::IO
         /// <returns>Returns true if the wait completed successfully, or false if the operation will complete asynchronously.</returns>
         bool WaitEvent( EventFlags* eventMask, OVERLAPPED* overlapped = nullptr ) const
         {
-            auto rc = WaitCommEvent( Handle( ), (LPDWORD)eventMask, overlapped );
+            if ( !eventMask )
+            {
+                throw std::invalid_argument( "Event mask cannot be null" );
+            }
+            auto rc = WaitCommEvent( Handle( ), reinterpret_cast<LPDWORD>( eventMask ), overlapped );
             if ( !rc )
             {
                 auto error = GetLastError( );
@@ -794,6 +798,7 @@ namespace Harlinn::Common::Core::IO
         /// </summary>
         void GetState( DCB& dcb ) const
         {
+            dcb.DCBlength = sizeof( DCB );
             auto rc = GetCommState( Handle( ), &dcb );
             if ( !rc )
             {
@@ -913,12 +918,11 @@ namespace Harlinn::Common::Core::IO
     }
     inline CommDeviceStream SerialPort::Open( bool overlapped ) const
     {
-        auto name = Name( );
-        return CommDeviceStream( name, overlapped );
+        return Open( overlapped, DefaultAccess );
     }
     inline CommDeviceStream SerialPort::Open( UInt32 baudRate, Parity parity, Byte dataBits, StopBits stopBits, FlowControl flowControl, bool overlapped ) const
     {
-        auto name = Name( );
+        auto name = WideString( L"\\\\.\\", 4 ) + Name( );
         return CommDeviceStream( name, baudRate, parity, dataBits, stopBits, flowControl, overlapped );
     }
 
@@ -938,7 +942,9 @@ namespace Harlinn::Common::Core::IO
     public:
         using Base = IO::Request;
     private:
+        template<typename> friend class CommDeviceHandler;
         CommDeviceRequestType type_;
+        DWORD completionError_ = ERROR_SUCCESS;
     protected:
         CommDeviceRequest( HANDLE handle, CommDeviceRequestType type )
             : Base( handle ), type_( type )
@@ -953,6 +959,12 @@ namespace Harlinn::Common::Core::IO
         constexpr CommDeviceRequestType Type( ) const noexcept
         {
             return type_;
+        }
+        /// <summary>Returns the Win32 status delivered to the completion callback.</summary>
+        /// <returns>ERROR_SUCCESS on success; otherwise the operation's Win32 error code.</returns>
+        constexpr DWORD CompletionError( ) const noexcept
+        {
+            return completionError_;
         }
     };
 
@@ -1063,6 +1075,11 @@ namespace Harlinn::Common::Core::IO
         }
     };
 
+    /// <summary>Dispatches overlapped communications completions through an I/O context.</summary>
+    /// <typeparam name="DerivedT">The type implementing the completion callbacks.</typeparam>
+    /// <remarks>The stream must be opened for overlapped I/O and must outlive the handler.
+    /// Register and retain the handler until all requests are drained. Do not enable
+    /// FILE_SKIP_COMPLETION_PORT_ON_SUCCESS on the stream handle.</remarks>
     template<typename DerivedT>
     class CommDeviceHandler : public ContextHandler
     {
@@ -1071,6 +1088,20 @@ namespace Harlinn::Common::Core::IO
         using DerivedType = DerivedT;
     private:
         CommDeviceStream& commDeviceStream_;
+
+        void PrepareRequest( CommDeviceRequest* request ) const
+        {
+            BindRequestToContext( request );
+            if ( request->Handle( ) != commDeviceStream_.Handle( ) )
+            {
+                throw std::invalid_argument( "Request handle does not belong to this communications handler" );
+            }
+            if ( reinterpret_cast<ULONG_PTR>( request->hEvent ) & 1 )
+            {
+                throw std::invalid_argument( "Request event suppresses completion port notifications" );
+            }
+            request->completionError_ = ERROR_SUCCESS;
+        }
     public:
         CommDeviceHandler( const std::shared_ptr<IO::Context>& context, CommDeviceStream& commDeviceStream )
             : Base( context ), commDeviceStream_( commDeviceStream )
@@ -1083,9 +1114,16 @@ namespace Harlinn::Common::Core::IO
             return commDeviceStream_;
         }
 
+        /// <summary>Begins a read whose completion is delivered through the context.</summary>
+        /// <param name="request">The request and buffer, which must remain alive through completion.</param>
+        /// <returns>Always false: completion is delivered through the context.</returns>
         bool BeginAsyncRead( ReadCommDeviceRequest* request )
         {
-            BindRequestToContext( request );
+            PrepareRequest( request );
+            if ( !request->Buffer( ) && request->NumberOfBytesToRead( ) )
+            {
+                throw std::invalid_argument( "Read buffer cannot be null" );
+            }
             auto handle = request->Handle( );
             auto rc = ReadFile( handle, request->Buffer( ), request->NumberOfBytesToRead( ), nullptr, request );
             if ( !rc )
@@ -1099,9 +1137,16 @@ namespace Harlinn::Common::Core::IO
             return false;
         }
 
+        /// <summary>Begins a write whose completion is delivered through the context.</summary>
+        /// <param name="request">The request and buffer, which must remain alive through completion.</param>
+        /// <returns>Always false: completion is delivered through the context.</returns>
         bool BeginAsyncWrite( WriteCommDeviceRequest* request )
         {
-            BindRequestToContext( request );
+            PrepareRequest( request );
+            if ( !request->Buffer( ) && request->NumberOfBytesToWrite( ) )
+            {
+                throw std::invalid_argument( "Write buffer cannot be null" );
+            }
             auto handle = request->Handle( );
             auto rc = WriteFile( handle, request->Buffer( ), request->NumberOfBytesToWrite( ), nullptr, request );
             if ( !rc )
@@ -1115,16 +1160,18 @@ namespace Harlinn::Common::Core::IO
             return false;
         }
 
+        /// <summary>Begins a communications event wait delivered through the context.</summary>
+        /// <param name="request">The request and event mask, which must remain alive through completion.</param>
+        /// <returns>Always false: completion is delivered through the context.</returns>
         bool BeginAsyncWait( WaitEventCommDeviceRequest* request )
         {
-            BindRequestToContext( request );
-            auto result = commDeviceStream_.WaitEvent( request->EventMask( ), request );
-            if ( result )
+            PrepareRequest( request );
+            if ( !request->EventMask( ) )
             {
-                DerivedType& self = static_cast<DerivedType&>( *this );
-                result = self.HandleWaitEventCompleted( static_cast<WaitEventCommDeviceRequest*>( request ) );
+                throw std::invalid_argument( "Event mask cannot be null" );
             }
-            return result;
+            commDeviceStream_.WaitEvent( request->EventMask( ), request );
+            return false;
         }
 
 
@@ -1133,6 +1180,11 @@ namespace Harlinn::Common::Core::IO
         {
             bool result = false;
             auto request = static_cast<CommDeviceRequest*>( message.Request( ) );
+            if ( !request )
+            {
+                return false;
+            }
+            request->completionError_ = message.ErrorCode( );
             CommDeviceRequestType requestType = request->Type( );
             DerivedType& self = static_cast<DerivedType&>( *this );
             switch ( requestType )

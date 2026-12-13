@@ -23,6 +23,10 @@
 #include <HCCCurrency.h>
 #include <HCCGuid.h>
 
+#include <array>
+#include <bit>
+#include <type_traits>
+#include <vector>
 
 /// <summary>
 /// The BitConverter namespace contains methods for 
@@ -30,19 +34,31 @@
 /// types, as well as for converting a base data type to a 
 /// vector of bytes. 
 /// </summary>
+/// <remarks>
+/// Numeric values use native byte order. DateTime and TimeSpan use ticks,
+/// Currency uses its scaled integer value, and Guid uses Guid::ToArray.
+/// ToString formats bytes as uppercase hexadecimal separated by hyphens;
+/// an empty range at the end of the input is valid.
+/// </remarks>
 namespace Harlinn::Common::Core::BitConverter
 {
     
-    // This value indicates the "endianess" of the architecture.
-    // The value is set to true if the architecture is 
-    // little endian; false if it is big endian.
-#if BIGENDIAN 
-    constexpr bool IsLittleEndian = false;
-    constexpr bool IsBigEndian = true;
-#else
-    constexpr bool IsLittleEndian = true;
-    constexpr bool IsBigEndian = false;
-#endif
+    /// <summary>Indicates whether the native byte order is little-endian.</summary>
+    constexpr bool IsLittleEndian = std::endian::native == std::endian::little;
+    /// <summary>Indicates whether the native byte order is big-endian.</summary>
+    constexpr bool IsBigEndian = std::endian::native == std::endian::big;
+
+    namespace Internal
+    {
+        template<typename T>
+        inline std::vector<byte> GetNativeBytes( const T& value )
+        {
+            static_assert( std::is_trivially_copyable_v<T> );
+            std::vector<byte> result( sizeof( T ) );
+            MemCopy( reinterpret_cast<char*>( result.data( ) ), reinterpret_cast<const char*>( &value ), sizeof( T ) );
+            return result;
+        }
+    }
 
     // Converts a bool into a vector of bytes with length one.
     inline std::vector<byte> GetBytes( bool value )
@@ -104,50 +120,38 @@ namespace Harlinn::Common::Core::BitConverter
     // Converts a wchar_t into a vector of bytes with length two. 
     inline std::vector<byte> GetBytes( wchar_t value )
     {
-        std::vector<byte> result( 2 );
-        wchar_t* ptr = reinterpret_cast<wchar_t*>( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
-    // Converts a Byte into a std::array<Byte,2>.
+    // Converts a wchar_t into a std::array<Byte,2>.
     constexpr inline std::array<Byte, 2> GetArray( wchar_t value )
     {
-        std::array<Byte, 2> result{ static_cast< Byte >( value ), static_cast< Byte >( value >> 8 ) };
-        return result;
+        return std::bit_cast<std::array<Byte, 2>>( value );
     }
 
     // Converts a short into a vector of bytes with length two.
     inline std::vector<byte> GetBytes( short value )
     {
-        std::vector<byte> result( 2 );
-        short* ptr = reinterpret_cast< short* >( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
 
     // Converts a short into a std::array<Byte,2>.
     constexpr inline std::array<Byte, 2> GetArray( short value )
     {
-        std::array<Byte, 2> result{ static_cast< Byte >( value ), static_cast< Byte >( value >> 8 ) };
-        return result;
+        return std::bit_cast<std::array<Byte, 2>>( value );
     }
 
     // Converts a short into a vector of bytes with length two.
     inline std::vector<byte> GetBytes( unsigned short value )
     {
-        std::vector<byte> result( 2 );
-        short* ptr = reinterpret_cast< short* >( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
     // Converts an unsigned short into a std::array<Byte,2>.
     constexpr inline std::array<Byte, 2> GetArray( unsigned short value )
     {
-        std::array<Byte, 2> result{ static_cast< Byte >( value ), static_cast< Byte >( value >> 8 ) };
-        return result;
+        return std::bit_cast<std::array<Byte, 2>>( value );
     }
 
 
@@ -156,76 +160,55 @@ namespace Harlinn::Common::Core::BitConverter
     // Converts an int into a vector of bytes with length four.
     inline std::vector<byte> GetBytes( int value )
     {
-        std::vector<byte> result( 4 );
-        int* ptr = reinterpret_cast<int*>( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
     // Converts an int into a std::array<Byte,4>.
     constexpr inline std::array<Byte, 4> GetArray( int value )
     {
-        std::array<Byte, 4> result{ static_cast< Byte >( value ), static_cast< Byte >( value >> 8 ), static_cast< Byte >( value >> 16 ), static_cast< Byte >( value >> 24 ) };
-        return result;
+        return std::bit_cast<std::array<Byte, 4>>( value );
     }
 
     // Converts a long long into a vector of bytes with length eight. 
     inline std::vector<byte> GetBytes( long long value )
     {
-        std::vector<byte> result( 8 );
-        long long* ptr = reinterpret_cast<long long*>( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
     // Converts a long long into a std::array<Byte,8>.
     constexpr inline std::array<Byte, 8> GetArray( long long value )
     {
-        std::array<Byte, 8> result{ static_cast< Byte >( value ), static_cast< Byte >( value >> 8 ), static_cast< Byte >( value >> 16 ), static_cast< Byte >( value >> 24 ),
-        static_cast< Byte >( value >> 32 ), static_cast< Byte >( value >> 40 ), static_cast< Byte >( value >> 48 ), static_cast< Byte >( value >> 56 ) };
-        return result;
+        return std::bit_cast<std::array<Byte, 8>>( value );
     }
 
     // Converts an uint into a vector of bytes with length four.
     inline std::vector<byte> GetBytes( unsigned int value )
     {
-        std::vector<byte> result( 4 );
-        unsigned int* ptr = reinterpret_cast<unsigned int*>( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
     // Converts an unsigned int into a std::array<Byte,4>.
     constexpr inline std::array<Byte, 4> GetArray( unsigned int value )
     {
-        std::array<Byte, 4> result{ static_cast< Byte >( value ), static_cast< Byte >( value >> 8 ), static_cast< Byte >( value >> 16 ), static_cast< Byte >( value >> 24 ) };
-        return result;
+        return std::bit_cast<std::array<Byte, 4>>( value );
     }
 
     // Converts an unsigned long into a vector of bytes with length eight. 
     inline std::vector<byte> GetBytes( unsigned long long value )
     {
-        std::vector<byte> result( 8 );
-        unsigned long long* ptr = reinterpret_cast<unsigned long long*>( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
     // Converts an unsigned long long into a std::array<Byte,8>.
     constexpr inline std::array<Byte, 8> GetArray( unsigned long long value )
     {
-        std::array<Byte, 8> result{ static_cast< Byte >( value ), static_cast< Byte >( value >> 8 ), static_cast< Byte >( value >> 16 ), static_cast< Byte >( value >> 24 ),
-        static_cast< Byte >( value >> 32 ), static_cast< Byte >( value >> 40 ), static_cast< Byte >( value >> 48 ), static_cast< Byte >( value >> 56 ) };
-        return result;
+        return std::bit_cast<std::array<Byte, 8>>( value );
     }
 
     // Converts a float into a vector of bytes with length four.
     inline std::vector<byte> GetBytes( float value )
     {
-        std::vector<byte> result( 4 );
-        float* ptr = reinterpret_cast<float*>( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
     // Converts a float into a std::array<Byte,4>.
@@ -238,10 +221,7 @@ namespace Harlinn::Common::Core::BitConverter
     // Converts a double into a vector of bytes with length eight. 
     inline std::vector<byte> GetBytes( double value )
     {
-        std::vector<byte> result( 8 );
-        double* ptr = reinterpret_cast<double*>( result.data( ) );
-        *ptr = value;
-        return result;
+        return Internal::GetNativeBytes( value );
     }
 
     // Converts a double into a std::array<Byte,8>.
@@ -290,10 +270,8 @@ namespace Harlinn::Common::Core::BitConverter
     // Converts a Guid into a vector of bytes with length 16. 
     inline std::vector<byte> GetBytes( const Guid& value )
     {
-        std::vector<byte> result( 16 );
-        Guid* ptr = reinterpret_cast< Guid* >( result.data( ) );
-        *ptr = value;
-        return result;
+        const auto bytes = value.ToArray( );
+        return std::vector<byte>( bytes.begin( ), bytes.end( ) );
     }
 
     // Converts a Guid into a std::array<Byte,16>.
@@ -315,15 +293,25 @@ namespace Harlinn::Common::Core::BitConverter
                 throw ArgumentException( L"startIndex" );
             }
 
-            if ( startIndex + sizeof(T) > value.size( ) )
+            if ( sizeof( T ) > value.size( ) - startIndex )
             {
                 throw ArgumentException( L"Remaining buffer is too small" );
             }
         }
+
+        template<typename T, SimpleByteSpanLike SpanT>
+        inline T ReadNative( const SpanT& value, size_t startIndex )
+        {
+            static_assert( std::is_trivially_copyable_v<T> );
+            RangeCheck<T>( value, startIndex );
+            T result{};
+            MemCopy( reinterpret_cast<char*>( &result ), reinterpret_cast<const char*>( value.data( ) + startIndex ), sizeof( T ) );
+            return result;
+        }
     }
 
     // Converts a SimpleByteSpanLike container into a boolean. 
-    template<SimpleSpanLike SpanT>
+    template<SimpleByteSpanLike SpanT>
     inline bool ToBoolean( const SpanT& value, size_t startIndex = 0U )
     {
         Internal::RangeCheck<Byte>( value, startIndex );
@@ -370,11 +358,7 @@ namespace Harlinn::Common::Core::BitConverter
     template<SimpleByteSpanLike SpanT>
     inline wchar_t ToWideChar( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = wchar_t;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast<const wchar_t*>( ptr );
+        return Internal::ReadNative<wchar_t>( value, startIndex );
     }
 
 
@@ -385,44 +369,28 @@ namespace Harlinn::Common::Core::BitConverter
     template<SimpleByteSpanLike SpanT>
     inline Int16 ToInt16( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = Int16;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Internal::ReadNative<Int16>( value, startIndex );
     }
 
     // Converts a SimpleByteSpanLike container into an unsigned short. 
     template<SimpleByteSpanLike SpanT>
     inline UInt16 ToUInt16( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = UInt16;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Internal::ReadNative<UInt16>( value, startIndex );
     }
 
     // Converts a SimpleByteSpanLike container into a 32-bit integer. 
     template<SimpleByteSpanLike SpanT>
     inline Int32 ToInt32( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = Int32;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Internal::ReadNative<Int32>( value, startIndex );
     }
 
     // Converts a SimpleByteSpanLike container into a 32-bit unsigned integer. 
     template<SimpleByteSpanLike SpanT>
     inline UInt32 ToUInt32( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = UInt32;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Internal::ReadNative<UInt32>( value, startIndex );
     }
 
 
@@ -430,11 +398,7 @@ namespace Harlinn::Common::Core::BitConverter
     template<SimpleByteSpanLike SpanT>
     inline Int64 ToInt64( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = Int64;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Internal::ReadNative<Int64>( value, startIndex );
     }
 
 
@@ -442,11 +406,7 @@ namespace Harlinn::Common::Core::BitConverter
     template<SimpleByteSpanLike SpanT>
     inline UInt64 ToUInt64( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = UInt64;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Internal::ReadNative<UInt64>( value, startIndex );
     }
 
 
@@ -454,66 +414,42 @@ namespace Harlinn::Common::Core::BitConverter
     template<SimpleByteSpanLike SpanT>
     inline float ToSingle( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = float;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Internal::ReadNative<float>( value, startIndex );
     }
 
     // Converts a SimpleByteSpanLike container into a double.
     template<SimpleByteSpanLike SpanT>
     inline double ToDouble( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = double;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Internal::ReadNative<double>( value, startIndex );
     }
 
     // Converts a SimpleByteSpanLike container into a DateTime.
     template<SimpleByteSpanLike SpanT>
     inline DateTime ToDateTime( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = DateTime;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return DateTime( ToInt64( value, startIndex ) );
     }
 
     // Converts a SimpleByteSpanLike container into a TimeSpan.
     template<SimpleByteSpanLike SpanT>
     inline TimeSpan ToTimeSpan( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = TimeSpan;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return TimeSpan( ToInt64( value, startIndex ) );
     }
 
     // Converts a SimpleByteSpanLike container into a Currency object.
     template<SimpleByteSpanLike SpanT>
     inline Currency ToCurrency( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = Currency;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Currency::fromValue( ToInt64( value, startIndex ) );
     }
 
     // Converts a SimpleByteSpanLike container into a Guid object.
     template<SimpleByteSpanLike SpanT>
     inline Guid ToGuid( const SpanT& value, size_t startIndex = 0U )
     {
-        using ResultType = Guid;
-        Internal::RangeCheck<ResultType>( value, startIndex );
-
-        const Byte* ptr = value.data( ) + startIndex;
-        return *reinterpret_cast< const ResultType* >( ptr );
+        return Guid( Internal::ReadNative<Guid::Bytes>( value, startIndex ) );
     }
 
 
@@ -534,15 +470,14 @@ namespace Harlinn::Common::Core::BitConverter
     template<SimpleByteSpanLike SpanT>
     inline WideString ToString( const SpanT& value, size_t startIndex, size_t length )
     {
-        if ( startIndex >= value.size( ) && startIndex > 0 )
+        if ( startIndex > value.size( ) )
         {
-            // Don't throw for a 0 length vector.
             throw ArgumentOutOfRangeException( L"startIndex" );
         }
 
-        if ( startIndex > value.size( ) - length )
+        if ( length > value.size( ) - startIndex )
         {
-            throw ArgumentException( L"Remaining buffer is to small" );
+            throw ArgumentException( L"Remaining buffer is too small" );
         }
 
         if ( length == 0 )
@@ -560,16 +495,17 @@ namespace Harlinn::Common::Core::BitConverter
         WideString result;
         result.resize( stringLength );
         WideString::value_type* buffer = result.data( );
-        size_t i = 0;
-        size_t index = startIndex;
-        for ( i = 0; i < stringLength; i += 3 )
+        for ( size_t i = 0; i < length; ++i )
         {
-            byte b = value[index++];
-            buffer[i] = GetHexValue( b / 16 );
-            buffer[i + 1] = GetHexValue( b % 16 );
-            buffer[i + 2] = '-';
+            const byte b = value[ startIndex + i ];
+            const size_t offset = i * 3;
+            buffer[ offset ] = GetHexValue( b / 16 );
+            buffer[ offset + 1 ] = GetHexValue( b % 16 );
+            if ( i + 1 < length )
+            {
+                buffer[ offset + 2 ] = '-';
+            }
         }
-        buffer[i + 2] = '\x0';
         return result;
     }
 
@@ -584,6 +520,10 @@ namespace Harlinn::Common::Core::BitConverter
     template<SimpleByteSpanLike SpanT>
     inline WideString ToString( const SpanT& value, size_t startIndex )
     {
+        if ( startIndex > value.size( ) )
+        {
+            throw ArgumentOutOfRangeException( L"startIndex" );
+        }
         return ToString( value, startIndex, value.size( ) - startIndex );
     }
 

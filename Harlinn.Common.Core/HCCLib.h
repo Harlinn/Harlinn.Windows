@@ -19,10 +19,13 @@
 
 #include <HCCDef.h>
 #include <HCCTraits.h>
-
+#include <HCCError.h>
 
 #include <Harlinn/Common/Utils.h>
-
+#include <atomic>
+#include <limits>
+#include <memory>
+#include <stdexcept>
 
 #define HCCLIB_IMPLEMENTS_ROUND 1
 #define HCCLIB_IMPLEMENTS_MIN_MAX_CLAMP 1
@@ -40,9 +43,9 @@ namespace Harlinn::Common::Core
 
     /// <summary>
     /// Swaps the bytes of the Data1, Data2 and Data3 fields
-    /// of a Guid or GUID, while leaving Data4 as it is. 
+    /// of a GUID, while leaving Data4 as it is.
     /// </summary>
-    /// <typeparam name="T">Guid or GUID</typeparam>
+    /// <typeparam name="T">The GUID type.</typeparam>
     /// <param name="guid">A GUID type.</param>
     /// <returns>
     /// The GUID type with the bytes swapped.
@@ -57,31 +60,23 @@ namespace Harlinn::Common::Core
 
     [[nodiscard]] inline char ToUpper( char c ) noexcept
     {
-#pragma warning(push)
-#pragma warning(disable:4302)
-        return ( char )CharUpperA( ( ( LPSTR )( c ) ) );
-#pragma warning(pop)
+        auto value = static_cast<ULONG_PTR>( static_cast<unsigned char>( c ) );
+        return static_cast<char>( reinterpret_cast<ULONG_PTR>( CharUpperA( reinterpret_cast<LPSTR>( value ) ) ) );
     }
     [[nodiscard]] inline wchar_t ToUpper( wchar_t c ) noexcept
     {
-#pragma warning(push)
-#pragma warning(disable:4302)
-        return ( wchar_t )CharUpperW( ( ( LPWSTR )( c ) ) );
-#pragma warning(pop)
+        auto value = static_cast<ULONG_PTR>( c );
+        return static_cast<wchar_t>( reinterpret_cast<ULONG_PTR>( CharUpperW( reinterpret_cast<LPWSTR>( value ) ) ) );
     }
     [[nodiscard]] inline char ToLower( char c ) noexcept
     {
-#pragma warning(push)
-#pragma warning(disable:4302)
-        return ( char )CharLowerA( ( ( LPSTR )( c ) ) );
-#pragma warning(pop)
+        auto value = static_cast<ULONG_PTR>( static_cast<unsigned char>( c ) );
+        return static_cast<char>( reinterpret_cast<ULONG_PTR>( CharLowerA( reinterpret_cast<LPSTR>( value ) ) ) );
     }
     [[nodiscard]] inline wchar_t ToLower( wchar_t c ) noexcept
     {
-#pragma warning(push)
-#pragma warning(disable:4302)
-        return ( wchar_t )CharLowerW( ( ( LPWSTR )( c ) ) );
-#pragma warning(pop)
+        auto value = static_cast<ULONG_PTR>( c );
+        return static_cast<wchar_t>( reinterpret_cast<ULONG_PTR>( CharLowerW( reinterpret_cast<LPWSTR>( value ) ) ) );
     }
 
     inline void ToUpper( char* s )
@@ -104,29 +99,65 @@ namespace Harlinn::Common::Core
         CharLowerW( s );
     }
 
+    namespace Internal
+    {
+        template<typename CharT, typename ConvertT>
+        inline void ConvertCaseBuffer( CharT* buffer, size_t size, ConvertT convert )
+        {
+            if ( size > ( std::numeric_limits<DWORD>::max )( ) )
+            {
+                throw std::length_error( "Case conversion buffer exceeds the Windows API limit" );
+            }
+            if ( size )
+            {
+                if ( !buffer ) throw std::invalid_argument( "Null case conversion buffer" );
+                SetLastError( ERROR_SUCCESS );
+                if ( !convert( buffer, static_cast<DWORD>( size ) ) )
+                {
+                    auto error = GetLastError( );
+                    if ( error ) ThrowOSError( error );
+                    throw std::runtime_error( "Case conversion failed without an error code" );
+                }
+            }
+        }
+    }
+
+    /// <summary>Converts a counted ANSI buffer to uppercase in place.</summary>
+    /// <param name="s">The buffer, or null when size is zero.</param>
+    /// <param name="size">The number of characters, at most DWORD_MAX.</param>
     inline void ToUpper( char* s, size_t size )
     {
-        CharUpperBuffA( s, static_cast< DWORD >( size ) );
+        Internal::ConvertCaseBuffer( s, size, CharUpperBuffA );
     }
 
+    /// <summary>Converts a counted wide-character buffer to uppercase in place.</summary>
+    /// <param name="s">The buffer, or null when size is zero.</param>
+    /// <param name="size">The number of characters, at most DWORD_MAX.</param>
     inline void ToUpper( wchar_t* s, size_t size )
     {
-        CharUpperBuffW( s, static_cast< DWORD >( size ) );
+        Internal::ConvertCaseBuffer( s, size, CharUpperBuffW );
     }
 
+    /// <summary>Converts a counted ANSI buffer to lowercase in place.</summary>
+    /// <param name="s">The buffer, or null when size is zero.</param>
+    /// <param name="size">The number of characters, at most DWORD_MAX.</param>
     inline void ToLower( char* s, size_t size )
     {
-        CharLowerBuffA( s, static_cast< DWORD >( size ) );
+        Internal::ConvertCaseBuffer( s, size, CharLowerBuffA );
     }
 
+    /// <summary>Converts a counted wide-character buffer to lowercase in place.</summary>
+    /// <param name="s">The buffer, or null when size is zero.</param>
+    /// <param name="size">The number of characters, at most DWORD_MAX.</param>
     inline void ToLower( wchar_t* s, size_t size )
     {
-        CharLowerBuffW( s, static_cast< DWORD >( size ) );
+        Internal::ConvertCaseBuffer( s, size, CharLowerBuffW );
     }
 
 
     [[nodiscard]] inline char* MemIChr( char* buffer, int value, size_t bufferSize ) noexcept
     {
+        if ( bufferSize == 0 ) return nullptr;
         auto lowerValue = ToLower( static_cast< char >( value ) );
         auto ptr = buffer;
         auto endPtr = buffer + bufferSize;
@@ -142,6 +173,7 @@ namespace Harlinn::Common::Core
     }
     [[nodiscard]] inline const char* MemIChr( const char* buffer, int value, size_t bufferSize ) noexcept
     {
+        if ( bufferSize == 0 ) return nullptr;
         auto lowerValue = ToLower( static_cast< char >( value ) );
         auto ptr = buffer;
         auto endPtr = buffer + bufferSize;
@@ -157,6 +189,7 @@ namespace Harlinn::Common::Core
     }
     [[nodiscard]] inline wchar_t* MemIChr( wchar_t* buffer, int value, size_t bufferSize ) noexcept
     {
+        if ( bufferSize == 0 ) return nullptr;
         auto lowerValue = ToLower( static_cast< wchar_t >( value ) );
         auto ptr = buffer;
         auto endPtr = buffer + bufferSize;
@@ -172,6 +205,7 @@ namespace Harlinn::Common::Core
     }
     [[nodiscard]] inline const wchar_t* MemIChr( const wchar_t* buffer, int value, size_t bufferSize ) noexcept
     {
+        if ( bufferSize == 0 ) return nullptr;
         auto lowerValue = ToLower( static_cast< wchar_t >( value ) );
         auto ptr = buffer;
         auto endPtr = buffer + bufferSize;
@@ -190,14 +224,31 @@ namespace Harlinn::Common::Core
 
 
 
+    /// <summary>Compares GUIDs lexicographically by their in-memory bytes.</summary>
+    /// <typeparam name="T1">The first GUID representation.</typeparam>
+    /// <typeparam name="T2">The second GUID representation.</typeparam>
+    /// <param name="v1">The first GUID.</param>
+    /// <param name="v2">The second GUID.</param>
+    /// <returns>A negative, zero, or positive value according to the ordering.</returns>
     template<typename T1, typename T2>
         requires ((std::is_same_v<Guid, std::remove_cvref_t<T1>> || std::is_same_v<GUID, std::remove_cvref_t<T1>> ) &&
                 ( std::is_same_v<Guid, std::remove_cvref_t<T2>> || std::is_same_v<GUID, std::remove_cvref_t<T2>> ) )
     constexpr inline int Compare( const T1& v1, const T2& v2 ) noexcept
     {
-        return reinterpret_cast<const Guid&>(v1).CompareTo( reinterpret_cast< const Guid& >( v2 ) );
+        auto first = std::bit_cast<std::array<Byte, sizeof( GUID )>>( static_cast<const GUID&>( v1 ) );
+        auto second = std::bit_cast<std::array<Byte, sizeof( GUID )>>( static_cast<const GUID&>( v2 ) );
+        for ( size_t i = 0; i < first.size( ); ++i )
+        {
+            if ( first[ i ] != second[ i ] )
+            {
+                if ( std::is_constant_evaluated( ) ) return static_cast<int>( first[ i ] ) - static_cast<int>( second[ i ] );
+                return first[ i ] < second[ i ] ? -1 : 1;
+            }
+        }
+        return 0;
     }
 
+    using Harlinn::Common::Compare;
 
     template<typename FirstT, typename SecondT >
         requires requires( FirstT f, SecondT s )
@@ -232,8 +283,8 @@ namespace Harlinn::Common::Core
     template<typename FirstT, typename SecondT, typename ConversionFunc >
         requires requires( FirstT f, SecondT s, ConversionFunc func )
         {
-            { Compare( f, s ) } ->std::convertible_to<int>;
             { func(s) } ->std::convertible_to<FirstT>;
+            { Compare( f, func( s ) ) } ->std::convertible_to<int>;
         }
     inline int Compare( const FirstT* first, size_t firstLength, const SecondT* second, size_t secondLength, ConversionFunc converter )
     {
@@ -343,9 +394,16 @@ namespace Harlinn::Common::Core
             return XXH64_digest( &state_ );
         }
 
+        /// <summary>Adds bytes to the streaming hash.</summary>
+        /// <param name="input">The input buffer, or null when length is zero.</param>
+        /// <param name="length">The number of bytes to add.</param>
         void Update( const void* input, size_t length )
         {
-            XXH64_update( &state_, input, length );
+            if ( !input && length ) throw std::invalid_argument( "Null hash input" );
+            if ( XXH64_update( &state_, input, length ) != XXH_OK )
+            {
+                throw std::runtime_error( "XXH64 update failed" );
+            }
         }
 
         template<typename T>
@@ -385,10 +443,11 @@ namespace Harlinn::Common::Core
             requires std::is_same_v<char,T> || std::is_same_v<wchar_t, T>
         void Add( const T* value, size_t size )
         {
-            if ( size )
+            if ( size > ( std::numeric_limits<size_t>::max )( ) / sizeof( T ) )
             {
-                Update( value, size * sizeof( T ) );
+                throw std::length_error( "Hash input size overflow" );
             }
+            Update( value, size * sizeof( T ) );
         }
 
         template<SimpleStringLike StringT>
@@ -397,7 +456,7 @@ namespace Harlinn::Common::Core
             auto size = str.size( );
             if ( size )
             {
-                Add( static_cast< const Byte* >( str.c_str( ) ), size * sizeof( typename StringT::value_type ) );
+                Add( str.c_str( ), size );
             }
         }
 
@@ -405,12 +464,13 @@ namespace Harlinn::Common::Core
         void Add( const std::basic_string_view<T>& str )
         {
             auto size = str.size( );
-            if ( size )
+            if ( size > ( std::numeric_limits<size_t>::max )( ) / sizeof( T ) )
             {
-                Add( reinterpret_cast< const Byte* >( str.data( ) ), size * sizeof( T ) );
+                throw std::length_error( "Hash input size overflow" );
             }
+            Update( str.data( ), size * sizeof( T ) );
         }
-        
+
 
 
         template<typename T>
@@ -452,45 +512,31 @@ namespace Harlinn::Common::Core
 
     }
     
+    /// <summary>Decodes an even-length sequence of hexadecimal characters.</summary>
+    /// <typeparam name="CharType">The input character type.</typeparam>
+    /// <param name="text">The input buffer, or null when the length is zero.</param>
+    /// <param name="textLength">The number of characters in the input buffer.</param>
+    /// <param name="result">Receives the decoded bytes on success and is unchanged on failure.</param>
+    /// <returns>True if the input is valid hexadecimal text; otherwise false.</returns>
     template<typename CharType>
     inline bool HexToBinary( const CharType* text, size_t textLength, std::vector<Byte>& result )
     {
-        if ( ( textLength % 2 ) == 0 )
-        {
-            const CharType* textEnd = text + textLength;
-            size_t binaryLength = textLength / 2;
-            result.clear( );
-            result.resize( binaryLength );
-            size_t i = 0;
-            while ( text < textEnd )
-            {
-                Byte msn;
-                if ( HexToBinary( *text, msn ) )
-                {
-                    text++;
-                    Byte lsn;
-                    if ( HexToBinary( *text, lsn ) )
-                    {
-                        text++;
-                        result[i] = ( msn << 4 ) | lsn;
-                        i++;
-                    }
-                    else
-                    {
-                        return false;
-                    }
-                }
-                else
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-        else
+        if ( ( textLength % 2 ) != 0 || ( !text && textLength != 0 ) )
         {
             return false;
         }
+        std::vector<Byte> decoded( textLength / 2 );
+        for ( size_t i = 0; i < decoded.size( ); ++i )
+        {
+            Byte high, low;
+            if ( !HexToBinary( text[ 2 * i ], high ) || !HexToBinary( text[ 2 * i + 1 ], low ) )
+            {
+                return false;
+            }
+            decoded[ i ] = static_cast<Byte>( ( high << 4 ) | low );
+        }
+        result.swap( decoded );
+        return true;
     }
 
     /// <summary>
@@ -499,7 +545,7 @@ namespace Harlinn::Common::Core
     template <typename PointerT>
     [[nodiscard]] inline constexpr  auto UnwrapPointer( const PointerT& pointer ) noexcept
     { 
-        return std::addressof( *pointer );
+        return std::to_address( pointer );
     }
     /// <summary>
     /// Extracts a plain pointer from a smart pointer
@@ -507,7 +553,7 @@ namespace Harlinn::Common::Core
     template <typename PointerT>
     [[nodiscard]] inline constexpr  auto UnwrapPointer( PointerT& pointer ) noexcept
     {
-        return std::addressof( *pointer );
+        return std::to_address( pointer );
     }
 
     /// <summary>
@@ -520,10 +566,14 @@ namespace Harlinn::Common::Core
     }
 
 
+    /// <summary>Wraps a raw pointer in a nullable fancy pointer.</summary>
+    /// <typeparam name="PointerT">The fancy pointer type.</typeparam>
+    /// <param name="pointer">The raw pointer, which may be null.</param>
+    /// <returns>The corresponding fancy pointer.</returns>
     template <typename PointerT, std::enable_if_t<!std::is_pointer_v<PointerT>, int> = 0>
     [[nodiscard]] inline constexpr  PointerT WrapPointer( typename std::pointer_traits<PointerT>::element_type* pointer ) noexcept
     {
-        return std::pointer_traits<PointerT>::pointer_to( *pointer );
+        return pointer ? std::pointer_traits<PointerT>::pointer_to( *pointer ) : PointerT{};
     }
 
     /// <summary>
@@ -536,29 +586,26 @@ namespace Harlinn::Common::Core
     }
 
 
+    /// <summary>Provides Windows interlocked arithmetic and legacy volatile accessors.</summary>
+    /// <remarks>Load and Store are ISO volatile accesses, not C++ atomic operations or synchronization barriers.
+    /// Use std::atomic for inter-thread communication. Interlocked arithmetic requires properly aligned storage.</remarks>
     namespace Atomic
     {
         template<typename T>
             requires std::is_same_v<T,SByte> || std::is_same_v<T, Byte> || std::is_same_v<T, char>
         inline T Increment( volatile T* value )
         {
-            char previousValue;
-            do
-            {
-                previousValue = std::bit_cast<char>(*value);
-            } while ( _InterlockedCompareExchange8( reinterpret_cast<volatile char*>(value), previousValue + 1, previousValue ) != previousValue );
-            return std::bit_cast< T >( previousValue + 1 );
+            auto previousValue = _InterlockedExchangeAdd8( reinterpret_cast<volatile char*>( value ), 1 );
+            auto result = static_cast<unsigned char>( static_cast<unsigned char>( previousValue ) + 1u );
+            return std::bit_cast<T>( result );
         }
         template<typename T>
             requires std::is_same_v<T, SByte> || std::is_same_v<T, Byte> || std::is_same_v<T, char>
         inline T Decrement( volatile T* value )
         {
-            char previousValue;
-            do
-            {
-                previousValue = std::bit_cast< char >( *value );
-            } while ( _InterlockedCompareExchange8( reinterpret_cast< volatile char* >( value ), previousValue - 1, previousValue ) != previousValue );
-            return std::bit_cast<T>( previousValue - 1 );
+            auto previousValue = _InterlockedExchangeAdd8( reinterpret_cast<volatile char*>( value ), -1 );
+            auto result = static_cast<unsigned char>( static_cast<unsigned char>( previousValue ) - 1u );
+            return std::bit_cast<T>( result );
         }
 
         template<typename T>
@@ -655,13 +702,13 @@ namespace Harlinn::Common::Core
 
 
     template<typename T>
-        requires std::is_integral_v<T>
+        requires ( std::is_integral_v<T> && !std::is_same_v<T, bool> )
     class AtomicReferenceCount
     {
     public:
         using value_type = T;
     private:
-        value_type referenceCount_{ static_cast< value_type >( 0 ) };
+        std::atomic<value_type> referenceCount_{ static_cast< value_type >( 0 ) };
     public:
         constexpr AtomicReferenceCount( ) = default;
             
@@ -675,7 +722,7 @@ namespace Harlinn::Common::Core
         /// <returns>Returns the resulting incremented value.</returns>
         value_type Increment( ) 
         { 
-            return Atomic::Increment( &referenceCount_ );
+            return ++referenceCount_;
         }
 
         /// <summary>
@@ -684,7 +731,7 @@ namespace Harlinn::Common::Core
         /// <returns>Returns the resulting decremented value.</returns>
         value_type Decrement( )
         {
-            return Atomic::Decrement( &referenceCount_ );
+            return --referenceCount_;
         }
 
         /// <summary>
@@ -695,7 +742,7 @@ namespace Harlinn::Common::Core
         /// <returns>true if the reference count is 1, otherwise false.</returns>
         bool IsOne( ) const 
         { 
-            return Atomic::Load( &referenceCount_ ) == 1;
+            return referenceCount_.load( std::memory_order_acquire ) == 1;
         }
 
         /// <summary>
@@ -705,7 +752,7 @@ namespace Harlinn::Common::Core
         /// <returns>true if the reference count is 0, otherwise false.</returns>
         bool IsZero( ) const
         {
-            return Atomic::Load( &referenceCount_ ) == 0;
+            return referenceCount_.load( std::memory_order_acquire ) == 0;
         }
     };
 
@@ -904,42 +951,25 @@ namespace Harlinn::Common::Core
             requires (std::is_base_of_v<ValueType, U> && std::is_same_v<ValueType, U> == false)
         ReferenceCountedPtr& operator = ( const ReferenceCountedPtr<U>& other ) 
         {
-            if ( pointer_ != other.pointer_ )
-            {
-                if ( pointer_ )
-                {
-                    pointer_->Release( );
-                }
-                pointer_ = other.pointer_;
-                if ( pointer_ )
-                {
-                    pointer_->AddRef( );
-                }
-            }
+            ResetPtr( other.pointer_, true );
             return *this;
         }
-        
+
         ReferenceCountedPtr& operator = ( const ReferenceCountedPtr& other )
         {
-            if ( pointer_ != other.pointer_ )
-            {
-                if ( pointer_ )
-                {
-                    pointer_->Release( );
-                }
-                pointer_ = other.pointer_;
-                if ( pointer_ )
-                {
-                    pointer_->AddRef( );
-                }
-            }
+            ResetPtr( other.pointer_, true );
             return *this;
         }
         
 
         ReferenceCountedPtr& operator = ( ReferenceCountedPtr&& other ) noexcept
         {
-            std::swap( pointer_, other.pointer_ );
+            if ( this != &other )
+            {
+                auto incoming = std::exchange( other.pointer_, nullptr );
+                auto previous = std::exchange( pointer_, incoming );
+                if ( previous ) previous->Release( );
+            }
             return *this;
         }
 
@@ -957,14 +987,14 @@ namespace Harlinn::Common::Core
         {
             if ( pointer_ != other )
             {
-                if ( pointer_ )
+                if ( addRef && other )
                 {
-                    pointer_->Release( );
+                    other->AddRef( );
                 }
-                pointer_ = other;
-                if ( addRef && ( pointer_ != nullptr ) )
+                auto previous = std::exchange( pointer_, other );
+                if ( previous )
                 {
-                    pointer_->AddRef( );
+                    previous->Release( );
                 }
             }
         }
@@ -1034,16 +1064,6 @@ namespace Harlinn::Common::Core
     {
         ReferenceCountedPtr<T> result( ptr, addRef );
         return result;
-    }
-}
-
-namespace std
-{
-
-    template<Harlinn::Common::SimpleComLike ValueT>
-    inline void swap( Harlinn::Common::Core::ReferenceCountedPtr<ValueT>& first, Harlinn::Common::Core::ReferenceCountedPtr<ValueT>& second ) noexcept
-    {
-        first.swap( second );
     }
 }
 

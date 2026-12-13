@@ -4503,25 +4503,25 @@ namespace Harlinn::Windows::Graphics::DirectWrite
         /// Returns an iterator to the first font family in the font collection.
         /// </summary>
         /// <returns>An iterator pointing to the first font family.</returns>
-        inline Iterator begin( ) const noexcept;
+        inline Iterator begin( ) const;
 
         /// <summary>
         /// Returns an iterator past the last font family in the font collection.
         /// </summary>
         /// <returns>An iterator pointing past the last font family.</returns>
-        inline Iterator end( ) const noexcept;
+        inline Iterator end( ) const;
 
         /// <summary>
         /// Returns a reverse iterator to the last font family in the font collection.
         /// </summary>
         /// <returns>A reverse iterator pointing to the last font family.</returns>
-        inline std::reverse_iterator<Iterator> rbegin( ) const noexcept;
+        inline std::reverse_iterator<Iterator> rbegin( ) const;
 
         /// <summary>
         /// Returns a reverse iterator before the first font family in the font collection.
         /// </summary>
         /// <returns>A reverse iterator pointing before the first font family.</returns>
-        inline std::reverse_iterator<Iterator> rend( ) const noexcept;
+        inline std::reverse_iterator<Iterator> rend( ) const;
 
 
     };
@@ -4617,25 +4617,25 @@ namespace Harlinn::Windows::Graphics::DirectWrite
         /// Returns an iterator to the first font in the font list.
         /// </summary>
         /// <returns>An iterator pointing to the first font.</returns>
-        inline Iterator begin( ) const noexcept;
+        inline Iterator begin( ) const;
 
         /// <summary>
         /// Returns an iterator past the last font in the font list.
         /// </summary>
         /// <returns>An iterator pointing past the last font.</returns>
-        inline Iterator end( ) const noexcept;
+        inline Iterator end( ) const;
 
         /// <summary>
         /// Returns a reverse iterator to the last font in the font list.
         /// </summary>
         /// <returns>A reverse iterator pointing to the last font.</returns>
-        inline std::reverse_iterator<Iterator> rbegin( ) const noexcept;
+        inline std::reverse_iterator<Iterator> rbegin( ) const;
 
         /// <summary>
         /// Returns a reverse iterator before the first font in the font list.
         /// </summary>
         /// <returns>A reverse iterator pointing before the first font.</returns>
-        inline std::reverse_iterator<Iterator> rend( ) const noexcept;
+        inline std::reverse_iterator<Iterator> rend( ) const;
 
 
     };
@@ -4792,32 +4792,32 @@ namespace Harlinn::Windows::Graphics::DirectWrite
         /// <summary>
         /// A random access iterator for iterating over font families in the font collection.
         /// </summary>
-        class FontCollectionIterator : public Com::Internal::ListIterator<FontCollectionTraits>
+        class FontCollectionIterator : public Com::Internal::ListIteratorAdapter<FontCollectionIterator, FontCollectionTraits>
         {
         public:
-            using Base = Com::Internal::ListIterator<FontCollectionTraits>;
+            using Base = Com::Internal::ListIteratorAdapter<FontCollectionIterator, FontCollectionTraits>;
             // Inherit constructors
             using Base::Base;
         };
     }
 
 
-    inline FontCollection::Iterator FontCollection::begin( ) const noexcept
+    inline FontCollection::Iterator FontCollection::begin( ) const
     {
         return Iterator( this, 0 );
     }
 
-    inline FontCollection::Iterator FontCollection::end( ) const noexcept
+    inline FontCollection::Iterator FontCollection::end( ) const
     {
         return Iterator( this, GetFontFamilyCount( ) );
     }
 
-    inline std::reverse_iterator<FontCollection::Iterator> FontCollection::rbegin( ) const noexcept
+    inline std::reverse_iterator<FontCollection::Iterator> FontCollection::rbegin( ) const
     {
         return std::reverse_iterator<Iterator>( end( ) );
     }
 
-    inline std::reverse_iterator<FontCollection::Iterator> FontCollection::rend( ) const noexcept
+    inline std::reverse_iterator<FontCollection::Iterator> FontCollection::rend( ) const
     {
         return std::reverse_iterator<Iterator>( begin( ) );
     }
@@ -5198,32 +5198,32 @@ namespace Harlinn::Windows::Graphics::DirectWrite
         /// <summary>
         /// A random access iterator for iterating over fonts in the font list.
         /// </summary>
-        class FontListIterator : public Com::Internal::ListIterator<FontListTraits>
+        class FontListIterator : public Com::Internal::ListIteratorAdapter<FontListIterator, FontListTraits>
         {
         public:
-            using Base = Com::Internal::ListIterator<FontListTraits>;
+            using Base = Com::Internal::ListIteratorAdapter<FontListIterator, FontListTraits>;
             // Inherit constructors
             using Base::Base; 
         };
 
     }
 
-    inline FontList::Iterator FontList::begin( ) const noexcept
+    inline FontList::Iterator FontList::begin( ) const
     {
         return Iterator( this, 0 );
     }
 
-    inline FontList::Iterator FontList::end( ) const noexcept
+    inline FontList::Iterator FontList::end( ) const
     {
         return Iterator( this, GetFontCount( ) );
     }
 
-    inline std::reverse_iterator<FontList::Iterator> FontList::rbegin( ) const noexcept
+    inline std::reverse_iterator<FontList::Iterator> FontList::rbegin( ) const
     {
         return std::reverse_iterator<Iterator>( end( ) );
     }
 
-    inline std::reverse_iterator<FontList::Iterator> FontList::rend( ) const noexcept
+    inline std::reverse_iterator<FontList::Iterator> FontList::rend( ) const
     {
         return std::reverse_iterator<Iterator>( begin( ) );
     }

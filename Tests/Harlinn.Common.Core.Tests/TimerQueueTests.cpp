@@ -50,7 +50,38 @@ BOOST_AUTO_TEST_CASE( WaitTest1 )
     timerQueue.Close( );
 }
 
+BOOST_AUTO_TEST_CASE( PastDueAndInvalidDurations )
+{
+    EventWaitHandle fired( true );
+    TimerQueue queue;
+    auto timer = queue.CreateTimer( DateTime::UtcNow( ) - TimeSpan::FromSeconds( 1 ), TimerQueueTimerFlags::ExecuteOnlyOnce, [&fired]( )
+    {
+        fired.Signal( );
+    } );
+    BOOST_CHECK( fired.Wait( 5000 ) );
+    BOOST_CHECK_THROW( timer.SetTimer( DateTime::UtcNow( ), TimeSpan( -1 ) ), std::out_of_range );
+    timer.Close( );
+    BOOST_CHECK_THROW( queue.CreateTimer( TimeSpan( -1 ), TimerQueueTimerFlags::Default, []( ) {} ), std::out_of_range );
+    BOOST_CHECK_THROW( queue.CreateTimer( TimeSpan::MaxValue( ), TimerQueueTimerFlags::Default, []( ) {} ), std::out_of_range );
+    queue.Close( );
+}
 
-
+BOOST_AUTO_TEST_CASE( LvalueCallbackArguments )
+{
+    EventWaitHandle fired( true );
+    TimerQueue queue;
+    int expected = 42;
+    std::atomic<int> observed = 0;
+    auto callback = [&fired, &observed]( int value )
+    {
+        observed = value;
+        fired.Signal( );
+    };
+    auto timer = queue.CreateTimer( 0, 0, TimerQueueTimerFlags::ExecuteOnlyOnce, callback, expected );
+    BOOST_CHECK( fired.Wait( 5000 ) );
+    timer.Close( );
+    BOOST_CHECK_EQUAL( observed.load( ), expected );
+    queue.Close( );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )

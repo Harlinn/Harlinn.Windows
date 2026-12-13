@@ -27,7 +27,12 @@ namespace Harlinn::Common::Core::IO::Blocks
 
     Block* Block::Allocate( )
     {
-        auto* result = (Block*)memoryManager.Malloc( );
+        void* storage = memoryManager.Malloc( );
+        if ( !storage )
+        {
+            throw std::bad_alloc( );
+        }
+        auto* result = ::new ( storage ) Block;
         result->next_ = nullptr;
         result->previous_ = nullptr;
         return result;
@@ -35,27 +40,39 @@ namespace Harlinn::Common::Core::IO::Blocks
 
     Block* Block::Allocate( Block* previous )
     {
-        auto* result = (Block*)memoryManager.Malloc( );
-        result->next_ = nullptr;
+        auto* result = Allocate( );
         result->previous_ = previous;
-        previous->next_ = result;
+        if ( previous )
+        {
+            previous->next_ = result;
+        }
         return result;
     }
 
     Block* Block::Allocate( Block* next, Block* previous )
     {
-        auto* result = (Block*)memoryManager.Malloc( );
-        next->previous_ = result;
+        auto* result = Allocate( );
         result->next_ = next;
         result->previous_ = previous;
-        previous->next_ = result;
+        if ( next )
+        {
+            next->previous_ = result;
+        }
+        if ( previous )
+        {
+            previous->next_ = result;
+        }
         return result;
     }
 
 
     void Block::Free( Block* block )
     {
-        memoryManager.Free( block );
+        if ( block )
+        {
+            block->~Block( );
+            memoryManager.Free( block );
+        }
     }
 
 

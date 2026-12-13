@@ -858,24 +858,21 @@ namespace Harlinn::Common::Core::IO
 
     bool IOCompletionPort::Dequeue( Message& message, DWORD timeoutInMillis ) const
     {
+        message = Message{};
         auto rc = GetQueuedCompletionStatus( handle_, &message.numberOfBytesTransferred_, reinterpret_cast<PULONG_PTR>( &message.data_ ), &message.overlapped_, timeoutInMillis );
         if ( !rc )
         {
             auto err = GetLastError( );
-            if ( err == ERROR_ABANDONED_WAIT_0 )
+            if ( message.overlapped_ )
             {
-                return false;
-            }
-            else if ( err == ERROR_OPERATION_ABORTED )
-            {
+                message.errorCode_ = err;
                 return true;
             }
-            else
+            if ( err == WAIT_TIMEOUT || err == ERROR_ABANDONED_WAIT_0 )
             {
-                auto errorMessage = FormatError( err );
-                wprintf( L"IOCompletionPort::Dequeue:Error %d %s\n", err, errorMessage.c_str( ) );
                 return false;
             }
+            ThrowOSError( err );
         }
         return true;
     }

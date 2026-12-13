@@ -173,7 +173,32 @@ BOOST_AUTO_TEST_CASE( BitsToSByteTests1 )
 
 }
 
+BOOST_AUTO_TEST_CASE( SignedFieldWidthRegressionTest )
+{
+    constexpr auto negative = BitsToInt64( 0x8000000000000001ULL, 0, 64 );
+    constexpr auto negativeZero = BitsToInt64( 0x8000000000000000ULL, 0, 64 );
+    constexpr auto oversized = BitsToSByte( 0xFFU, 0, 64 );
+    static_assert( negative == -1 );
+    static_assert( negativeZero == 0 );
+    static_assert( oversized == -127 );
+    const bool negativeOk = negative == -1;
+    const bool zeroOk = negativeZero == 0;
+    const bool oversizedOk = oversized == -127;
+    BOOST_TEST( negativeOk );
+    BOOST_TEST( zeroOk );
+    BOOST_TEST( oversizedOk );
+}
 
-
+BOOST_AUTO_TEST_CASE( BooleanSourceRegressionTest )
+{
+    enum class Value : unsigned { Zero, One };
+    constexpr bool first = BitsToBool( true, 0 );
+    constexpr bool second = BitsToBool( true, 1 );
+    constexpr auto number = BitsToByte( true, 0, 1 );
+    constexpr auto enumeration = BitsToEnum<Value>( true, 0, 1 );
+    static_assert( first && !second && number == 1 && enumeration == Value::One );
+    const bool correct = first && !second && number == 1 && enumeration == Value::One;
+    BOOST_TEST( correct );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )

@@ -192,6 +192,9 @@
     <ClCompile Include="BlocksStreamTests.cpp" />
     <ClCompile Include="BufferStreamTests.cpp" />
     <ClCompile Include="ComImplTests.cpp" />
+    <ClCompile Include="ComInterfacesHeaderTests.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="ComInterfacesTests.cpp" />
     <ClCompile Include="ConceptsTests.cpp" />
     <ClCompile Include="ConcurrentQueueTests.cpp" />

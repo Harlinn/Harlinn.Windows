@@ -53,9 +53,9 @@ namespace Harlinn::Common::Core::IO
         /// Initializes a new instance of <c>ContextHandler</c>.
         /// </summary>
         /// <param name="context">
-        /// A reference to the <c>Context</c> that the new 
-        /// <c>ContextHandler</c> will be added to. 
+        /// The context to which the handler belongs. The caller must add the handler explicitly.
         /// </param>
+        /// <exception cref="std::invalid_argument">The context is null.</exception>
         ContextHandler( const std::shared_ptr<Context>& context );
     public:
         virtual ~ContextHandler( ) = default;
@@ -154,7 +154,10 @@ namespace Harlinn::Common::Core::IO
 
         void BindRequestToContext( IO::Request* request ) const
         {
-            assert( request != nullptr );
+            if ( !request )
+            {
+                throw std::invalid_argument( "I/O request cannot be null" );
+            }
             request->SetContext( context_ );
         }
 
@@ -166,10 +169,13 @@ namespace Harlinn::Common::Core::IO
     class Context : public std::enable_shared_from_this<Context>, public IOCompletionPort
     {
     private:
+        enum class State { Created, Starting, Running, Stopping, Stopped };
         EventWaitHandle event_;
         DWORD numberOfThreads_;
+        DWORD startedThreads_ = 0;
         ThreadGroup threads_;
-        CriticalSection criticalSection_;
+        mutable CriticalSection criticalSection_;
+        State state_ = State::Created;
         std::set<std::shared_ptr<ContextHandler>> handlers_;
     public:
         using Base = IOCompletionPort;
@@ -190,18 +196,20 @@ namespace Harlinn::Common::Core::IO
         explicit Context( DWORD numberOfThreads, DWORD numberOfConcurrentThreads )
             : Base( numberOfConcurrentThreads ), event_( true ), numberOfThreads_( numberOfThreads )
         {
-            assert( (numberOfConcurrentThreads <= numberOfThreads ) &&
-                (numberOfConcurrentThreads > 0) && 
-                ( numberOfThreads > 0) );
+            if ( numberOfThreads == 0 || numberOfConcurrentThreads == 0 || numberOfConcurrentThreads > numberOfThreads )
+            {
+                throw std::invalid_argument( "Invalid I/O context thread count" );
+            }
         }
         explicit Context( DWORD numberOfThreads )
             : Context( numberOfThreads, numberOfThreads / 2 )
         {
-            assert( numberOfThreads >= 2 );
         }
         Context( const Context& other ) = delete;
         Context( Context&& other ) = delete;
 
+        /// <summary>Stops the workers and destroys the context.</summary>
+        /// <remarks>The final owner must release the context outside its worker and stop callbacks. Derived contexts must stop before their own destruction begins.</remarks>
         HCC_EXPORT virtual ~Context( );
 
         Context& operator = ( const Context& other ) = delete;
@@ -214,17 +222,21 @@ namespace Harlinn::Common::Core::IO
         /// <param name="handler">
         /// Pointer to the <c>ContextHandler</c> that will be added to the context.
         /// </param>
-        /// <remarks>
-        /// This function gets called by the <c>ContextHandler</c> constructor.
-        /// </remarks>
-        /// <returns>
-        /// <c>true</c> if the <c>ContextHandler</c> that was added to the context.
-        /// </returns>
+        /// <remarks>Handlers added during or after startup must be started by the caller. Keep the handler alive until its I/O is drained.</remarks>
+        /// <returns><c>true</c> if the handler was added.</returns>
+        /// <exception cref="std::invalid_argument">The handler is null or belongs to another context.</exception>
         bool Add( std::shared_ptr<ContextHandler> handler )
         {
+            if ( !handler || handler->context_.lock( ).get( ) != this )
+            {
+                throw std::invalid_argument( "Handler must belong to this I/O context" );
+            }
             std::lock_guard guard( criticalSection_ );
-            auto rc = handlers_.emplace( handler );
-            return rc.second;
+            if ( state_ == State::Stopping || state_ == State::Stopped )
+            {
+                throw std::logic_error( "Cannot add a handler to a stopped I/O context" );
+            }
+            return handlers_.emplace( std::move( handler ) ).second;
         }
 
         /// <summary>
@@ -232,9 +244,7 @@ namespace Harlinn::Common::Core::IO
         /// context. There should be no outstanding I/O requests 
         /// for this <c>ContextHandler</c>.
         /// </summary>
-        /// <remarks>
-        /// This is called by the <c>ContextHandler</c> destructor.
-        /// </remarks>
+        /// <remarks>The caller must ensure no completion can still reference the handler.</remarks>
         /// <param name="handler">
         /// Pointer to the <c>ContextHandler</c> that will be removed.
         /// </param>
@@ -252,13 +262,13 @@ namespace Harlinn::Common::Core::IO
         /// instance of a <c>ContextHandler</c> derived class that 
         /// has been added to the context.
         /// </summary>
+        /// <remarks>A context can only be started once.</remarks>
         HCC_EXPORT void Start( );
 
         /// <summary>
-        /// Sends a stop signal to each thread in the thread-pool, and 
-        /// then waits for all of them to terminate.
+        /// Stops handlers, signals the workers and waits for them to terminate.
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>Call from outside the worker pool. Handlers must cancel and drain outstanding I/O before shutdown.</remarks>
         HCC_EXPORT void Stop( );
     protected:
         /// <summary>
@@ -294,13 +304,14 @@ namespace Harlinn::Common::Core::IO
             using TupleType = std::tuple<std::decay_t<Function>, std::decay_t<Args>...>;
             TupleType tuple_;
 
-            AsyncOverlapped( InvokeFunctionType invokeFunction, Function&& function, Args&&... args )
-                : AsyncOverlappedBase( invokeFunction ),tuple_( std::forward<Function>( function ), std::forward<Args>( args )... )
+            template <class F, class... A>
+            AsyncOverlapped( InvokeFunctionType invokeFunction, F&& function, A&&... args )
+                : AsyncOverlappedBase( invokeFunction ), tuple_( std::forward<F>( function ), std::forward<A>( args )... )
             {
             }
         };
         template <class AsyncOverlappedType, size_t... indices>
-        static void __stdcall Invoke( void* taskArgs ) noexcept
+        static void __stdcall Invoke( void* taskArgs )
         {
             using TupleType = typename AsyncOverlappedType::TupleType;
             // Take ownership of the arguments
@@ -327,12 +338,18 @@ namespace Harlinn::Common::Core::IO
         /// <param name="...args">
         /// arguments to pass to the callable object.
         /// </param>
+        /// <remarks>The context must be starting or running. Exceptions from the callable are reported by the worker.</remarks>
         template <class Function, class... Args>
         void Async( Function&& function, Args&&... args ) const
         {
             using AsyncOverlappedType = AsyncOverlapped<std::decay_t<Function>, std::decay_t<Args>...>;
             constexpr auto invoker = MakeInvoke<AsyncOverlappedType>( std::make_index_sequence<1 + sizeof...( Args )>{} );
             auto decayCopied = std::make_unique<AsyncOverlappedType>( invoker, std::forward<Function>( function ), std::forward<Args>( args )... );
+            std::lock_guard guard( criticalSection_ );
+            if ( state_ != State::Starting && state_ != State::Running )
+            {
+                throw std::logic_error( "I/O context is not running" );
+            }
             Post( 0, reinterpret_cast<void*>( AsynchId ), decayCopied.get( ) );
             decayCopied.release( );
         }
@@ -342,8 +359,12 @@ namespace Harlinn::Common::Core::IO
     inline ContextHandler::ContextHandler( const std::shared_ptr<IO::Context>& context )
         : context_( context )
     {
+        if ( !context )
+        {
+            throw std::invalid_argument( "I/O context cannot be null" );
+        }
     }
-    
+
     
 
     enum class FileRequestType
@@ -361,7 +382,9 @@ namespace Harlinn::Common::Core::IO
     public:
         using Base = IO::Request;
     private:
+        template<typename> friend class FileHandler;
         FileRequestType type_;
+        DWORD completionError_ = ERROR_SUCCESS;
     protected:
         FileRequest( HANDLE handle, FileRequestType type )
             : Base( handle ), type_( type )
@@ -376,6 +399,12 @@ namespace Harlinn::Common::Core::IO
         constexpr FileRequestType Type( ) const noexcept
         {
             return type_;
+        }
+        /// <summary>Returns the Win32 status delivered to the file completion callback.</summary>
+        /// <returns>ERROR_SUCCESS on success; otherwise the operation's Win32 error code.</returns>
+        constexpr DWORD CompletionError( ) const noexcept
+        {
+            return completionError_;
         }
     };
 
@@ -478,6 +507,11 @@ namespace Harlinn::Common::Core::IO
         {
             BindRequestToContext( request );
             auto handle = request->Handle( );
+            if ( handle != fileStream_.Handle( ) )
+            {
+                throw std::invalid_argument( "Request handle does not belong to this file handler" );
+            }
+            request->completionError_ = ERROR_SUCCESS;
             auto rc = ReadFile( handle, request->Buffer( ), request->NumberOfBytesToRead( ), nullptr, request );
             if ( !rc )
             {
@@ -494,6 +528,11 @@ namespace Harlinn::Common::Core::IO
         {
             BindRequestToContext( request );
             auto handle = request->Handle( );
+            if ( handle != fileStream_.Handle( ) )
+            {
+                throw std::invalid_argument( "Request handle does not belong to this file handler" );
+            }
+            request->completionError_ = ERROR_SUCCESS;
             auto rc = WriteFile( handle, request->Buffer( ), request->NumberOfBytesToWrite( ), nullptr, request );
             if ( !rc )
             {
@@ -510,6 +549,11 @@ namespace Harlinn::Common::Core::IO
         {
             bool result = false;
             auto request = static_cast<FileRequest*>( message.Request( ) );
+            if ( !request )
+            {
+                return false;
+            }
+            request->completionError_ = message.ErrorCode( );
             FileRequestType requestType = request->Type( );
             DerivedType& self = static_cast<DerivedType&>( *this );
             switch ( requestType )

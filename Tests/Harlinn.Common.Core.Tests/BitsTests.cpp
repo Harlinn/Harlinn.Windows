@@ -454,5 +454,27 @@ BOOST_AUTO_TEST_CASE( Bits8Test1 )
     BOOST_CHECK( bits17 == bitsOff );
 }
 
+BOOST_AUTO_TEST_CASE( WideBitsRegressionTest )
+{
+    constexpr Bits<64> value( 0x8000000000000001ULL );
+    constexpr auto count = value.count( );
+    constexpr auto reversed = Bits<16>( 0x0123 ).reversed( );
+    constexpr auto shifted = value << 64;
+    static_assert( count == 2 );
+    static_assert( reversed.Value( ) == 0xC480 );
+    static_assert( shifted.Value( ) == 0 );
+    const bool countOk = value.count( ) == 2;
+    const bool reverseOk = reversed.Value( ) == 0xC480;
+    const bool largeShift = ( value >> 100 ).none( );
+    const bool negativeShift = ( value << -1 ).none( );
+    Bits<64> proxies( 1 );
+    proxies[63] = proxies[0];
+    const bool proxyOk = proxies.test( 63 );
+    BOOST_TEST( countOk );
+    BOOST_TEST( reverseOk );
+    BOOST_TEST( largeShift );
+    BOOST_TEST( negativeShift );
+    BOOST_TEST( proxyOk );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )

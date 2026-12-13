@@ -19,7 +19,11 @@
 
 #include <HCCDef.h>
 #include <HCCSync.h>
-
+#include <cerrno>
+#include <list>
+#include <stdexcept>
+#include <system_error>
+#include <vector>
 
 namespace Harlinn::Common::Core
 {
@@ -226,7 +230,7 @@ namespace Harlinn::Common::Core
         {
             struct ClientId
             {
-#ifdef WIN64
+#ifdef _WIN64
                 UInt64 Process;
                 UInt64 Thread;
 #else
@@ -239,6 +243,16 @@ namespace Harlinn::Common::Core
                 PVOID EnvironmentPointer;
                 ClientId ClientId;
             };
+
+            inline WideString Description( HANDLE thread )
+            {
+                PWSTR data = nullptr;
+                auto hr = GetThreadDescription( thread, &data );
+                if ( FAILED( hr ) ) CheckHRESULT( hr );
+                auto freeLocal = []( wchar_t* value ) noexcept { if ( value ) LocalFree( value ); };
+                std::unique_ptr<wchar_t, decltype( freeLocal )> holder( data, freeLocal );
+                return data ? WideString( data ) : WideString( );
+            }
         }
 
         inline UInt32 Id( )
@@ -258,35 +272,22 @@ namespace Harlinn::Common::Core
 
         inline WideString Description( )
         {
-            PWSTR data = nullptr;
-            HRESULT hr = GetThreadDescription( GetCurrentThread( ), &data );
-            if ( FAILED( hr ) )
-            {
-                ThrowOSError( hr );
-            }
-            if ( data )
-            {
-                WideString result( data );
-                LocalFree( data );
-                return result;
-            }
-            else
-            {
-                return WideString( );
-            }
+            return Internal::Description( GetCurrentThread( ) );
         }
         inline void SetDescription( const wchar_t* threadDescription )
         {
             HRESULT hr = ::SetThreadDescription( GetCurrentThread( ), threadDescription );
             if ( FAILED( hr ) )
             {
-                ThrowOSError( hr );;
+                CheckHRESULT( hr );
             }
         }
 
         [[nodiscard]] inline  ThreadPriority Priority( )
         {
-            return static_cast<ThreadPriority>( GetThreadPriority( GetCurrentThread( ) ) );
+            auto priority = GetThreadPriority( GetCurrentThread( ) );
+            if ( priority == THREAD_PRIORITY_ERROR_RETURN ) ThrowLastOSError( );
+            return static_cast<ThreadPriority>( priority );
         }
 
         inline void SetPriority( ThreadPriority priority )
@@ -338,22 +339,28 @@ namespace Harlinn::Common::Core
             ::Sleep( milliSeconds );
         }
 
+        /// <summary>Suspends the current thread for a finite duration.</summary>
+        /// <param name="period">A nonnegative interval shorter than INFINITE milliseconds; fractional milliseconds are truncated.</param>
+        /// <exception cref="std::out_of_range">The interval is negative or exceeds the finite Windows timeout range.</exception>
         inline void Sleep( const TimeSpan& period )
         {
-            DWORD duration = period.Ticks( ) ? static_cast<DWORD>( period.TotalMilliseconds( ) ) : 0;
-            ::Sleep( duration );
+            auto ticks = period.Ticks( );
+            if ( ticks < 0 || ticks / TimeSpan::TicksPerMillisecond >= INFINITE )
+            {
+                throw std::out_of_range( "Sleep duration is outside the finite Windows timeout range" );
+            }
+            ::Sleep( static_cast<DWORD>( ticks / TimeSpan::TicksPerMillisecond ) );
         }
         inline void sleep( const TimeSpan& period )
         {
-            DWORD duration = period.Ticks( ) ? static_cast<DWORD>( period.TotalMilliseconds( ) ) : 0;
-            ::Sleep( duration );
+            Sleep( period );
         }
 
         inline UInt64 QueryCycleTime( )
         {
-            UInt64 result;
+            UInt64 result = 0;
             auto rc = QueryThreadCycleTime( Handle( ), &result );
-            if ( rc == static_cast<DWORD>( -1 ) )
+            if ( !rc )
             {
                 ThrowLastOSError( );
             }
@@ -383,6 +390,8 @@ namespace Harlinn::Common::Core
 
 
 
+    /// <summary>Owns a native thread handle and provides thread operations.</summary>
+    /// <remarks>Closing or destroying the handle does not stop or wait for the thread. Uncaught callable exceptions terminate the process, except ThreadAbortException.</remarks>
     class Thread : public WaitableHandle
     {
         UInt32 threadId_;
@@ -457,8 +466,8 @@ namespace Harlinn::Common::Core
                 threadId_ = threadId;
             }
             else
-            { 
-                ThrowLastOSError( );
+            {
+                throw std::system_error( errno, std::generic_category( ), "_beginthreadex failed" );
             }
         }
 
@@ -486,8 +495,8 @@ namespace Harlinn::Common::Core
                 threadId_ = threadId;
             }
             else
-            { 
-                ThrowLastOSError( );
+            {
+                throw std::system_error( errno, std::generic_category( ), "_beginthreadex failed" );
             }
         }
 
@@ -517,8 +526,14 @@ namespace Harlinn::Common::Core
             return GetHandle() && threadId_ != CurrentThread::Id( );
         }
 
+        /// <summary>Waits for the thread to exit without closing its handle.</summary>
+        /// <remarks>The handle remains valid for exit-code queries and repeated waits. Joining the calling thread throws.</remarks>
         void join( ) const
         {
+            if ( GetHandle( ) && threadId_ == CurrentThread::Id( ) && !Wait( 0 ) )
+            {
+                throw std::system_error( std::make_error_code( std::errc::resource_deadlock_would_occur ) );
+            }
             Wait( );
         }
 
@@ -601,29 +616,14 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] WideString Description( ) const
         {
-            PWSTR data = nullptr;
-            HRESULT hr = GetThreadDescription( GetHandle(), &data );
-            if ( FAILED( hr ) )
-            {
-                ThrowOSError( hr );
-            }
-            if ( data )
-            {
-                WideString result( data );
-                LocalFree( data );
-                return result;
-            }
-            else
-            {
-                return WideString( );
-            }
+            return CurrentThread::Internal::Description( GetHandle( ) );
         }
         void SetDescription( const wchar_t* threadDescription ) const
         {
             HRESULT hr = ::SetThreadDescription( GetHandle(), threadDescription );
             if ( FAILED( hr ) )
             {
-                ThrowOSError( hr );;
+                CheckHRESULT( hr );
             }
         }
 
@@ -745,7 +745,9 @@ namespace Harlinn::Common::Core
         /// <returns>The priority for the thread</returns>
         [[nodiscard]] ThreadPriority Priority( ) const
         {
-            return static_cast<ThreadPriority>( GetThreadPriority( GetHandle() ) );
+            auto priority = GetThreadPriority( GetHandle( ) );
+            if ( priority == THREAD_PRIORITY_ERROR_RETURN ) ThrowLastOSError( );
+            return static_cast<ThreadPriority>( priority );
         }
 
         void SetPriority( ThreadPriority priority ) const
@@ -814,9 +816,9 @@ namespace Harlinn::Common::Core
         /// <returns>The number of CPU clock cycles used by the thread.</returns>
         UInt64 QueryCycleTime( ) const
         {
-            UInt64 result;
+            UInt64 result = 0;
             auto rc = QueryThreadCycleTime( GetHandle( ), &result );
-            if ( rc == static_cast<DWORD>( -1 ) )
+            if ( !rc )
             {
                 ThrowLastOSError( );
             }
@@ -854,10 +856,24 @@ namespace Harlinn::Common::Core
 
     };
 
+    /// <summary>Owns thread handles and waits for snapshots of the group's threads.</summary>
+    /// <remarks>The group must outlive concurrent Add, Wait and join calls. Destruction closes handles but does not stop or wait for threads.</remarks>
     class ThreadGroup
     {
         CriticalSection criticalSection_;
-        std::unordered_map<HANDLE, Thread> threads_;
+        std::list<Thread> threads_;
+
+        std::vector<std::pair<HANDLE, UInt32>> Snapshot( ) const
+        {
+            std::lock_guard lock( criticalSection_ );
+            std::vector<std::pair<HANDLE, UInt32>> result;
+            result.reserve( threads_.size( ) );
+            for ( const auto& thread : threads_ )
+            {
+                if ( thread.GetHandle( ) ) result.emplace_back( thread.GetHandle( ), thread.Id( ) );
+            }
+            return result;
+        }
     public:
         ThreadGroup( )
         {
@@ -867,49 +883,75 @@ namespace Harlinn::Common::Core
         ThreadGroup( const ThreadGroup& other ) = delete;
         ThreadGroup& operator = ( const ThreadGroup& other ) = delete;
 
+        /// <summary>Starts a thread and adds its handle to the group.</summary>
+        /// <typeparam name="Function">The callable type.</typeparam>
+        /// <typeparam name="Args">The callable argument types.</typeparam>
+        /// <param name="function">The callable to execute.</param>
+        /// <param name="args">Arguments copied or moved to the new thread.</param>
         template <class Function, class... Args>
         void Add( Function&& function, Args&&... args )
-            requires ( std::is_invocable_v<Function, Args...> && 
+            requires ( std::is_invocable_v<std::decay_t<Function>, std::decay_t<Args>...> &&
                 std::is_same_v<std::remove_cvref_t<Function>, Thread> == false )
         {
-            Thread thread( std::forward<Function>( function ), std::forward<Args>( args )... );
-            auto handle = thread.GetHandle( );
+            std::list<Thread>::iterator slot;
             {
-                std::lock_guard lock_guard( criticalSection_ );
-                threads_.emplace( handle, std::move( thread ) );
+                std::lock_guard lock( criticalSection_ );
+                slot = threads_.emplace( threads_.end( ) );
+            }
+            try
+            {
+                Thread thread( std::forward<Function>( function ), std::forward<Args>( args )... );
+                std::lock_guard lock( criticalSection_ );
+                *slot = std::move( thread );
+            }
+            catch ( ... )
+            {
+                std::lock_guard lock( criticalSection_ );
+                threads_.erase( slot );
+                throw;
             }
         }
 
-        bool Wait(DWORD timeout = INFINITE ) const
-        {   
-            if ( threads_.size( ) <= MAXIMUM_WAIT_OBJECTS )
+        /// <summary>Waits for all threads in a snapshot taken at the start of the call.</summary>
+        /// <param name="timeout">The total timeout in milliseconds, or INFINITE.</param>
+        /// <returns>True if all snapshot threads exited; false if the timeout elapsed.</returns>
+        /// <remarks>Threads not yet inserted when the snapshot is taken are excluded, including Add calls still in progress. An empty snapshot succeeds immediately.</remarks>
+        bool Wait( DWORD timeout = INFINITE ) const
+        {
+            auto start = GetTickCount64( );
+            auto threads = Snapshot( );
+            for ( const auto& [handle, id] : threads )
             {
-                DWORD count = static_cast<DWORD>( threads_.size( ) );
-                std::array<HANDLE, MAXIMUM_WAIT_OBJECTS> handles;
-                size_t handleIndex = 0;
-                for ( const auto& entry : threads_ )
+                DWORD remaining = INFINITE;
+                if ( timeout != INFINITE )
                 {
-                    handles[handleIndex] = entry.first;
-                    handleIndex++;
+                    auto elapsed = GetTickCount64( ) - start;
+                    remaining = elapsed >= timeout ? 0 : timeout - static_cast<DWORD>( elapsed );
                 }
-                auto rc = WaitForMultipleObjects( count, handles.data( ), true, timeout );
-                if ( rc == WAIT_FAILED )
-                {
-                    ThrowLastOSError( );
-                }
-                return rc != WAIT_TIMEOUT;
+                auto rc = WaitForSingleObject( handle, remaining );
+                if ( rc == WAIT_FAILED ) ThrowLastOSError( );
+                if ( rc == WAIT_TIMEOUT ) return false;
             }
-            else
-            {
-                throw std::exception( "Too many threads, cannot call WaitForMultipleObjects" );
-            }
+            return true;
         }
 
+        /// <summary>Waits for all threads in a snapshot without closing their handles.</summary>
+        /// <remarks>Throws if the snapshot contains the calling thread, rather than deadlocking.</remarks>
         void join( ) const
         {
-            for ( auto& entry : threads_ )
+            auto threads = Snapshot( );
+            for ( const auto& [handle, id] : threads )
             {
-                entry.second.join( );
+                if ( id == CurrentThread::Id( ) )
+                {
+                    auto rc = WaitForSingleObject( handle, 0 );
+                    if ( rc == WAIT_FAILED ) ThrowLastOSError( );
+                    if ( rc == WAIT_TIMEOUT ) throw std::system_error( std::make_error_code( std::errc::resource_deadlock_would_occur ) );
+                }
+            }
+            for ( const auto& [handle, id] : threads )
+            {
+                if ( WaitForSingleObject( handle, INFINITE ) == WAIT_FAILED ) ThrowLastOSError( );
             }
         }
 

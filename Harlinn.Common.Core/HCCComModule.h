@@ -23,6 +23,9 @@
 #include <HCCHandle.h>
 #include <HCCRegistry.h>
 #include <HCCComImpl.h>
+#include <atomic>
+#include <mutex>
+#include <stdexcept>
 
 namespace Harlinn::Common::Core::Com
 {
@@ -46,6 +49,7 @@ namespace Harlinn::Common::Core::Com
         unsigned long referenceCount_ = 1;
         Guid classId_;
         mutable TypeInfo typeInfo_;
+        mutable CriticalSection typeInfoLock_;
     public:
         ModuleClassFactoryBase( Module* module, const Guid& classId )
             : module_( module ), classId_( classId )
@@ -66,7 +70,10 @@ namespace Harlinn::Common::Core::Com
         }
 
         inline TypeInfo GetTypeInfo( ) const;
-        
+
+        /// <summary>Gets the type information for the interface implemented by this factory.</summary>
+        /// <returns>The interface type information from the module's type library.</returns>
+        inline TypeInfo GetInterfaceTypeInfo( );
 
         virtual HRESULT STDMETHODCALLTYPE QueryInterface( REFIID riid, void** result ) override
         {
@@ -74,6 +81,7 @@ namespace Harlinn::Common::Core::Com
             {
                 if ( result )
                 {
+                    *result = nullptr;
                     if ( riid == __uuidof( IClassFactory ) )
                     {
                         AddRef( );
@@ -98,18 +106,13 @@ namespace Harlinn::Common::Core::Com
             HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( );
         }
 
-        virtual ULONG STDMETHODCALLTYPE AddRef( ) override
-        {
-            return InterlockedIncrement( &referenceCount_ );
-        }
+        /// <summary>Adds an external factory reference and keeps its module loaded.</summary>
+        /// <returns>The factory reference count, including the module's owning reference.</returns>
+        inline ULONG STDMETHODCALLTYPE AddRef( ) override;
 
-        virtual ULONG STDMETHODCALLTYPE Release( ) override
-        {
-            // This will not destroy the object when the reference count reaches 0,
-            // as the lifetime of this object is controlled by the ModuleClassFactoryPointer
-            // defined below.
-            return InterlockedDecrement( &referenceCount_ );
-        }
+        /// <summary>Releases an external factory reference.</summary>
+        /// <returns>The remaining factory reference count.</returns>
+        inline ULONG STDMETHODCALLTYPE Release( ) override;
 
         //virtual HRESULT STDMETHODCALLTYPE CreateInstance(IUnknown* pUnkOuter, REFIID riid, void** ppvObject ) = 0;
 
@@ -189,6 +192,8 @@ namespace Harlinn::Common::Core::Com
 
         HRESULT STDMETHODCALLTYPE CreateInstance( IUnknown* outerInterface, REFIID interfaceId, void** result ) override
         {
+            if ( !result ) return E_POINTER;
+            *result = nullptr;
             try
             {
                 return ImplementationT::Create( outerInterface, interfaceId, result );
@@ -216,9 +221,11 @@ namespace Harlinn::Common::Core::Com
 
         HRESULT STDMETHODCALLTYPE CreateInstance( IUnknown* outerInterface, REFIID interfaceId, void** result ) override
         {
+            if ( !result ) return E_POINTER;
+            *result = nullptr;
             try
             {
-                auto typeInfo = Base::GetTypeInfo( );
+                auto typeInfo = Base::GetInterfaceTypeInfo( );
                 return ImplementationT::Create( typeInfo, outerInterface, interfaceId, result );
             }
             HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( );
@@ -229,6 +236,8 @@ namespace Harlinn::Common::Core::Com
 #define HCC_COM_MODULE_EXPORT __declspec(dllimport)
 #endif
     
+    /// <summary>Owns class factories and tracks COM objects, factory references, and server locks.</summary>
+    /// <remarks>The module must outlive all COM references. Register classes before concurrent activation begins.</remarks>
     class Module
     {
     public:
@@ -246,12 +255,25 @@ namespace Harlinn::Common::Core::Com
         WideString applicationName_;
         Guid libId_;
         ModuleHandle moduleHandle_;
-        unsigned long referenceCount_ = 0;
-        CriticalSection criticalSection_;
+        std::atomic<ULONG> referenceCount_ = 0;
+        std::atomic<ULONG> serverLockCount_ = 0;
+        mutable CriticalSection criticalSection_;
+        CriticalSection registrationLock_;
         FactoryMap classFactories_;
         mutable TypeLib2 typeLibrary_;
-        bool registering_ = false;
-        bool unregistering_ = false;
+        std::atomic_bool registering_ = false;
+        std::atomic_bool unregistering_ = false;
+
+        class RegistrationFlagScope
+        {
+            std::atomic_bool& flag_;
+            bool previous_;
+        public:
+            explicit RegistrationFlagScope( std::atomic_bool& flag )
+                : flag_( flag ), previous_( flag.exchange( true ) )
+            { }
+            ~RegistrationFlagScope( ) { flag_.store( previous_ ); }
+        };
     public:
         Module(const wchar_t* applicationName, const Guid& libId )
             : applicationName_( applicationName ), libId_( libId )
@@ -284,23 +306,47 @@ namespace Harlinn::Common::Core::Com
         // ModuleClassFactoryBase::LockServer
         ULONG AddReference( )
         {
-            ULONG result = InterlockedIncrement( &referenceCount_ );
-            return result;
+            return referenceCount_.fetch_add( 1, std::memory_order_acq_rel ) + 1;
         }
 
-        // Called by the ModuleObjectBase destructor and 
+        // Called by the ModuleObjectBase destructor and
         // ModuleClassFactoryBase::LockServer
         ULONG ReleaseReference( )
         {
-            ULONG result = InterlockedDecrement( &referenceCount_ );
-            return result;
+            auto current = referenceCount_.load( std::memory_order_acquire );
+            do
+            {
+                if ( current == 0 ) throw std::logic_error( "Unbalanced COM module release" );
+            } while ( !referenceCount_.compare_exchange_weak( current, current - 1, std::memory_order_acq_rel ) );
+            return current - 1;
         }
 
         [[nodiscard]] ULONG ReferenceCount( ) const
         {
-            return referenceCount_;
+            return referenceCount_.load( std::memory_order_acquire );
         }
 
+        /// <summary>Balances an explicit server lock independently of object and factory references.</summary>
+        /// <param name="lock">True to acquire a server lock; false to release one.</param>
+        /// <returns>S_OK, or E_UNEXPECTED if there is no server lock to release.</returns>
+        HRESULT LockServer( bool lock )
+        {
+            if ( lock )
+            {
+                AddReference( );
+                serverLockCount_.fetch_add( 1, std::memory_order_release );
+            }
+            else
+            {
+                auto count = serverLockCount_.load( std::memory_order_acquire );
+                do
+                {
+                    if ( count == 0 ) return E_UNEXPECTED;
+                } while ( !serverLockCount_.compare_exchange_weak( count, count - 1, std::memory_order_acq_rel ) );
+                ReleaseReference( );
+            }
+            return S_OK;
+        }
 
         [[nodiscard]] iterator begin( )
         {
@@ -362,21 +408,10 @@ namespace Harlinn::Common::Core::Com
 
         [[nodiscard]] TypeLib2 TypeLibrary( ) const
         {
+            std::unique_lock lock( criticalSection_ );
             if ( !typeLibrary_ )
             {
-                std::unique_lock lock( criticalSection_ );
-                if ( !typeLibrary_ )
-                {
-                    auto filename = ModuleFileName( );
-                    if ( Registering( ) )
-                    {
-                        typeLibrary_ = TypeLib2::LoadTypeLib( filename, REGKIND::REGKIND_REGISTER );
-                    }
-                    else
-                    {
-                        typeLibrary_ = TypeLib2::LoadTypeLib( filename );
-                    }
-                }
+                typeLibrary_ = TypeLib2::LoadTypeLib( ModuleFileName( ) );
             }
             return typeLibrary_;
         }
@@ -397,14 +432,20 @@ namespace Harlinn::Common::Core::Com
         void RegisterUnknown( const Guid& classId )
         {
             auto factory = std::make_unique< ModuleClassFactory<ImplementationT> >( this, classId );
-            classFactories_.emplace( classId, std::move( factory ) );
+            if ( !classFactories_.emplace( classId, std::move( factory ) ).second )
+            {
+                throw std::invalid_argument( "COM class is already registered in this module" );
+            }
         }
 
         template<typename ImplementationT>
         void RegisterDispatch( const Guid& classId )
         {
             auto factory = std::make_unique< ModuleDispatchClassFactory<ImplementationT> >( this, classId );
-            classFactories_.emplace( classId, std::move( factory ) );
+            if ( !classFactories_.emplace( classId, std::move( factory ) ).second )
+            {
+                throw std::invalid_argument( "COM class is already registered in this module" );
+            }
         }
 
         template<typename ImplementationT>
@@ -424,7 +465,12 @@ namespace Harlinn::Common::Core::Com
         {
             try
             {
-                SetRegistering( true );
+                std::lock_guard registrationGuard( registrationLock_ );
+                RegistrationFlagScope flag( registering_ );
+                {
+                    std::lock_guard typeLibraryGuard( criticalSection_ );
+                    typeLibrary_ = TypeLib2::LoadTypeLib( ModuleFileName( ), REGKIND::REGKIND_REGISTER );
+                }
                 Registry::RegisterModule( *this );
             }
             HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( );
@@ -434,10 +480,10 @@ namespace Harlinn::Common::Core::Com
         {
             try
             {
-                SetUnregistering( true );
-                Registry::UnregisterModule( *this );
-
+                std::lock_guard registrationGuard( registrationLock_ );
+                RegistrationFlagScope flag( unregistering_ );
                 auto typeLibrary = TypeLibrary( );
+                Registry::UnregisterModule( *this );
                 typeLibrary.Unregister( );
             }
             HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( );
@@ -445,6 +491,8 @@ namespace Harlinn::Common::Core::Com
 
         [[nodiscard]] HRESULT GetClassObject( REFCLSID rclsid, REFIID riid, void** result )
         {
+            if ( !result ) return E_POINTER;
+            *result = nullptr;
             try
             {
                 auto it = find( rclsid );
@@ -475,6 +523,7 @@ namespace Harlinn::Common::Core::Com
 
     inline TypeInfo ModuleClassFactoryBase::GetTypeInfo( ) const
     {
+        std::lock_guard guard( typeInfoLock_ );
         if ( !typeInfo_ )
         {
             typeInfo_ = module_->GetTypeInfo( classId_ );
@@ -482,46 +531,69 @@ namespace Harlinn::Common::Core::Com
         return typeInfo_;
     }
 
+    inline TypeInfo ModuleClassFactoryBase::GetInterfaceTypeInfo( )
+    {
+        return module_->GetTypeInfo( GetIID( ) );
+    }
+
+    inline ULONG STDMETHODCALLTYPE ModuleClassFactoryBase::AddRef( )
+    {
+        module_->AddReference( );
+        return InterlockedIncrement( &referenceCount_ );
+    }
+
+    inline ULONG STDMETHODCALLTYPE ModuleClassFactoryBase::Release( )
+    {
+        auto count = InterlockedDecrement( &referenceCount_ );
+        module_->ReleaseReference( );
+        return count;
+    }
+
     inline HRESULT STDMETHODCALLTYPE ModuleClassFactoryBase::LockServer( BOOL lock )
     {
         try
         {
-            auto module = Module::Instance( );
-            if ( lock )
-            {
-                module->AddReference( );
-            }
-            else
-            {
-                module->ReleaseReference( );
-            }
+            return module_->LockServer( lock != FALSE );
         }
         HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( );
     }
 
 
     template<typename DerivedT, typename ... InterfaceTypes>
-    class ModuleObjectBase : public Interfaces<DerivedT, InterfaceTypes...>
+    class ModuleObjectBase : public Internal::Interfaces<DerivedT, InterfaceTypes...>
     {
         ULONG referenceCount_ = 1;
+        Com::Module* module_;
     public:
         using DerivedType = DerivedT;
-        ModuleObjectBase( )
+        ModuleObjectBase( ) : module_( Module::Instance( ) )
         {
-            auto module = Module::Instance( );
-            module->AddReference( );
+            if ( !module_ ) throw std::logic_error( "COM module instance is not initialized" );
+            module_->AddReference( );
         }
+
+        /// <summary>Creates an object associated with the specified module.</summary>
+        /// <param name="module">The module, which must outlive the object.</param>
+        explicit ModuleObjectBase( Com::Module& module ) : module_( &module )
+        {
+            module_->AddReference( );
+        }
+
+        ModuleObjectBase( const ModuleObjectBase& ) = delete;
+        ModuleObjectBase& operator=( const ModuleObjectBase& ) = delete;
 
         virtual ~ModuleObjectBase( )
         {
-            auto module = Module::Instance( );
-            module->ReleaseReference( );
+            module_->ReleaseReference( );
         }
 
         HRESULT __stdcall QueryInterface( const IID& iid, void** result )
         {
-            auto& self = *static_cast< DerivedType* >( this );
-            return self.QueryInterfaceImpl( iid, result );
+            if ( !result ) return E_POINTER;
+            *result = this->QueryItf( iid );
+            if ( !*result ) return E_NOINTERFACE;
+            AddRef( );
+            return S_OK;
         }
 
         ULONG __stdcall AddRef( )
@@ -706,7 +778,7 @@ namespace Harlinn::Common::Core::Com::Registry
         for ( auto& entry : module )
         {
             const ModuleClassFactoryBase& classFactory = *entry.second;
-            RegisterModuleClass( classFactory );
+            UnregisterModuleClass( classFactory );
         }
     }
 

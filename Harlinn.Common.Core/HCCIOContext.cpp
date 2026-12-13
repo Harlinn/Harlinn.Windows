@@ -19,62 +19,189 @@
 
 namespace Harlinn::Common::Core::IO
 {
-    Context::~Context( )
-    {
-    }
-
     namespace
     {
-        int SEHFilter( unsigned int exceptionCode, struct _EXCEPTION_POINTERS* exceptionInformation )
+        thread_local Context* workerContext = nullptr;
+        thread_local Context* stoppingContext = nullptr;
+
+        void ReportShutdownException( const std::exception_ptr& error )
         {
-            if ( exceptionCode == EXCEPTION_ACCESS_VIOLATION )
+            try
             {
-                return EXCEPTION_EXECUTE_HANDLER;
+                std::rethrow_exception( error );
             }
-            else
+            catch ( const Core::Exception& exception )
             {
-                return EXCEPTION_CONTINUE_SEARCH;
-            };
+                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+            }
+            catch ( const std::exception& exception )
+            {
+                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+            }
+            catch ( ... )
+            {
+                ReportUnknownException( CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+            }
+        }
+    }
+
+    Context::~Context( )
+    {
+        if ( workerContext == this || stoppingContext == this )
+        {
+            std::terminate( );
+        }
+        try
+        {
+            Stop( );
+        }
+        catch ( const Core::Exception& exception )
+        {
+            ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+        }
+        catch ( const std::exception& exception )
+        {
+            ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+        }
+        catch ( ... )
+        {
+            ReportUnknownException( CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
         }
     }
 
     void Context::Start( )
     {
-        std::lock_guard guard( criticalSection_ );
-        for ( DWORD i = 0; i < numberOfThreads_; i++ )
+        std::vector<std::shared_ptr<ContextHandler>> handlers;
         {
-            threads_.Add( []( Context* context )
+            std::lock_guard guard( criticalSection_ );
+            if ( state_ != State::Created )
             {
-                CurrentThread::SetDescription( L"IO::Context worker thread" );
-                __try
-                {
-                    context->ProcessRequests( );
-                }
-                __except ( SEHFilter( GetExceptionCode( ), GetExceptionInformation( ) ) )
-                {
-                    printf( "In __except\n" );
-                }
-            }, this );
+                throw std::logic_error( "I/O context can only be started once" );
+            }
+            handlers.assign( handlers_.begin( ), handlers_.end( ) );
+            state_ = State::Starting;
         }
-        for ( auto& handler : handlers_ )
+        try
         {
-            handler->Start( );
+            for ( DWORD i = 0; i < numberOfThreads_; i++ )
+            {
+                threads_.Add( []( Context* context )
+                {
+                    workerContext = context;
+                    try
+                    {
+                        CurrentThread::SetDescription( L"IO::Context worker thread" );
+                    }
+                    HCC_CATCH_ALL_AND_REPORT_EXCEPTION
+                    context->ProcessRequests( );
+                    workerContext = nullptr;
+                }, this );
+                ++startedThreads_;
+            }
+            for ( const auto& handler : handlers )
+            {
+                handler->Start( );
+            }
+            std::lock_guard guard( criticalSection_ );
+            state_ = State::Running;
+        }
+        catch ( ... )
+        {
+            {
+                std::lock_guard guard( criticalSection_ );
+                state_ = State::Running;
+            }
+            try
+            {
+                Stop( );
+            }
+            HCC_CATCH_ALL_AND_REPORT_EXCEPTION
+            throw;
         }
     }
 
     void Context::Stop( )
     {
-        std::lock_guard guard( criticalSection_ );
-        for ( auto& handler : handlers_ )
+        if ( workerContext == this || stoppingContext == this )
         {
-            handler->Stop( );
+            throw std::logic_error( "I/O context cannot be stopped from its worker or stop callback" );
         }
-        for ( DWORD i = 0; i < numberOfThreads_; i++ )
+        std::vector<std::shared_ptr<ContextHandler>> handlers;
+        bool waitForStop = false;
         {
-            Post( 0, reinterpret_cast<void*>( StopId ), nullptr );
+            std::lock_guard guard( criticalSection_ );
+            if ( state_ == State::Stopped )
+            {
+                return;
+            }
+            if ( state_ == State::Starting )
+            {
+                throw std::logic_error( "I/O context is starting" );
+            }
+            if ( state_ == State::Stopping )
+            {
+                waitForStop = true;
+            }
+            else
+            {
+                if ( state_ != State::Created )
+                {
+                    handlers.assign( handlers_.begin( ), handlers_.end( ) );
+                }
+                state_ = State::Stopping;
+            }
         }
-        threads_.Wait( );
-        event_.Signal( );
+        if ( waitForStop )
+        {
+            event_.Wait( );
+            return;
+        }
+        stoppingContext = this;
+        std::exception_ptr handlerError;
+        for ( const auto& handler : handlers )
+        {
+            try
+            {
+                handler->Stop( );
+            }
+            catch ( ... )
+            {
+                if ( !handlerError )
+                {
+                    handlerError = std::current_exception( );
+                }
+                else
+                {
+                    ReportShutdownException( std::current_exception( ) );
+                }
+            }
+        }
+        stoppingContext = nullptr;
+        std::exception_ptr postError;
+        try
+        {
+            for ( DWORD i = 0; i < startedThreads_; i++ )
+            {
+                Post( 0, reinterpret_cast<void*>( StopId ), nullptr );
+            }
+        }
+        catch ( ... )
+        {
+            postError = std::current_exception( );
+            Close( );
+        }
+        threads_.join( );
+        {
+            std::lock_guard guard( criticalSection_ );
+            event_.Signal( );
+            state_ = State::Stopped;
+        }
+        if ( postError )
+        {
+            if ( handlerError ) ReportShutdownException( handlerError );
+            std::rethrow_exception( postError );
+        }
+        if ( handlerError ) std::rethrow_exception( handlerError );
     }
 
     void Context::HandleUnprocessedMessage( Message& message )
@@ -122,12 +249,7 @@ namespace Harlinn::Common::Core::IO
                     }
                     else
                     {
-                        auto overlapped = message.Overlapped( );
-                        auto winError = static_cast<WinError>( overlapped->Internal );
-                        if ( winError != WinError::None )
-                        {
-                            printf( "%d\r\n", static_cast<int>( winError ) );
-                        }
+                        this->HandleUnprocessedMessage( message );
                     }
                 }
             }
