@@ -23,12 +23,112 @@ namespace Harlinn.Common.Core.Net.IO
     /// <summary>
     /// Useful extensions to the BinaryWriter class.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The extensions produce data that can be read by the C++ <c>BinaryReader</c> templates in
+    /// <c>HCCBinaryReader.h</c> when the reader is configured with <c>networkByteOrder = false</c>
+    /// and <c>use7BitEncodedSize = false</c>. Array sizes are written as 32-bit element counts,
+    /// nullable values as a boolean presence flag followed by the value, <see cref="DateTime"/>
+    /// and <see cref="TimeSpan"/> as 64-bit ticks, <see cref="Currency"/> as its scaled 64-bit
+    /// value, and <see cref="Guid"/> using the layout returned by <see cref="Guid.ToByteArray()"/>.
+    /// </para>
+    /// <para>
+    /// <see cref="BinaryWriter.Write(string)"/> writes a 7-bit encoded byte length followed by UTF-8
+    /// bytes, which matches a C++ <c>std::string</c> containing UTF-8. Use
+    /// <see cref="WriteWideString(BinaryWriter, string)"/> for C++ <c>std::wstring</c> or
+    /// <c>WideString</c>, and <see cref="WriteWideChar(BinaryWriter, char)"/> for <c>wchar_t</c>.
+    /// Use <see cref="Write7BitEncodedSize(BinaryWriter, int)"/> for C++ writers and readers
+    /// configured with <c>use7BitEncodedSize = true</c>.
+    /// </para>
+    /// </remarks>
     public static class BinaryWriterExtensions
     {
+        /// <summary>
+        /// Writes a collection size as a 32-bit little-endian element count.
+        /// </summary>
+        /// <param name="self">The writer.</param>
+        /// <param name="value">The number of elements.</param>
+        /// <returns>The writer.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is negative.</exception>
         public static BinaryWriter WriteSize([DisallowNull] this BinaryWriter self, int value)
         {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
             self.Write(value);
             return self;
+        }
+
+        /// <summary>
+        /// Writes an unsigned 64-bit value using the 7-bit encoding used by the C++ binary writer.
+        /// </summary>
+        /// <param name="self">The writer.</param>
+        /// <param name="value">The value to encode.</param>
+        /// <returns>The writer.</returns>
+        /// <remarks>
+        /// Values are written with seven bits per byte and a continuation bit, except that a ninth
+        /// byte carries the remaining eight bits. The encoding is identical to
+        /// <see cref="BinaryWriter.Write7BitEncodedInt64(long)"/> for values less than 2^63.
+        /// </remarks>
+        public static BinaryWriter Write7BitEncodedUInt64([DisallowNull] this BinaryWriter self, ulong value)
+        {
+            Span<byte> buffer = stackalloc byte[9];
+            int count = 0;
+            while (value > 0x7F && count < 8)
+            {
+                buffer[count++] = (byte)(value | 0x80);
+                value >>= 7;
+            }
+            buffer[count++] = (byte)value;
+            self.Write(buffer[..count]);
+            return self;
+        }
+
+        /// <summary>
+        /// Writes a collection size as a 7-bit encoded element count, matching C++ writers
+        /// configured with <c>use7BitEncodedSize = true</c>.
+        /// </summary>
+        /// <param name="self">The writer.</param>
+        /// <param name="value">The number of elements.</param>
+        /// <returns>The writer.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is negative.</exception>
+        public static BinaryWriter Write7BitEncodedSize([DisallowNull] this BinaryWriter self, int value)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            return self.Write7BitEncodedUInt64((ulong)value);
+        }
+
+        /// <summary>
+        /// Writes a UTF-16 code unit as a 16-bit little-endian value, matching a C++ <c>wchar_t</c>.
+        /// </summary>
+        /// <param name="self">The writer.</param>
+        /// <param name="value">The UTF-16 code unit.</param>
+        public static void WriteWideChar([DisallowNull] this BinaryWriter self, char value)
+        {
+            self.Write((ushort)value);
+        }
+
+        /// <summary>
+        /// Writes a string as a 7-bit encoded byte length followed by UTF-16 little-endian code units,
+        /// matching a C++ <c>std::wstring</c> or <c>WideString</c>.
+        /// </summary>
+        /// <param name="self">The writer.</param>
+        /// <param name="value">The string to write.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="value"/> is null.</exception>
+        public static void WriteWideString([DisallowNull] this BinaryWriter self, string value)
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(value.AsSpan());
+            self.Write7BitEncodedUInt64((ulong)bytes.Length);
+            if (BitConverter.IsLittleEndian)
+            {
+                self.Write(bytes);
+            }
+            else
+            {
+                foreach (var c in value)
+                {
+                    self.WriteWideChar(c);
+                }
+            }
         }
 
         public static void Write([DisallowNull] this BinaryWriter self, bool? value)

@@ -38,6 +38,95 @@ namespace Harlinn.Common.Core.Net.Tests
         }
 
         [TestMethod]
+        public void TestNegativeSizeIsRejected()
+        {
+            var stream = new MemoryStream();
+            var writer = new BinaryWriter(stream);
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => writer.WriteSize(-1));
+            writer.Write(-1);
+            writer.Flush();
+            stream.Position = 0;
+            var reader = new BinaryReader(stream);
+            Assert.ThrowsExactly<InvalidDataException>(() => reader.ReadSize());
+        }
+
+        [TestMethod]
+        public void Test7BitEncodedUInt64MatchesCppEncoding()
+        {
+            ulong[] values = [0, 1, 127, 128, 16383, 16384, (1UL << 56) - 1, 1UL << 56, (1UL << 63) - 1, 1UL << 63, ulong.MaxValue];
+            int[] expectedSizes = [1, 1, 1, 2, 2, 3, 8, 9, 9, 9, 9];
+            for (int i = 0; i < values.Length; i++)
+            {
+                var stream = new MemoryStream();
+                var writer = new BinaryWriter(stream);
+                writer.Write7BitEncodedUInt64(values[i]);
+                writer.Flush();
+                Assert.AreEqual(expectedSizes[i], (int)stream.Length);
+                stream.Position = 0;
+                var reader = new BinaryReader(stream);
+                Assert.AreEqual(values[i], reader.Read7BitEncodedUInt64());
+            }
+
+            var maxStream = new MemoryStream();
+            new BinaryWriter(maxStream).Write7BitEncodedUInt64(ulong.MaxValue);
+            CollectionAssert.AreEqual(new byte[] { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }, maxStream.ToArray());
+        }
+
+        [TestMethod]
+        public void Test7BitEncodedSizeMethod()
+        {
+            var stream = new MemoryStream();
+            var writer = new BinaryWriter(stream);
+            writer.Write7BitEncodedSize(300);
+            writer.Write7BitEncodedUInt64((ulong)int.MaxValue + 1);
+            writer.Flush();
+            stream.Position = 0;
+            var reader = new BinaryReader(stream);
+            Assert.AreEqual(300, reader.Read7BitEncodedSize());
+            Assert.ThrowsExactly<InvalidDataException>(() => reader.Read7BitEncodedSize());
+        }
+
+        [TestMethod]
+        public void TestWideStringMethod()
+        {
+            string[] values = ["", "Hello", "\u00e6\u00f8\u00e5 \u20ac \U0001F600", "lone \ud800 surrogate"];
+            var stream = new MemoryStream();
+            var writer = new BinaryWriter(stream);
+            foreach (var value in values)
+            {
+                writer.WriteWideString(value);
+            }
+            writer.WriteWideChar('\u20ac');
+            writer.Flush();
+            stream.Position = 0;
+            var reader = new BinaryReader(stream);
+            foreach (var value in values)
+            {
+                Assert.AreEqual(value, reader.ReadWideString());
+            }
+            Assert.AreEqual('\u20ac', reader.ReadWideChar());
+            Assert.AreEqual(stream.Length, stream.Position);
+        }
+
+        [TestMethod]
+        public void TestWideStringRejectsInvalidData()
+        {
+            var oddStream = new MemoryStream([3, 0x41, 0x00, 0x42]);
+            Assert.ThrowsExactly<InvalidDataException>(() => new BinaryReader(oddStream).ReadWideString());
+            var truncatedStream = new MemoryStream([4, 0x41, 0x00]);
+            Assert.ThrowsExactly<EndOfStreamException>(() => new BinaryReader(truncatedStream).ReadWideString());
+        }
+
+        [TestMethod]
+        public void TestTruncatedByteArrayAndGuidAreRejected()
+        {
+            var arrayStream = new MemoryStream([4, 0, 0, 0, 1, 2]);
+            Assert.ThrowsExactly<EndOfStreamException>(() => new BinaryReader(arrayStream).ReadByteArray());
+            var guidStream = new MemoryStream(new byte[15]);
+            Assert.ThrowsExactly<EndOfStreamException>(() => new BinaryReader(guidStream).ReadGuid());
+        }
+
+        [TestMethod]
         public void TestNullableBooleanMethod()
         {
             bool? expected1 = null;

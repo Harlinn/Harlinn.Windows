@@ -24,11 +24,124 @@ namespace Harlinn.Common.Core.Net.IO
     /// <summary>
     /// Useful extensions to the BinaryReader class.
     /// </summary>
+    /// <remarks>
+    /// The extensions read data written by the C++ <c>BinaryWriter</c> templates in
+    /// <c>HCCBinaryWriter.h</c> when the writer is configured with <c>networkByteOrder = false</c>
+    /// and <c>use7BitEncodedSize = false</c>. <see cref="BinaryReader.ReadString()"/> reads a C++
+    /// <c>std::string</c> containing UTF-8, <see cref="ReadWideString(BinaryReader)"/> reads a C++
+    /// <c>std::wstring</c> or <c>WideString</c>, and <see cref="Read7BitEncodedSize(BinaryReader)"/>
+    /// reads sizes written with <c>use7BitEncodedSize = true</c>.
+    /// </remarks>
     public static class BinaryReaderExtensions
     {
+        private static byte[] ReadExactBytes(BinaryReader self, int count)
+        {
+            var result = self.ReadBytes(count);
+            if (result.Length != count)
+            {
+                throw new EndOfStreamException();
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Reads a collection size written as a 32-bit little-endian element count.
+        /// </summary>
+        /// <param name="self">The reader.</param>
+        /// <returns>The number of elements.</returns>
+        /// <exception cref="InvalidDataException">The size is larger than <see cref="int.MaxValue"/>.</exception>
         public static int ReadSize( [DisallowNull] this BinaryReader self )
         {
-            return self.ReadInt32();
+            var result = self.ReadInt32();
+            if (result < 0)
+            {
+                throw new InvalidDataException("Invalid collection size.");
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Reads an unsigned 64-bit value encoded by the C++ binary writer's 7-bit encoding.
+        /// </summary>
+        /// <param name="self">The reader.</param>
+        /// <returns>The decoded value.</returns>
+        /// <remarks>
+        /// The first eight bytes carry seven bits each and a continuation bit; a ninth byte carries
+        /// the remaining eight bits.
+        /// </remarks>
+        public static ulong Read7BitEncodedUInt64([DisallowNull] this BinaryReader self)
+        {
+            ulong result = 0;
+            for (int shift = 0; shift < 56; shift += 7)
+            {
+                var value = self.ReadByte();
+                result |= (ulong)(value & 0x7F) << shift;
+                if ((value & 0x80) == 0)
+                {
+                    return result;
+                }
+            }
+            return result | ((ulong)self.ReadByte() << 56);
+        }
+
+        /// <summary>
+        /// Reads a collection size written as a 7-bit encoded element count by C++ writers
+        /// configured with <c>use7BitEncodedSize = true</c>.
+        /// </summary>
+        /// <param name="self">The reader.</param>
+        /// <returns>The number of elements.</returns>
+        /// <exception cref="InvalidDataException">The size is larger than <see cref="int.MaxValue"/>.</exception>
+        public static int Read7BitEncodedSize([DisallowNull] this BinaryReader self)
+        {
+            var result = self.Read7BitEncodedUInt64();
+            if (result > int.MaxValue)
+            {
+                throw new InvalidDataException("Invalid collection size.");
+            }
+            return (int)result;
+        }
+
+        /// <summary>
+        /// Reads a 16-bit little-endian UTF-16 code unit, matching a C++ <c>wchar_t</c>.
+        /// </summary>
+        /// <param name="self">The reader.</param>
+        /// <returns>The UTF-16 code unit.</returns>
+        public static char ReadWideChar([DisallowNull] this BinaryReader self)
+        {
+            return (char)self.ReadUInt16();
+        }
+
+        /// <summary>
+        /// Reads a string written as a 7-bit encoded byte length followed by UTF-16 little-endian
+        /// code units, matching a C++ <c>std::wstring</c> or <c>WideString</c>.
+        /// </summary>
+        /// <param name="self">The reader.</param>
+        /// <returns>The string.</returns>
+        /// <exception cref="InvalidDataException">The byte length is odd or too large.</exception>
+        /// <exception cref="EndOfStreamException">The stream ended before the string was read.</exception>
+        public static string ReadWideString([DisallowNull] this BinaryReader self)
+        {
+            var byteCount = self.Read7BitEncodedUInt64();
+            if ((byteCount & 1) != 0 || byteCount > (ulong)Array.MaxLength)
+            {
+                throw new InvalidDataException("Invalid wide string length.");
+            }
+            if (byteCount == 0)
+            {
+                return string.Empty;
+            }
+            var bytes = ReadExactBytes(self, (int)byteCount);
+            if (BitConverter.IsLittleEndian)
+            {
+                return new string(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, char>(bytes));
+            }
+            return string.Create(bytes.Length / 2, bytes, static (chars, source) =>
+            {
+                for (int i = 0; i < chars.Length; i++)
+                {
+                    chars[i] = (char)System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(source.AsSpan(i * 2));
+                }
+            });
         }
 
         public static bool? ReadNullableBoolean([DisallowNull] this BinaryReader self)
@@ -255,7 +368,7 @@ namespace Harlinn.Common.Core.Net.IO
 
         public static Guid ReadGuid([DisallowNull] this BinaryReader self)
         {
-            return new Guid( self.ReadBytes(16) );
+            return new Guid( ReadExactBytes(self, 16) );
         }
 
         public static Guid? ReadNullableGuid([DisallowNull] this BinaryReader self)
@@ -263,7 +376,7 @@ namespace Harlinn.Common.Core.Net.IO
             var hasValue = self.ReadBoolean();
             if (hasValue)
             {
-                return new Guid(self.ReadBytes(16));
+                return new Guid(ReadExactBytes(self, 16));
             }
             return default;
         }
@@ -303,7 +416,7 @@ namespace Harlinn.Common.Core.Net.IO
             var size = self.ReadSize();
             if (size > 0)
             {
-                return self.ReadBytes(size);
+                return ReadExactBytes(self, size);
             }
             return Array.Empty<byte>();
         }
