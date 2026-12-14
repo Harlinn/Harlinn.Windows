@@ -1424,13 +1424,35 @@ namespace Harlinn::Common::Core::Services
             argc_ = argc;
             argv_ = argv;
 
-            if ( this->Initialize( ) )
+            try
             {
-                this->Run( );
+                if ( this->Initialize( ) )
+                {
+                    this->Run( );
+                }
+                else
+                {
+                    SetServiceStatus( Services::ServiceState::Stopped, ERROR_SERVICE_SPECIFIC_ERROR );
+                    serviceStopCompletedEventWaitHandle_.Signal( );
+                }
             }
-            else
+            catch ( const Exception& exception )
             {
-                SetServiceStatus( Services::ServiceState::Stopped );
+                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+                SetServiceStatus( Services::ServiceState::Stopped, ERROR_SERVICE_SPECIFIC_ERROR );
+                serviceStopCompletedEventWaitHandle_.Signal( );
+            }
+            catch ( const std::exception& exception )
+            {
+                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+                SetServiceStatus( Services::ServiceState::Stopped, ERROR_SERVICE_SPECIFIC_ERROR );
+                serviceStopCompletedEventWaitHandle_.Signal( );
+            }
+            catch ( ... )
+            {
+                ReportUnknownException( CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+                SetServiceStatus( Services::ServiceState::Stopped, ERROR_SERVICE_SPECIFIC_ERROR );
+                serviceStopCompletedEventWaitHandle_.Signal( );
             }
         }
 
@@ -1464,9 +1486,12 @@ namespace Harlinn::Common::Core::Services
             try
             {
                 ( void )UnregisterWait( waitForSingleObjectHandle_ );
+                waitForSingleObjectHandle_ = nullptr;
             }
-            catch(...)
-            { }
+            catch ( ... )
+            {
+                waitForSingleObjectHandle_ = nullptr;
+            }
             serviceStopCompletedEventWaitHandle_.Signal( );
         }
         
@@ -1487,11 +1512,15 @@ namespace Harlinn::Common::Core::Services
         }
         
     protected:
-        virtual WinError HandleStop( ) noexcept
+        virtual WinError HandleStop( )
         {
-            SetServiceStatus( Services::ServiceState::StopPending,0,15000 );
+            SetServiceStatus( Services::ServiceState::StopPending, NO_ERROR, 15000 );
             this->Stop( );
-            serviceStopCompletedEventWaitHandle_.Wait( );
+            if ( !serviceStopCompletedEventWaitHandle_.Wait( 30000 ) )
+            {
+                SetServiceStatus( Services::ServiceState::StopPending, NO_ERROR, 30000 );
+                return static_cast<WinError>( WAIT_TIMEOUT );
+            }
             SetServiceStatus( Services::ServiceState::Stopped );
             return WinError::NoError;
         }
@@ -1731,7 +1760,7 @@ namespace Harlinn::Common::Core::Services
         {
             const wchar_t* serviceName = DerivedType::ServiceName( );
             auto scm = ServiceControlManager::Open( ServiceControlManagerAccessRights::Connect | ServiceControlManagerAccessRights::Enumerate );
-            return scm.IsServiceRunning( serviceName );
+            return scm.IsServiceStopped( serviceName );
         }
 
         static bool RegisterService( const wchar_t* account, const wchar_t* password )
@@ -1814,7 +1843,7 @@ namespace Harlinn::Common::Core::Services
         {
             for ( auto& service : services_ )
             {
-                service->serviceStopCompletedEventWaitHandle_.Wait( );
+                ( void )service->serviceStopCompletedEventWaitHandle_.Wait( 30000 );
             }
             services_.clear( );
             Base::Stop( );
@@ -1824,7 +1853,18 @@ namespace Harlinn::Common::Core::Services
         template<typename ServiceT>
         void RegisterServiceType( )
         {
+            if ( !ServiceT::ServiceName( ) || !ServiceT::ServiceDisplayName( ) )
+            {
+                throw std::invalid_argument( "Service name and display name must not be null" );
+            }
             registeredServiceCount_++;
+            for ( const auto& entry : serviceEntries_ )
+            {
+                if ( entry.lpServiceName && wcscmp( entry.lpServiceName, ServiceT::ServiceName( ) ) == 0 )
+                {
+                    throw std::invalid_argument( "A service with this name is already registered" );
+                }
+            }
             SERVICE_TABLE_ENTRYW& entry = serviceEntries_.emplace_back();
             entry.lpServiceName = const_cast<wchar_t*>(ServiceT::ServiceName( ));
             entry.lpServiceProc = &ServiceT::Main;
@@ -1839,7 +1879,14 @@ namespace Harlinn::Common::Core::Services
             SERVICE_TABLE_ENTRYW& entry = serviceEntries_.emplace_back( );
             entry.lpServiceName = nullptr;
             entry.lpServiceProc = nullptr;
-            serviceHost_->StartDispatcher( serviceEntries_.data() );
+            if ( serviceHost_ == nullptr )
+            {
+                throw std::logic_error( "Service host is not configured" );
+            }
+            if ( !serviceHost_->StartDispatcher( serviceEntries_.data() ) )
+            {
+                ThrowLastOSError( );
+            }
 #ifdef USE_REPORTSERVICEMESSAGE
             ReportServiceMessage( "Leaving Application::Run" );
 #endif

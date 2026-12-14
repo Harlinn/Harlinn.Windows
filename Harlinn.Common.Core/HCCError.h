@@ -164,6 +164,16 @@ namespace Harlinn::Common::Core
     /// <returns>An ANSI string containing the formatted error message.</returns>
     HCC_EXPORT AnsiString FormatErrorA( DWORD errorId );
     /// <summary>
+    /// Formats the calling thread's current Win32 error code as a wide string.
+    /// </summary>
+    /// <returns>The formatted message, or an empty string when no message is available or the error code is zero.</returns>
+    HCC_EXPORT WideString FormatLastOSError( );
+    /// <summary>
+    /// Formats the calling thread's current Win32 error code as an ANSI string.
+    /// </summary>
+    /// <returns>The formatted message, or an empty string when no message is available or the error code is zero.</returns>
+    HCC_EXPORT AnsiString FormatLastOSErrorA( );
+    /// <summary>
     /// Throws a typed exception corresponding to the calling thread's last Win32 error.
     /// </summary>
     /// <remarks>
@@ -389,6 +399,10 @@ namespace Harlinn::Common::Core
 /// HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( );
 /// </example>
 #define HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( ) \
+    catch ( const Harlinn::Common::Core::ThreadAbortException& /*exception*/ ) \
+    { \
+        throw; \
+    } \
     catch ( const Harlinn::Common::Core::Exception& exception ) \
     { \
         Harlinn::Common::Core::ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
@@ -435,6 +449,10 @@ namespace Harlinn::Common::Core
 /// Use the _RETURN_HRESULT variant for COM methods that return an HRESULT.
 /// </seealso>
 #define HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN( ) \
+    catch ( const Harlinn::Common::Core::ThreadAbortException& /*exception*/ ) \
+    { \
+        throw; \
+    } \
     catch ( const Harlinn::Common::Core::Exception& exception ) \
     { \
         Harlinn::Common::Core::ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \

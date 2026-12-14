@@ -63,17 +63,37 @@ namespace Harlinn::Common::Core::Services
                 ServiceEntry* serviceEntry = this;
                 serviceThread_ = Thread( [ serviceEntry ]()
                     {
-                        std::vector<wchar_t*> args;
-                        args.push_back( const_cast< wchar_t* >( serviceEntry->Name().c_str() ) );
-                        const auto& otherArgs = serviceEntry->Arguments( );
-                        for ( const auto& arg : otherArgs )
+                        try
                         {
-                            args.push_back( const_cast< wchar_t* >( arg.c_str( ) ) );
+                            std::vector<wchar_t*> args;
+                            args.reserve( serviceEntry->Arguments( ).size( ) + 1 );
+                            args.push_back( const_cast< wchar_t* >( serviceEntry->Name().c_str() ) );
+                            const auto& otherArgs = serviceEntry->Arguments( );
+                            for ( const auto& arg : otherArgs )
+                            {
+                                args.push_back( const_cast< wchar_t* >( arg.c_str( ) ) );
+                            }
+                            DWORD argc = static_cast< DWORD >( args.size( ) );
+                            wchar_t** argv = args.data( );
+                            auto mainFunction = serviceEntry->MainFunction( );
+                            if ( mainFunction == nullptr )
+                            {
+                                throw std::invalid_argument( "Service main function is null" );
+                            }
+                            mainFunction( argc, argv );
                         }
-                        DWORD argc = static_cast< DWORD >( args.size( ) );
-                        wchar_t** argv = args.data( );
-                        auto mainFunction = serviceEntry->MainFunction( );
-                        mainFunction( argc, argv );
+                        catch ( const Exception& exception )
+                        {
+                            ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+                        }
+                        catch ( const std::exception& exception )
+                        {
+                            ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+                        }
+                        catch ( ... )
+                        {
+                            ReportUnknownException( CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
+                        }
                     });
             }
 
@@ -82,8 +102,11 @@ namespace Harlinn::Common::Core::Services
             {
                 if ( serviceHandler_ )
                 {
-                    serviceHandler_( SERVICE_CONTROL_STOP, 0, nullptr, serviceContext_ );
-                    serviceThread_.Wait( );
+                    ( void )serviceHandler_( SERVICE_CONTROL_STOP, 0, nullptr, serviceContext_ );
+                }
+                if ( serviceThread_.joinable( ) )
+                {
+                    ( void )serviceThread_.Wait( 30000 );
                 }
             }
 
@@ -134,6 +157,10 @@ namespace Harlinn::Common::Core::Services
     public:
         virtual bool StartDispatcher( const SERVICE_TABLE_ENTRYW* serviceStartTable ) override
         {
+            if ( serviceStartTable == nullptr )
+            {
+                return false;
+            }
             size_t counter = 0;
             while ( serviceStartTable->lpServiceName && serviceStartTable->lpServiceProc )
             {
@@ -170,6 +197,8 @@ namespace Harlinn::Common::Core::Services
             {
                 entry.second->Stop( );
             }
+            serviceNameMap_.clear( );
+            serviceHandleMap_.clear( );
         }
 
 
@@ -201,6 +230,10 @@ namespace Harlinn::Common::Core::Services
 
         virtual SERVICE_STATUS_HANDLE RegisterHandler( _In_ LPCWSTR serviceName, _In_ __callback LPHANDLER_FUNCTION_EX handlerProc, _In_opt_ LPVOID context ) override
         {
+            if ( serviceName == nullptr || handlerProc == nullptr )
+            {
+                return nullptr;
+            }
             auto serviceEntry = Find( serviceName );
             if ( serviceEntry )
             {
@@ -221,6 +254,10 @@ namespace Harlinn::Common::Core::Services
 
         virtual bool SetStatus( _In_ SERVICE_STATUS_HANDLE serviceStatusHandle, _In_ LPSERVICE_STATUS serviceStatus ) override
         {
+            if ( serviceStatusHandle == nullptr || serviceStatus == nullptr )
+            {
+                return false;
+            }
             auto serviceEntry = Find( serviceStatusHandle );
             if ( serviceEntry )
             {

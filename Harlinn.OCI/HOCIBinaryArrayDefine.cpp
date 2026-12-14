@@ -47,8 +47,7 @@ namespace Harlinn::OCI
 
     void BinaryArrayDefine::Initialize( UInt32 positon )
     {
-        auto allocationSize = static_cast<UInt32>( columnDataSize_ * Count( ) );
-        DefineByPos( positon, OCI::OraType::BIN, data_, allocationSize );
+        DefineByPos( positon, OCI::OraType::BIN, data_, columnDataSize_ );
     }
 
     bool BinaryArrayDefine::AsBoolean( size_t index ) const
@@ -56,7 +55,7 @@ namespace Harlinn::OCI
         auto columnData = ColumnData( index );
         if ( columnData && columnDataSize_ )
         {
-            for ( UInt16 i = 0; i < columnDataSize_; ++i )
+            for ( UInt32 i = 0; i < columnDataSize_; ++i )
             {
                 if ( columnData[i] )
                 {

@@ -54,6 +54,49 @@ BOOST_AUTO_TEST_CASE( GetCertificatesTest1 )
     BOOST_CHECK( certificates.size() != 0 );
 }
 
+BOOST_AUTO_TEST_CASE( Base64WideStringRoundTripTest )
+{
+    const unsigned char input[] = { 'H', 'e', 'l', 'l', 'o' };
+    WideString encoded;
+    BinaryToString( input, sizeof(input), CryptStringFlags::Base64 | CryptStringFlags::NoCRLF, encoded );
+
+    const bool encodedAsExpected = encoded == L"SGVsbG8=";
+    BOOST_CHECK( encodedAsExpected );
+
+    std::vector<unsigned char> decoded;
+    StringToBinary( encoded, CryptStringFlags::Base64, decoded );
+    const bool roundTripMatches = decoded.size( ) == sizeof(input ) &&
+        std::equal( decoded.begin( ), decoded.end( ), input );
+    BOOST_CHECK( roundTripMatches );
+}
+
+BOOST_AUTO_TEST_CASE( Base64AnsiStringRoundTripTest )
+{
+    const unsigned char input[] = { 'H', 'e', 'l', 'l', 'o' };
+    AnsiString encoded;
+    BinaryToString( input, sizeof(input), CryptStringFlags::Base64 | CryptStringFlags::NoCRLF, encoded );
+
+    const bool encodedAsExpected = encoded == "SGVsbG8=";
+    BOOST_CHECK( encodedAsExpected );
+
+    std::vector<unsigned char> decoded;
+    StringToBinary( encoded, CryptStringFlags::Base64, decoded );
+    const bool roundTripMatches = decoded.size( ) == sizeof(input ) &&
+        std::equal( decoded.begin( ), decoded.end( ), input );
+    BOOST_CHECK( roundTripMatches );
+}
+
+BOOST_AUTO_TEST_CASE( BinaryStringNullAndEmptyInputTest )
+{
+    WideString encoded;
+    BOOST_CHECK_THROW( BinaryToString( nullptr, 0, CryptStringFlags::Base64, encoded ), SystemException );
+    BOOST_CHECK_THROW( BinaryToString( nullptr, 1, CryptStringFlags::Base64, encoded ), ArgumentNullException );
+
+    std::vector<unsigned char> decoded;
+    BOOST_CHECK_THROW( StringToBinary( static_cast<const wchar_t*>( nullptr ), 0, CryptStringFlags::Base64, decoded ), SystemException );
+    BOOST_CHECK_THROW( StringToBinary( static_cast<const wchar_t*>( nullptr ), 1, CryptStringFlags::Base64, decoded ), ArgumentNullException );
+}
+
 
 
 BOOST_AUTO_TEST_SUITE_END( )

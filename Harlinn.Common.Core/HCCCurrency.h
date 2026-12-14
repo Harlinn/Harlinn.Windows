@@ -19,6 +19,7 @@
 
 #include <HCCLib.h>
 #include <HCCExport.h>
+#include <HCCException.h>
 
 namespace Harlinn::Common::Core
 {
@@ -41,6 +42,132 @@ namespace Harlinn::Common::Core
     private:
         value_type value_;
 
+        static constexpr value_type CheckedFromFloating( long double value )
+        {
+            constexpr auto lower = static_cast<long double>( std::numeric_limits<value_type>::lowest( ) );
+            constexpr auto upper = -lower;
+            if ( !( value >= lower && value < upper ) )
+            {
+                throw OverflowException( "value" );
+            }
+            return static_cast<value_type>( value );
+        }
+
+        template<typename T>
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        static constexpr value_type CheckedFromArithmetic( T value )
+        {
+            if constexpr ( std::is_integral_v<T> )
+            {
+                using comparison_type = std::conditional_t<std::is_signed_v<T>, value_type, std::make_unsigned_t<value_type>>;
+                const auto comparable = static_cast<comparison_type>( value );
+                if ( std::cmp_less( comparable, std::numeric_limits<value_type>::lowest( ) / Scale ) ||
+                    std::cmp_greater( comparable, std::numeric_limits<value_type>::max( ) / Scale ) )
+                {
+                    throw OverflowException( "value" );
+                }
+                return static_cast<value_type>( value ) * Scale;
+            }
+            else
+            {
+                return CheckedFromFloating( static_cast<long double>( value ) * Scale );
+            }
+        }
+
+        static constexpr value_type CheckedAdd( value_type first, value_type second )
+        {
+            if ( ( second > 0 && first > std::numeric_limits<value_type>::max( ) - second ) ||
+                ( second < 0 && first < std::numeric_limits<value_type>::lowest( ) - second ) )
+            {
+                throw OverflowException( "value" );
+            }
+            return first + second;
+        }
+
+        static constexpr value_type CheckedSubtract( value_type first, value_type second )
+        {
+            if ( ( second > 0 && first < std::numeric_limits<value_type>::lowest( ) + second ) ||
+                ( second < 0 && first > std::numeric_limits<value_type>::max( ) + second ) )
+            {
+                throw OverflowException( "value" );
+            }
+            return first - second;
+        }
+
+        using unsigned_value_type = std::make_unsigned_t<value_type>;
+
+        template<typename T>
+        static constexpr unsigned_value_type Magnitude( T value )
+        {
+            auto result = static_cast<unsigned_value_type>( value );
+            if constexpr ( std::is_signed_v<T> )
+            {
+                if ( value < 0 )
+                {
+                    result = unsigned_value_type( 0 ) - result;
+                }
+            }
+            return result;
+        }
+
+        static constexpr value_type FromMagnitude( unsigned_value_type magnitude, bool negative )
+        {
+            constexpr auto minMagnitude = unsigned_value_type( std::numeric_limits<value_type>::max( ) ) + 1;
+            if ( negative && magnitude == minMagnitude )
+            {
+                return std::numeric_limits<value_type>::lowest( );
+            }
+            auto result = static_cast<value_type>( magnitude );
+            return negative ? -result : result;
+        }
+
+        template<typename T>
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        static constexpr value_type CheckedMultiply( value_type first, T second )
+        {
+            if constexpr ( std::is_integral_v<T> )
+            {
+                const bool negative = ( first < 0 ) != ( std::is_signed_v<T> && second < 0 );
+                const auto left = Magnitude( first );
+                const auto right = Magnitude( second );
+                const auto limit = unsigned_value_type( std::numeric_limits<value_type>::max( ) ) + ( negative ? 1 : 0 );
+                if ( right && left > limit / right )
+                {
+                    throw OverflowException( "value" );
+                }
+                return FromMagnitude( left * right, negative );
+            }
+            else
+            {
+                return CheckedFromFloating( static_cast<long double>( first ) * static_cast<long double>( second ) );
+            }
+        }
+
+        template<typename T>
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        static constexpr value_type CheckedDivide( value_type first, T second )
+        {
+            if ( second == 0 )
+            {
+                throw DivideByZeroException( "value" );
+            }
+            if constexpr ( std::is_integral_v<T> )
+            {
+                const bool negative = ( first < 0 ) != ( std::is_signed_v<T> && second < 0 );
+                const auto magnitude = Magnitude( first ) / Magnitude( second );
+                const auto limit = unsigned_value_type( std::numeric_limits<value_type>::max( ) ) + ( negative ? 1 : 0 );
+                if ( magnitude > limit )
+                {
+                    throw OverflowException( "value" );
+                }
+                return FromMagnitude( magnitude, negative );
+            }
+            else
+            {
+                return CheckedFromFloating( static_cast<long double>( first ) / static_cast<long double>( second ) );
+            }
+        }
+
         constexpr explicit Currency( value_type value, bool ) noexcept
             : value_( value )
         {
@@ -52,9 +179,9 @@ namespace Harlinn::Common::Core
         }
 
         template<typename T>
-            requires ( std::is_arithmetic_v<T> && std::is_nothrow_convertible_v<T, value_type> )
-        constexpr Currency( T value ) noexcept
-            : value_( static_cast< value_type >( value * Scale ) )
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency( T value )
+            : value_( CheckedFromArithmetic( value ) )
         {
         }
         constexpr explicit Currency( CY value ) noexcept
@@ -67,34 +194,44 @@ namespace Harlinn::Common::Core
             return value_;
         }
 
-        constexpr static Currency fromValue(value_type value) noexcept
+        /// <summary>
+        /// Creates a Currency from its scaled internal 64-bit representation.
+        /// </summary>
+        /// <param name="value">The scaled fixed-point value.</param>
+        /// <returns>A Currency containing value.</returns>
+        constexpr static Currency FromValue( value_type value ) noexcept
         {
-            return Currency(value, false);
+            return Currency( value, false );
         }
 
-        constexpr Currency& operator++( ) noexcept
+        constexpr static Currency fromValue( value_type value ) noexcept
         {
-            value_ += Scale;
+            return FromValue( value );
+        }
+
+        constexpr Currency& operator++( )
+        {
+            value_ = CheckedAdd( value_, Scale );
             return *this;
         }
 
-        constexpr Currency operator++( int ) noexcept
+        constexpr Currency operator++( int )
         {
             Currency result( value_, false );
-            value_ += Scale;
+            value_ = CheckedAdd( value_, Scale );
             return result;
         }
 
-        constexpr Currency& operator--( ) noexcept
+        constexpr Currency& operator--( )
         {
-            value_ -= Scale;
+            value_ = CheckedSubtract( value_, Scale );
             return *this;
         }
 
-        constexpr Currency operator--( int ) noexcept
+        constexpr Currency operator--( int )
         {
             Currency result( value_, false );
-            value_ -= Scale;
+            value_ = CheckedSubtract( value_, Scale );
             return result;
         }
 
@@ -105,103 +242,103 @@ namespace Harlinn::Common::Core
         }
 
         template<typename T>
-            requires ( std::is_arithmetic_v<T>&& std::is_nothrow_convertible_v<T, value_type> )
-        constexpr Currency& operator = ( const T value ) noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency& operator = ( const T value )
         {
-            value_ = static_cast<value_type>( value * Scale );
+            value_ = CheckedFromArithmetic( value );
             return *this;
         }
 
         template<typename T>
-            requires (std::is_arithmetic_v<T> && std::is_nothrow_convertible_v<T, value_type>)
-        constexpr Currency& operator += ( const T value ) noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency& operator += ( const T value )
         {
-            value_ = static_cast<value_type>( value_ + (value * Scale) );
+            value_ = CheckedAdd( value_, CheckedFromArithmetic( value ) );
             return *this;
         }
-        constexpr Currency& operator += ( const Currency& other ) noexcept
+        constexpr Currency& operator += ( const Currency& other )
         {
-            value_ += other.value_;
+            value_ = CheckedAdd( value_, other.value_ );
             return *this;
         }
         template<typename T>
-            requires ( std::is_arithmetic_v<T>&& std::is_nothrow_convertible_v<T, value_type> )
-        constexpr Currency operator + ( const T value ) const noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency operator + ( const T value ) const
         {
-            return Currency( static_cast<value_type>( value_ + (value * Scale) ), false);
+            return Currency( CheckedAdd( value_, CheckedFromArithmetic( value ) ), false );
         }
-        constexpr Currency operator + ( const Currency& other ) const noexcept
+        constexpr Currency operator + ( const Currency& other ) const
         {
-            return Currency( value_ + other.value_, false );
+            return Currency( CheckedAdd( value_, other.value_ ), false );
         }
         template<typename T>
-            requires ( std::is_arithmetic_v<T>&& std::is_nothrow_convertible_v<T, value_type> )
-        friend constexpr Currency operator + ( const T first, const Currency& second ) noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        friend constexpr Currency operator + ( const T first, const Currency& second )
         {
-            return Currency( static_cast<value_type>( (first * Scale) + second.value_ ) , false);
+            return Currency( CheckedAdd( CheckedFromArithmetic( first ), second.value_ ), false );
         }
 
         template<typename T>
-            requires (std::is_arithmetic_v<T> && std::is_nothrow_convertible_v<T, value_type>)
-        constexpr Currency& operator -= ( const T value ) noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency& operator -= ( const T value )
         {
-            value_ = static_cast<value_type>( value_ - (value * Scale) );
+            value_ = CheckedSubtract( value_, CheckedFromArithmetic( value ) );
             return *this;
         }
-        constexpr Currency& operator -= ( const Currency& other ) noexcept
+        constexpr Currency& operator -= ( const Currency& other )
         {
-            value_ -= other.value_;
+            value_ = CheckedSubtract( value_, other.value_ );
             return *this;
         }
         template<typename T>
-            requires ( std::is_arithmetic_v<T>&& std::is_nothrow_convertible_v<T, value_type> )
-        constexpr Currency operator - ( const T value ) const noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency operator - ( const T value ) const
         {
-            return Currency( static_cast<value_type>( value_ - (value * Scale) ), false);
+            return Currency( CheckedSubtract( value_, CheckedFromArithmetic( value ) ), false );
         }
-        constexpr Currency operator - ( const Currency& other ) const noexcept
+        constexpr Currency operator - ( const Currency& other ) const
         {
-            return Currency( value_ - other.value_, false );
+            return Currency( CheckedSubtract( value_, other.value_ ), false );
         }
         template<typename T>
-            requires ( std::is_arithmetic_v<T>&& std::is_nothrow_convertible_v<T, value_type> )
-        friend constexpr Currency operator - ( const T first, const Currency& second ) noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        friend constexpr Currency operator - ( const T first, const Currency& second )
         {
-            return Currency( static_cast<value_type>( (first * Scale) - second.value_ ) , false);
+            return Currency( CheckedSubtract( CheckedFromArithmetic( first ), second.value_ ), false );
         }
 
         template<typename T>
-            requires (std::is_arithmetic_v<T> && std::is_nothrow_convertible_v<T, value_type>)
-        constexpr Currency& operator *= ( const T value ) noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency& operator *= ( const T value )
         {
-            value_ = static_cast<value_type>( value_ * value );
+            value_ = CheckedMultiply( value_, value );
             return *this;
         }
         template<typename T>
-            requires ( std::is_arithmetic_v<T>&& std::is_nothrow_convertible_v<T, value_type> )
-        constexpr Currency operator * ( const T value ) const noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency operator * ( const T value ) const
         {
-            return Currency( static_cast<value_type>( value_ * value ), false);
+            return Currency( CheckedMultiply( value_, value ), false );
         }
         template<typename T>
-            requires ( std::is_arithmetic_v<T>&& std::is_nothrow_convertible_v<T, value_type> )
-        friend constexpr Currency operator * ( const T first, const Currency& second ) noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        friend constexpr Currency operator * ( const T first, const Currency& second )
         {
-            return Currency( static_cast<value_type>( first * second.value_ ) , false);
+            return Currency( CheckedMultiply( second.value_, first ), false );
         }
 
         template<typename T>
-            requires (std::is_arithmetic_v<T> && std::is_nothrow_convertible_v<T, value_type>)
-        constexpr Currency& operator /= ( const T value ) noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency& operator /= ( const T value )
         {
-            value_ = static_cast<value_type>( value_ / value );
+            value_ = CheckedDivide( value_, value );
             return *this;
         }
         template<typename T>
-            requires ( std::is_arithmetic_v<T>&& std::is_nothrow_convertible_v<T, value_type> )
-        constexpr Currency operator / ( const T value ) const noexcept
+            requires std::is_arithmetic_v<T> && (!std::is_same_v<T, bool>)
+        constexpr Currency operator / ( const T value ) const
         {
-            return Currency( static_cast<value_type>( value_ / value ), false);
+            return Currency( CheckedDivide( value_, value ), false );
         }
 
 

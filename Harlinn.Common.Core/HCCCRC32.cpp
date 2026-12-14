@@ -844,6 +844,11 @@ namespace Harlinn::Common::Core
     // as is the case on Intel processors that the assembler code here is for. 
     uint32_t crc32c_sw( const uint8_t* input, size_t length, uint32_t crci )
     {
+        if ( input == nullptr && length != 0 )
+        {
+            throw ArgumentNullException( "input" );
+        }
+
         const uint8_t* next = input;
 #ifdef _M_X64
         uint64_t crc;
@@ -928,6 +933,11 @@ namespace Harlinn::Common::Core
     // Compute CRC-32C using the Intel hardware instruction. 
     uint32_t crc32c_hw( const uint8_t* buf, size_t len, uint32_t crc )
     {
+        if ( buf == nullptr && len != 0 )
+        {
+            throw ArgumentNullException( "input" );
+        }
+
         const uint8_t* next = buf;
         const uint8_t* end;
 #ifdef _M_X64
@@ -1094,10 +1104,30 @@ namespace Harlinn::Common::Core
 
     uint32_t crc32c( const uint8_t* input, size_t length, uint32_t crc )
     {
+        if ( input == nullptr && length != 0 )
+        {
+            throw ArgumentNullException( "input" );
+        }
         return crc32cImpl( input, length, crc );
     }
+
     uint32_t crc32( const void* buffer, size_t bufferSize, uint32_t crc )
     {
-        return crc32c_hw( (const uint8_t*)buffer, bufferSize, crc );
+        if ( buffer == nullptr && bufferSize != 0 )
+        {
+            throw ArgumentNullException( "buffer" );
+        }
+
+        uint32_t result = crc ^ 0xffffffffu;
+        const uint8_t* input = static_cast<const uint8_t*>( buffer );
+        for ( size_t i = 0; i < bufferSize; ++i )
+        {
+            result ^= input[i];
+            for ( int bit = 0; bit < 8; ++bit )
+            {
+                result = ( result >> 1 ) ^ ( 0xedb88320u & ( 0u - ( result & 1u ) ) );
+            }
+        }
+        return result ^ 0xffffffffu;
     }
 }

@@ -27,7 +27,14 @@ namespace Harlinn::Common::Core
         cy.int64 = value_;
         BSTR bstr = nullptr;
         auto hr = VarBstrFromCy( cy, GetSystemDefaultLCID( ), LOCALE_NOUSEROVERRIDE, &bstr );
-        CheckHRESULT( hr );
+        if ( FAILED( hr ) )
+        {
+            if ( bstr )
+            {
+                SysFreeString( bstr );
+            }
+            CheckHRESULT( hr );
+        }
         if ( bstr )
         {
             size_t length = static_cast<size_t>( SysStringLen( bstr ) );
@@ -60,6 +67,10 @@ namespace Harlinn::Common::Core
 
     bool Currency::TryParse( const wchar_t* text, Currency& result )
     {
+        if ( text == nullptr )
+        {
+            throw ArgumentNullException( "text" );
+        }
         CY cy{};
         auto hr = VarCyFromStr( text, GetSystemDefaultLCID( ), LOCALE_NOUSEROVERRIDE, &cy );
         if ( hr == S_OK )
@@ -74,11 +85,19 @@ namespace Harlinn::Common::Core
     }
     bool Currency::TryParse( const char* text, Currency& result )
     {
+        if ( text == nullptr )
+        {
+            throw ArgumentNullException( "text" );
+        }
         auto s = Core::ToWideString( text );
         return TryParse( s.c_str( ), result );
     }
     Currency Currency::Parse( const wchar_t* text )
     {
+        if ( text == nullptr )
+        {
+            throw ArgumentNullException( "text" );
+        }
         Currency currency;
         if ( TryParse( text, currency ) )
         {
@@ -91,6 +110,10 @@ namespace Harlinn::Common::Core
     }
     Currency Currency::Parse( const char* text )
     {
+        if ( text == nullptr )
+        {
+            throw ArgumentNullException( "text" );
+        }
         Currency currency;
         if ( TryParse( text, currency ) )
         {

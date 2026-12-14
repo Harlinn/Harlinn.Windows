@@ -21,34 +21,31 @@ namespace Harlinn::OCI
 {
     void CStringBind::Reserve( size_t maxColumnSize )
     {
+        if ( maxColumnSize > static_cast<size_t>( std::numeric_limits<Int32>::max( ) ) / sizeof( wchar_t ) - 1 )
+        {
+            HCC_THROW( ArgumentOutOfRangeException, L"maxColumnSize", L"String bind size exceeds the OCI limit" );
+        }
         auto byteCount = BytesRequired( maxColumnSize );
-        if ( string_ && allocated_ != byteCount )
+        if ( allocated_ >= byteCount )
         {
-            auto ptr = (wchar_t*)realloc( string_, byteCount );
-            if ( ptr )
-            {
-                string_ = ptr;
-            }
-            else
-            {
-                HCC_THROW( OutOfMemoryException, L"Cannot reserve the requested amount of memory" );
-            }
-            allocated_ = byteCount;
+            return;
         }
-        else
+        auto ptr = static_cast<wchar_t*>( realloc( string_, byteCount ) );
+        if ( !ptr )
         {
-            string_ = (wchar_t*)malloc( byteCount );
-            if ( !string_ )
-            {
-                HCC_THROW( OutOfMemoryException, L"Cannot reserve the requested amount of memory" );
-            }
-            allocated_ = byteCount;
+            HCC_THROW( OutOfMemoryException, L"Cannot reserve the requested amount of memory" );
         }
-        memset( string_, 0, byteCount );
+        string_ = ptr;
+        memset( reinterpret_cast<char*>( string_ ) + allocated_, 0, byteCount - allocated_ );
+        allocated_ = byteCount;
     }
 
     void CStringBind::Require( size_t maxColumnSize )
     {
+        if ( maxColumnSize > static_cast<size_t>( std::numeric_limits<Int32>::max( ) ) / sizeof( wchar_t ) - 1 )
+        {
+            HCC_THROW( ArgumentOutOfRangeException, L"maxColumnSize", L"String bind size exceeds the OCI limit" );
+        }
         auto byteCount = BytesRequired( maxColumnSize );
         if ( allocated_ < byteCount )
         {

@@ -130,12 +130,47 @@ namespace Harlinn::Common::Core::Crypto
     };
     HCC_DEFINE_ENUM_FLAG_OPERATORS( CryptStringFlags, DWORD );
 
+    namespace Internal
+    {
+        inline void CheckNonNull( const void* pointer, const char* parameterName )
+        {
+            if ( pointer == nullptr )
+            {
+                throw ArgumentNullException( parameterName );
+            }
+        }
+
+        inline DWORD CheckedDwordSize( size_t size, const char* parameterName )
+        {
+            if ( size > std::numeric_limits<DWORD>::max( ) )
+            {
+                throw ArgumentOutOfRangeException( parameterName );
+            }
+            return static_cast<DWORD>( size );
+        }
+
+        inline DWORD* ReinterpretSkipCount( UInt32* skipCount ) noexcept
+        {
+            return reinterpret_cast<DWORD*>( skipCount );
+        }
+
+        inline DWORD* ReinterpretActualFlags( CryptStringFlags* actualConversionFlags ) noexcept
+        {
+            return reinterpret_cast<DWORD*>( actualConversionFlags );
+        }
+    }
+
 
     template<WideStringLike StringT>
     inline void BinaryToString( const Byte* inputBuffer, size_t inputBufferSize, CryptStringFlags flags, StringT& result )
     {
+        if ( inputBuffer == nullptr && inputBufferSize != 0 )
+        {
+            throw ArgumentNullException( "inputBuffer" );
+        }
+        const DWORD inputSize = Internal::CheckedDwordSize( inputBufferSize, "inputBufferSize" );
         DWORD requiredStringBufferSize = 0;
-        auto rc = CryptBinaryToStringW( inputBuffer, static_cast<DWORD>(inputBufferSize), static_cast<DWORD>( flags ), nullptr, &requiredStringBufferSize );
+        auto rc = CryptBinaryToStringW( inputBuffer, inputSize, static_cast<DWORD>( flags ), nullptr, &requiredStringBufferSize );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -144,7 +179,7 @@ namespace Harlinn::Common::Core::Crypto
         {
             result.resize( requiredStringBufferSize - 1 );
 
-            rc = CryptBinaryToStringW( inputBuffer, static_cast<DWORD>( inputBufferSize ), static_cast<DWORD>( flags ), result.data( ), &requiredStringBufferSize );
+            rc = CryptBinaryToStringW( inputBuffer, inputSize, static_cast<DWORD>( flags ), result.data( ), &requiredStringBufferSize );
             if ( !rc )
             {
                 ThrowLastOSError( );
@@ -159,8 +194,13 @@ namespace Harlinn::Common::Core::Crypto
     template<AnsiStringLike StringT>
     inline void BinaryToString( const Byte* inputBuffer, size_t inputBufferSize, CryptStringFlags flags, StringT& result )
     {
+        if ( inputBuffer == nullptr && inputBufferSize != 0 )
+        {
+            throw ArgumentNullException( "inputBuffer" );
+        }
+        const DWORD inputSize = Internal::CheckedDwordSize( inputBufferSize, "inputBufferSize" );
         DWORD requiredStringBufferSize = 0;
-        auto rc = CryptBinaryToStringA( inputBuffer, static_cast<DWORD>( inputBufferSize ), static_cast<DWORD>(flags), nullptr, &requiredStringBufferSize );
+        auto rc = CryptBinaryToStringA( inputBuffer, inputSize, static_cast<DWORD>(flags), nullptr, &requiredStringBufferSize );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -169,7 +209,7 @@ namespace Harlinn::Common::Core::Crypto
         {
             result.resize( requiredStringBufferSize - 1 );
 
-            rc = CryptBinaryToStringA( inputBuffer, static_cast<DWORD>( inputBufferSize ), static_cast<DWORD>( flags ), result.data( ), &requiredStringBufferSize );
+            rc = CryptBinaryToStringA( inputBuffer, inputSize, static_cast<DWORD>( flags ), result.data( ), &requiredStringBufferSize );
             if ( !rc )
             {
                 ThrowLastOSError( );
@@ -189,8 +229,13 @@ namespace Harlinn::Common::Core::Crypto
 
     inline size_t StringToBinary(const wchar_t* inputString, size_t inputStringLength, CryptStringFlags requestedConversionFlags, std::unique_ptr<Byte[]>& result, UInt32* skipCount = nullptr, CryptStringFlags* actualConversionFlags = nullptr )
     {
+        if ( inputString == nullptr && inputStringLength != 0 )
+        {
+            throw ArgumentNullException( "inputString" );
+        }
+        const DWORD inputLength = Internal::CheckedDwordSize( inputStringLength, "inputStringLength" );
         DWORD requiredBufferSize = 0;
-        auto rc = CryptStringToBinaryW( inputString, static_cast<DWORD>( inputStringLength ), static_cast<DWORD>( requestedConversionFlags ), nullptr, &requiredBufferSize, (DWORD*)skipCount, (DWORD*)actualConversionFlags );
+        auto rc = CryptStringToBinaryW( inputString, inputLength, static_cast<DWORD>( requestedConversionFlags ), nullptr, &requiredBufferSize, Internal::ReinterpretSkipCount( skipCount ), Internal::ReinterpretActualFlags( actualConversionFlags ) );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -198,7 +243,7 @@ namespace Harlinn::Common::Core::Crypto
 
         result = std::make_unique<Byte[]>( requiredBufferSize );
 
-        rc = CryptStringToBinaryW( inputString, static_cast<DWORD>( inputStringLength ), static_cast<DWORD>( requestedConversionFlags ), result.get(), &requiredBufferSize, (DWORD*)skipCount, (DWORD*)actualConversionFlags );
+        rc = CryptStringToBinaryW( inputString, inputLength, static_cast<DWORD>( requestedConversionFlags ), result.get(), &requiredBufferSize, Internal::ReinterpretSkipCount( skipCount ), Internal::ReinterpretActualFlags( actualConversionFlags ) );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -207,8 +252,13 @@ namespace Harlinn::Common::Core::Crypto
     }
     inline size_t StringToBinary( const char* inputString, size_t inputStringLength, CryptStringFlags requestedConversionFlags, std::unique_ptr<Byte[ ]>& result, UInt32* skipCount = nullptr, CryptStringFlags* actualConversionFlags = nullptr )
     {
+        if ( inputString == nullptr && inputStringLength != 0 )
+        {
+            throw ArgumentNullException( "inputString" );
+        }
+        const DWORD inputLength = Internal::CheckedDwordSize( inputStringLength, "inputStringLength" );
         DWORD requiredBufferSize = 0;
-        auto rc = CryptStringToBinaryA( inputString, static_cast< DWORD >( inputStringLength ), static_cast< DWORD >( requestedConversionFlags ), nullptr, &requiredBufferSize, ( DWORD* )skipCount, ( DWORD* )actualConversionFlags );
+        auto rc = CryptStringToBinaryA( inputString, inputLength, static_cast< DWORD >( requestedConversionFlags ), nullptr, &requiredBufferSize, Internal::ReinterpretSkipCount( skipCount ), Internal::ReinterpretActualFlags( actualConversionFlags ) );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -216,7 +266,7 @@ namespace Harlinn::Common::Core::Crypto
 
         result = std::make_unique<Byte[ ]>( requiredBufferSize );
 
-        rc = CryptStringToBinaryA( inputString, static_cast< DWORD >( inputStringLength ), static_cast< DWORD >( requestedConversionFlags ), result.get( ), &requiredBufferSize, ( DWORD* )skipCount, ( DWORD* )actualConversionFlags );
+        rc = CryptStringToBinaryA( inputString, inputLength, static_cast< DWORD >( requestedConversionFlags ), result.get( ), &requiredBufferSize, Internal::ReinterpretSkipCount( skipCount ), Internal::ReinterpretActualFlags( actualConversionFlags ) );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -233,8 +283,13 @@ namespace Harlinn::Common::Core::Crypto
     template<BinaryLike ResultT>
     inline void StringToBinary( const wchar_t* inputString, size_t inputStringLength, CryptStringFlags requestedConversionFlags, ResultT& result, UInt32* skipCount = nullptr, CryptStringFlags* actualConversionFlags = nullptr )
     {
+        if ( inputString == nullptr && inputStringLength != 0 )
+        {
+            throw ArgumentNullException( "inputString" );
+        }
+        const DWORD inputLength = Internal::CheckedDwordSize( inputStringLength, "inputStringLength" );
         DWORD requiredBufferSize = 0;
-        auto rc = CryptStringToBinaryW( inputString, static_cast<DWORD>( inputStringLength ), static_cast<DWORD>( requestedConversionFlags ), nullptr, &requiredBufferSize, (DWORD*)skipCount, (DWORD*)actualConversionFlags );
+        auto rc = CryptStringToBinaryW( inputString, inputLength, static_cast<DWORD>( requestedConversionFlags ), nullptr, &requiredBufferSize, Internal::ReinterpretSkipCount( skipCount ), Internal::ReinterpretActualFlags( actualConversionFlags ) );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -242,7 +297,7 @@ namespace Harlinn::Common::Core::Crypto
 
         result.resize( requiredBufferSize );
 
-        rc = CryptStringToBinaryW( inputString, static_cast<DWORD>( inputStringLength ), static_cast<DWORD>( requestedConversionFlags ), result.data( ), &requiredBufferSize, (DWORD*)skipCount, (DWORD*)actualConversionFlags );
+        rc = CryptStringToBinaryW( inputString, inputLength, static_cast<DWORD>( requestedConversionFlags ), result.data( ), &requiredBufferSize, Internal::ReinterpretSkipCount( skipCount ), Internal::ReinterpretActualFlags( actualConversionFlags ) );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -252,8 +307,13 @@ namespace Harlinn::Common::Core::Crypto
     template<BinaryLike ResultT>
     inline void StringToBinary( const char* inputString, size_t inputStringLength, CryptStringFlags requestedConversionFlags, ResultT& result, UInt32* skipCount = nullptr, CryptStringFlags* actualConversionFlags = nullptr )
     {
+        if ( inputString == nullptr && inputStringLength != 0 )
+        {
+            throw ArgumentNullException( "inputString" );
+        }
+        const DWORD inputLength = Internal::CheckedDwordSize( inputStringLength, "inputStringLength" );
         DWORD requiredBufferSize = 0;
-        auto rc = CryptStringToBinaryA( inputString, static_cast< DWORD >( inputStringLength ), static_cast< DWORD >( requestedConversionFlags ), nullptr, &requiredBufferSize, ( DWORD* )skipCount, ( DWORD* )actualConversionFlags );
+        auto rc = CryptStringToBinaryA( inputString, inputLength, static_cast< DWORD >( requestedConversionFlags ), nullptr, &requiredBufferSize, Internal::ReinterpretSkipCount( skipCount ), Internal::ReinterpretActualFlags( actualConversionFlags ) );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -261,7 +321,7 @@ namespace Harlinn::Common::Core::Crypto
 
         result.resize( requiredBufferSize );
 
-        rc = CryptStringToBinaryA( inputString, static_cast< DWORD >( inputStringLength ), static_cast< DWORD >( requestedConversionFlags ), result.data( ), &requiredBufferSize, ( DWORD* )skipCount, ( DWORD* )actualConversionFlags );
+        rc = CryptStringToBinaryA( inputString, inputLength, static_cast< DWORD >( requestedConversionFlags ), result.data( ), &requiredBufferSize, Internal::ReinterpretSkipCount( skipCount ), Internal::ReinterpretActualFlags( actualConversionFlags ) );
         if ( !rc )
         {
             ThrowLastOSError( );
@@ -333,9 +393,14 @@ namespace Harlinn::Common::Core::Crypto
         constexpr BlobT( ) noexcept
         { }
 
-        constexpr BlobT(T* items, size_type count ) noexcept
-            : Base( std::bit_cast<Byte*>( items ), static_cast<size_type>( count*sizeof(T) ) )
+        BlobT(T* items, size_type count )
+            : Base( std::bit_cast<Byte*>( items ), 0 )
         {
+            if ( count != 0 && count > std::numeric_limits<size_type>::max( ) / sizeof(T) )
+            {
+                throw ArgumentOutOfRangeException( "count" );
+            }
+            blobSize_ = static_cast<size_type>( count * sizeof(T) );
         }
 
         constexpr size_type size( ) const noexcept
@@ -508,20 +573,37 @@ namespace Harlinn::Common::Core::Crypto
 
     inline void FormatObject( const EncodingType& certEncodingType, FormatType formatType, FormatStringType formatStringType, const char* structType, const Byte* encodedBuffer, size_t encodedBufferLength, WideString& result )
     {
+        if ( encodedBuffer == nullptr && encodedBufferLength != 0 )
+        {
+            throw ArgumentNullException( "encodedBuffer" );
+        }
+        const DWORD inputSize = Internal::CheckedDwordSize( encodedBufferLength, "encodedBufferLength" );
         DWORD requiredSizeInBytes = 0;
-        auto rc = CryptFormatObject( certEncodingType.Value( ), static_cast<DWORD>( formatType ), static_cast<DWORD>( formatStringType ), nullptr, structType, encodedBuffer, static_cast<DWORD>( encodedBufferLength ), nullptr, &requiredSizeInBytes );
+        auto rc = CryptFormatObject( certEncodingType.Value( ), static_cast<DWORD>( formatType ), static_cast<DWORD>( formatStringType ), nullptr, structType, encodedBuffer, inputSize, nullptr, &requiredSizeInBytes );
         if ( !rc )
         {
             ThrowLastOSError( );
         }
-        result.resize( ( requiredSizeInBytes / 2 ) - 1 );
+        if ( requiredSizeInBytes < sizeof(wchar_t) )
+        {
+            result.clear( );
+            return;
+        }
+        result.resize( ( requiredSizeInBytes / sizeof(wchar_t) ) - 1 );
 
-        rc = CryptFormatObject( certEncodingType.Value( ), static_cast<DWORD>( formatType ), static_cast<DWORD>( formatStringType ), nullptr, structType, encodedBuffer, static_cast<DWORD>( encodedBufferLength ), result.data(), &requiredSizeInBytes );
+        rc = CryptFormatObject( certEncodingType.Value( ), static_cast<DWORD>( formatType ), static_cast<DWORD>( formatStringType ), nullptr, structType, encodedBuffer, inputSize, result.data(), &requiredSizeInBytes );
         if ( !rc )
         {
             ThrowLastOSError( );
         }
-        result.resize( ( requiredSizeInBytes / 2 ) - 1 );
+        if ( requiredSizeInBytes >= sizeof(wchar_t) )
+        {
+            result.resize( ( requiredSizeInBytes / sizeof(wchar_t) ) - 1 );
+        }
+        else
+        {
+            result.clear( );
+        }
     }
 
     enum class CertificateRetrievalType : size_t
@@ -540,13 +622,36 @@ namespace Harlinn::Common::Core::Crypto
     enum class ContextObjectType : size_t
     {
         Blob = 0,
-        Certificate = (size_t)CONTEXT_OID_CERTIFICATE,
-        CertificateRevocationList = (size_t)CONTEXT_OID_CRL,
-        CertificateTrustList = (size_t)CONTEXT_OID_CTL,
-        Pkcs7 = (size_t)CONTEXT_OID_PKCS7,
-        CApi2Any = (size_t)CONTEXT_OID_CAPI2_ANY,
-        OcspResponse = (size_t)CONTEXT_OID_OCSP_RESP
+        Certificate = 1,
+        CertificateRevocationList = 2,
+        CertificateTrustList = 3,
+        Pkcs7 = 4,
+        CApi2Any = 5,
+        OcspResponse = 6
     };
+
+    inline LPCSTR ContextObjectOid( ContextObjectType contextObjectType )
+    {
+        switch ( contextObjectType )
+        {
+        case ContextObjectType::Blob:
+            return nullptr;
+        case ContextObjectType::Certificate:
+            return CONTEXT_OID_CERTIFICATE;
+        case ContextObjectType::CertificateRevocationList:
+            return CONTEXT_OID_CRL;
+        case ContextObjectType::CertificateTrustList:
+            return CONTEXT_OID_CTL;
+        case ContextObjectType::Pkcs7:
+            return CONTEXT_OID_PKCS7;
+        case ContextObjectType::CApi2Any:
+            return CONTEXT_OID_CAPI2_ANY;
+        case ContextObjectType::OcspResponse:
+            return CONTEXT_OID_OCSP_RESP;
+        default:
+            throw ArgumentOutOfRangeException( "contextObjectType" );
+        }
+    }
 
 
     /// <summary>
@@ -630,10 +735,15 @@ namespace Harlinn::Common::Core::Crypto
         {
         }
 
-        explicit CertificateContext( const EncodingType& encodingType, const Byte* encodedCertificateBuffer, size_t encodedCertificateBufferSize ) noexcept
+        explicit CertificateContext( const EncodingType& encodingType, const Byte* encodedCertificateBuffer, size_t encodedCertificateBufferSize )
             : context_( nullptr )
         {
-            context_ = CertCreateCertificateContext( encodingType.Value( ), encodedCertificateBuffer, static_cast<DWORD>(encodedCertificateBufferSize) );
+            if ( encodedCertificateBuffer == nullptr && encodedCertificateBufferSize != 0 )
+            {
+                throw ArgumentNullException( "encodedCertificateBuffer" );
+            }
+            const DWORD bufferSize = Internal::CheckedDwordSize( encodedCertificateBufferSize, "encodedCertificateBufferSize" );
+            context_ = CertCreateCertificateContext( encodingType.Value( ), encodedCertificateBuffer, bufferSize );
             if ( context_ == nullptr && encodedCertificateBuffer != nullptr )
             {
                 ThrowLastOSError( );
@@ -780,7 +890,16 @@ namespace Harlinn::Common::Core::Crypto
     /// <returns></returns>
     inline bool RetrieveObjectByUrl( const wchar_t* url, ContextObjectType contextObjectType, RetrievalFlags retrievalFlags, DWORD timeoutInMillis, LPVOID* ppvObject, const CertificateContext& certificateContext = CertificateContext( ), PCRYPT_RETRIEVE_AUX_INFO pRETRIEVE_AUX_INFO = nullptr )
     {
-        auto rc = CryptRetrieveObjectByUrlW( url, (LPCSTR)contextObjectType, static_cast<DWORD>( retrievalFlags ), timeoutInMillis, ppvObject, 0 ,nullptr, (LPVOID)certificateContext.Handle(), pRETRIEVE_AUX_INFO );
+        if ( url == nullptr )
+        {
+            throw ArgumentNullException( "url" );
+        }
+        if ( ppvObject == nullptr )
+        {
+            throw ArgumentNullException( "ppvObject" );
+        }
+        LPCSTR objectOid = ContextObjectOid( contextObjectType );
+        auto rc = CryptRetrieveObjectByUrlW( url, objectOid, static_cast<DWORD>( retrievalFlags ), timeoutInMillis, ppvObject, 0 ,nullptr, (LPVOID)certificateContext.Handle(), pRETRIEVE_AUX_INFO );
         if ( !rc )
         {
             ThrowLastOSError( );

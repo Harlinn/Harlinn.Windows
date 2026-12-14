@@ -2071,9 +2071,12 @@ namespace Harlinn::Common::Core::Ese
         /// <summary>
         /// The destructor closes the ESE table cursor.
         /// </summary>
-        ~Table( )
+        ~Table( ) noexcept
         {
-            Close( );
+            if ( tableId_ != JET_tableidNil && sessionId_ != JET_sesidNil )
+            {
+                ( void )JetCloseTable( sessionId_, tableId_ );
+            }
         }
 
         Table( const Table& other ) = delete;
@@ -2101,8 +2104,17 @@ namespace Harlinn::Common::Core::Ese
         /// <returns></returns>
         Table& operator = ( Table&& other ) noexcept
         {
-            std::swap(sessionId_, other.sessionId_);
-            std::swap(tableId_, other.tableId_);
+            if ( this != &other )
+            {
+                if ( tableId_ != JET_tableidNil && sessionId_ != JET_sesidNil )
+                {
+                    ( void )JetCloseTable( sessionId_, tableId_ );
+                }
+                sessionId_ = other.sessionId_;
+                tableId_ = other.tableId_;
+                other.sessionId_ = JET_sesidNil;
+                other.tableId_ = JET_tableidNil;
+            }
             return *this;
         }
         /// <summary>
@@ -6824,11 +6836,11 @@ namespace Harlinn::Common::Core::Ese
             other.databaseId_ = JET_dbidNil;
         }
 
-        ~Database( )
+        ~Database( ) noexcept
         {
-            if ( databaseId_ != JET_dbidNil )
+            if ( databaseId_ != JET_dbidNil && sessionId_ != JET_sesidNil )
             {
-                JetCloseDatabase( sessionId_, databaseId_, 0 );
+                ( void )JetCloseDatabase( sessionId_, databaseId_, 0 );
             }
         }
 
@@ -6842,8 +6854,17 @@ namespace Harlinn::Common::Core::Ese
         /// </summary>
         Database& operator = ( Database&& other ) noexcept
         {
-            std::swap( sessionId_,other.sessionId_);
-            std::swap( databaseId_, other.databaseId_ );
+            if ( this != &other )
+            {
+                if ( databaseId_ != JET_dbidNil && sessionId_ != JET_sesidNil )
+                {
+                    ( void )JetCloseDatabase( sessionId_, databaseId_, 0 );
+                }
+                sessionId_ = other.sessionId_;
+                databaseId_ = other.databaseId_;
+                other.sessionId_ = JET_sesidNil;
+                other.databaseId_ = JET_dbidNil;
+            }
             return *this;
         }
 
@@ -7416,9 +7437,12 @@ namespace Harlinn::Common::Core::Ese
         {
         }
 
-        ~Session( )
+        ~Session( ) noexcept
         {
-            End( );
+            if ( sessionId_ != JET_sesidNil )
+            {
+                ( void )JetEndSession( sessionId_, 0 );
+            }
         }
 
         Session( const Session& other ) = delete;
@@ -7435,7 +7459,7 @@ namespace Harlinn::Common::Core::Ese
             {
                 if ( sessionId_ != JET_sesidNil )
                 {
-                    JetEndSession( sessionId_, 0 );
+                    ( void )JetEndSession( sessionId_, 0 );
                 }
                 instance_ = other.instance_;
                 sessionId_ = other.sessionId_;
@@ -7858,6 +7882,10 @@ namespace Harlinn::Common::Core::Ese
         Instance(const StringT1& instanceName, const StringT2& displayName = StringT2(), InitFlags initFlags = InitFlags::None)
             : instance_(JET_instanceNil), initialized_(false), initFlags_(initFlags)
         {
+            if ( instanceName.empty( ) )
+            {
+                throw ArgumentException( "instanceName" );
+            }
             JET_INSTANCE instance = 0;
             auto rc = static_cast<Result>( JetCreateInstance2W( &instance, instanceName.c_str( ), displayName.empty()? instanceName.c_str( ) :  displayName.c_str( ), 0 ));
             RequireSuccess( rc );
@@ -7868,6 +7896,10 @@ namespace Harlinn::Common::Core::Ese
         Instance( const StringT1& instanceName, const StringT2& displayName = StringT2( ), InitFlags initFlags = InitFlags::None )
             : instance_( JET_instanceNil ), initialized_( false ), initFlags_( initFlags )
         {
+            if ( instanceName.empty( ) )
+            {
+                throw ArgumentException( "instanceName" );
+            }
             JET_INSTANCE instance = 0;
             auto rc = static_cast< Result >( JetCreateInstance2A( &instance, instanceName.c_str( ), displayName.empty( ) ? instanceName.c_str( ) : displayName.c_str( ), 0 ) );
             RequireSuccess( rc );
@@ -7877,16 +7909,26 @@ namespace Harlinn::Common::Core::Ese
         Instance( const wchar_t* instanceName, const wchar_t* displayName = nullptr, InitFlags initFlags = InitFlags::None )
             : instance_( JET_instanceNil ), initialized_( false ), initFlags_( initFlags )
         {
+            if ( instanceName == nullptr || instanceName[0] == L'\0' )
+            {
+                throw ArgumentException( "instanceName" );
+            }
             JET_INSTANCE instance = 0;
-            auto rc = static_cast< Result >( JetCreateInstance2W( &instance, instanceName, displayName != nullptr && displayName[0] ? instanceName : displayName, 0 ) );
+            const wchar_t* effectiveDisplayName = displayName != nullptr && displayName[0] != L'\0' ? displayName : instanceName;
+            auto rc = static_cast< Result >( JetCreateInstance2W( &instance, instanceName, effectiveDisplayName, 0 ) );
             RequireSuccess( rc );
             instance_ = instance;
         }
         Instance( const char* instanceName, const char* displayName = nullptr, InitFlags initFlags = InitFlags::None )
             : instance_( JET_instanceNil ), initialized_( false ), initFlags_( initFlags )
         {
+            if ( instanceName == nullptr || instanceName[0] == '\0' )
+            {
+                throw ArgumentException( "instanceName" );
+            }
             JET_INSTANCE instance = 0;
-            auto rc = static_cast< Result >( JetCreateInstance2A( &instance, instanceName, displayName != nullptr && displayName[ 0 ] ? instanceName : displayName, 0 ) );
+            const char* effectiveDisplayName = displayName != nullptr && displayName[0] != '\0' ? displayName : instanceName;
+            auto rc = static_cast< Result >( JetCreateInstance2A( &instance, instanceName, effectiveDisplayName, 0 ) );
             RequireSuccess( rc );
             instance_ = instance;
         }
@@ -7905,18 +7947,28 @@ namespace Harlinn::Common::Core::Ese
         Instance& operator = ( const Instance& other ) = delete;
         Instance& operator = ( Instance&& other ) noexcept
         {
-            std::swap(instance_, other.instance_);
-            std::swap(initialized_, other.initialized_);
-            std::swap(initFlags_, other.initFlags_);
+            if ( this != &other )
+            {
+                if ( instance_ != JET_instanceNil )
+                {
+                    ( void )JetTerm2( instance_, JET_bitTermComplete );
+                }
+                instance_ = other.instance_;
+                initialized_ = other.initialized_;
+                initFlags_ = other.initFlags_;
+                other.instance_ = JET_instanceNil;
+                other.initialized_ = false;
+                other.initFlags_ = InitFlags::None;
+            }
             return *this;
         }
 
 
-        ~Instance()
+        ~Instance() noexcept
         {
-            if (instance_ != JET_instanceNil)
+            if ( instance_ != JET_instanceNil )
             {
-                JetTerm2(instance_, JET_bitTermComplete);
+                ( void )JetTerm2( instance_, JET_bitTermComplete );
             }
         }
 

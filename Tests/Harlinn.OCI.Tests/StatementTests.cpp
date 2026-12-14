@@ -29,6 +29,66 @@ using namespace Harlinn::OCI;
 
 BOOST_FIXTURE_TEST_SUITE( StatementTests, LocalFixture )
 
+BOOST_AUTO_TEST_CASE( RebindAfterStatementSwap )
+{
+    EnvironmentOptions options;
+    OCI::Environment environment( options );
+    auto server = environment.CreateServer( );
+    auto serviceContext = server.CreateServiceContext( Username, Password, Alias );
+    serviceContext.SessionBegin( );
+    {
+        auto first = serviceContext.CreateStatement( L"BEGIN :result := :input; END;" );
+        auto firstOutput = first.Bind<CStringBind>( 1, 32 );
+        auto firstInput = first.Bind<StringBind>( 2, WideString( L"first" ) );
+        auto second = serviceContext.CreateStatement( L"BEGIN :result := :input; END;" );
+        auto secondOutput = second.Bind<CStringBind>( WideString( L":result" ) );
+        secondOutput->Reserve( 32 );
+        auto secondInput = second.Bind<StringBind>( WideString( L":input" ), WideString( L"second" ) );
+
+        first.swap( second );
+        BOOST_CHECK( &firstInput->Statement( ) == &second );
+        BOOST_CHECK( &secondInput->Statement( ) == &first );
+        first.Execute( 1 );
+        second.Execute( 1 );
+        BOOST_CHECK( firstOutput->AsString( ) == L"first" );
+        BOOST_CHECK( secondOutput->AsString( ) == L"second" );
+        firstInput->Assign( WideString( L"again" ) );
+        secondInput->Assign( WideString( L"twice" ) );
+        first.Execute( 1 );
+        second.Execute( 1 );
+        BOOST_CHECK( firstOutput->AsString( ) == L"again" );
+        BOOST_CHECK( secondOutput->AsString( ) == L"twice" );
+    }
+    serviceContext.SessionEnd( );
+}
+
+BOOST_AUTO_TEST_CASE( ArrayReaderBinaryAndTimestampRows )
+{
+    EnvironmentOptions options;
+    OCI::Environment environment( options );
+    auto server = environment.CreateServer( );
+    auto serviceContext = server.CreateServiceContext( Username, Password, Alias );
+    serviceContext.SessionBegin( );
+    {
+        auto statement = serviceContext.CreateStatement(
+            L"SELECT CAST(HEXTORAW(LPAD(TO_CHAR(LEVEL), 2, '0')) AS RAW(1)), "
+            L"TIMESTAMP '2024-01-01 00:00:00' + NUMTODSINTERVAL(LEVEL, 'DAY') "
+            L"FROM DUAL CONNECT BY LEVEL <= 3 ORDER BY LEVEL" );
+        auto reader = statement.ExecuteReader<OCI::ArrayDataReader>( 3 );
+        size_t count = 0;
+        while ( reader->Read( ) )
+        {
+            ++count;
+            const auto bytes = reader->GetDefine( 0 )->AsBytes( reader->CurrentRowIndex( ) );
+            BOOST_REQUIRE_EQUAL( bytes.size( ), 1 );
+            BOOST_CHECK_EQUAL( bytes[0], count );
+            BOOST_CHECK_EQUAL( reader->GetDateTime( 1 ).Day( ), count + 1 );
+        }
+        BOOST_CHECK_EQUAL( count, 3 );
+    }
+    serviceContext.SessionEnd( );
+}
+
 // --run_test=StatementTests/ExecuteTest1
 BOOST_AUTO_TEST_CASE( ExecuteTest1 )
 {

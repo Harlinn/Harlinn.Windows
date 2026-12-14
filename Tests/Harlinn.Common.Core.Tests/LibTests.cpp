@@ -15,7 +15,9 @@
 */
 
 #include "pch.h"
+#include <HCCFloatingPoint.h>
 #include <boost/interprocess/offset_ptr.hpp>
+#include <cmath>
 #include <thread>
 
 using namespace Harlinn::Common;
@@ -30,7 +32,158 @@ namespace
     };
 }
 
+namespace
+{
+    template<typename T>
+    void CheckFloatingPoint( )
+    {
+        using FP = Harlinn::Common::Core::Math::FloatingPoint<T>;
+        using Storage = typename FP::StorageType;
+        using Normalized = Harlinn::Common::Core::Math::NormalizedFloat<T>;
+        constexpr auto minNormal = std::numeric_limits<T>::min( );
+        constexpr auto minSubnormal = std::numeric_limits<T>::denorm_min( );
+        constexpr auto max = std::numeric_limits<T>::max( );
+        constexpr auto infinity = std::numeric_limits<T>::infinity( );
+        static_assert( FP::One( ).AsFloatingPoint( ) == T( 1 ) );
+        static_assert( FP::MinNormal( ).AsFloatingPoint( ) == minNormal );
+        static_assert( FP::MinSubNormal( ).AsFloatingPoint( ) == minSubnormal );
+        static_assert( FP::MaxNormal( ).AsFloatingPoint( ) == max );
+        static_assert( FP::Inf( ).IsInf( ) );
+        static_assert( FP::QuietNaN( ).IsQuietNaN( ) );
+        static_assert( FP::SignalingNaN( ).IsSignalingNaN( ) );
+        static_assert( FP( FP::QuietNaNValue ).IsQuietNaN( ) );
+        static_assert( FP( T( 1 ) ).BiasedExponent( ).Value( ) == FP::ExponentBias );
+        static_assert( FP( T( 1 ) ).Exponent( ).Value( ) == 0 );
+        static_assert( FP::MakeValue( Storage( 1 ), FP::ExponentBias - 1 ).AsFloatingPoint( ) == T( 1 ) );
+        static_assert( FP::MakeValue( Storage( 0 ), 0 ).IsZero( ) );
+        static_assert( FP::MakeValue( Storage( 1 ), -FP::FractionWidth ).AsFloatingPoint( ) == minSubnormal );
+        static_assert( FP::MakeValue( Storage( 1 ), std::numeric_limits<int>::max( ) ).IsInf( ) );
+        static_assert( FP::MakeValue( Storage( 1 ), std::numeric_limits<int>::min( ) ).IsZero( ) );
+
+        FP value( T( -1.5 ) );
+        value.SetExponent( 1 );
+        const bool exponentPreserved = value.AsFloatingPoint( ) == T( -3 );
+        BOOST_TEST( exponentPreserved );
+        value.SetFraction( typename FP::SignificandType( Storage( 0 ) ) );
+        const bool fractionPreserved = value.AsFloatingPoint( ) == T( -2 );
+        BOOST_TEST( fractionPreserved );
+        value.SetBiasedExponent( typename FP::BiasedExponentType( FP::ExponentBias ) );
+        const bool biasedPreserved = value.AsFloatingPoint( ) == T( -1 );
+        BOOST_TEST( biasedPreserved );
+        auto biased = value.BiasedExponent( );
+        ++biased;
+        biased--;
+        const bool biasedOperators = biased.Value( ) == FP::ExponentBias;
+        BOOST_TEST( biasedOperators );
+        typename FP::BiasedExponentType minimumBias( 0 );
+        typename FP::BiasedExponentType maximumBias( FP::MaxExponentValue );
+        BOOST_CHECK_THROW( --minimumBias, ArgumentOutOfRangeException );
+        BOOST_CHECK_THROW( ++maximumBias, ArgumentOutOfRangeException );
+        BOOST_CHECK_THROW( static_cast<void>( typename FP::BiasedExponentType{ typename FP::ExponentType{ std::numeric_limits<Int32>::max( ) } } ), ArgumentOutOfRangeException );
+        const bool limitsUnchanged = minimumBias.Value( ) == 0 && maximumBias.Value( ) == FP::MaxExponentValue;
+        BOOST_TEST( limitsUnchanged );
+
+        const T values[] = { T( 0 ), T( -0.0 ), minSubnormal, -minSubnormal, minNormal, -minNormal,
+            T( 0.25 ), T( -0.5 ), T( 1.5 ), T( -2 ), T( -2.75 ), max, -max, infinity, -infinity };
+        for ( T input : values )
+        {
+            FP fp( input );
+            const bool classification = fp.IsZero( ) == ( std::fpclassify( input ) == FP_ZERO ) &&
+                fp.IsSubNormal( ) == ( std::fpclassify( input ) == FP_SUBNORMAL ) &&
+                fp.IsNormal( ) == ( std::fpclassify( input ) == FP_NORMAL ) &&
+                fp.IsFinite( ) == std::isfinite( input ) && fp.IsInf( ) == std::isinf( input );
+            BOOST_TEST( classification );
+            const T next = std::nextafter( input, infinity );
+            const bool nextCorrect = fp.NextTowardInf( ).AsUnsigned( ) == FP( next ).AsUnsigned( );
+            const T previous = std::nextafter( input, -infinity );
+            const bool previousCorrect = fp.NextTowardNegativeInf( ).AsUnsigned( ) == FP( previous ).AsUnsigned( );
+            BOOST_TEST( nextCorrect );
+            BOOST_TEST( previousCorrect );
+            const bool rounding = FP( fp.Trunc( ) ).AsUnsigned( ) == FP( std::trunc( input ) ).AsUnsigned( ) &&
+                FP( fp.Ceil( ) ).AsUnsigned( ) == FP( std::ceil( input ) ).AsUnsigned( ) &&
+                FP( fp.Floor( ) ).AsUnsigned( ) == FP( std::floor( input ) ).AsUnsigned( ) &&
+                FP( fp.Round( ) ).AsUnsigned( ) == FP( std::round( input ) ).AsUnsigned( );
+            BOOST_TEST( rounding );
+            T integral{};
+            T expectedIntegral{};
+            const T fraction = fp.ModF( integral );
+            const T expectedFraction = std::modf( input, &expectedIntegral );
+            const bool modf = FP( fraction ).AsUnsigned( ) == FP( expectedFraction ).AsUnsigned( ) &&
+                FP( integral ).AsUnsigned( ) == FP( expectedIntegral ).AsUnsigned( );
+            BOOST_TEST( modf );
+            if ( std::isfinite( input ) && input != 0 )
+            {
+                const bool normalized = FP( Normalized( input ).AsFloatingPoint( ) ).AsUnsigned( ) == fp.AsUnsigned( );
+                BOOST_TEST( normalized );
+            }
+        }
+        const bool minMax = FP::Min( T( -2 ), T( -1 ) ) == T( -2 ) && FP::Max( T( -2 ), T( -1 ) ) == T( -1 );
+        const bool signedZeros = FP( FP::Min( T( 0 ), T( -0.0 ) ) ).Signed( ) && !FP( FP::Max( T( 0 ), T( -0.0 ) ) ).Signed( );
+        const bool nanPayload = FP::SignalingNaN( Sign::Negative, ~Storage( 0 ) ).IsSignalingNaN( ) && FP::QuietNaN( ).IsNaN( );
+        BOOST_TEST( minMax );
+        BOOST_TEST( signedZeros );
+        BOOST_TEST( nanPayload );
+        BOOST_CHECK_THROW( static_cast<void>( Normalized{ infinity } ), ArgumentException );
+        BOOST_CHECK_THROW( static_cast<void>( Normalized{ std::numeric_limits<T>::quiet_NaN( ) } ), ArgumentException );
+        const bool normalizedOrder = Normalized( T( 2 ) ).Compare( Normalized( T( -8 ) ) ) > 0 &&
+            Normalized( T( -2 ) ).Compare( Normalized( T( -8 ) ) ) > 0;
+        BOOST_TEST( normalizedOrder );
+        const bool halfRoundsEven = Normalized( minSubnormal ).Mul2( -1 ).AsFloatingPoint( ) == T( 0 );
+        BOOST_TEST( halfRoundsEven );
+        const bool zeroOrder = Normalized( T( 0 ) ).Compare( Normalized( T( -0.0 ) ) ) == 0 &&
+            Normalized( T( 0 ) ).Compare( Normalized( minSubnormal ) ) < 0 &&
+            Normalized( T( 0 ) ).Compare( Normalized( -minSubnormal ) ) > 0;
+        BOOST_TEST( zeroOrder );
+        const bool halfOddRoundsUp = FP::MakeValue( Storage( 3 ), -FP::FractionWidth - 1 ).AsFloatingPoint( ) == 2 * minSubnormal;
+        const bool halfEvenRoundsDown = FP::MakeValue( Storage( 5 ), -FP::FractionWidth - 1 ).AsFloatingPoint( ) == 2 * minSubnormal;
+        const bool normalBoundary = Normalized( minNormal ).Mul2( -1 ).AsFloatingPoint( ) == minNormal / 2;
+        BOOST_TEST( halfOddRoundsUp );
+        BOOST_TEST( halfEvenRoundsDown );
+        BOOST_TEST( normalBoundary );
+        const bool fullWidth = FP::MakeValue( std::numeric_limits<Storage>::max( ), FP::ExponentBias - 1 ).AsFloatingPoint( ) ==
+            static_cast<T>( std::numeric_limits<Storage>::max( ) );
+        BOOST_TEST( fullWidth );
+        const Storage one = Storage( 1 ) << FP::FractionWidth;
+        const bool tieToEven = FP::MakeValue( ( one << 1 ) + 1, FP::ExponentBias - 2 ).AsFloatingPoint( ) == T( one ) &&
+            FP::MakeValue( ( one << 1 ) + 3, FP::ExponentBias - 2 ).AsFloatingPoint( ) == T( one + 2 );
+        const bool transitionToNormal = FP::MakeValue( ( one << 1 ) - 1, -FP::FractionWidth - 1 ).AsFloatingPoint( ) == minNormal;
+        BOOST_TEST( tieToEven );
+        BOOST_TEST( transitionToNormal );
+
+        Storage state = 0x12345678;
+        bool samplesMatch = true;
+        for ( int i = 0; i < 10000; ++i )
+        {
+            state = state * Storage( 1664525 ) + Storage( 1013904223 );
+            const FP sample( state );
+            if ( sample.IsFinite( ) && !sample.IsZero( ) )
+            {
+                const Normalized normalized( sample );
+                const int scale = ( i % 21 ) - 10;
+                const T expected = std::scalbn( sample.AsFloatingPoint( ), scale );
+                if ( FP( normalized.AsFloatingPoint( ) ).AsUnsigned( ) != sample.AsUnsigned( ) ||
+                    FP( normalized.Mul2( scale ).AsFloatingPoint( ) ).AsUnsigned( ) != FP( expected ).AsUnsigned( ) )
+                {
+                    samplesMatch = false;
+                    break;
+                }
+            }
+        }
+        BOOST_TEST( samplesMatch );
+    }
+}
+
 BOOST_FIXTURE_TEST_SUITE( LibTests, LocalFixture )
+
+BOOST_AUTO_TEST_CASE( FloatingPointFloatTest )
+{
+    CheckFloatingPoint<float>( );
+}
+
+BOOST_AUTO_TEST_CASE( FloatingPointDoubleTest )
+{
+    CheckFloatingPoint<double>( );
+}
 
 // --run_test=LibTests/ByteSwapTest1
 BOOST_AUTO_TEST_CASE( ByteSwapTest1 )

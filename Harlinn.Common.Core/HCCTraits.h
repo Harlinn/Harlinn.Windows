@@ -52,17 +52,16 @@ namespace Harlinn::Common::Core
 
 
     template<typename T>
-    constexpr bool IsPointer = std::is_same_v< std::remove_const_t<std::remove_reference_t<std::remove_volatile_t<T>>>, std::remove_pointer_t<std::remove_const_t<std::remove_reference_t<std::remove_volatile_t<T>>>>> == false;
-
-
-    template<typename T>
-    constexpr bool IsConst = std::is_same_v<std::remove_reference_t<std::remove_volatile_t<T>>, std::remove_const_t<std::remove_reference_t<std::remove_volatile_t<T>>>> == false;
+    constexpr bool IsPointer = std::is_pointer_v<std::remove_cvref_t<T>>;
 
     template<typename T>
-    constexpr bool IsVolatile = std::is_same_v<std::remove_reference_t<std::remove_const_t<T>>, std::remove_volatile_t<std::remove_reference_t<std::remove_const_t<T>>>> == false;
+    constexpr bool IsConst = std::is_const_v<std::remove_reference_t<T>>;
 
     template<typename T>
-    inline constexpr bool IsReference = std::is_same_v< std::remove_volatile_t<std::remove_const_t<T>> , std::remove_reference_t<std::remove_volatile_t<std::remove_const_t<T>>>> == false;
+    constexpr bool IsVolatile = std::is_volatile_v<std::remove_reference_t<T>>;
+
+    template<typename T>
+    inline constexpr bool IsReference = std::is_reference_v<T>;
 
     template<typename T>
     constexpr bool IsArray = std::is_array_v<std::remove_cvref_t<T>>;
@@ -520,8 +519,14 @@ namespace Harlinn::Common::Core
         };
     }
 
+    /// <summary>
+    /// Selects float for two float operands and double for other non-boolean arithmetic operands.
+    /// </summary>
+    /// <typeparam name="S">The first arithmetic operand type.</typeparam>
+    /// <typeparam name="T">The second arithmetic operand type.</typeparam>
     template<typename S, typename T>
-        requires IsArithmetic<S> && IsArithmetic<T>
+        requires ( std::is_arithmetic_v<std::remove_cvref_t<S>> && !std::is_same_v<std::remove_cvref_t<S>, bool> &&
+                   std::is_arithmetic_v<std::remove_cvref_t<T>> && !std::is_same_v<std::remove_cvref_t<T>, bool> )
     using MakeFloatingPoint = typename Internal::MakeFloatingPointImpl< std::remove_cvref_t<S>, std::remove_cvref_t<T> >::type;
 
 
@@ -665,20 +670,30 @@ namespace Harlinn::Common::Core
     template <class It>
     inline constexpr bool IsIterator_v<It, std::void_t<IteratorCategory_t<It>>> = true;
 
-    template <class It>
-    inline constexpr bool IsInputIterator_v = std::is_convertible_v<IteratorCategory_t<It>, std::input_iterator_tag>;
+    namespace Internal
+    {
+        template<class It, class Tag, class = void>
+        inline constexpr bool HasIteratorCategory = false;
+
+        template<class It, class Tag>
+        inline constexpr bool HasIteratorCategory<It, Tag, std::void_t<IteratorCategory_t<It>>> =
+            std::is_convertible_v<IteratorCategory_t<It>, Tag>;
+    }
 
     template <class It>
-    inline constexpr bool IsForwardIterator_v = std::is_convertible_v<IteratorCategory_t<It>, std::forward_iterator_tag>;
+    inline constexpr bool IsInputIterator_v = Internal::HasIteratorCategory<It, std::input_iterator_tag>;
 
     template <class It>
-    inline constexpr bool IsBidirectionalIterator_v = std::is_convertible_v<IteratorCategory_t<It>, std::bidirectional_iterator_tag>;
+    inline constexpr bool IsForwardIterator_v = Internal::HasIteratorCategory<It, std::forward_iterator_tag>;
 
     template <class It>
-    inline constexpr bool IsRandomAccessIterator_v = std::is_convertible_v<IteratorCategory_t<It>, std::random_access_iterator_tag>;
+    inline constexpr bool IsBidirectionalIterator_v = Internal::HasIteratorCategory<It, std::bidirectional_iterator_tag>;
 
     template <class It>
-    inline constexpr bool IsContiguousIterator_v = std::is_convertible_v<IteratorCategory_t<It>, std::contiguous_iterator_tag>;
+    inline constexpr bool IsRandomAccessIterator_v = Internal::HasIteratorCategory<It, std::random_access_iterator_tag>;
+
+    template <class It>
+    inline constexpr bool IsContiguousIterator_v = std::contiguous_iterator<It>;
 
     template <typename...> 
     struct AlwaysFalse : std::false_type
@@ -903,6 +918,21 @@ namespace Harlinn::Common::Core
                 static constexpr bool IsEnum = std::is_enum_v<T>;
             };
 
+            template<typename T, typename RT>
+                requires std::is_enum_v<T>
+            struct BasicTypeTraits<T, RT> : BasicTypeTraits<std::conditional_t<std::is_same_v<std::underlying_type_t<T>, char8_t>, Byte,
+                std::conditional_t<std::is_same_v<std::underlying_type_t<T>, char16_t>, UInt16,
+                std::conditional_t<std::is_same_v<std::underlying_type_t<T>, char32_t>, UInt32, std::underlying_type_t<T>>>>, RT>
+            {
+                using Type = T;
+                static constexpr bool IsEnum = true;
+
+                static constexpr size_t SizeOf( const T& object ) noexcept
+                {
+                    return sizeof( T );
+                }
+            };
+
             template<typename RT>
             struct BasicTypeTraits<bool, RT> : public BasicTypeTraitsBase<bool, BasicTypeId::Boolean, RT>
             {
@@ -1091,12 +1121,12 @@ namespace Harlinn::Common::Core
             Adapted
         };
         // Includes UtilityTypeId::Unknown
-        constexpr size_t UtilityTypeIdCount = static_cast<size_t>( UtilityTypeId::TypeList ) - static_cast<size_t>( UtilityTypeId::Pointer ) + 2;
+        constexpr size_t UtilityTypeIdCount = static_cast<size_t>( UtilityTypeId::Adapted ) - static_cast<size_t>( UtilityTypeId::Pointer ) + 2;
         // Excludes UtilityTypeId::Unknown
         constexpr size_t UtilityTypeCount = UtilityTypeIdCount - 1;
         // Excludes UtilityTypeId::Unknown
         constexpr size_t UtilityTypeIdMin = static_cast<size_t>( UtilityTypeId::Pointer );
-        constexpr size_t UtilityTypeIdMax = static_cast<size_t>( UtilityTypeId::TypeList );
+        constexpr size_t UtilityTypeIdMax = static_cast<size_t>( UtilityTypeId::Adapted );
 
 
         template<typename T>
@@ -1104,6 +1134,11 @@ namespace Harlinn::Common::Core
 
         namespace Adapters
         {
+            /// <summary>
+            /// Specialize to supply a type list for an adapted type. For variable-sized
+            /// values, provide a static AsTuple function returning a tuple of member references.
+            /// </summary>
+            /// <typeparam name="T">The type being adapted.</typeparam>
             template<typename T>
             struct TypeAdapter : std::false_type
             {
@@ -1118,6 +1153,11 @@ namespace Harlinn::Common::Core
 
         namespace Internal
         {
+            template<typename T>
+            concept SelectedAdaptedType = IsAdapted<T> && !IsBasicType<T> && !IsArray<T> && !IsPointer<T> &&
+                !IsContainer<T> && !IsTupleType<T> && !IsStdOptional<T> && !IsStdUniquePtr<T> &&
+                !IsStdSharedPtr<T> && !IsStdVariant<T> && !IsTypeList<T>;
+
             template<typename T, typename RT>
             struct ArrayTypeTraitsBase : TypeTraitsBase<T, RT>
             {
@@ -1132,7 +1172,7 @@ namespace Harlinn::Common::Core
 
                 static constexpr size_t SizeOf( const T& object ) noexcept
                 {
-                    static_assert( !std::is_unbounded_array_v<Base::Type>, "Unable to calculate the size of an unbounded array." );
+                    static_assert( !std::is_unbounded_array_v<T>, "Unable to calculate the size of an unbounded array." );
 
                     if constexpr ( IsFixedSize<ElementType>::value )
                     {
@@ -1168,11 +1208,7 @@ namespace Harlinn::Common::Core
                 static constexpr bool IsPointer = true;
                 static constexpr UtilityTypeId TypeId = UtilityTypeId::Pointer;
 
-                static constexpr size_t SizeOf( const ElementType* object ) noexcept
-                {
-                    static_assert( object == nullptr, "Unable to calculate the size of an unbounded array." );
-                    return 0;
-                }
+                static size_t SizeOf( T ) = delete;
 
             };
 
@@ -1196,6 +1232,30 @@ namespace Harlinn::Common::Core
                 static constexpr size_t Count = 0;
                 static constexpr bool IsView = false;
                 static constexpr ContainerTypeId TypeId = ContainerTypeId::Unknown;
+
+                static constexpr size_t SizeOf( const T& object ) noexcept
+                {
+                    if constexpr ( requires { object.begin( ); object.end( ); } )
+                    {
+                        if constexpr ( IsFixedSize<ElementType>::value && requires { object.size( ); } )
+                        {
+                            return object.size( ) * PackedSizeOf<ElementType>::value;
+                        }
+                        else
+                        {
+                            size_t result = 0;
+                            for ( const auto& item : object )
+                            {
+                                result += TypeTraits<ElementType>::SizeOf( item );
+                            }
+                            return result;
+                        }
+                    }
+                    else
+                    {
+                        static_assert( AlwaysFalse<T>::value, "Cannot calculate packed size for a non-iterable container." );
+                    }
+                }
             };
 
             template<typename RT, typename T>
@@ -1206,13 +1266,13 @@ namespace Harlinn::Common::Core
 
                 static constexpr size_t SizeOf( const Vector<T>& object ) noexcept
                 {
-                    if constexpr ( IsFixedSize<Base::ElementType>::value )
+                    if constexpr ( IsFixedSize<T>::value )
                     {
-                        return object.size( ) * PackedSizeOf<Base::ElementType>::value;
+                        return object.size( ) * PackedSizeOf<T>::value;
                     }
                     else
                     {
-                        using ElementTypeTraits = TypeTraits<Base::ElementType>;
+                        using ElementTypeTraits = TypeTraits<T>;
                         size_t result = 0;
                         auto end = object.end( );
                         for ( auto it = object.begin( ); it != end; ++it )
@@ -1233,6 +1293,23 @@ namespace Harlinn::Common::Core
                 static constexpr bool IsFixedSize = true;
                 static constexpr size_t Count = N;
                 static constexpr ContainerTypeId TypeId = ContainerTypeId::StdArray;
+
+                static constexpr size_t SizeOf( const std::array<T, N>& object ) noexcept
+                {
+                    if constexpr ( Types::IsFixedSize<T>::value )
+                    {
+                        return N * PackedSizeOf<T>::value;
+                    }
+                    else
+                    {
+                        size_t result = 0;
+                        for ( const auto& item : object )
+                        {
+                            result += TypeTraits<T>::SizeOf( item );
+                        }
+                        return result;
+                    }
+                }
             };
 
             template<typename RT, typename T, typename A>
@@ -1243,13 +1320,13 @@ namespace Harlinn::Common::Core
 
                 static constexpr size_t SizeOf( const std::vector<T, A>& object ) noexcept
                 {
-                    if constexpr ( IsFixedSize<Base::ElementType>::value )
+                    if constexpr ( IsFixedSize<T>::value )
                     {
-                        return object.size( ) * PackedSizeOf<Base::ElementType>::value;
+                        return object.size( ) * PackedSizeOf<T>::value;
                     }
                     else
                     {
-                        using ElementTypeTraits = TypeTraits<Base::ElementType>;
+                        using ElementTypeTraits = TypeTraits<T>;
                         size_t result = 0;
                         auto end = object.end( );
                         for ( auto it = object.begin( ); it != end; ++it )
@@ -1425,9 +1502,27 @@ namespace Harlinn::Common::Core
             struct ContainerTypeTraits<RT, std::span<T, N>> : ContainerTypeTraitsBase<std::span<T, N>, RT>
             {
                 using Base = ContainerTypeTraitsBase<std::span<T, N>, RT>;
-                static constexpr bool IsFixedSize = std::span<T, N>::extent == std::dynamic_extent;
+                static constexpr bool IsFixedSize = N != std::dynamic_extent;
+                static constexpr size_t Count = IsFixedSize ? N : 0;
                 static constexpr bool IsView = true;
                 static constexpr ContainerTypeId TypeId = ContainerTypeId::StdSpan;
+
+                static constexpr size_t SizeOf( std::span<T, N> object ) noexcept
+                {
+                    if constexpr ( Types::IsFixedSize<T>::value )
+                    {
+                        return object.size( ) * PackedSizeOf<T>::value;
+                    }
+                    else
+                    {
+                        size_t result = 0;
+                        for ( const auto& item : object )
+                        {
+                            result += TypeTraits<T>::SizeOf( item );
+                        }
+                        return result;
+                    }
+                }
             };
 
             template<typename RT, typename ...T>
@@ -1456,14 +1551,14 @@ namespace Harlinn::Common::Core
                         {
                             if constexpr ( IsStdTuple<T> || IsStdPair<T> )
                             {
-                                size_t result = std::apply( []( auto&... v )
+                                return std::apply( []( auto&... v )
                                 {
                                     return ( TypeTraits<decltype( v )>::SizeOf( v ) + ... );
                                 }, object );
                             }
                             else if constexpr ( IsCoreTuple<T> )
                             {
-                                size_t result = Apply( []( auto&... v )
+                                return Apply( []( auto&... v )
                                 {
                                     return ( TypeTraits<decltype( v )>::SizeOf( v ) + ... );
                                 }, object );
@@ -1573,11 +1668,17 @@ namespace Harlinn::Common::Core
                         }
                         else
                         {
-                            size_t result = Apply( []( auto&... v )
+                            if constexpr ( requires { Core::Types::Adapters::TypeAdapter<T>::AsTuple( object ); } )
                             {
-                                return ( TypeTraits<decltype( v )>::SizeOf( v ) + ... );
-                            }, reinterpret_cast<const TupleType&>(object) );
-                            return result;
+                                static_assert( noexcept( Core::Types::Adapters::TypeAdapter<T>::AsTuple( object ) ),
+                                    "TypeAdapter<T>::AsTuple must be noexcept." );
+                                const auto members = Core::Types::Adapters::TypeAdapter<T>::AsTuple( object );
+                                return TypeTraits<decltype( members )>::SizeOf( members );
+                            }
+                            else
+                            {
+                                static_assert( AlwaysFalse<T>::value, "Variable-sized adapted types require TypeAdapter<T>::AsTuple(const T&)." );
+                            }
                         }
                     }
                     else
@@ -1607,10 +1708,21 @@ namespace Harlinn::Common::Core
                 using type = std::remove_pointer_t<decltype( Eval( ) )>;
             };
 
-            template<typename T, typename RT>
-            struct AdaptedTypeTraits : AdaptedTypeTraitsBase<T, RT, std::conditional_t<HasTypeList<T>, typename TypeListOf<T>::type, typename Types::Adapters::TypeAdapter<T>::type> >
+            template<typename T, bool = HasTypeList<T>>
+            struct AdaptedTypeList
             {
-                
+                using type = typename Types::Adapters::TypeAdapter<T>::type;
+            };
+
+            template<typename T>
+            struct AdaptedTypeList<T, true>
+            {
+                using type = typename T::TypeList;
+            };
+
+            template<typename T, typename RT>
+            struct AdaptedTypeTraits : AdaptedTypeTraitsBase<T, RT, typename AdaptedTypeList<T>::type>
+            {
             };
 
 
@@ -1670,10 +1782,10 @@ namespace Harlinn::Common::Core
                 static constexpr UtilityTypeId TypeId = UtilityTypeId::StdUniquePtr;
             };
 
-            template<typename T, typename RT>
-            struct UniquePtrTypeTraits<std::unique_ptr<T>, RT> : UniquePtrTypeTraitsBase< std::unique_ptr<T>, RT>
+            template<typename T, typename Deleter, typename RT>
+            struct UniquePtrTypeTraits<std::unique_ptr<T, Deleter>, RT> : UniquePtrTypeTraitsBase<std::unique_ptr<T, Deleter>, RT>
             {
-                using Base = UniquePtrTypeTraitsBase< std::unique_ptr<T>, RT>;
+                using Base = UniquePtrTypeTraitsBase<std::unique_ptr<T, Deleter>, RT>;
             };
 
 
@@ -1797,6 +1909,13 @@ namespace Harlinn::Common::Core
             static constexpr size_t value = IsFixedSize<T>::value? (sizeof( bool ) + PackedSizeOf<typename TypeTraits::ElementType>::value) : 0;
         };
 
+        template<typename T> requires Internal::SelectedAdaptedType<T>
+        struct PackedSizeOf<T>
+        {
+            using TupleType = typename TypeTraits<T>::TupleType;
+            static constexpr size_t value = PackedSizeOf<TupleType>::value;
+        };
+
 
         template<typename T>
         struct IsFixedSize
@@ -1815,7 +1934,8 @@ namespace Harlinn::Common::Core
         struct IsFixedSize<T>
         {
             using TypeTraits = typename Types::TypeTraits<T>;
-            static constexpr bool value = TypeTraits::Count == 0 ? true : IsFixedSize<typename TypeTraits::ElementType>::value;
+            static constexpr bool value = !std::is_unbounded_array_v<typename TypeTraits::Type> &&
+                IsFixedSize<typename TypeTraits::ElementType>::value;
         };
 
         template<Types::ContainerType T>
@@ -1830,6 +1950,13 @@ namespace Harlinn::Common::Core
         {
             using TypeTraits = typename Types::TypeTraits<T>;
             static constexpr bool value = IsFixedSize<typename TypeTraits::ElementType>::value;
+        };
+
+        template<typename T> requires Internal::SelectedAdaptedType<T>
+        struct IsFixedSize<T>
+        {
+            using TupleType = typename TypeTraits<T>::TupleType;
+            static constexpr bool value = IsFixedSize<TupleType>::value;
         };
 
         namespace Internal
@@ -1879,6 +2006,13 @@ namespace Harlinn::Common::Core
             static constexpr bool value = IsSupportedType<typename TypeTraits::ElementType>::value;
         };
 
+        template<typename T> requires Internal::SelectedAdaptedType<T>
+        struct IsSupportedType<T>
+        {
+            using TupleType = typename TypeTraits<T>::TupleType;
+            static constexpr bool value = IsSupportedType<TupleType>::value;
+        };
+
         namespace Internal
         {
             template<size_t i, typename T>
@@ -1909,7 +2043,7 @@ namespace Harlinn::Common::Core
         template<typename ...Args>
         constexpr size_t SizeOf( const Args& ... args ) noexcept
         {
-            return ( TypeTraits<decltype( args )>::SizeOf( args ) + ... );
+            return ( size_t( 0 ) + ... + TypeTraits<decltype( args )>::SizeOf( args ) );
         }
 
 

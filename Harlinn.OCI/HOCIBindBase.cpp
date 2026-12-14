@@ -21,7 +21,7 @@ namespace Harlinn::OCI
 {
     void BindBase::BindByPos( UInt32 positon, OraType dataType, void* dataAddress, Int64 dataSize, Int16* indicators, UInt32* actualLengths, UInt16* returnCodes, UInt32 plsqlMaxArrayLength, UInt32* plsqlArrayLength, UInt32 mode )
     {
-        void* bindHandle = nullptr;
+        void* bindHandle = Handle( );
         auto& statement = Statement( );
         auto& error = statement.Error( );
         auto errorHandle = (OCIError*)error.Handle( );
@@ -31,11 +31,18 @@ namespace Harlinn::OCI
         {
             error.CheckResult( rc );
         }
-        InitializeHandle( bindHandle, true );
+        if ( !IsValid( ) )
+        {
+            InitializeHandle( bindHandle, true );
+        }
+        else if ( bindHandle != Handle( ) )
+        {
+            SetHandle( bindHandle, true );
+        }
     }
     void BindBase::BindByName( const WideString& name, OraType dataType, void* dataAddress, Int64 dataSize, Int16* indicators, UInt32* actualLengths, UInt16* returnCodes, UInt32 plsqlMaxArrayLength, UInt32* plsqlArrayLength, UInt32 mode )
     {
-        void* bindHandle = nullptr;
+        void* bindHandle = Handle( );
         auto& statement = Statement( );
         auto& error = statement.Error( );
         auto errorHandle = (OCIError*)error.Handle( );
@@ -45,7 +52,14 @@ namespace Harlinn::OCI
         {
             error.CheckResult( rc );
         }
-        InitializeHandle( bindHandle, true );
+        if ( !IsValid( ) )
+        {
+            InitializeHandle( bindHandle, true );
+        }
+        else if ( bindHandle != Handle( ) )
+        {
+            SetHandle( bindHandle, true );
+        }
     }
     void BindBase::Bind( UInt32 positon, UInt32 iters )
     {

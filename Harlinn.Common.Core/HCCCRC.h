@@ -19,25 +19,55 @@
 
 #include <HCCDef.h>
 #include <HCCExport.h>
+#include <HCCException.h>
 
 namespace Harlinn::Common::Core
 {
+    /// <summary>
+    /// Updates a standard CRC-32 (IEEE) checksum.
+    /// </summary>
+    /// <param name="buffer">The input buffer. May be null when bufferSize is zero.</param>
+    /// <param name="bufferSize">The number of bytes in buffer.</param>
+    /// <param name="crc">The initial checksum, or the result of a preceding update.</param>
+    /// <returns>The updated CRC-32 checksum.</returns>
+    /// <exception cref="ArgumentNullException">buffer is null and bufferSize is nonzero.</exception>
     HCC_EXPORT uint32_t crc32( const void* buffer, size_t bufferSize, uint32_t crc = 0 );
 
-    // Initial CRC value.
-    // Initial value can be used to chain CRC from multiple buffers.
+    /// <summary>
+    /// Updates a CRC-32C (Castagnoli) checksum, using hardware acceleration when available.
+    /// </summary>
+    /// <param name="input">The input buffer. May be null when length is zero.</param>
+    /// <param name="length">The number of bytes in input.</param>
+    /// <param name="crc">The initial checksum, or the result of a preceding update.</param>
+    /// <returns>The updated CRC-32C checksum.</returns>
+    /// <exception cref="ArgumentNullException">input is null and length is nonzero.</exception>
     HCC_EXPORT uint32_t crc32c( const uint8_t* input, size_t length, uint32_t crc = 0 );
 
-
-    // Software fallback version of CRC-32C (Castagnoli) checksum.
+    /// <summary>
+    /// Updates a CRC-32C checksum using the software implementation.
+    /// </summary>
+    /// <param name="input">The input buffer. May be null when length is zero.</param>
+    /// <param name="length">The number of bytes in input.</param>
+    /// <param name="crc">The initial checksum, or the result of a preceding update.</param>
+    /// <returns>The updated CRC-32C checksum.</returns>
+    /// <exception cref="ArgumentNullException">input is null and length is nonzero.</exception>
     HCC_EXPORT uint32_t crc32c_sw( const uint8_t* input, size_t length, uint32_t crc = 0 );
 
-    // Hardware version of CRC-32C (Castagnoli) checksum.
-    // Will fail, if CPU does not support related instructions.
-    // Use the crc32c version instead of.
+    /// <summary>
+    /// Updates a CRC-32C checksum using SSE 4.2 hardware instructions.
+    /// </summary>
+    /// <param name="input">The input buffer. May be null when length is zero.</param>
+    /// <param name="length">The number of bytes in input.</param>
+    /// <param name="crc">The initial checksum, or the result of a preceding update.</param>
+    /// <returns>The updated CRC-32C checksum.</returns>
+    /// <remarks>Call crc32c_hw_available before using this function.</remarks>
+    /// <exception cref="ArgumentNullException">input is null and length is nonzero.</exception>
     HCC_EXPORT uint32_t crc32c_hw( const uint8_t* input, size_t length, uint32_t crc = 0 );
 
-    // Checks is hardware version of CRC-32C is available.
+    /// <summary>
+    /// Determines whether SSE 4.2 CRC-32C instructions are available.
+    /// </summary>
+    /// <returns>Nonzero if hardware acceleration is available; otherwise zero.</returns>
     HCC_EXPORT int crc32c_hw_available( );
 
 
@@ -113,8 +143,21 @@ namespace Harlinn::Common::Core
     }
 
 
-    inline constexpr UInt32 crc24q( const uint8_t* input, size_t length, UInt32 crc = 0 )
+    /// <summary>
+    /// Updates a 24-bit CRC used by the CRC-24Q algorithm.
+    /// </summary>
+    /// <param name="input">The input buffer. May be null when length is zero.</param>
+    /// <param name="length">The number of bytes in input.</param>
+    /// <param name="crc">The initial 24-bit checksum, or the result of a preceding update.</param>
+    /// <returns>The updated 24-bit CRC-24Q checksum.</returns>
+    /// <exception cref="ArgumentNullException">input is null and length is nonzero.</exception>
+    inline UInt32 crc24q( const uint8_t* input, size_t length, UInt32 crc = 0 )
     {
+        if ( input == nullptr && length != 0 )
+        {
+            throw ArgumentNullException( "input" );
+        }
+
         for ( size_t i = 0; i < length; i++ )
         {
             crc = ( crc << 8 ) ^ Core::Internal::crc24qLookupTable[input[i] ^ (Byte)( crc >> 16 )];

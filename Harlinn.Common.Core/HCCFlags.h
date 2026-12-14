@@ -21,6 +21,12 @@
 
 namespace Harlinn::Common::Core
 {
+    /// <summary>
+    /// Stores named values for an enum or integral converter.
+    /// </summary>
+    /// <typeparam name="DerivedT">The converter type.</typeparam>
+    /// <typeparam name="ValueT">The enum or integral value type.</typeparam>
+    /// <typeparam name="StringT">The string type used for names.</typeparam>
     template<typename DerivedT, typename ValueT, typename StringT = WideString>
     class EnumBase
     {
@@ -29,7 +35,8 @@ namespace Harlinn::Common::Core
         using StringType = StringT;
         using CharType = typename StringType::value_type;
         using ValueType = ValueT;
-        using IntegerType = std::conditional_t<std::is_enum_v<ValueType>, std::underlying_type_t<ValueType>, ValueType>;
+        using IntegerType = typename std::conditional_t<std::is_enum_v<ValueType>, std::underlying_type<ValueType>, std::type_identity<ValueType>>::type;
+        static_assert( std::is_integral_v<IntegerType> && !std::is_same_v<IntegerType, bool> );
     protected:
         struct Entry
         {
@@ -41,6 +48,13 @@ namespace Harlinn::Common::Core
     public:
         EnumBase( ) = default;
 
+        /// <summary>
+        /// Registers a name and its associated value.
+        /// </summary>
+        /// <param name="name">The name to register.</param>
+        /// <param name="value">The value associated with the name.</param>
+        /// <returns>The converter, allowing registrations to be chained.</returns>
+        /// <remarks>Duplicate names and values are searched in registration order.</remarks>
         DerivedType& Add( const StringType& name, ValueType value )
         {
             entries_.emplace_back( name, static_cast< IntegerType >( value ) );
@@ -81,6 +95,12 @@ namespace Harlinn::Common::Core
     };
 
 
+    /// <summary>
+    /// Converts bit masks to and from registered names.
+    /// </summary>
+    /// <typeparam name="ValueT">The enum or integral mask type.</typeparam>
+    /// <typeparam name="StringT">The string type used for names.</typeparam>
+    /// <remarks>Entries are considered in registration order. An entry is used only when all of its bits are present and it contributes at least one new bit.</remarks>
     template<typename ValueT, typename StringT = WideString>
     class Flags : public EnumBase<Flags<ValueT, StringT>, ValueT, StringT>
     {
@@ -99,75 +119,63 @@ namespace Harlinn::Common::Core
             : separator_( separator )
         { }
 
-    private:
-        bool TryFind( IntegerType value, size_t& index, const Entry** entry ) const
+    public:
+        /// <summary>
+        /// Attempts to format a mask using the registered names.
+        /// </summary>
+        /// <param name="value">The mask to format.</param>
+        /// <param name="result">Receives the formatted name on success; unchanged if the mask cannot be represented.</param>
+        /// <returns>True if the mask can be represented; otherwise false.</returns>
+        bool TryToString( ValueType value, StringType& result ) const
         {
-            size_t count = Base::entries_.size( );
-            for ( size_t i = index; i < count; i++ )
+            const auto intValue = static_cast<IntegerType>( value );
+            if ( intValue == 0 )
             {
-                const auto& currentEntry = Base::entries_[ i ];
-                if ( value )
+                const auto entry = Base::Find( IntegerType( 0 ) );
+                if ( entry )
                 {
-                    if ( ( value & currentEntry.Value ) != 0 )
+                    result = entry->Name;
+                    return true;
+                }
+                return false;
+            }
+
+            IntegerType processedValue = 0;
+            StringType formatted;
+            bool isFirst = true;
+            for ( const auto& entry : Base::entries_ )
+            {
+                if ( entry.Value != 0 && ( intValue & entry.Value ) == entry.Value &&
+                    ( processedValue & entry.Value ) != entry.Value )
+                {
+                    if ( !isFirst )
                     {
-                        index = i;
-                        *entry = &currentEntry;
+                        formatted.push_back( separator_ );
+                    }
+                    formatted.append( entry.Name.data( ), entry.Name.size( ) );
+                    processedValue = static_cast<IntegerType>( processedValue | entry.Value );
+                    if ( processedValue == intValue )
+                    {
+                        result = std::move( formatted );
                         return true;
                     }
-                }
-                else if( currentEntry.Value == 0)
-                {
-                    index = i;
-                    *entry = &currentEntry;
-                    return true;
+                    isFirst = false;
                 }
             }
             return false;
         }
-    public:
+
         template<bool ThrowException>
         StringType ToString( ValueType value, const StringType& defaultResult ) const
         {
-            if ( Base::entries_.size( ) )
+            StringType result;
+            if ( TryToString( value, result ) )
             {
-                size_t index = 0;
-                const Entry* entry = nullptr;
-                auto intValue = static_cast< IntegerType >( value );
-                if ( intValue )
-                {
-                    IntegerType processedValue = 0;
-                    StringType result;
-                    bool isFirst = true;
-                    while ( TryFind( intValue, index, &entry ) )
-                    {
-                        processedValue |= entry->Value;
-
-                        if ( isFirst == false )
-                        {
-                            result.Append( separator_ );
-                        }
-                        result.Append( entry->Name );
-
-                        if ( processedValue == intValue )
-                        {
-                            return result;
-                        }
-
-                        isFirst = false;
-                        index++;
-                    }
-                }
-                else
-                {
-                    if ( TryFind( intValue, index, &entry ) )
-                    {
-                        return entry->Name;
-                    }
-                }
+                return result;
             }
             if constexpr ( ThrowException )
             {
-                if ( Base::entries_.size( ) == 0 )
+                if ( Base::entries_.empty( ) )
                 {
                     throw InvalidOperationException( );
                 }
@@ -190,32 +198,39 @@ namespace Harlinn::Common::Core
 
         bool TryParse( const StringType& str, ValueType& value ) const
         {
-            auto trimmedStr = Trim( str );
-            auto trimmedStrLength = trimmedStr.Length( );
-            if ( trimmedStrLength && Base::entries_.size( ) )
+            const auto trimmedStr = Trim( str );
+            const auto length = trimmedStr.size( );
+            if ( length == 0 || Base::entries_.empty( ) )
             {
-                auto parts = trimmedStr.Split<StringType>( separator_, true );
-                auto partsCount = parts.size( );
-                if ( partsCount )
+                return false;
+            }
+
+            IntegerType intValue = 0;
+            bool foundPart = false;
+            size_t start = 0;
+            for ( size_t i = 0; i <= length; ++i )
+            {
+                if ( i == length || trimmedStr[ i ] == separator_ )
                 {
-                    IntegerType intValue = 0;
-                    for ( auto& part : parts )
+                    if ( i != start )
                     {
-                        auto entry = Base::Find( Trim( part ) );
-                        if ( entry )
-                        {
-                            intValue |= entry->Value;
-                        }
-                        else
+                        const StringType part( trimmedStr.data( ) + start, i - start );
+                        const auto entry = Base::Find( Trim( part ) );
+                        if ( !entry )
                         {
                             return false;
                         }
+                        intValue = static_cast<IntegerType>( intValue | entry->Value );
+                        foundPart = true;
                     }
-                    value = static_cast< ValueType >( intValue );
-                    return true;
+                    start = i + 1;
                 }
             }
-            return false;
+            if ( foundPart )
+            {
+                value = static_cast<ValueType>( intValue );
+            }
+            return foundPart;
         }
 
         ValueType Parse( const StringType& str ) const
@@ -239,6 +254,11 @@ namespace Harlinn::Common::Core
         }
     };
 
+    /// <summary>
+    /// Converts individual enum or integral values to and from registered names.
+    /// </summary>
+    /// <typeparam name="ValueT">The enum or integral value type.</typeparam>
+    /// <typeparam name="StringT">The string type used for names.</typeparam>
     template<typename ValueT, typename StringT = WideString>
     class Enum : public EnumBase<Enum<ValueT, StringT>, ValueT, StringT>
     {
@@ -253,8 +273,24 @@ namespace Harlinn::Common::Core
     public:
         Enum( ) = default;
 
-    private:
     public:
+        /// <summary>
+        /// Attempts to format a registered value.
+        /// </summary>
+        /// <param name="value">The value to format.</param>
+        /// <param name="result">Receives the registered name on success; unchanged if the value is unknown.</param>
+        /// <returns>True if the value is registered; otherwise false.</returns>
+        bool TryToString( ValueType value, StringType& result ) const
+        {
+            const auto entry = Base::Find( static_cast<IntegerType>( value ) );
+            if ( !entry )
+            {
+                return false;
+            }
+            result = entry->Name;
+            return true;
+        }
+
         StringType ToString( ValueType value ) const
         {
             auto intValue = static_cast< IntegerType >( value );

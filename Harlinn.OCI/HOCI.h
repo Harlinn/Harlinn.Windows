@@ -2292,21 +2292,14 @@ namespace Harlinn::OCI
         /// <param name="serviceContext">A reference to the service context used to create the statement handle</param>
         /// <param name="handle">The handle wrapped by this object.</param>
         /// <param name="ownsHandle">Set to true if the new object will take owneship of the handle value</param>
-        Statement( const OCI::ServiceContext& serviceContext, void* ocistmt, bool ownsHandle );
+        HO_EXPORT Statement( const OCI::ServiceContext& serviceContext, void* ocistmt, bool ownsHandle );
 
         HO_EXPORT ~Statement( );
 
         Statement& operator = ( const Statement& other ) = delete;
         Statement& operator = ( Statement&& other ) noexcept;
 
-        void swap( Statement& other ) noexcept
-        {
-            Base::swap( other );
-            std::swap( serviceContext_, other.serviceContext_ );
-            std::swap( error_, other.error_ );
-            changeNotification_.swap( other.changeNotification_ );
-            std::swap( binds_, other.binds_ );
-        }
+        void swap( Statement& other ) noexcept;
 
 
         constexpr const OCI::ServiceContext& ServiceContext( ) const noexcept
@@ -3351,6 +3344,23 @@ namespace Harlinn::OCI
             return GetUInt32Attribute( Attribute::ROWS_RETURNED );
         }
     };
+
+    inline void Statement::swap( Statement& other ) noexcept
+    {
+        Base::swap( other );
+        std::swap( serviceContext_, other.serviceContext_ );
+        std::swap( error_, other.error_ );
+        changeNotification_.swap( other.changeNotification_ );
+        std::swap( binds_, other.binds_ );
+        for ( const auto& bind : binds_ )
+        {
+            bind->statement_ = this;
+        }
+        for ( const auto& bind : other.binds_ )
+        {
+            bind->statement_ = &other;
+        }
+    }
 
     inline Statement::Statement( Statement&& other ) noexcept
         : Base( std::move( other ) ),
@@ -4482,16 +4492,18 @@ namespace Harlinn::OCI
         {
             auto length = newValue.length( );
             Require( length );
-            wmemcpy( string_, newValue.c_str( ), static_cast<size_t>( length ) );
+            MemMove( string_, newValue.c_str( ), static_cast<size_t>( length ) );
+            string_[length] = L'\0';
             SetDBNotNull( );
         }
 
         void Assign( const wchar_t* newValue )
         {
-            auto length = wcslen(newValue);
-            Require( length );
-            wmemcpy( string_, newValue, static_cast<size_t>( length ) );
-            SetDBNotNull( );
+            if ( !newValue )
+            {
+                HCC_THROW( ArgumentNullException, L"newValue" );
+            }
+            Assign( WideString( newValue ) );
         }
         virtual Guid AsGuid( ) const final override
         {
@@ -4527,18 +4539,25 @@ namespace Harlinn::OCI
         CStringArrayBind( const OCI::Statement& statement, size_t arraySize, size_t maximumArraySize, size_t maximumColumnSize )
             : Base( statement ), arraySize_( 0 ), arrayMaxSize_( 0 ), maxColumnDataSize_( 0 ), data_( nullptr )
         {
+            Resize( arraySize, maximumArraySize, maximumColumnSize );
         }
         CStringArrayBind( const OCI::Statement& statement, UInt32 position, size_t arraySize, size_t maximumArraySize, size_t maximumColumnSize )
             : Base( statement, position ), arraySize_( 0 ), arrayMaxSize_( 0 ), maxColumnDataSize_( 0 ), data_( nullptr )
-        { 
+        {
+            Resize( arraySize, maximumArraySize, maximumColumnSize );
         }
         CStringArrayBind( const OCI::Statement& statement, const WideString& name, size_t arraySize, size_t maximumArraySize, size_t maximumColumnSize )
             : Base( statement, name ), arraySize_( 0 ), arrayMaxSize_( 0 ), maxColumnDataSize_( 0 ), data_( nullptr )
-        { 
+        {
+            Resize( arraySize, maximumArraySize, maximumColumnSize );
         }
 
         HO_EXPORT ~CStringArrayBind( );
-    private:
+        /// <summary>Reinitializes the array storage and marks all elements null.</summary>
+        /// <param name="arraySize">The current PL/SQL array length.</param>
+        /// <param name="maximumArraySize">The maximum number of elements.</param>
+        /// <param name="elementSize">The maximum number of wide characters per element, excluding the terminator.</param>
+        /// <remarks>Any previous contents are discarded; the bind must be rebound before execution.</remarks>
         HO_EXPORT void Resize( size_t arraySize, size_t maximumArraySize, size_t elementSize );
     protected:
         HO_EXPORT virtual void Bind( UInt32 positon, UInt32 iters ) override;
@@ -4615,11 +4634,15 @@ namespace Harlinn::OCI
 
         StringBind( const OCI::Statement& statement, UInt32 position, const WideString& value, size_t maximumColumnSize = 0 )
             : Base( statement, position ), string_( nullptr )
-        { }
+        {
+            Assign( value );
+        }
 
         StringBind( const OCI::Statement& statement, const WideString& name, const WideString& value, size_t maximumColumnSize = 0 )
             : Base( statement, name ), string_( nullptr )
-        { }
+        {
+            Assign( value );
+        }
 
         HO_EXPORT virtual ~StringBind( );
 
@@ -6016,6 +6039,17 @@ namespace Harlinn::OCI
         HO_EXPORT void Resize( size_t newSize );
         HO_EXPORT void Write( const IO::MemoryStream& stream );
         HO_EXPORT void Write( void* data, size_t dataSize );
+        /// <summary>Copies bytes into the bind buffer, allowing overlapping input.</summary>
+        /// <param name="data">Source bytes, or null when the size is zero.</param>
+        /// <param name="dataSize">The number of bytes to copy.</param>
+        HO_EXPORT void Write( const void* data, size_t dataSize );
+        /// <summary>Writes an empty value; nonzero sizes are rejected.</summary>
+        /// <param name="data">A null pointer.</param>
+        /// <param name="dataSize">The number of bytes, which must be zero.</param>
+        void Write( std::nullptr_t data, size_t dataSize )
+        {
+            Write( static_cast<const void*>( data ), dataSize );
+        }
     };
 
 
@@ -7934,7 +7968,7 @@ namespace Harlinn::OCI
     public:
         void Initialize( UInt32 positon ) final override
         {
-            DefineByPos( positon, OracleType, data_.data( ), static_cast<Int32>( sizeof( void* ) * data_.size( ) ) );
+            DefineByPos( positon, OracleType, data_.data( ), sizeof( ValueType* ) );
         }
     protected:
         ValueType* Value( size_t index ) const

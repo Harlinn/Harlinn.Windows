@@ -191,7 +191,7 @@ namespace Harlinn::Common::Core::Environment
             return result;
         }
 
-        const wchar_t* at( size_t index )
+        const wchar_t* at( size_t index ) const
         {
             size_t current = 0;
             if ( strings_ )
@@ -229,10 +229,15 @@ namespace Harlinn::Common::Core::Environment
         }
 
         ProcessEntry( DWORD processId, DWORD parentProcessId, DWORD threadCount, const wchar_t* executable )
-            : processId_( processId ), parentProcessId_( parentProcessId ), threadCount_( threadCount ), executable_{}
+            : processId_( processId ), parentProcessId_( parentProcessId ), threadCount_( threadCount ), executable_{ }
         {
-            wcscpy_s( executable_, executable );
-            CharLowerW( executable_ );
+            if ( executable != nullptr )
+            {
+                const size_t executableLength = wcsnlen( executable, MAX_PATH - 1 );
+                wmemcpy( executable_, executable, executableLength );
+                executable_[executableLength] = L'\0';
+                CharLowerW( executable_ );
+            }
         }
 
         DWORD ProcessId( ) const noexcept

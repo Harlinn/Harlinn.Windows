@@ -1814,7 +1814,48 @@ namespace Harlinn::Common::Core
     // ----------------------------------------------------------------------
     //
     // ----------------------------------------------------------------------
-    __declspec( thread ) wchar_t buffer[512] = { 0, };
+    namespace
+    {
+        WideString FormatWindowsMessageW( DWORD messageId )
+        {
+            LPWSTR messageBuffer = nullptr;
+            const DWORD length = FormatMessageW(
+                FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                nullptr, messageId, 0, reinterpret_cast<LPWSTR>( &messageBuffer ), 0, nullptr );
+            if ( length == 0 || messageBuffer == nullptr )
+            {
+                return {};
+            }
+
+            WideString result( messageBuffer, static_cast<size_t>( length ) );
+            LocalFree( messageBuffer );
+            while ( !result.empty( ) && ( result.back( ) == L'\r' || result.back( ) == L'\n' ) )
+            {
+                result.pop_back( );
+            }
+            return result;
+        }
+
+        AnsiString FormatWindowsMessageA( DWORD messageId )
+        {
+            LPSTR messageBuffer = nullptr;
+            const DWORD length = FormatMessageA(
+                FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                nullptr, messageId, 0, reinterpret_cast<LPSTR>( &messageBuffer ), 0, nullptr );
+            if ( length == 0 || messageBuffer == nullptr )
+            {
+                return {};
+            }
+
+            AnsiString result( messageBuffer, static_cast<size_t>( length ) );
+            LocalFree( messageBuffer );
+            while ( !result.empty( ) && ( result.back( ) == '\r' || result.back( ) == '\n' ) )
+            {
+                result.pop_back( );
+            }
+            return result;
+        }
+    }
     void CheckHRESULT( HRESULT hresult )
     {
         if ( FAILED( hresult ) )
@@ -1825,37 +1866,26 @@ namespace Harlinn::Common::Core
 
     [[noreturn]] void ThrowHRESULT( HRESULT hresult )
     {
-        int length = FormatMessageW( FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, hresult, 0, ( wchar_t* )buffer, 512, nullptr );
-        if ( length )
+        WideString message = FormatWindowsMessageW( static_cast<DWORD>( hresult ) );
+        if ( message.empty( ) )
         {
-            wchar_t* ptr = ( wchar_t* )buffer;
-            throw Runtime::InteropServices::COMException( hresult, 0, ptr );
+            message = L"Unknown error";
         }
-        else
-        {
-            throw Runtime::InteropServices::COMException( hresult, 0, L"Unknown error" );
-        }
+        throw Runtime::InteropServices::COMException( hresult, 0, message.c_str( ) );
     }
 
     WideString FormatHRESULT( HRESULT hresult )
     {
-        if ( hresult )
-        {
-            int length = FormatMessageW( FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, hresult, 0, ( wchar_t* )buffer, 512, nullptr );
-            if ( length )
-            {
-                wchar_t* ptr = ( wchar_t* )buffer;
-                return Format( L"Error: {} ({:x})", ptr, hresult );
-            }
-            else
-            {
-                return Format( L"Unknown error: ({:x})", hresult );
-            }
-        }
-        else
+        if ( hresult == S_OK )
         {
             return L"No error";
         }
+        WideString message = FormatWindowsMessageW( static_cast<DWORD>( hresult ) );
+        if ( message.empty( ) )
+        {
+            return Format( L"Unknown error (0x{:08X})", static_cast<UInt32>( hresult ) );
+        }
+        return Format( L"{} (0x{:08X})", message, static_cast<UInt32>( hresult ) );
     }
 
     /*
@@ -1940,16 +1970,12 @@ namespace Harlinn::Common::Core
             return;
         }
         ExceptionLocation location( function, filename, lineNumber );
-        int length = FormatMessageW( FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, hresult, 0, (wchar_t*)buffer, 512, nullptr );
-        if ( length )
+        WideString message = FormatWindowsMessageW( static_cast<DWORD>( hresult ) );
+        if ( message.empty( ) )
         {
-            wchar_t* ptr = (wchar_t*)buffer;
-            throw Runtime::InteropServices::COMException( location, hresult, 0, ptr );
+            message = L"Unknown error";
         }
-        else
-        {
-            throw Runtime::InteropServices::COMException( location, hresult, 0, L"Unknown error" );
-        }
+        throw Runtime::InteropServices::COMException( location, hresult, 0, message.c_str( ) );
     }
     void CheckHRESULT( HRESULT hresult, IUnknown* itf, const wchar_t* function, const wchar_t* filename, int lineNumber )
     {
@@ -2016,28 +2042,33 @@ namespace Harlinn::Common::Core
         }
 
         // Last resort: use system message for the HRESULT.
-        int length = FormatMessageW( FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, hresult, 0, (wchar_t*)buffer, 512, nullptr );
-        if ( length )
+        WideString message = FormatWindowsMessageW( static_cast<DWORD>( hresult ) );
+        if ( message.empty( ) )
         {
-            wchar_t* ptr = (wchar_t*)buffer;
-            throw Runtime::InteropServices::COMException( location, hresult, 0, ptr );
+            message = L"Unknown error";
         }
-        else
-        {
-            throw Runtime::InteropServices::COMException( location, hresult, 0, L"Unknown error" );
-        }
+        throw Runtime::InteropServices::COMException( location, hresult, 0, message.c_str( ) );
     }
 
 
     WideString FormatError( DWORD errorId )
     {
-        int length = FormatMessageW( FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, errorId, 0, buffer, 512, nullptr );
-        return WideString( buffer, static_cast<size_t>( length ) );
+        return errorId == ERROR_SUCCESS ? WideString( ) : FormatWindowsMessageW( errorId );
     }
+
     AnsiString FormatErrorA( DWORD errorId )
     {
-        int length = FormatMessageA( FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, errorId, 0, (char*)buffer, 512, nullptr );
-        return AnsiString( (char*)buffer, static_cast<size_t>( length ) );
+        return errorId == ERROR_SUCCESS ? AnsiString( ) : FormatWindowsMessageA( errorId );
+    }
+
+    WideString FormatLastOSError( )
+    {
+        return FormatError( GetLastError( ) );
+    }
+
+    AnsiString FormatLastOSErrorA( )
+    {
+        return FormatErrorA( GetLastError( ) );
     }
 
 
@@ -2051,20 +2082,16 @@ namespace Harlinn::Common::Core
 
     void ThrowOSError( DWORD errorId )
     {
-        int length = 0;
-        if ( errorId )
+        if ( errorId == ERROR_SUCCESS )
         {
-            wchar_t* ptr = (wchar_t*)buffer;
-            length = FormatMessageW( FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, errorId, 0, (wchar_t*)buffer, 512, nullptr );
-            if ( length )
-            {
-                throw SystemException( errorId, ptr );
-            }
-            else
-            {
-                throw SystemException( errorId, "Unknown error" );
-            }
+            return;
         }
+        WideString message = FormatWindowsMessageW( errorId );
+        if ( message.empty( ) )
+        {
+            message = L"Unknown error";
+        }
+        throw SystemException( errorId, message );
     }
 
 

@@ -306,6 +306,42 @@ BOOST_AUTO_TEST_CASE( ChronoSystemClockTest3 )
     BOOST_CHECK( nearlyEqual );
 }
 
+// --run_test=DateTimeTests/TimeSpanRangeTest
+BOOST_AUTO_TEST_CASE( TimeSpanRangeTest )
+{
+    BOOST_CHECK_THROW( TimeSpan::FromMilliseconds( std::numeric_limits<double>::infinity( ) ), ArgumentException );
+    BOOST_CHECK_THROW( TimeSpan::FromDays( std::numeric_limits<double>::quiet_NaN( ) ), ArgumentException );
+
+    const bool halfMillisecondRoundsDown = TimeSpan::FromMilliseconds( 1.49 ).Ticks( ) == TimeSpan::TicksPerMillisecond;
+    const bool halfMillisecondRoundsUp = TimeSpan::FromMilliseconds( 1.50 ).Ticks( ) == 2 * TimeSpan::TicksPerMillisecond;
+    BOOST_CHECK( halfMillisecondRoundsDown );
+    BOOST_CHECK( halfMillisecondRoundsUp );
+
+    BOOST_CHECK_THROW( TimeSpan( std::numeric_limits<int>::max( ), 0, 0, 0 ), ArgumentOutOfRangeException );
+}
+
+// --run_test=DateTimeTests/TimeSpanArithmeticOverflowTest
+BOOST_AUTO_TEST_CASE( TimeSpanArithmeticOverflowTest )
+{
+    TimeSpan maximum = TimeSpan::MaxValue( );
+    BOOST_CHECK_THROW( maximum + TimeSpan::FromTicks( 1 ), OverflowException );
+
+    TimeSpan minimum = TimeSpan::MinValue( );
+    BOOST_CHECK_THROW( minimum - TimeSpan::FromTicks( 1 ), OverflowException );
+}
+
+// --run_test=DateTimeTests/TimeSpanTryParseEdgeTest
+BOOST_AUTO_TEST_CASE( TimeSpanTryParseEdgeTest )
+{
+    TimeSpan result;
+    BOOST_CHECK( TimeSpan::TryParse( L"1.02:03:04.5000000", result ) );
+    BOOST_CHECK( result == TimeSpan( 1, 2, 3, 4, 5000000.0 / TimeSpan::TicksPerSecond ) );
+
+    BOOST_CHECK( !TimeSpan::TryParse( L"", result ) );
+    BOOST_CHECK( result == TimeSpan::Zero( ) );
+    BOOST_CHECK( !TimeSpan::TryParse( L"999999999999999999999999.00:00", result ) );
+}
+
 
 
 

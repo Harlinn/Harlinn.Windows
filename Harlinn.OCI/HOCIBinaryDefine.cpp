@@ -53,7 +53,7 @@ namespace Harlinn::OCI
         auto columnData = ColumnData( );
         if ( columnData && columnDataSize_ )
         {
-            for ( UInt16 i = 0; i < columnDataSize_; ++i )
+            for ( UInt32 i = 0; i < columnDataSize_; ++i )
             {
                 if ( columnData[i] )
                 {

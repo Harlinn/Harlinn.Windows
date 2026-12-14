@@ -62,41 +62,65 @@ namespace Harlinn::Common::Core
             T value_;
         public:
             using ValueType = T;
-            constexpr TupleValue( ) noexcept
+            constexpr TupleValue( ) noexcept( std::is_nothrow_default_constructible_v<T> )
+                requires std::is_default_constructible_v<T>
                 : value_{}
             {
             }
-            constexpr TupleValue( const T& value ) noexcept
-                : value_( value )
-            {
-
-            }
 
             constexpr TupleValue( const TupleValue& other ) = default;
-            constexpr TupleValue( TupleValue&& other ) noexcept = default;
+            constexpr TupleValue( TupleValue&& other ) = default;
 
             template<typename U>
-                requires ( std::is_same_v< TupleValue<index, T>, std::remove_cvref_t<U> > == false )
-            constexpr TupleValue( U&& value ) noexcept
+                requires ( !std::is_same_v<TupleValue, std::remove_cvref_t<U>> && std::is_constructible_v<T, U&&> )
+            constexpr TupleValue( U&& value ) noexcept( std::is_nothrow_constructible_v<T, U&&> )
                 : value_( std::forward<U>( value ) )
             {
-
             }
 
-            constexpr TupleValue& operator = ( const TupleValue& other ) = default;
-            constexpr TupleValue& operator = ( TupleValue&& other ) noexcept = default;
+            constexpr TupleValue& operator = ( const TupleValue& other ) requires ( !std::is_reference_v<T> ) = default;
+            constexpr TupleValue& operator = ( TupleValue&& other ) requires ( !std::is_reference_v<T> ) = default;
 
-            constexpr T& get( ) noexcept
+            constexpr TupleValue& operator = ( const TupleValue& other ) noexcept( std::is_nothrow_assignable_v<T&, T&> )
+                requires ( std::is_reference_v<T> && std::is_assignable_v<T&, T&> )
+            {
+                value_ = other.value_;
+                return *this;
+            }
+
+            constexpr TupleValue& operator = ( TupleValue&& other ) noexcept( std::is_nothrow_assignable_v<T&, T&&> )
+                requires ( std::is_reference_v<T> && std::is_assignable_v<T&, T&&> )
+            {
+                value_ = std::forward<T>( other.value_ );
+                return *this;
+            }
+
+            constexpr T& GetValue( ) noexcept
             {
                 return value_;
             }
 
-            constexpr const T& get( ) const noexcept
+            constexpr const T& GetValue( ) const noexcept
             {
                 return value_;
             }
 
-            auto operator<=>( const TupleValue& ) const = default;
+            bool operator == ( const TupleValue& ) const requires ( !std::is_reference_v<T> ) = default;
+            auto operator<=>( const TupleValue& ) const requires ( !std::is_reference_v<T> ) = default;
+
+            constexpr bool operator == ( const TupleValue& other ) const
+                noexcept( noexcept( value_ == other.value_ ) )
+                requires ( std::is_reference_v<T> && requires { value_ == other.value_; } )
+            {
+                return value_ == other.value_;
+            }
+
+            constexpr auto operator <=> ( const TupleValue& other ) const
+                noexcept( noexcept( value_ <=> other.value_ ) )
+                requires ( std::is_reference_v<T> && requires { value_ <=> other.value_; } )
+            {
+                return value_ <=> other.value_;
+            }
         };
 
         template <std::size_t index, typename... types>
@@ -111,12 +135,16 @@ namespace Harlinn::Common::Core
         {
         public:
 
-            constexpr TupleBase( ) noexcept
+            constexpr TupleBase( ) noexcept( std::is_nothrow_default_constructible_v<T> && ( std::is_nothrow_default_constructible_v<types> && ... ) )
+                requires ( std::is_default_constructible_v<T> && ( std::is_default_constructible_v<types> && ... ) )
             {
             }
 
             template <typename Arg, typename... Args>
-            constexpr TupleBase( Arg&& arg, Args &&... args ) noexcept
+                requires ( sizeof...( Args ) == sizeof...( types ) && std::is_constructible_v<T, Arg&&> &&
+                    ( std::is_constructible_v<types, Args&&> && ... ) )
+            constexpr TupleBase( Arg&& arg, Args&&... args ) noexcept( std::is_nothrow_constructible_v<T, Arg&&> &&
+                ( std::is_nothrow_constructible_v<types, Args&&> && ... ) )
                 : TupleValue<index, T>( std::forward<Arg>( arg ) ),
                 TupleBase<index + 1, types...>( std::forward<Args>( args )... )
             {
@@ -130,6 +158,16 @@ namespace Harlinn::Common::Core
     class Tuple;
 
 
+    /// <summary>
+    /// Stores tuple elements in declaration order using one-byte packing.
+    /// </summary>
+    /// <typeparam name="T">The first element type.</typeparam>
+    /// <typeparam name="Types">The remaining element types.</typeparam>
+    /// <remarks>
+    /// Elements may be unaligned. This type relies on the target compiler and platform
+    /// supporting unaligned packed-member access; do not pass an unaligned element
+    /// reference to code that requires natural alignment.
+    /// </remarks>
     template<typename T, typename ...Types>
     class Tuple<T, Types...> : public Internal::TupleBase<0, T, Types...>
     {
@@ -137,23 +175,25 @@ namespace Harlinn::Common::Core
         using Base = Internal::TupleBase<0, T, Types...>;
         static constexpr size_t Size = 1 + sizeof...( Types );
 
-        constexpr Tuple( ) noexcept
+        constexpr Tuple( ) noexcept( std::is_nothrow_default_constructible_v<Base> )
+            requires std::is_default_constructible_v<Base>
         {
         }
 
-        constexpr Tuple( const Tuple& other ) noexcept = default;
-        constexpr Tuple( Tuple&& other ) noexcept = default;
-
+        constexpr Tuple( const Tuple& other ) = default;
+        constexpr Tuple( Tuple&& other ) = default;
 
         template <typename Arg, typename... Args>
-            requires ( std::is_same_v<std::remove_cvref_t<Arg>, Tuple<T, Types...>> == false )
-        constexpr Tuple( Arg&& arg, Args&&... args ) noexcept
+            requires ( !std::is_same_v<std::remove_cvref_t<Arg>, Tuple> && sizeof...( Args ) == sizeof...( Types ) &&
+                std::is_constructible_v<T, Arg&&> && ( std::is_constructible_v<Types, Args&&> && ... ) )
+        constexpr Tuple( Arg&& arg, Args&&... args ) noexcept( std::is_nothrow_constructible_v<T, Arg&&> &&
+            ( std::is_nothrow_constructible_v<Types, Args&&> && ... ) )
             : Base( std::forward<Arg>( arg ), std::forward<Args>( args )... )
         {
         }
 
         constexpr Tuple& operator = ( const Tuple& other ) = default;
-        constexpr Tuple& operator = ( Tuple&& other ) noexcept = default;
+        constexpr Tuple& operator = ( Tuple&& other ) = default;
 
         auto operator<=>( const Tuple& ) const = default;
 
@@ -219,42 +259,52 @@ namespace Harlinn::Common::Core
 
 
     template <std::size_t index, typename... Args>
-    constexpr TupleElement_t<index, Args...>& get( Tuple<Args...>& tuple )
+    constexpr TupleElement_t<index, Args...>& get( Tuple<Args...>& tuple ) noexcept
     {
         static_assert( index < Tuple<Args...>::Size );
-        return ( static_cast<Internal::TupleValue<index, Meta::At<Tuple<Args...>, index> >&>( tuple ) ).get( );
+        return static_cast<Internal::TupleValue<index, TupleElement_t<index, Args...>>&>( tuple ).GetValue( );
     }
     template <std::size_t index, typename... Args>
-    constexpr const TupleElement_t<index, Args...>& get( const Tuple<Args...>& tuple )
+    constexpr std::add_const_t<TupleElement_t<index, Args...>>& get( const Tuple<Args...>& tuple ) noexcept
     {
         static_assert( index < Tuple<Args...>::Size );
-        return ( static_cast<const Internal::TupleValue<index, Meta::At<Tuple<Args...>, index> >&>( tuple ) ).get( );
+        return static_cast<const Internal::TupleValue<index, TupleElement_t<index, Args...>>&>( tuple ).GetValue( );
     }
 
     template <std::size_t index, typename... Args>
-    constexpr TupleElement_t<index, Args...>&& get( Tuple<Args...>&& tuple )
+    constexpr TupleElement_t<index, Args...>&& get( Tuple<Args...>&& tuple ) noexcept
     {
         static_assert( index < Tuple<Args...>::Size );
-        return static_cast<TupleElement_t<index, Args...>&&>( ( static_cast<Internal::TupleValue<index, Meta::At<Tuple<Args...>, index> >&>( tuple ) ).get( ) );
+        return static_cast<TupleElement_t<index, Args...>&&>( get<index>( tuple ) );
     }
     template <std::size_t index, typename... Args>
-    constexpr const TupleElement_t<index, Args...>&& get( const Tuple<Args...>&& tuple )
+    constexpr std::add_const_t<TupleElement_t<index, Args...>>&& get( const Tuple<Args...>&& tuple ) noexcept
     {
         static_assert( index < Tuple<Args...>::Size );
-        return static_cast<const TupleElement_t<index, Args...>&&>( ( static_cast<Internal::TupleValue<index, Meta::At<Tuple<Args...>, index> >&>( tuple ) ).get( ) );
+        return static_cast<std::add_const_t<TupleElement_t<index, Args...>>&&>( get<index>( tuple ) );
     }
 
     namespace Internal
     {
         template <class CallableT, class TupleT, size_t... indices>
         constexpr decltype( auto ) ApplyImpl( CallableT&& callable, TupleT&& tuple, std::index_sequence<indices...> )
+            noexcept( noexcept( std::invoke( std::forward<CallableT>( callable ), get<indices>( std::forward<TupleT>( tuple ) )... ) ) )
         {
             return std::invoke( std::forward<CallableT>( callable ), get<indices>( std::forward<TupleT>( tuple ) )... );
         }
     }
 
+    /// <summary>
+    /// Invokes a callable with the elements of a Core tuple.
+    /// </summary>
+    /// <typeparam name="CallableT">The callable type.</typeparam>
+    /// <typeparam name="TupleT">The Core tuple type.</typeparam>
+    /// <param name="callable">The callable to invoke.</param>
+    /// <param name="tuple">The tuple whose elements are forwarded to the callable.</param>
+    /// <returns>The result of invoking the callable.</returns>
     template <class CallableT, class TupleT>
     constexpr decltype( auto ) Apply( CallableT&& callable, TupleT&& tuple )
+        noexcept( noexcept( Internal::ApplyImpl( std::forward<CallableT>( callable ), std::forward<TupleT>( tuple ), std::make_index_sequence<std::remove_cvref_t<TupleT>::Size>{} ) ) )
     {
         return Internal::ApplyImpl( std::forward<CallableT>( callable ), std::forward<TupleT>( tuple ), std::make_index_sequence< std::remove_cvref_t<TupleT>::Size >{} );
     }
@@ -308,6 +358,12 @@ namespace Harlinn::Common::Core
 
 
 
+    /// <summary>
+    /// Creates a tuple of forwarding references without extending argument lifetimes.
+    /// </summary>
+    /// <typeparam name="Args">The deduced argument types.</typeparam>
+    /// <param name="args">Arguments to reference.</param>
+    /// <returns>A tuple containing references to the arguments.</returns>
     template <class... Args>
     [[nodiscard]] constexpr Tuple<Args&&...> ForwardAsTuple( Args&&... args ) noexcept
     {
@@ -419,6 +475,12 @@ namespace Harlinn::Common::Core
 
     }
 
+    /// <summary>
+    /// Concatenates Core tuples, standard tuples, pairs and arrays into a Core tuple.
+    /// </summary>
+    /// <typeparam name="Tuples">The tuple-like argument types.</typeparam>
+    /// <param name="tuples">The tuple-like values to concatenate.</param>
+    /// <returns>A tuple containing the concatenated elements.</returns>
     template <typename... Tuples>
     [[nodiscard]] constexpr typename Core::Internal::TupleCatTraits<Tuples...>::type TupleCat( Tuples&&... tuples )
     {
@@ -427,6 +489,20 @@ namespace Harlinn::Common::Core
     }
 
 #pragma pack(pop)
+}
+
+namespace std
+{
+    template<typename... Types>
+    struct tuple_size<Harlinn::Common::Core::Tuple<Types...>> : integral_constant<size_t, sizeof...( Types )>
+    {
+    };
+
+    template<size_t index, typename... Types>
+    struct tuple_element<index, Harlinn::Common::Core::Tuple<Types...>>
+    {
+        using type = Harlinn::Common::Core::TupleElement_t<index, Types...>;
+    };
 }
 
 #endif

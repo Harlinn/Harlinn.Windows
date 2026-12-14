@@ -26,26 +26,36 @@ namespace Harlinn::OCI
 
     void CStringArrayBind::Resize( size_t arraySize, size_t arrayMaxSize, size_t elementSize )
     {
+        if ( arraySize > arrayMaxSize || arrayMaxSize > std::numeric_limits<UInt32>::max( ) )
+        {
+            HCC_THROW( ArgumentOutOfRangeException, L"arraySize", L"Invalid array size or capacity" );
+        }
+        if ( elementSize > static_cast<size_t>( std::numeric_limits<Int32>::max( ) ) / sizeof( wchar_t ) - 1 )
+        {
+            HCC_THROW( ArgumentOutOfRangeException, L"elementSize", L"Invalid string element size" );
+        }
+        ++elementSize;
+        if ( arrayMaxSize > std::numeric_limits<size_t>::max( ) / sizeof( wchar_t ) / elementSize )
+        {
+            HCC_THROW( ArgumentOutOfRangeException, L"arrayMaxSize", L"String bind array allocation is too large" );
+        }
 
+        std::vector<Int16> indicators( arrayMaxSize, -1 );
+        std::vector<UInt32> sizes( arrayMaxSize, 0 );
         size_t allocationSize = arrayMaxSize * elementSize * sizeof( wchar_t );
-        wchar_t* newData = (wchar_t*)malloc( allocationSize );
-        if ( !newData )
+        auto newData = static_cast<wchar_t*>( allocationSize ? calloc( 1, allocationSize ) : nullptr );
+        if ( allocationSize && !newData )
         {
             HCC_THROW( OutOfMemoryException, L"Cannot reserve the requested amount of memory" );
         }
 
-        memset( newData, 0, allocationSize );
-        if ( data_ )
-        {
-            free( data_ );
-        }
-
-        indicator_.resize( arrayMaxSize, -1 );
-        dataSizes_.resize( arrayMaxSize );
+        free( data_ );
         data_ = newData;
+        indicator_.swap( indicators );
+        dataSizes_.swap( sizes );
         arraySize_ = static_cast<UInt32>( arraySize );
         arrayMaxSize_ = static_cast<UInt32>( arrayMaxSize );
-        maxColumnDataSize_ = static_cast<UInt32>( elementSize );
+        maxColumnDataSize_ = elementSize;
     }
 
 
@@ -73,6 +83,10 @@ namespace Harlinn::OCI
     }
     void* CStringArrayBind::Data( size_t index ) const
     {
+        if ( index >= arrayMaxSize_ )
+        {
+            HCC_THROW( ArgumentOutOfRangeException, L"index", L"String bind array index is out of range" );
+        }
         return &data_[index * maxColumnDataSize_];
     }
     bool CStringArrayBind::AsBoolean( size_t index ) const
@@ -213,39 +227,42 @@ namespace Harlinn::OCI
 
     WideString CStringArrayBind::AsString( size_t index ) const
     {
+        auto ptr = static_cast<const wchar_t*>( Data( index ) );
         auto dataSize = dataSizes_[index];
-        auto length = dataSize ? ( dataSize - 2 ) / sizeof( wchar_t ) : 0;
-        auto ptr = &data_[index * maxColumnDataSize_];
+        if ( dataSize > maxColumnDataSize_ * sizeof( wchar_t ) || dataSize % sizeof( wchar_t ) != 0 )
+        {
+            HCC_THROW( InvalidOperationException, L"Invalid string bind element size" );
+        }
+        auto length = dataSize ? dataSize / sizeof( wchar_t ) - 1 : 0;
 
-        WideString result( ( WideString::value_type* )ptr, length );
+        WideString result( ptr, length );
         return result;
     }
 
     void CStringArrayBind::Assign( size_t index, const WideString& newValue )
     {
-        auto copyLength = std::min( static_cast<size_t>( newValue.length( ) ), ( maxColumnDataSize_ - 1 ) );
-        auto ptr = &data_[index * maxColumnDataSize_];
+        auto ptr = static_cast<wchar_t*>( Data( index ) );
+        auto copyLength = static_cast<size_t>( newValue.length( ) );
+        if ( copyLength >= maxColumnDataSize_ )
+        {
+            HCC_THROW( ArgumentOutOfRangeException, L"newValue", L"String does not fit in the bind element" );
+        }
         if ( copyLength )
         {
-            wmemcpy( ptr, newValue.data( ), copyLength );
+            MemMove( ptr, newValue.data( ), copyLength );
         }
-        dataSizes_[index] = static_cast<UInt16>( ( copyLength + 1 ) * sizeof( wchar_t ) );
+        dataSizes_[index] = static_cast<UInt32>( ( copyLength + 1 ) * sizeof( wchar_t ) );
         indicator_[index] = 0;
         ptr[copyLength] = 0;
     }
 
     void CStringArrayBind::Assign( size_t index, const wchar_t* newValue )
     {
-        auto length = wcslen( newValue );
-        auto copyLength = std::min( static_cast<size_t>( length ), ( maxColumnDataSize_ - 1 ) );
-        auto ptr = &data_[index * maxColumnDataSize_];
-        if ( copyLength )
+        if ( !newValue )
         {
-            wmemcpy( ptr, newValue, copyLength );
+            HCC_THROW( ArgumentNullException, L"newValue" );
         }
-        dataSizes_[index] = static_cast<UInt16>( ( copyLength + 1 ) * sizeof( wchar_t ) );
-        indicator_[index] = 0;
-        ptr[copyLength] = 0;
+        Assign( index, WideString( newValue ) );
     }
 
     Guid CStringArrayBind::AsGuid( size_t index ) const

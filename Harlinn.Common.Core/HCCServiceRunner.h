@@ -69,12 +69,27 @@ namespace Harlinn::Common::Core::Services
         public:
             void Parse( int argc, const wchar_t** argv )
             {
+                if ( argv == nullptr )
+                {
+                    throw std::invalid_argument( "argv must not be null" );
+                }
                 namespace po = boost::program_options;
                 po::store( po::wcommand_line_parser( argc, argv )
                     .options( optionsDescription_ )
                     .run( ),
                     variablesMap_ );
                 po::notify( variablesMap_ );
+
+                int actionCount = 0;
+                actionCount += install_ ? 1 : 0;
+                actionCount += uninstall_ ? 1 : 0;
+                actionCount += start_ ? 1 : 0;
+                actionCount += stop_ ? 1 : 0;
+                actionCount += debug_ ? 1 : 0;
+                if ( actionCount > 1 )
+                {
+                    throw std::invalid_argument( "Only one service action may be specified" );
+                }
             }
 
             void DisplayOptions( ) const
@@ -157,12 +172,26 @@ namespace Harlinn::Common::Core::Services
             //ReportMessage( "In RunServiceApplication" );
             application->RegisterServiceType<ServiceType>( );
             
-            application->Start( );
-            this->AfterApplicationStart( application );
-            HCC_DEBUG( "Service started." );
-            application->Run( );
-            HCC_DEBUG( "Service stopped." );
-            this->BeforeApplicationStop( application );
+            try
+            {
+                application->Start( );
+                this->AfterApplicationStart( application );
+                HCC_DEBUG( "Service started." );
+                application->Run( );
+                HCC_DEBUG( "Service stopped." );
+                this->BeforeApplicationStop( application );
+            }
+            catch ( ... )
+            {
+                try
+                {
+                    application->Stop( );
+                }
+                catch ( ... )
+                {
+                }
+                throw;
+            }
             application->Stop( );
             return 0;
         }
@@ -306,6 +335,7 @@ namespace Harlinn::Common::Core::Services
 
                 auto message = std::format( L"{}:{}", typeName, exceptionMessage );
                 _putws( message.c_str( ) );
+                result = 1;
             }
             catch ( const std::exception& exception )
             {
@@ -314,11 +344,13 @@ namespace Harlinn::Common::Core::Services
 
                 auto message = std::format( "{}:{}", typeName, exceptionMessage );
                 puts( message.c_str( ) );
+                result = 1;
 
             }
             catch ( ... )
             {
                 std::puts( "Unknown exception caught in Run" );
+                result = 1;
             }
             this->BeforeApplicationStop( application );
             application->Stop( );
@@ -331,7 +363,9 @@ namespace Harlinn::Common::Core::Services
             Harlinn::Common::Core::Com::Initialize( );
             int result = 0;
             Options options;
-            options.Parse( argc, argv );
+            try
+            {
+                options.Parse( argc, argv );
             if ( options.Execute( ) )
             {
                 if ( options.Debug( ) )
@@ -346,6 +380,28 @@ namespace Harlinn::Common::Core::Services
             else
             {
                 result = Run( options );
+            }
+            }
+            catch ( const Exception& exception )
+            {
+                auto message = exception.Message( );
+                std::wcerr << L"Service runner error: " << message.c_str( ) << L"\n";
+                result = 1;
+            }
+            catch ( const boost::program_options::error& exception )
+            {
+                std::cerr << "Command-line error: " << exception.what( ) << "\n";
+                result = 1;
+            }
+            catch ( const std::exception& exception )
+            {
+                std::cerr << "Service runner error: " << exception.what( ) << "\n";
+                result = 1;
+            }
+            catch ( ... )
+            {
+                std::cerr << "Unknown service runner error\n";
+                result = 1;
             }
             Harlinn::Common::Core::Com::Uninitialize( );
             return result;

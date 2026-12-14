@@ -47,8 +47,8 @@ namespace Harlinn::OCI
 
     void VarBinaryArrayDefine::Initialize( UInt32 positon )
     {
-        auto allocationSize = static_cast<UInt32>(( DataTypeSize + columnDataSize_ ) * Count());
-        DefineByPos( positon, OCI::OraType::VBI, data_, allocationSize );
+        const auto elementSize = static_cast<Int64>( DataTypeSize ) + columnDataSize_;
+        DefineByPos( positon, OCI::OraType::VBI, data_, elementSize );
     }
 
     bool VarBinaryArrayDefine::AsBoolean( size_t index ) const

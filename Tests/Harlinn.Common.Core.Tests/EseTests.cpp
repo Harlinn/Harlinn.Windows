@@ -108,6 +108,18 @@ BOOST_AUTO_TEST_CASE( InstanceConstructorTest )
     BOOST_TEST( instance.IsValid() );
 }
 
+BOOST_AUTO_TEST_CASE( InstanceNullNameTest )
+{
+    BOOST_CHECK_THROW( Ese::Instance( static_cast<const wchar_t*>( nullptr ) ), ArgumentException );
+    BOOST_CHECK_THROW( Ese::Instance( L"" ), ArgumentException );
+}
+
+BOOST_AUTO_TEST_CASE( InstanceDisplayNameTest )
+{
+    Ese::Instance instance( L"TestInstance", L"Test Instance Display Name" );
+    BOOST_TEST( instance.IsValid( ) );
+}
+
 // --run_test=EseTests/InstanceMoveConstructorTest
 BOOST_AUTO_TEST_CASE( InstanceMoveConstructorTest )
 {
@@ -117,6 +129,15 @@ BOOST_AUTO_TEST_CASE( InstanceMoveConstructorTest )
     BOOST_TEST( instance1.IsValid() == false );
     BOOST_TEST( instance2.IsValid() );
 
+}
+
+BOOST_AUTO_TEST_CASE( InstanceMoveAssignmentTest )
+{
+    Ese::Instance instance1( L"TestInstance1" );
+    Ese::Instance instance2( L"TestInstance2" );
+    instance1 = std::move( instance2 );
+    BOOST_TEST( instance1.IsValid( ) );
+    BOOST_TEST( instance2.IsValid( ) == false );
 }
 
 

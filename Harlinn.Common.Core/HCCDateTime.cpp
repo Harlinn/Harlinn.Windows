@@ -66,30 +66,66 @@ namespace Harlinn::Common::Core
 
     long long TimeSpan::TimeToTicks( int days, int hours, int minutes, int seconds, int milliseconds )
     {
-        long long milliSeconds = ( static_cast<long long>(days) * 3600 * 24 +
-            static_cast<long long>( hours ) * 3600 +
-            static_cast<long long>( minutes ) * 60 + seconds ) * 1000 +
-            milliseconds;
+        long long milliSeconds = 0;
+
+        if ( !IsMultiplicationSafe<long long>( static_cast<long long>( days ), 24LL * 3600LL * 1000LL ) ||
+            !IsMultiplicationSafe<long long>( static_cast<long long>( hours ), 3600LL * 1000LL ) ||
+            !IsMultiplicationSafe<long long>( static_cast<long long>( minutes ), 60LL * 1000LL ) ||
+            !IsMultiplicationSafe<long long>( static_cast<long long>( seconds ), 1000LL ) )
+        {
+            throw ArgumentOutOfRangeException( );
+        }
+
+        milliSeconds = static_cast<long long>( days ) * 24LL * 3600LL * 1000LL;
+        if ( !IsAdditionSafe( milliSeconds, static_cast<long long>( hours ) * 3600LL * 1000LL ) ||
+            !IsAdditionSafe( milliSeconds + static_cast<long long>( hours ) * 3600LL * 1000LL, static_cast<long long>( minutes ) * 60LL * 1000LL ) )
+        {
+            throw ArgumentOutOfRangeException( );
+        }
+        milliSeconds += static_cast<long long>( hours ) * 3600LL * 1000LL;
+        milliSeconds += static_cast<long long>( minutes ) * 60LL * 1000LL;
+        if ( !IsAdditionSafe( milliSeconds, static_cast<long long>( seconds ) * 1000LL ) ||
+            !IsAdditionSafe( milliSeconds + static_cast<long long>( seconds ) * 1000LL, static_cast<long long>( milliseconds ) ) )
+        {
+            throw ArgumentOutOfRangeException( );
+        }
+        milliSeconds += static_cast<long long>( seconds ) * 1000LL;
+        milliSeconds += milliseconds;
 
         if ( milliSeconds > MaxMilliSeconds || milliSeconds < MinMilliSeconds )
         {
             throw ArgumentOutOfRangeException( );
         }
-        long long result = milliSeconds * TicksPerMillisecond;
-        return result;
+        if ( !IsMultiplicationSafe<long long>( milliSeconds, TicksPerMillisecond ) )
+        {
+            throw ArgumentOutOfRangeException( );
+        }
+        return milliSeconds * TicksPerMillisecond;
     }
 
     long long TimeSpan::TimeToTicks( int days, int hours, int minutes, int seconds, double fraction )
     {
-        long long ticks = ( static_cast<long long>( days ) * 3600 * 24 +
-            static_cast<long long>( hours ) * 3600 +
-            static_cast< long long >( minutes ) * 60 + seconds ) * TicksPerSecond;
-        if ( std::isnan( fraction ) )
+        if ( !std::isfinite( fraction ) )
         {
             throw ArgumentException( );
         }
-        ticks += static_cast<long long>( fraction * TicksPerSecond );
 
+        const long double wholeSeconds =
+            static_cast<long double>( days ) * 86400.0L +
+            static_cast<long double>( hours ) * 3600.0L +
+            static_cast<long double>( minutes ) * 60.0L +
+            static_cast<long double>( seconds );
+        const long double totalTicks = wholeSeconds * static_cast<long double>( TicksPerSecond ) +
+            static_cast<long double>( fraction ) * static_cast<long double>( TicksPerSecond );
+
+        if ( !std::isfinite( totalTicks ) ||
+            totalTicks < static_cast<long double>( MinTicks ) ||
+            totalTicks > static_cast<long double>( MaxTicks ) )
+        {
+            throw ArgumentOutOfRangeException( );
+        }
+
+        const long long ticks = static_cast<long long>( totalTicks );
         if ( ticks > MaxTicks || ticks < MinTicks )
         {
             throw ArgumentOutOfRangeException( );
@@ -100,18 +136,25 @@ namespace Harlinn::Common::Core
 
     TimeSpan TimeSpan::Interval( double value, int scale )
     {
-        if ( _isnan( value ) )
+        if ( !std::isfinite( value ) )
         {
             throw ArgumentException( );
         }
-        double milliSeconds = value * scale;
-        milliSeconds = milliSeconds + ( value >= 0 ? 0.5 : -0.5 );
 
-        if ( ( milliSeconds > MAXINT64 / TicksPerMillisecond ) || ( milliSeconds < MININT64 / TicksPerMillisecond ) )
+        const long double milliSeconds = static_cast<long double>( value ) * static_cast<long double>( scale );
+        if ( !std::isfinite( milliSeconds ) ||
+            milliSeconds < static_cast<long double>( MinMilliSeconds ) ||
+            milliSeconds > static_cast<long double>( MaxMilliSeconds ) )
         {
             throw OverflowException( );
         }
-        return TimeSpan( (long long)milliSeconds * TicksPerMillisecond );
+
+        const long long roundedMilliseconds = static_cast<long long>( std::llround( milliSeconds ) );
+        if ( !IsMultiplicationSafe<long long>( roundedMilliseconds, TicksPerMillisecond ) )
+        {
+            throw OverflowException( );
+        }
+        return TimeSpan( roundedMilliseconds * TicksPerMillisecond );
     }
 
 

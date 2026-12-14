@@ -1292,5 +1292,41 @@ BOOST_AUTO_TEST_CASE( ToSByteTest18 )
     BOOST_CHECK( expectedResult == result );
 }
 
+// --run_test=ConvertersTests/FloatingToIntegerRangeTest
+BOOST_AUTO_TEST_CASE( FloatingToIntegerRangeTest )
+{
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<Int32>( std::numeric_limits<float>::quiet_NaN( ) ); },
+        ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<Int32>( std::numeric_limits<double>::infinity( ) ); },
+        ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<Int32>( 2147483648.0 ); },
+        ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<Int32>( -2147483649.0 ); },
+        ArgumentOutOfRangeException );
+
+    const bool int32MinimumIsAccepted = ConvertTo<Int32>( -2147483648.0 ) == std::numeric_limits<Int32>::lowest( );
+    BOOST_CHECK( int32MinimumIsAccepted );
+    const bool int32MaximumIsAccepted = ConvertTo<Int32>( 2147483647.0 ) == std::numeric_limits<Int32>::max( );
+    BOOST_CHECK( int32MaximumIsAccepted );
+}
+
+// --run_test=ConvertersTests/DoubleToFloatRangeTest
+BOOST_AUTO_TEST_CASE( DoubleToFloatRangeTest )
+{
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<float>( std::numeric_limits<double>::quiet_NaN( ) ); },
+        ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<float>( std::numeric_limits<double>::infinity( ) ); },
+        ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<float>( static_cast<double>( std::numeric_limits<float>::max( ) ) * 2.0 ); },
+        ArgumentOutOfRangeException );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END( )

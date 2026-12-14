@@ -186,6 +186,24 @@ namespace Harlinn::Common::Core
     private:
         long long ticks_;
 
+        static constexpr long long CheckedAddTicks( long long first, long long second )
+        {
+            if ( !IsAdditionSafe( first, second ) )
+            {
+                throw OverflowException( );
+            }
+            return first + second;
+        }
+
+        static constexpr long long CheckedSubtractTicks( long long first, long long second )
+        {
+            if ( !IsSubtractionSafe( first, second ) )
+            {
+                throw OverflowException( );
+            }
+            return first - second;
+        }
+
         /// <summary>
         /// Converts a floating-point interval value, scaled by <paramref name="theScale"/>, into a <see cref="TimeSpan"/>.
         /// The value is converted to whole milliseconds by rounding to nearest millisecond, then multiplied by
@@ -362,7 +380,15 @@ namespace Harlinn::Common::Core
             requires IsStdChronoDuration<DurationT>
         static constexpr long long DurationToTicks( const DurationT& duration )
         {
-            return std::chrono::duration_cast<std::chrono::duration<long long, std::ratio<1, 10000000>>>( duration ).count();
+            using TickDuration = std::chrono::duration<long long, std::ratio<1, 10000000>>;
+            const TickDuration ticks = std::chrono::duration_cast<TickDuration>( duration );
+            const long double tickCount = static_cast<long double>( ticks.count( ) );
+            if ( !std::isfinite( tickCount ) || tickCount < static_cast<long double>( MinInt64 ) ||
+                tickCount > static_cast<long double>( MaxInt64 ) )
+            {
+                throw OverflowException( );
+            }
+            return ticks.count( );
         }
 
         /// <summary>
@@ -407,7 +433,17 @@ namespace Harlinn::Common::Core
             requires IsStdChronoDuration < DurationT >
         static constexpr DurationT TicksToDuration( long long ticks )
         {
-            return std::chrono::duration_cast<DurationT>( std::chrono::duration<long long, std::ratio<1, 10000000>>( ticks ) );
+            using TickDuration = std::chrono::duration<long long, std::ratio<1, 10000000>>;
+            DurationT result = std::chrono::duration_cast<DurationT>( TickDuration( ticks ) );
+            const long double count = static_cast<long double>( result.count( ) );
+            if ( !std::isfinite( count ) ||
+                ( std::numeric_limits<typename DurationT::rep>::is_bounded &&
+                    ( count < static_cast<long double>( std::numeric_limits<typename DurationT::rep>::lowest( ) ) ||
+                    count > static_cast<long double>( std::numeric_limits<typename DurationT::rep>::max( ) ) ) ) )
+            {
+                throw OverflowException( );
+            }
+            return result;
         }
 
 
@@ -751,7 +787,10 @@ namespace Harlinn::Common::Core
             Int64 exitTime;
             Int64 kernelTime;
             Int64 userTime;
-            GetThreadTimes( GetCurrentThread( ), ( LPFILETIME )&creationTime, ( LPFILETIME )&exitTime, ( LPFILETIME )&kernelTime, ( LPFILETIME )&userTime );
+            if ( !GetThreadTimes( GetCurrentThread( ), ( LPFILETIME )&creationTime, ( LPFILETIME )&exitTime, ( LPFILETIME )&kernelTime, ( LPFILETIME )&userTime ) )
+            {
+                ThrowLastOSError( );
+            }
             return TimeSpan( kernelTime );
         }
 
@@ -801,7 +840,10 @@ namespace Harlinn::Common::Core
             Int64 exitTime;
             Int64 kernelTime;
             Int64 userTime;
-            GetThreadTimes( GetCurrentThread( ), (LPFILETIME)&creationTime, (LPFILETIME)&exitTime, (LPFILETIME)&kernelTime, (LPFILETIME)&userTime );
+            if ( !GetThreadTimes( GetCurrentThread( ), (LPFILETIME)&creationTime, (LPFILETIME)&exitTime, (LPFILETIME)&kernelTime, (LPFILETIME)&userTime ) )
+            {
+                ThrowLastOSError( );
+            }
             return TimeSpan( userTime );
         }
 
@@ -2256,15 +2298,9 @@ namespace Harlinn::Common::Core
         /// a += b; // a now represents 7 minutes
         /// </code>
         /// </example>
-        constexpr TimeSpan& operator += ( const TimeSpan& other ) noexcept
+        constexpr TimeSpan& operator += ( const TimeSpan& other )
         {
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsAdditionSafe( ticks_, other.ticks_ ) );
-            }
-#endif
-            ticks_ += other.ticks_;
+            ticks_ = CheckedAddTicks( ticks_, other.ticks_ );
             return *this;
         }
 
@@ -2306,16 +2342,9 @@ namespace Harlinn::Common::Core
         /// </example>
         template<typename DurationT>
             requires IsStdChronoDuration<DurationT>
-        constexpr TimeSpan& operator += ( const DurationT& duration ) noexcept
+        constexpr TimeSpan& operator += ( const DurationT& duration )
         {
-            const auto durationTicks = DurationToTicks( duration );
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsAdditionSafe( ticks_, durationTicks ) );
-            }
-#endif
-            ticks_ += durationTicks;
+            ticks_ = CheckedAddTicks( ticks_, DurationToTicks( duration ) );
             return *this;
         }
 
@@ -2347,15 +2376,9 @@ namespace Harlinn::Common::Core
         /// TimeSpan sum = a + b;                    // sum == TimeSpan::FromMinutes(7.0)
         /// </code>
         /// </example>
-        constexpr TimeSpan operator + ( const TimeSpan& other ) const noexcept
+        constexpr TimeSpan operator + ( const TimeSpan& other ) const
         {
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsAdditionSafe( ticks_, other.ticks_ ) );
-            }
-#endif
-            return TimeSpan(ticks_ + other.ticks_ );
+            return TimeSpan( CheckedAddTicks( ticks_, other.ticks_ ) );
         }
 
         /// <summary>
@@ -2389,16 +2412,9 @@ namespace Harlinn::Common::Core
         /// </example>
         template<typename DurationT>
             requires IsStdChronoDuration<DurationT>
-        constexpr TimeSpan operator + ( const DurationT& duration ) const noexcept
+        constexpr TimeSpan operator + ( const DurationT& duration ) const
         {
-            const auto durationTicks = DurationToTicks( duration );
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsAdditionSafe( ticks_, durationTicks ) );
-            }
-#endif
-            return TimeSpan( ticks_ + durationTicks );
+            return TimeSpan( CheckedAddTicks( ticks_, DurationToTicks( duration ) ) );
         }
 
         /// <summary>
@@ -2479,15 +2495,9 @@ namespace Harlinn::Common::Core
         /// a -= b; // a now represents 3 minutes
         /// </code>
         /// </example>
-        constexpr TimeSpan& operator -= ( const TimeSpan& other ) noexcept
+        constexpr TimeSpan& operator -= ( const TimeSpan& other )
         {
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsSubtractionSafe( ticks_, other.ticks_ ) );
-            }
-#endif
-            ticks_ -= other.ticks_;
+            ticks_ = CheckedSubtractTicks( ticks_, other.ticks_ );
             return *this;
         }
 
@@ -2525,16 +2535,9 @@ namespace Harlinn::Common::Core
         /// </example>
         template<typename DurationT>
             requires IsStdChronoDuration<DurationT>
-        constexpr TimeSpan& operator -= ( const DurationT& duration ) noexcept
+        constexpr TimeSpan& operator -= ( const DurationT& duration )
         {
-            const auto durationTicks = DurationToTicks( duration );
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsSubtractionSafe( ticks_, durationTicks ) );
-            }
-#endif
-            ticks_ -= durationTicks;
+            ticks_ = CheckedSubtractTicks( ticks_, DurationToTicks( duration ) );
             return *this;
         }
 
@@ -2563,15 +2566,9 @@ namespace Harlinn::Common::Core
         /// TimeSpan diff = a - b;                     // diff == TimeSpan::FromMinutes(3.0)
         /// </code>
         /// </example>
-        constexpr TimeSpan operator - ( const TimeSpan& other ) const noexcept
+        constexpr TimeSpan operator - ( const TimeSpan& other ) const
         {
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsSubtractionSafe( ticks_, other.ticks_ ) );
-            }
-#endif
-            return TimeSpan( ticks_ - other.ticks_ );
+            return TimeSpan( CheckedSubtractTicks( ticks_, other.ticks_ ) );
         }
 
         /// <summary>
@@ -2623,16 +2620,9 @@ namespace Harlinn::Common::Core
         /// </example>
         template<typename DurationT>
             requires IsStdChronoDuration<DurationT>
-        constexpr TimeSpan operator - ( const DurationT& duration ) const noexcept
+        constexpr TimeSpan operator - ( const DurationT& duration ) const
         {
-            const auto durationTicks = DurationToTicks( duration );
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsSubtractionSafe( ticks_, durationTicks ) );
-            }
-#endif
-            return TimeSpan( ticks_ - durationTicks );
+            return TimeSpan( CheckedSubtractTicks( ticks_, DurationToTicks( duration ) ) );
         }
 
         /// <summary>
@@ -2683,16 +2673,9 @@ namespace Harlinn::Common::Core
         /// </example>
         template<typename DurationT>
             requires IsStdChronoDuration<DurationT>
-        friend constexpr TimeSpan operator - ( const DurationT& duration, const TimeSpan& timeSpan ) noexcept
+        friend constexpr TimeSpan operator - ( const DurationT& duration, const TimeSpan& timeSpan )
         {
-            const auto durationTicks = DurationToTicks( duration );
-#ifdef _DEBUG
-            if !consteval
-            {
-                assert( IsSubtractionSafe( durationTicks, timeSpan.ticks_ ) );
-            }
-#endif
-            return TimeSpan( durationTicks - timeSpan.ticks_ );
+            return TimeSpan( CheckedSubtractTicks( DurationToTicks( duration ), timeSpan.ticks_ ) );
         }
 
         /// <summary>

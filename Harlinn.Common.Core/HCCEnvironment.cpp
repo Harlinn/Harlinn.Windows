@@ -28,26 +28,46 @@ namespace Harlinn::Common::Core::Environment
 {
     WideString UserName( UserNameFormat nameFormat )
     {
-        wchar_t buffer[MAX_PATH + 1];
-        DWORD bufferLength = sizeof( buffer )/sizeof(wchar_t);
-        auto rc = GetUserNameExW( static_cast<EXTENDED_NAME_FORMAT>( nameFormat ), buffer, &bufferLength );
-        if ( !rc )
+        DWORD bufferLength = 0;
+        if ( GetUserNameExW( static_cast<EXTENDED_NAME_FORMAT>( nameFormat ), nullptr, &bufferLength ) )
+        {
+            return {};
+        }
+        const DWORD error = GetLastError( );
+        if ( error != ERROR_MORE_DATA && error != ERROR_INSUFFICIENT_BUFFER )
+        {
+            ThrowOSError( error );
+        }
+        WideString result;
+        result.resize( bufferLength );
+        if ( !GetUserNameExW( static_cast<EXTENDED_NAME_FORMAT>( nameFormat ), result.data( ), &bufferLength ) )
         {
             ThrowLastOSError( );
         }
-        return WideString( buffer, static_cast<size_t>( bufferLength ) );
+        result.resize( bufferLength );
+        return result;
     }
 
     WideString ComputerName( ComputerNameFormat nameFormat )
     {
-        wchar_t buffer[MAX_PATH + 1];
-        DWORD bufferLength = sizeof( buffer )/sizeof( wchar_t );
-        auto rc = GetComputerNameExW( static_cast<COMPUTER_NAME_FORMAT>( nameFormat ), buffer, &bufferLength );
-        if ( !rc )
+        DWORD bufferLength = 0;
+        if ( GetComputerNameExW( static_cast<COMPUTER_NAME_FORMAT>( nameFormat ), nullptr, &bufferLength ) )
+        {
+            return {};
+        }
+        const DWORD error = GetLastError( );
+        if ( error != ERROR_MORE_DATA && error != ERROR_INSUFFICIENT_BUFFER )
+        {
+            ThrowOSError( error );
+        }
+        WideString result;
+        result.resize( bufferLength );
+        if ( !GetComputerNameExW( static_cast<COMPUTER_NAME_FORMAT>( nameFormat ), result.data( ), &bufferLength ) )
         {
             ThrowLastOSError( );
         }
-        return WideString( buffer, static_cast<size_t>( bufferLength ) );
+        result.resize( bufferLength );
+        return result;
     }
 
     WideString DomainName( )
@@ -69,6 +89,10 @@ namespace Harlinn::Common::Core::Environment
             }
             NetApiBufferFree( nameBuffer );
         }
+        else if ( rc != ERROR_NOT_JOINED )
+        {
+            ThrowOSError( rc );
+        }
         return result;
     }
 
@@ -81,12 +105,16 @@ namespace Harlinn::Common::Core::Environment
         auto rc = RegOpenKeyExW( HKEY_LOCAL_MACHINE, keyName, 0, KEY_READ, &keyHandle );
         if ( rc == ERROR_SUCCESS )
         {
-            wchar_t buffer[64];
+            wchar_t buffer[64]{};
             DWORD bufferSize = sizeof( buffer );
             rc = RegQueryValueExW( keyHandle, valueName, 0, NULL, (LPBYTE)buffer, &bufferSize );
             if ( rc == ERROR_SUCCESS )
             {
-                guidAsString = buffer;
+                guidAsString.assign( buffer, bufferSize / sizeof( wchar_t ) );
+                while ( !guidAsString.empty( ) && guidAsString.back( ) == L'\0' )
+                {
+                    guidAsString.pop_back( );
+                }
             }
             RegCloseKey( keyHandle );
         }
@@ -105,6 +133,10 @@ namespace Harlinn::Common::Core::Environment
 
     WideString EnvironmentVariable( const wchar_t* environmentVariableName )
     {
+        if ( environmentVariableName == nullptr || environmentVariableName[0] == L'\0' )
+        {
+            throw ArgumentException( "environmentVariableName" );
+        }
         wchar_t buffer[MAX_PATH + 1];
         constexpr DWORD bufferLength = sizeof( buffer )/sizeof( wchar_t );
         auto rc = GetEnvironmentVariableW( environmentVariableName, buffer, bufferLength );
@@ -134,8 +166,12 @@ namespace Harlinn::Common::Core::Environment
     }
     AnsiString EnvironmentVariable( const char* environmentVariableName )
     {
+        if ( environmentVariableName == nullptr || environmentVariableName[0] == '\0' )
+        {
+            throw ArgumentException( "environmentVariableName" );
+        }
         char buffer[MAX_PATH + 1];
-        constexpr DWORD bufferLength = sizeof( buffer ) / sizeof( wchar_t );
+        constexpr DWORD bufferLength = sizeof( buffer );
         auto rc = GetEnvironmentVariableA( environmentVariableName, buffer, bufferLength );
         if ( !rc )
         {
@@ -164,6 +200,10 @@ namespace Harlinn::Common::Core::Environment
 
     WideString Expand( const wchar_t* str )
     {
+        if ( str == nullptr )
+        {
+            throw ArgumentException( "str" );
+        }
         constexpr size_t bufferSize = 512;
         wchar_t buffer[ bufferSize ];
         size_t len = ExpandEnvironmentStringsW( str, buffer, static_cast<DWORD>(bufferSize) );
@@ -192,6 +232,10 @@ namespace Harlinn::Common::Core::Environment
 
     WideString Where( const wchar_t* fileName )
     {
+        if ( fileName == nullptr || fileName[0] == L'\0' )
+        {
+            throw ArgumentException( "fileName" );
+        }
         wchar_t buffer[2048] = { 0, };
         constexpr DWORD bufferSize = sizeof( buffer ) / sizeof( wchar_t );
         wchar_t* filePart = nullptr;
@@ -210,7 +254,11 @@ namespace Harlinn::Common::Core::Environment
     }
 
     AnsiString Where( const char* fileName )
-    { 
+    {
+        if ( fileName == nullptr || fileName[0] == '\0' )
+        {
+            throw ArgumentException( "fileName" );
+        }
         char buffer[2048] = { 0, };
         constexpr DWORD bufferSize = sizeof( buffer );
         char* filePart = nullptr;
@@ -229,6 +277,14 @@ namespace Harlinn::Common::Core::Environment
 
     WideString Where( const wchar_t* path, const wchar_t* fileName )
     {
+        if ( fileName == nullptr || fileName[0] == L'\0' )
+        {
+            throw ArgumentException( "fileName" );
+        }
+        if ( path != nullptr && path[0] == L'\0' )
+        {
+            path = nullptr;
+        }
         wchar_t buffer[2048] = { 0, };
         constexpr DWORD bufferSize = sizeof( buffer ) / sizeof( wchar_t );
         wchar_t* filePart = nullptr;
@@ -247,6 +303,14 @@ namespace Harlinn::Common::Core::Environment
     }
     AnsiString Where( const char* path, const char* fileName )
     {
+        if ( fileName == nullptr || fileName[0] == '\0' )
+        {
+            throw ArgumentException( "fileName" );
+        }
+        if ( path != nullptr && path[0] == '\0' )
+        {
+            path = nullptr;
+        }
         char buffer[2048] = { 0, };
         constexpr DWORD bufferSize = sizeof( buffer );
         char* filePart = nullptr;
@@ -268,7 +332,10 @@ namespace Harlinn::Common::Core::Environment
     EnvironmentStrings::EnvironmentStrings( )
         : strings_( GetEnvironmentStringsW( ) )
     {
-
+        if ( strings_ == nullptr )
+        {
+            ThrowLastOSError( );
+        }
     }
     EnvironmentStrings::~EnvironmentStrings( )
     {
@@ -320,24 +387,28 @@ namespace Harlinn::Common::Core::Environment
         {
             ThrowLastOSError( );
         }
-        PROCESSENTRY32W pe32;
-        pe32.dwSize = sizeof( PROCESSENTRY32 );
+        PROCESSENTRY32W pe32{};
+        pe32.dwSize = sizeof( pe32 );
 
         if ( !Process32FirstW( snapshotHandle, &pe32 ) )
         {
+            const DWORD error = GetLastError( );
             CloseHandle( snapshotHandle );
-            ThrowLastOSError( );
-        }
-        else
-        {
-            do
-            {
-                ProcessEntry entry( pe32.th32ProcessID, pe32.th32ParentProcessID, pe32.cntThreads, pe32.szExeFile );
-                emplace( entry.ProcessId(), entry );
-            } while( Process32Next( snapshotHandle, &pe32 ) );
+            ThrowOSError( error );
         }
 
+        do
+        {
+            ProcessEntry entry( pe32.th32ProcessID, pe32.th32ParentProcessID, pe32.cntThreads, pe32.szExeFile );
+            emplace( entry.ProcessId(), entry );
+        } while ( Process32NextW( snapshotHandle, &pe32 ) );
+
+        const DWORD error = GetLastError( );
         CloseHandle( snapshotHandle );
+        if ( error != ERROR_NO_MORE_FILES )
+        {
+            ThrowOSError( error );
+        }
     }
 
     bool ProcessEntries::IsChildOf( DWORD childProcessId, DWORD parentProcessId ) const
@@ -351,13 +422,19 @@ namespace Harlinn::Common::Core::Environment
         {
             HCC_THROW( ArgumentException, L"childProcessId" );
         }
+        std::unordered_set<DWORD> visited;
         while ( it != end( ) )
         {
             if ( it->second.ParentProcessId( ) == parentProcessId )
             {
                 return true;
             }
-            it = find( it->second.ParentProcessId( ) );
+            const DWORD nextParentProcessId = it->second.ParentProcessId( );
+            if ( !visited.emplace( it->first ).second )
+            {
+                return false;
+            }
+            it = find( nextParentProcessId );
         }
         return false;
     }
@@ -379,13 +456,19 @@ namespace Harlinn::Common::Core::Environment
             HCC_THROW( ArgumentException, L"childProcessId" );
         }
         it = find( it->second.ParentProcessId( ) );
-        while( it != end() )
+        std::unordered_set<DWORD> visited;
+        while ( it != end( ) )
         {
             if ( _wcsicmp( it->second.Executable( ), parentExecutable ) == 0 )
             {
                 return true;
             }
-            it = find( it->second.ParentProcessId( ) );
+            const DWORD nextParentProcessId = it->second.ParentProcessId( );
+            if ( !visited.emplace( it->first ).second )
+            {
+                return false;
+            }
+            it = find( nextParentProcessId );
         }
         return false;
     }
@@ -432,7 +515,7 @@ namespace Harlinn::Common::Core::Environment
 
     size_t ProcessorCount( )
     {
-        SYSTEM_INFO systemInfo;
+        SYSTEM_INFO systemInfo{};
         GetSystemInfo( &systemInfo );
         return systemInfo.dwNumberOfProcessors;
     }

@@ -43,6 +43,15 @@ struct TimeseriesPointC
     double value_;
 };
 
+struct VariableSizeAdapted
+{
+    using TypeList = Core::TypeList<Int32, std::vector<Byte>>;
+    Int32 number_;
+    std::vector<Byte> bytes_;
+};
+
+enum class TraitTestEnum : UInt16 { Value = 1 };
+enum class TraitChar16Enum : char16_t { Value = 1 };
 
 namespace Harlinn::Common::Core::Types::Adapters
 {
@@ -50,6 +59,15 @@ namespace Harlinn::Common::Core::Types::Adapters
     struct TypeAdapter<TimeseriesPointC> : std::true_type
     {
         using type = Core::TypeList<DateTime, UInt64, double>;
+    };
+
+    template<>
+    struct TypeAdapter<VariableSizeAdapted> : std::false_type
+    {
+        static auto AsTuple( const VariableSizeAdapted& value ) noexcept
+        {
+            return std::tie( value.number_, value.bytes_ );
+        }
     };
 }
 
@@ -95,6 +113,72 @@ namespace
 
 
 BOOST_FIXTURE_TEST_SUITE( TraitsTests, LocalFixture )
+
+BOOST_AUTO_TEST_CASE( QualifiedPointerAndIteratorRegression )
+{
+    static_assert( IsPointer<int* volatile&> );
+    static_assert( IsPointer<int* const volatile&> );
+    static_assert( IsConst<int* const volatile&> );
+    static_assert( IsVolatile<int* const volatile&> );
+    static_assert( !IsConst<const int*&> );
+    static_assert( IsContiguousIterator_v<int*> );
+    static_assert( IsContiguousIterator_v<std::vector<int>::iterator> );
+    static_assert( !IsInputIterator_v<int> );
+    static_assert( !IsForwardIterator_v<int> );
+    static_assert( !IsBidirectionalIterator_v<int> );
+    static_assert( !IsRandomAccessIterator_v<int> );
+    static_assert( !IsContiguousIterator_v<int> );
+    static_assert( std::is_same_v<MakeFloatingPoint<float, const float&>, float> );
+    static_assert( std::is_same_v<MakeFloatingPoint<int, float>, double> );
+    BOOST_CHECK( true );
+}
+
+BOOST_AUTO_TEST_CASE( PackedSizeRegression )
+{
+    using FixedSpan = std::span<Byte, 3>;
+    using DynamicSpan = std::span<Byte>;
+    using Unique = std::unique_ptr<int, void(*)(int*)>;
+    static_assert( Types::TypeTraits<Unique>::IsUniquePtr );
+    static_assert( std::is_same_v<Types::TypeTraits<Unique>::ElementType, int> );
+    static_assert( Types::TypeTraits<TraitTestEnum>::IsEnum );
+    static_assert( Types::IsFixedSize<TraitTestEnum>::value );
+    static_assert( Types::PackedSizeOf<TraitTestEnum>::value == sizeof( UInt16 ) );
+    static_assert( Types::PackedSizeOf<TraitChar16Enum>::value == sizeof( char16_t ) );
+    static_assert( Types::IsFixedSize<FixedSpan>::value );
+    static_assert( !Types::IsFixedSize<DynamicSpan>::value );
+    static_assert( Types::PackedSizeOf<FixedSpan>::value == 3 );
+    static_assert( Types::IsFixedSize<std::span<Byte, 0>>::value );
+    static_assert( Types::PackedSizeOf<std::span<Byte, 0>>::value == 0 );
+    static_assert( !Types::IsFixedSize<int[]>::value );
+    static_assert( Types::IsFixedSize<TimeseriesPointA>::value );
+    static_assert( Types::PackedSizeOf<TimeseriesPointA>::value == 24 );
+    static_assert( Types::IsSupportedType<TimeseriesPointA>::value );
+    static_assert( !Types::IsFixedSize<VariableSizeAdapted>::value );
+    static_assert( Types::IsSupportedType<VariableSizeAdapted>::value );
+    static_assert( Types::UtilityTypeIdMax == static_cast<size_t>( Types::UtilityTypeId::Adapted ) );
+    static_assert( Types::SizeOf( ) == 0 );
+
+    const TraitTestEnum enumValue = TraitTestEnum::Value;
+    BOOST_CHECK_EQUAL( Types::SizeOf( enumValue ), sizeof( UInt16 ) );
+    std::array<Byte, 3> bytes{ 1, 2, 3 };
+    BOOST_CHECK_EQUAL( Types::SizeOf( FixedSpan( bytes ) ), 3 );
+    BOOST_CHECK_EQUAL( Types::SizeOf( DynamicSpan( bytes ) ), 3 );
+    const std::tuple<char, std::vector<Byte>> tuple{ 'a', { 1, 2, 3 } };
+    BOOST_CHECK_EQUAL( Types::SizeOf( tuple ), 4 );
+    const Tuple<char, std::vector<Byte>> coreTuple{ 'a', std::vector<Byte>{ 1, 2, 3 } };
+    BOOST_CHECK_EQUAL( Types::SizeOf( coreTuple ), 4 );
+    const std::array<std::vector<Byte>, 2> arrays{ std::vector<Byte>{ 1 }, std::vector<Byte>{ 2, 3 } };
+    BOOST_CHECK_EQUAL( Types::SizeOf( arrays ), 3 );
+    BOOST_CHECK_EQUAL( Types::SizeOf( std::span( arrays ) ), 3 );
+    const std::string text = "abc";
+    BOOST_CHECK_EQUAL( Types::SizeOf( text ), 3 );
+    const std::forward_list<UInt16> list{ 1, 2, 3 };
+    BOOST_CHECK_EQUAL( Types::SizeOf( list ), 6 );
+    const std::map<UInt16, Byte> map{ { 1, 2 }, { 3, 4 } };
+    BOOST_CHECK_EQUAL( Types::SizeOf( map ), 6 );
+    const VariableSizeAdapted adapted{ 1, { 1, 2, 3 } };
+    BOOST_CHECK_EQUAL( Types::SizeOf( adapted ), 7 );
+}
 
 // --run_test=TraitsTests/IsPointerTest1
 BOOST_AUTO_TEST_CASE( IsPointerTest1 )

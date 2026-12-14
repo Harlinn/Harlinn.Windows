@@ -148,6 +148,54 @@ BOOST_AUTO_TEST_CASE( MultiplyTest )
     BOOST_TEST( currency2.Value( ) == 10000 );
 }
 
+// --run_test=CurrencyTests/RangeTest
+BOOST_AUTO_TEST_CASE( RangeTest )
+{
+    using ValueType = Currency::value_type;
+    constexpr auto max = std::numeric_limits<ValueType>::max( );
+    constexpr auto min = std::numeric_limits<ValueType>::lowest( );
+    constexpr auto minMagnitude = static_cast<std::make_unsigned_t<ValueType>>( max ) + 1;
+    static_assert( Currency( 2 ).Value( ) == 20000 );
+    static_assert( ( Currency::FromValue( max ) * 1 ).Value( ) == max );
+    static_assert( ( Currency::FromValue( min ) / 1 ).Value( ) == min );
+    static_assert( ( Currency::FromValue( -1 ) * minMagnitude ).Value( ) == min );
+    static_assert( ( Currency::FromValue( min ) / minMagnitude ).Value( ) == -1 );
+    BOOST_CHECK_THROW( Currency( static_cast<double>( max ) ), OverflowException );
+    BOOST_CHECK_THROW( static_cast<void>( Currency{ std::numeric_limits<double>::infinity( ) } ), OverflowException );
+    BOOST_CHECK_THROW( static_cast<void>( Currency{ minMagnitude } ), OverflowException );
+
+    Currency maximum = Currency::FromValue( max - 1 );
+    BOOST_CHECK_THROW( ++maximum, OverflowException );
+    const bool exactMultiply = ( Currency::FromValue( max ) * 1 ).Value( ) == max;
+    const bool exactDivide = ( Currency::FromValue( min ) / 1 ).Value( ) == min;
+    const bool truncates = ( Currency::FromValue( 3 ) / 2 ).Value( ) == 1;
+    BOOST_TEST( exactMultiply );
+    BOOST_TEST( exactDivide );
+    BOOST_TEST( truncates );
+    BOOST_CHECK_THROW( Currency::FromValue( max ) * 2, OverflowException );
+    BOOST_CHECK_THROW( Currency::FromValue( min ) / -1, OverflowException );
+    BOOST_CHECK_THROW( Currency::FromValue( max ) * 1.0, OverflowException );
+
+    Currency currency( 1 );
+    BOOST_CHECK_THROW( currency / 0.0, DivideByZeroException );
+    BOOST_CHECK_THROW( currency / 0, DivideByZeroException );
+}
+
+// --run_test=CurrencyTests/ParseTest
+BOOST_AUTO_TEST_CASE( ParseTest )
+{
+    Currency parsed = Currency::Parse( L"12.3456" );
+    BOOST_CHECK( parsed.Value( ) == 123456 );
+
+    Currency result;
+    const bool parsedAnsi = Currency::TryParse( "12.3456", result );
+    BOOST_CHECK( parsedAnsi );
+    BOOST_CHECK( result == parsed );
+
+    BOOST_CHECK_THROW( Currency::TryParse( static_cast<const wchar_t*>( nullptr ), result ), ArgumentNullException );
+    BOOST_CHECK_THROW( Currency::Parse( static_cast<const char*>( nullptr ) ), ArgumentNullException );
+}
+
 // --run_test=CurrencyTests/DivisionTest
 BOOST_AUTO_TEST_CASE( DivisionTest )
 {

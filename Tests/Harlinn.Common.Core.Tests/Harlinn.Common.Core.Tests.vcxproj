@@ -198,6 +198,7 @@
     <ClCompile Include="ComInterfacesTests.cpp" />
     <ClCompile Include="ConceptsTests.cpp" />
     <ClCompile Include="ConcurrentQueueTests.cpp" />
+    <ClCompile Include="CRCTests.cpp" />
     <ClCompile Include="RangesTests.cpp" />
     <ClCompile Include="DirectoryUtilsTests.cpp" />
     <ClCompile Include="EseOptionsTests.cpp" />
@@ -218,6 +219,7 @@
     <ClCompile Include="DateTimeTests.cpp" />
     <ClCompile Include="EnvironmentTests.cpp" />
     <ClCompile Include="EseTests.cpp" />
+    <ClCompile Include="ErrorTests.cpp" />
     <ClCompile Include="EventWaitHandleTests.cpp" />
     <ClCompile Include="FileTests.cpp" />
     <ClCompile Include="GuidTests.cpp" />

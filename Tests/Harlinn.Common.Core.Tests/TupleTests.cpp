@@ -27,9 +27,107 @@ namespace
         LocalFixture( ) {}
         ~LocalFixture( ) {}
     };
+
+    struct ThrowingElement
+    {
+        ThrowingElement( ) = default;
+        explicit ThrowingElement( int ) { throw 42; }
+        ThrowingElement( const ThrowingElement& ) { throw 43; }
+        ThrowingElement( ThrowingElement&& ) { throw 44; }
+        ThrowingElement& operator = ( const ThrowingElement& ) = default;
+        ThrowingElement& operator = ( ThrowingElement&& ) { throw 45; }
+    };
+
+    struct ThrowingDefault
+    {
+        ThrowingDefault( ) { throw 46; }
+    };
 }
 
 BOOST_FIXTURE_TEST_SUITE( TupleTests, LocalFixture )
+
+BOOST_AUTO_TEST_CASE( ConstructionAndExceptionRegression )
+{
+    static_assert( !std::is_default_constructible_v<Tuple<int&>> );
+    static_assert( !std::is_constructible_v<Tuple<int, int>, int> );
+    static_assert( !std::is_constructible_v<Tuple<int>, std::string> );
+    static_assert( std::is_nothrow_constructible_v<Tuple<int>, int> );
+    static_assert( !std::is_nothrow_constructible_v<Tuple<ThrowingElement>, int> );
+    static_assert( !std::is_nothrow_copy_constructible_v<Tuple<ThrowingElement>> );
+    static_assert( !std::is_nothrow_move_constructible_v<Tuple<ThrowingElement>> );
+    static_assert( !std::is_nothrow_move_assignable_v<Tuple<ThrowingElement>> );
+    static_assert( !std::is_nothrow_default_constructible_v<Tuple<ThrowingDefault>> );
+    BOOST_CHECK_THROW( ( Tuple<ThrowingElement>( 1 ) ), int );
+    BOOST_CHECK_THROW( ( Tuple<ThrowingDefault>( ) ), int );
+    Tuple<ThrowingElement> source;
+    Tuple<ThrowingElement> target;
+    BOOST_CHECK_THROW( ( Tuple<ThrowingElement>( source ) ), int );
+    BOOST_CHECK_THROW( ( Tuple<ThrowingElement>( std::move( source ) ) ), int );
+    BOOST_CHECK_THROW( target = std::move( source ), int );
+}
+
+BOOST_AUTO_TEST_CASE( ReferenceAndStructuredBindingRegression )
+{
+    using ValueTuple = Tuple<int>;
+    using RefTuple = Tuple<int&>;
+    using RvalueRefTuple = Tuple<int&&>;
+    static_assert( std::is_same_v<decltype( get<0>( std::declval<ValueTuple&>( ) ) ), int&> );
+    static_assert( std::is_same_v<decltype( get<0>( std::declval<const ValueTuple&>( ) ) ), const int&> );
+    static_assert( std::is_same_v<decltype( get<0>( std::declval<ValueTuple&&>( ) ) ), int&&> );
+    static_assert( std::is_same_v<decltype( get<0>( std::declval<const ValueTuple&&>( ) ) ), const int&&> );
+    static_assert( std::is_same_v<decltype( get<0>( std::declval<const RefTuple&&>( ) ) ), int&> );
+    static_assert( std::is_same_v<decltype( get<0>( std::declval<const RvalueRefTuple&&>( ) ) ), int&&> );
+    static_assert( std::tuple_size_v<Tuple<int, double>> == 2 );
+    static_assert( std::is_same_v<std::tuple_element_t<1, Tuple<int, double>>, double> );
+
+    int first = 1;
+    int second = 7;
+    auto left = Tie( first );
+    auto right = Tie( second );
+    left = right;
+    BOOST_CHECK_EQUAL( first, 7 );
+    second = 8;
+    left = std::move( right );
+    BOOST_CHECK_EQUAL( first, 8 );
+    BOOST_CHECK( left == right );
+    second = 10;
+    BOOST_CHECK( left < right );
+    const auto references = Tie( first );
+    get<0>( std::move( references ) ) = 9;
+    BOOST_CHECK_EQUAL( first, 9 );
+    auto wrapped = MakeTuple( std::ref( first ) );
+    auto concatenated = TupleCat( wrapped );
+    static_assert( std::is_same_v<decltype( concatenated ), Tuple<int&>> );
+    get<0>( concatenated ) = 11;
+    BOOST_CHECK_EQUAL( first, 11 );
+    Tuple<int, int> values( 3, 4 );
+    auto& [a, b] = values;
+    a = 10;
+    BOOST_CHECK_EQUAL( get<0>( values ), 10 );
+    BOOST_CHECK_EQUAL( b, 4 );
+    const auto& [c, d] = values;
+    BOOST_CHECK_EQUAL( c + d, 14 );
+}
+
+BOOST_AUTO_TEST_CASE( TupleCatForwardingRegression )
+{
+    auto ptr = std::make_unique<int>( 12 );
+    auto combined = TupleCat( std::make_tuple( std::move( ptr ) ), std::pair<int, int>( 3, 4 ),
+        std::array<int, 2>{ 5, 6 }, Tuple<>{} );
+    static_assert( std::is_same_v<decltype( combined ), Tuple<std::unique_ptr<int>, int, int, int, int>> );
+    BOOST_CHECK_EQUAL( *get<0>( combined ), 12 );
+    BOOST_CHECK_EQUAL( get<1>( combined ), 3 );
+    BOOST_CHECK_EQUAL( get<2>( combined ), 4 );
+    BOOST_CHECK_EQUAL( get<3>( combined ), 5 );
+    BOOST_CHECK_EQUAL( get<4>( combined ), 6 );
+    const Tuple<int> value( 17 );
+    auto callable = []( const int&& element ) noexcept { return element; };
+    static_assert( noexcept( Apply( callable, std::move( value ) ) ) );
+    auto result = Apply( callable, std::move( value ) );
+    BOOST_CHECK_EQUAL( result, 17 );
+    auto empty = TupleCat( );
+    BOOST_CHECK_EQUAL( empty.size( ), 0 );
+}
 
 // --run_test=TupleTests/SizeOfTest1
 BOOST_AUTO_TEST_CASE( SizeOfTest1 )

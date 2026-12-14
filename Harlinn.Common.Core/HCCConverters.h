@@ -28,6 +28,35 @@
 
 namespace Harlinn::Common::Core
 {
+    namespace Internal
+    {
+        template <typename IntegerType, typename FloatingType>
+        inline bool FloatingValueIsInIntegerRange( FloatingType value ) noexcept
+        {
+            if ( !std::isfinite( value ) )
+            {
+                return false;
+            }
+
+            const long double floatingValue = static_cast<long double>( value );
+            if constexpr ( IsSignedInteger<IntegerType> )
+            {
+                const long double lowerBound = -std::ldexp( 1.0L, std::numeric_limits<IntegerType>::digits );
+                const long double upperBound = std::ldexp( 1.0L, std::numeric_limits<IntegerType>::digits );
+                return floatingValue >= lowerBound && floatingValue < upperBound;
+            }
+            else
+            {
+                if ( floatingValue < 0.0L )
+                {
+                    return false;
+                }
+                const long double upperBound = std::ldexp( 1.0L, std::numeric_limits<IntegerType>::digits + 1 );
+                return floatingValue < upperBound;
+            }
+        }
+    }
+
     /// <summary>
     /// A ConvertTo template that performs no conversion
     /// since ResultType must be the same as ArgumentType.
@@ -97,13 +126,11 @@ namespace Harlinn::Common::Core
             std::is_same_v<ArgumentType, double> )
     inline ResultType ConvertTo( ArgumentType arg )
     {
-        if ( std::isnormal( arg ) )
+        if ( !std::isfinite( arg ) ||
+            arg < static_cast<double>( std::numeric_limits<float>::lowest( ) ) ||
+            arg > static_cast<double>( std::numeric_limits<float>::max( ) ) )
         {
-            if ( arg < static_cast<double>( std::numeric_limits<float>::lowest( ) ) ||
-                arg > static_cast<double>( std::numeric_limits<float>::max( ) ) )
-            {
-                HCC_THROW( ArgumentOutOfRangeException );
-            }
+            HCC_THROW( ArgumentOutOfRangeException );
         }
         return static_cast<ResultType>( arg );
     }
@@ -546,8 +573,7 @@ namespace Harlinn::Common::Core
         requires IsInteger<ResultType> && IsFloatingPoint<ArgumentType>
     inline ResultType ConvertTo( ArgumentType arg )
     {
-        if ( arg < static_cast<ArgumentType>( std::numeric_limits<ResultType>::lowest( ) ) ||
-            arg > static_cast<ArgumentType>( std::numeric_limits<ResultType>::max( ) ) )
+        if ( !Internal::FloatingValueIsInIntegerRange<ResultType>( arg ) )
         {
             HCC_THROW( ArgumentOutOfRangeException );
         }

@@ -22,14 +22,18 @@ namespace Harlinn::Common::Core::Ese
 {
     namespace
     {
-        __declspec( thread ) wchar_t messagebuffer[ 4096 ] = { 0, };
-
         WideString GetEseError( JET_ERR rc )
         {
-            wchar_t* buffer = messagebuffer;
-            JetGetSystemParameterW( JET_instanceNil, JET_sesidNil, JET_paramErrorToString, ( JET_API_PTR* )&rc, buffer, 4096 );
-            auto result = Format( L"ESENT error {}: {}\n", rc, buffer );
-            return result;
+            wchar_t buffer[4096]{};
+            JET_API_PTR errorCode = static_cast<JET_API_PTR>( rc );
+            JET_ERR lookupResult = JetGetSystemParameterW(
+                JET_instanceNil, JET_sesidNil, JET_paramErrorToString,
+                &errorCode, buffer, static_cast<unsigned long>( std::size( buffer ) * sizeof( wchar_t ) ) );
+            if ( lookupResult == JET_errSuccess && buffer[0] != L'\0' )
+            {
+                return Format( L"ESENT error {}: {}", static_cast<long>( rc ), buffer );
+            }
+            return Format( L"ESENT error {}", static_cast<long>( rc ) );
         }
     }
 

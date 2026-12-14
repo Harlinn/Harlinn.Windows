@@ -18,6 +18,7 @@
 */
 
 #include "HCCInteger.h"
+#include "HCCException.h"
 
 namespace Harlinn::Common::Core::Math
 {
@@ -56,12 +57,12 @@ namespace Harlinn::Common::Core::Math
         template <>
         struct ExponentBias<float>
         {
-            static constexpr UInt32 value = _FBIAS;
+            static constexpr UInt32 value = 127;
         };
         template <>
         struct ExponentBias<double>
         {
-            static constexpr UInt32 value = _DBIAS;
+            static constexpr UInt32 value = 1023;
         };
 
         template <typename T>
@@ -99,7 +100,7 @@ namespace Harlinn::Common::Core::Math
         template <>
         struct QuietNaNUnsignedValue<double>
         {
-            static constexpr UInt64 value = 0x7FF0000000000001ULL;
+            static constexpr UInt64 value = 0x7FF8000000000000ULL;
         };
 
 
@@ -115,6 +116,24 @@ namespace Harlinn::Common::Core::Math
         {
             using type = UInt64;
         };
+
+        template<typename T>
+        constexpr T RoundShiftRight( T value, Int64 shift ) noexcept
+        {
+            constexpr Int64 width = std::numeric_limits<T>::digits;
+            if ( shift > width )
+            {
+                return 0;
+            }
+            if ( shift == width )
+            {
+                return value > ( T( 1 ) << ( width - 1 ) ) ? 1 : 0;
+            }
+            const T quotient = value >> shift;
+            const T remainder = value & ( ( T( 1 ) << shift ) - 1 );
+            const T halfway = T( 1 ) << ( shift - 1 );
+            return quotient + ( remainder > halfway || ( remainder == halfway && ( quotient & 1 ) ) );
+        }
 
         template <typename T>
             requires( sizeof( T ) > sizeof( void* ) )
@@ -229,44 +248,62 @@ namespace Harlinn::Common::Core::Math
 
         using Base::Base;
 
-        constexpr BiasedExponent( Exponent<FloatType> exp ) noexcept
-            : Base( static_cast< Int32 >( exp ) + Bias )
+        /// <summary>
+        /// Converts an unbiased exponent to its IEEE exponent field.
+        /// </summary>
+        /// <param name="exp">An exponent from SubNormal through Inf.</param>
+        /// <exception cref="ArgumentOutOfRangeException">The exponent is outside the encoded range.</exception>
+        constexpr BiasedExponent( Exponent<FloatType> exp )
+            : Base( 0 )
         {
+            const Int64 biased = static_cast<Int64>( exp.Value( ) ) + Bias;
+            if ( biased < 0 || biased > 2 * Bias + 1 )
+            {
+                throw ArgumentOutOfRangeException( "exp", "Exponent is outside the encoded range." );
+            }
+            Base::value_ = static_cast<Int32>( biased );
         }
 
-        // Cast operator to get convert from BiasedExponent to Exponent.
-        constexpr operator Exponent<FloatType>( ) const noexcept
+        constexpr operator Exponent<FloatType>( ) const
         {
+            if ( Base::value_ < 0 || Base::value_ > 2 * Bias + 1 )
+            {
+                throw ArgumentOutOfRangeException( "value", "Biased exponent is outside the encoded range." );
+            }
             return Exponent<FloatType>( Base::value_ - Bias );
         }
 
-        constexpr BiasedExponent& operator++( ) noexcept
+        constexpr BiasedExponent& operator++( )
         {
-            assert( *this != BiasedExponent( Exponent::inf( ) ) );
+            if ( Base::value_ < 0 || Base::value_ >= 2 * Bias + 1 )
+            {
+                throw ArgumentOutOfRangeException( "value", "Biased exponent cannot be incremented." );
+            }
             ++Base::value_;
             return *this;
         }
 
-        constexpr BiasedExponent operator++( int ) noexcept
+        constexpr BiasedExponent operator++( int )
         {
-            assert( *this != BiasedExponent( Exponent::inf( ) ) );
             BiasedExponent result = *this;
-            ++Base::value_;
+            ++*this;
             return result;
         }
 
-        constexpr BiasedExponent& operator--( ) noexcept
+        constexpr BiasedExponent& operator--( )
         {
-            assert( *this != BiasedExponent( Exponent::subnormal( ) ) );
+            if ( Base::value_ <= 0 || Base::value_ > 2 * Bias + 1 )
+            {
+                throw ArgumentOutOfRangeException( "value", "Biased exponent cannot be decremented." );
+            }
             --Base::value_;
             return *this;
         }
 
-        constexpr BiasedExponent operator--( int ) noexcept
+        constexpr BiasedExponent operator--( int )
         {
-            assert( *this != BiasedExponent( Exponent::subnormal( ) ) );
             BiasedExponent result = *this;
-            --Base::value_;
+            --*this;
             return result;
         }
     };
@@ -344,9 +381,9 @@ namespace Harlinn::Common::Core::Math
 
         static constexpr StorageType MaxExponent = static_cast< UIntType >( MaxExponentValue ) << FractionWidth;
 
-        static constexpr StorageType FractionMask = FractionMask<ValueType, UIntType>;
+        static constexpr StorageType FractionMask = Harlinn::Common::FractionMask<ValueType, UIntType>;
         static constexpr StorageType SignificandMask = FractionMask;
-        static constexpr StorageType ExponentMask = ExponentMask<ValueType, UIntType>;
+        static constexpr StorageType ExponentMask = Harlinn::Common::ExponentMask<ValueType, UIntType>;
         static constexpr StorageType ExponentFractionMask = FractionMask | ExponentMask;
         static constexpr StorageType SignMask = ~( FractionMask | ExponentMask );
         static constexpr StorageType ExponentSignMask = ExponentMask | SignMask;
@@ -422,36 +459,44 @@ namespace Harlinn::Common::Core::Math
             return FloatingPoint( Encode( sign, BiasedExponentType( static_cast< uint32_t >( biasedExp ) ), SignificandType( mantissa ) ) );
         }
 
-        // The function converts integer number and unbiased exponent to proper
-        // float T type:
-        //   Result = number * 2^(ep+1 - exponent_bias)
-        // Be careful!
-        //   1) "ep" is the raw exponent value.
-        //   2) The function adds +1 to ep for seamless normalized to denormalized
-        //      transition.
-        //   3) The function does not check exponent high limit.
-        //   4) "number" zero value is not processed correctly.
-        //   5) Number is unsigned, so the result can be only positive.
-        static constexpr FloatingPoint MakeValue( StorageType number, int ep )
+        /// <summary>
+        /// Constructs a nonnegative value from an unsigned integer and raw exponent.
+        /// </summary>
+        /// <param name="number">The unsigned integer significand.</param>
+        /// <param name="ep">The exponent in the expression number * 2^(ep + 1 - bias).</param>
+        /// <returns>The rounded value; overflow produces infinity and underflow may produce zero.</returns>
+        /// <remarks>Rounding is to nearest, with ties to even, independent of the current rounding mode.</remarks>
+        static constexpr FloatingPoint MakeValue( StorageType number, int ep ) noexcept
         {
-            FloatingPoint result( 0 );
-            int lz = FractionWidth + 1 - ( StorageWidth - std::countl_zero( number ) );
-
-            number <<= lz;
-            ep -= lz;
-
-            
-            if ( ep >= 0 ) [[likely]]
+            if ( number == 0 )
             {
-                // Implicit number bit will be removed by mask
-                result.SetSignificand( number );
-                result.setBiasedExponent( static_cast< StorageType >( ep + 1 ) );
+                return FloatingPoint( StorageType( 0 ) );
             }
-            else
+            const int highestBit = StorageWidth - 1 - std::countl_zero( number );
+            Int64 biased = static_cast<Int64>( ep ) + 1 + highestBit;
+            if ( biased <= 0 )
             {
-                result.SetSignificand( number >> -ep );
+                const Int64 shift = static_cast<Int64>( ep ) + FractionWidth;
+                const StorageType fraction = shift >= 0 ? number << static_cast<int>( shift ) :
+                    Internal::RoundShiftRight( number, -shift );
+                return FloatingPoint( fraction );
             }
-            return result;
+            if ( biased >= MaxExponentValue )
+            {
+                return FloatingPoint( InfinityValue );
+            }
+            const int shift = highestBit - FractionWidth;
+            StorageType significand = shift > 0 ? Internal::RoundShiftRight( number, shift ) : number << -shift;
+            if ( significand == ( StorageType( 1 ) << ( FractionWidth + 1 ) ) )
+            {
+                significand >>= 1;
+                ++biased;
+            }
+            if ( biased >= MaxExponentValue )
+            {
+                return FloatingPoint( InfinityValue );
+            }
+            return FloatingPoint( significand, static_cast<Int32>( biased ), false );
         }
 
 
@@ -493,22 +538,23 @@ namespace Harlinn::Common::Core::Math
 
         constexpr Math::Exponent<value_type> Exponent( ) const noexcept
         {
-            return Math::Exponent( ExponentValue( ) );
+            return ExponentType( ExponentValue( ) );
         }
-    
+
         constexpr void SetExponent( Int32 value ) noexcept
         {
-            value_ = (  static_cast<StorageType>(std::bit_cast<UInt32>(value)) << FractionWidth ) & ExponentMask;
+            const auto biased = static_cast<StorageType>( static_cast<Int64>( value ) + ExponentBias );
+            value_ = MaskedMerge( value_, biased << FractionWidth, ExponentMask );
         }
         constexpr void SetExponent( Math::Exponent<value_type> value ) noexcept
         {
-            value_ = ( static_cast< StorageType >( std::bit_cast< UInt32 >( value.Value() ) ) << FractionWidth ) & ExponentMask;
+            SetExponent( value.Value( ) );
         }
 
 
-        constexpr Math::BiasedExponent<value_type> BiasedExponent( ) const
+        constexpr Math::BiasedExponent<value_type> BiasedExponent( ) const noexcept
         {
-            return BiasedExponent( static_cast< uint32_t >( ExponentValue( ) >> SignificandWidth ) );
+            return BiasedExponentType( static_cast<Int32>( ( value_ & ExponentMask ) >> FractionWidth ) );
         }
         constexpr void SetBiasedExponent( Math::BiasedExponent<value_type> biased )
         {
@@ -544,27 +590,27 @@ namespace Harlinn::Common::Core::Math
     
         constexpr void SetFraction( StorageType value ) noexcept
         {
-            value_ = value & FractionMask;
+            value_ = MaskedMerge( value_, value, FractionMask );
         }
         constexpr void SetFraction( Math::Significand<value_type> value ) noexcept
         {
-            value_ = value.value() & FractionMask;
+            SetFraction( value.Value( ) );
         }
         constexpr void SetSignificand( StorageType value ) noexcept
         {
-            value_ = value & FractionMask;
+            SetFraction( value );
         }
         constexpr void SetSignificand( Math::Significand<value_type> value ) noexcept
         {
-            value_ = value.value( ) & FractionMask;
+            SetFraction( value.Value( ) );
         }
         constexpr void SetMantissa( StorageType value ) noexcept
         {
-            value_ = value & FractionMask;
+            SetFraction( value );
         }
         constexpr void SetMantissa( Math::Significand<value_type> value ) noexcept
         {
-            value_ = value.value( ) & FractionMask;
+            SetFraction( value.Value( ) );
         }
     
 
@@ -589,38 +635,64 @@ namespace Harlinn::Common::Core::Math
             return ( ( value_ & ExponentMask ) == MaxExponent ) && ( ( value_ & FractionMask ) != 0 );
         }
 
-        constexpr bool IsQuietNaN( ) const
+        constexpr bool IsQuietNaN( ) const noexcept
         {
-            return ExponentSignificandValue( ) >= Encode( ExponentType::Inf( ), SignificandType::MSB( ) );
+            return IsNaN( ) && ( value_ & ( StorageType( 1 ) << ( FractionWidth - 1 ) ) ) != 0;
         }
 
-        constexpr bool IsSignalingNaN( ) const
+        constexpr bool IsSignalingNaN( ) const noexcept
         {
-            return IsNaN( ) && IsQuietNaN( ) == false;
+            return IsNaN( ) && !IsQuietNaN( );
         }
-        constexpr bool IsInf( ) const
+        constexpr bool IsInf( ) const noexcept
         {
-            return ExponentSignificandValue( ) == Encode( ExponentType::Inf( ), SignificandType::Zero( ) );
+            return ExponentSignificandValue( ) == MaxExponent;
         }
-        constexpr bool IsFinite( ) const
+        constexpr bool IsFinite( ) const noexcept
         {
-            return ExponentValue( ) != Encode( ExponentType::Inf( ) );
+            return ( value_ & ExponentMask ) != MaxExponent;
         }
-        constexpr bool IsSubNormal( ) const
+        constexpr bool IsSubNormal( ) const noexcept
         {
-            return ExponentValue( ) == Encode( ExponentType::SubNormal( ) );
+            return ( value_ & ExponentMask ) == 0 && ( value_ & FractionMask ) != 0;
         }
-        constexpr bool IsNormal( ) const
+        constexpr bool IsNormal( ) const noexcept
         {
-            return IsFinite( ) && IsSubNormal( ) == false;
+            const auto exponent = value_ & ExponentMask;
+            return exponent != 0 && exponent != MaxExponent;
         }
-        constexpr FloatingPoint NextTowardInf( ) const
+        /// <summary>
+        /// Returns the next representable value toward positive infinity.
+        /// </summary>
+        /// <returns>The adjacent value, or the original value for NaN or positive infinity.</returns>
+        constexpr FloatingPoint NextTowardInf( ) const noexcept
         {
-            if ( IsFinite( ) )
+            if ( IsNaN( ) || value_ == InfinityValue )
             {
-                return FloatingPoint( value_ + static_cast<StorageType>( 1 ) );
+                return *this;
             }
-            return FloatingPoint( value_ );
+            if ( IsZero( ) )
+            {
+                return FloatingPoint( StorageType( 1 ) );
+            }
+            return FloatingPoint( Signed( ) ? value_ - StorageType( 1 ) : value_ + StorageType( 1 ) );
+        }
+
+        /// <summary>
+        /// Returns the next representable value toward negative infinity.
+        /// </summary>
+        /// <returns>The adjacent value, or the original value for NaN or negative infinity.</returns>
+        constexpr FloatingPoint NextTowardNegativeInf( ) const noexcept
+        {
+            if ( IsNaN( ) || value_ == NegativeInfinityValue )
+            {
+                return *this;
+            }
+            if ( IsZero( ) )
+            {
+                return FloatingPoint( SignMask | StorageType( 1 ) );
+            }
+            return FloatingPoint( Signed( ) ? value_ + StorageType( 1 ) : value_ - StorageType( 1 ) );
         }
 
         // returns true for +/- NaN or +/- Inf
@@ -668,21 +740,24 @@ namespace Harlinn::Common::Core::Math
 
         static constexpr FloatingPoint Inf( Core::Sign sign = Core::Sign::Positive ) noexcept
         {
-            return FloatingPoint( Encode( sign, ExponentType::Inf( ), SignificandType::zero( ) ) );
+            return FloatingPoint( Encode( sign, ExponentType::Inf( ), SignificandType::Zero( ) ) );
         }
         static constexpr FloatingPoint SignalingNaN( Core::Sign sign = Core::Sign::Positive, StorageType v = 0 ) noexcept
         {
-            return FloatingPoint( Encode( sign, ExponentType::Inf( ), ( v ? SignificandType( v ) : ( SignificandType::MSB( ) >> 1 ) ) ) );
+            constexpr StorageType payloadMask = ( StorageType( 1 ) << ( FractionWidth - 1 ) ) - 1;
+            const StorageType payload = v & payloadMask;
+            return FloatingPoint( Encode( sign, ExponentType::Inf( ), SignificandType( payload ? payload : 1 ) ) );
         }
         static constexpr FloatingPoint QuietNaN( Core::Sign sign = Core::Sign::Positive, StorageType v = 0 ) noexcept
         {
-            return FloatingPoint( Encode( sign, ExponentType::Inf( ), SignificandType::MSB( ) | SignificandType( v ) ) );
+            const StorageType quietBit = StorageType( 1 ) << ( FractionWidth - 1 );
+            return FloatingPoint( Encode( sign, ExponentType::Inf( ), SignificandType( quietBit | ( v & FractionMask ) ) ) );
         }
 
 
         constexpr StorageType ExtractExplicitMantissa( ) const
         {
-            if ( IsSubNormal( ) )
+            if ( ( value_ & ExponentMask ) == 0 )
             {
                 return SignificandValue( );
             }
@@ -697,16 +772,11 @@ namespace Harlinn::Common::Core::Math
         // of zero, and that should actually be treated as zero.
         constexpr int ExtractExplicitExponent( ) const
         {
-            ExponentType exponent( BiasedExponent( ) );
             if ( IsZero( ) )
             {
-                exponent = ExponentType::zero( );
+                return 0;
             }
-            if ( exponent == ExponentType::SubNormal( ) )
-            {
-                exponent = ExponentType::Min( );
-            }
-            return static_cast< Int32 >( exponent );
+            return IsSubNormal( ) ? 1 - ExponentBias : ExponentValue( );
         }
 
 
@@ -735,19 +805,16 @@ namespace Harlinn::Common::Core::Math
             {
                 return Signed( ) ? FloatingPoint( value_ ) : other;
             }
-            return std::bit_cast<value_type>( value_ ) < std::bit_cast< value_type >( other ) ? FloatingPoint( value_ ) : other;
+            return AsFloatingPoint( ) < other.AsFloatingPoint( ) ? *this : other;
         }
         constexpr ValueType Min( ValueType other ) const noexcept
         {
-            FloatingPoint fp( other );
-            std::bit_cast< ValueType >( Min( fp ) );
+            return Min( FloatingPoint( other ) ).AsFloatingPoint( );
         }
 
         static constexpr ValueType Min( ValueType first, ValueType second ) noexcept
         {
-            FloatingPoint fpFirst( first );
-            FloatingPoint fpSecond( second );
-            return fpFirst.Min( second );
+            return FloatingPoint( first ).Min( second );
         }
 
         constexpr FloatingPoint Max( FloatingPoint other ) const noexcept
@@ -764,19 +831,16 @@ namespace Harlinn::Common::Core::Math
             {
                 return Signed( ) ? other : FloatingPoint( value_ );
             }
-            return std::bit_cast< value_type >( value_ ) > std::bit_cast< value_type >( other ) ? FloatingPoint( value_ ) : other;
+            return AsFloatingPoint( ) > other.AsFloatingPoint( ) ? *this : other;
         }
         constexpr ValueType Max( ValueType other ) const noexcept
         {
-            FloatingPoint fp( other );
-            std::bit_cast< ValueType >( Max( fp ) );
+            return Max( FloatingPoint( other ) ).AsFloatingPoint( );
         }
 
         static constexpr ValueType Max( ValueType first, ValueType second ) noexcept
         {
-            FloatingPoint fpFirst( first );
-            FloatingPoint fpSecond( second );
-            return fpFirst.Max( second );
+            return FloatingPoint( first ).Max( second );
         }
 
 
@@ -974,7 +1038,8 @@ namespace Harlinn::Common::Core::Math
                         Int32 trimSize = FractionWidth - exponent;
                         UIntType result = ( value_ & ( SignMask | ExponentMask ) ) | ( ( ( value_ & FractionMask ) >> trimSize ) << trimSize );
                         intPart = std::bit_cast< ValueType >( result );
-                        return std::bit_cast< ValueType >( value_ ) - intPart;
+                        return result == value_ ? std::bit_cast<ValueType>( value_ & SignMask ) :
+                            std::bit_cast< ValueType >( value_ ) - intPart;
                     }
                     else
                     {
@@ -1017,8 +1082,11 @@ namespace Harlinn::Common::Core::Math
     static_assert( sizeof( FloatingPoint<double> ) == sizeof( double ) );
 
 
-    // Stores the normalized form of a floating point value.
-    // It does not handle the bits patterns for Zero, infinity and NaNs.
+    /// <summary>
+    /// Stores a finite floating-point value as a sign, unbiased exponent and normalized significand.
+    /// </summary>
+    /// <typeparam name="T">The float or double type.</typeparam>
+    /// <remarks>Infinity and NaN inputs are rejected. Significands are rounded to the target precision.</remarks>
     template <typename T>
     class NormalizedFloat
     {
@@ -1044,51 +1112,86 @@ namespace Harlinn::Common::Core::Math
         bool sign_;
 
 
-        constexpr unsigned NormalizationShift( UIntType fraction ) noexcept
+        static constexpr Int32 ClampExponent( Int64 exponent ) noexcept
         {
-            unsigned shift = 0;
-            while ( ( One & fraction ) == 0 && ( shift < FractionWidth ) )
+            if ( exponent < std::numeric_limits<Int32>::min( ) )
             {
-                fraction <<= 1;
-                shift++;
+                return std::numeric_limits<Int32>::min( );
             }
-            return shift;
+            if ( exponent > std::numeric_limits<Int32>::max( ) )
+            {
+                return std::numeric_limits<Int32>::max( );
+            }
+            return static_cast<Int32>( exponent );
+        }
+
+        constexpr void Normalize( ) noexcept
+        {
+            if ( fraction_ == 0 )
+            {
+                exponent_ = 0;
+                return;
+            }
+            const int highestBit = std::numeric_limits<UIntType>::digits - 1 - std::countl_zero( fraction_ );
+            const int shift = highestBit - FractionWidth;
+            Int64 exponent = static_cast<Int64>( exponent_ ) + shift;
+            if ( shift > 0 )
+            {
+                fraction_ = Internal::RoundShiftRight( fraction_, shift );
+                if ( fraction_ == ( One << 1 ) )
+                {
+                    fraction_ >>= 1;
+                    ++exponent;
+                }
+            }
+            else if ( shift < 0 )
+            {
+                fraction_ <<= -shift;
+            }
+            exponent_ = ClampExponent( exponent );
         }
     public:
 
         constexpr NormalizedFloat( Int32 exponent, UIntType fraction, bool sign ) noexcept
             : exponent_( exponent ), fraction_( fraction ), sign_( sign )
         {
-            if ( fraction_ < One )
-            {
-                auto normalizationShift = NormalizationShift( fraction_ );
-                fraction_ <<= normalizationShift;
-                exponent_ -= normalizationShift;
-            }
+            Normalize( );
         }
 
-        constexpr explicit NormalizedFloat( FloatingPoint floatingPoint ) noexcept
+        /// <summary>
+        /// Normalizes a finite floating-point value.
+        /// </summary>
+        /// <param name="floatingPoint">The finite value to normalize.</param>
+        /// <exception cref="ArgumentException">The value is infinity or NaN.</exception>
+        constexpr explicit NormalizedFloat( FloatingPoint floatingPoint )
             : exponent_( 0 ), fraction_( 0 ), sign_( floatingPoint.Signed( ) )
         {
-            if ( floatingPoint.IsInfOrNaN( ) == false && floatingPoint.IsZero( ) == false )
+            if ( floatingPoint.IsInfOrNaN( ) )
+            {
+                throw ArgumentException( "floatingPoint" );
+            }
+            if ( !floatingPoint.IsZero( ) )
             {
                 if ( ( floatingPoint.value_ & ExponentMask ) == 0 )
                 {
-                    // Normalize subnormal numbers.
                     fraction_ = floatingPoint.FractionValue( );
-                    auto normalizationShift = NormalizationShift( fraction_ );
-                    fraction_ <<= normalizationShift;
-                    exponent_ = 1 - ExponentBias - normalizationShift;
+                    exponent_ = 1 - ExponentBias;
+                    Normalize( );
                 }
                 else
                 {
                     exponent_ = floatingPoint.ExponentValue( );
-                    fraction_ = floatingPoint.FractionValue( );
+                    fraction_ = One | floatingPoint.FractionValue( );
                 }
             }
         }
 
-        constexpr explicit NormalizedFloat( ValueType val ) noexcept
+        /// <summary>
+        /// Normalizes a finite floating-point value.
+        /// </summary>
+        /// <param name="val">The finite value to normalize.</param>
+        /// <exception cref="ArgumentException">The value is infinity or NaN.</exception>
+        constexpr explicit NormalizedFloat( ValueType val )
             : NormalizedFloat( FloatingPoint( val ) )
         {
         }
@@ -1098,12 +1201,7 @@ namespace Harlinn::Common::Core::Math
             exponent_ = exponent;
             fraction_ = fraction;
             sign_ = sign;
-            if ( fraction_ < One )
-            {
-                auto normalizationShift = NormalizationShift( fraction_ );
-                fraction_ <<= normalizationShift;
-                exponent_ -= normalizationShift;
-            }
+            Normalize( );
         }
 
 
@@ -1129,7 +1227,19 @@ namespace Harlinn::Common::Core::Math
 
         constexpr int Compare( const NormalizedFloat& other ) const noexcept
         {
-            if ( ( sign_ != other.sign_ ) || ( exponent_ > other.exponent_ ) )
+            if ( fraction_ == 0 || other.fraction_ == 0 )
+            {
+                if ( fraction_ == 0 && other.fraction_ == 0 )
+                {
+                    return 0;
+                }
+                return fraction_ == 0 ? ( other.sign_ ? 1 : -1 ) : ( sign_ ? -1 : 1 );
+            }
+            if ( sign_ != other.sign_ )
+            {
+                return sign_ ? -1 : 1;
+            }
+            if ( exponent_ > other.exponent_ )
             {
                 return sign_ ? -1 : 1;
             }
@@ -1160,57 +1270,29 @@ namespace Harlinn::Common::Core::Math
         constexpr NormalizedFloat Mul2( int exp ) const noexcept
         {
             NormalizedFloat result = *this;
-            result.exponent_ += exp;
+            result.exponent_ = ClampExponent( static_cast<Int64>( result.exponent_ ) + exp );
             return result;
         }
 
         constexpr ValueType AsFloatingPoint( ) const noexcept
         {
-            int biasedExponent = exponent_ + ExponentBias;
-
+            if ( fraction_ == 0 )
+            {
+                return FloatingPoint::Zero( sign_ ? Core::Sign::Negative : Core::Sign::Positive ).AsFloatingPoint( );
+            }
+            const Int64 biasedExponent = static_cast<Int64>( exponent_ ) + ExponentBias;
             if ( biasedExponent > MaxExponentValue )
             {
                 return sign_ ? std::bit_cast< ValueType >( FloatingPoint::NegativeInfinityValue ) : std::bit_cast< ValueType >( FloatingPoint::InfinityValue );
             }
-
-            constexpr int subnormalExponent = ExponentBias + 1;
-            if ( exponent_ < subnormalExponent )
+            if ( biasedExponent <= 0 )
             {
-                unsigned shift = subnormalExponent - exponent_;
-                // Since exponent > subnormalExponent, shift will allways be greater than zero.
-                if ( shift <= FractionWidth + 1 )
-                {
-                    // Generate a subnormal number. Rounding to nearest and round halfway cases to even.
-                    const UIntType shiftOutMask = ( UIntType( 1 ) << shift ) - 1;
-                    const UIntType shiftOutValue = fraction_ & shiftOutMask;
-                    const UIntType halfwayValue = UIntType( 1 ) << ( shift - 1 );
-                    Int32 exponent = 0;
-                    UIntType fraction = fraction_ >> shift;
-                    if ( shiftOutValue > halfwayValue )
-                    {
-                        fraction += 1;
-                    }
-                    else if ( shiftOutValue == halfwayValue )
-                    {
-                        // Round to even.
-                        if ( fraction & 0x1 )
-                        {
-                            fraction += 1;
-                        }
-                    }
-
-                    // Adding 1 to fraction can lead to overflow. This will only happen when
-                    // fraction_ is all ones (0b111..11). For this case, the overflow is carried into the exponent.
-                    if ( fraction == One )
-                    {
-                        exponent = 1;
-                    }
-                    FloatingPoint result( fraction, exponent, Sign( ) );
-                    return result.AsFloatingPoint( );
-                }
+                const auto fraction = Internal::RoundShiftRight( fraction_, 1 - biasedExponent );
+                const FloatingPoint result( fraction | ( sign_ ? SignMask : 0 ) );
+                return result.AsFloatingPoint( );
             }
 
-            FloatingPoint result( fraction_, exponent_ - 1 + ExponentBias, Sign( ) );
+            FloatingPoint result( fraction_, static_cast<Int32>( biasedExponent ), Sign( ) );
             return result.AsFloatingPoint( );
         }
 

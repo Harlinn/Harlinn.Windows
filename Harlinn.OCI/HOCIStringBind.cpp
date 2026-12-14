@@ -46,6 +46,13 @@ namespace Harlinn::OCI
     }
     void StringBind::Bind( const WideString& name, UInt32 iters )
     {
+        if ( !string_ )
+        {
+            auto& error = Error( );
+            auto& environment = Environment( );
+            auto rc = OCIStringResize( (OCIEnv*)environment.Handle( ), (OCIError*)error.Handle( ), 256, &string_ );
+            error.CheckResult( rc );
+        }
         SimpleBindByName( name, ExternalType, &string_, sizeof( string_ ) );
     }
     void* StringBind::Data( ) const
@@ -225,11 +232,15 @@ namespace Harlinn::OCI
         }
         else
         {
+            if ( newLength > std::numeric_limits<UInt32>::max( ) / sizeof( wchar_t ) )
+            {
+                HCC_THROW( ArgumentOutOfRangeException, L"newValue", L"String exceeds the OCI size limit" );
+            }
             auto newByteLength = static_cast<UInt32>( newLength * sizeof( wchar_t ) );
-            auto rc = OCIStringResize( environmentHandle, errorHandle, newByteLength, &string_ );
+            auto rc = OCIStringAssignText( environmentHandle, errorHandle,
+                reinterpret_cast<const OraText*>( newValue.data( ) ), newByteLength, &string_ );
             error.CheckResult( rc );
-            wchar_t* ptr = (wchar_t*)OCIStringPtr( environmentHandle, string_ );
-            memcpy( ptr, newValue.c_str( ), newByteLength );
+            indicator_ = 0;
         }
     }
     Guid StringBind::AsGuid( ) const
