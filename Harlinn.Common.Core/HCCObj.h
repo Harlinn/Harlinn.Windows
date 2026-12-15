@@ -19,10 +19,112 @@
 
 #include <HCCObjBase.h>
 #include <HCCDatetime.h>
+#include <bit>
+#include <limits>
 
+#pragma comment(lib, "Urlmon.lib")
 
 namespace Harlinn::Common::Core
 {
+    namespace Internal
+    {
+        inline void ReleaseObjEnumValue( STATSTG& value ) noexcept { CoTaskMemFree( value.pwcsName ); }
+        inline void ReleaseObjEnumValue( FORMATETC& value ) noexcept { CoTaskMemFree( value.ptd ); }
+        inline void ReleaseObjEnumValue( STATDATA& value ) noexcept
+        {
+            CoTaskMemFree( value.formatetc.ptd );
+            if ( value.pAdvSink ) value.pAdvSink->Release( );
+        }
+        inline void ReleaseObjEnumValue( OLEVERB& value ) noexcept { CoTaskMemFree( value.lpszVerbName ); }
+        inline void ReleaseObjEnumValue( CONNECTDATA& value ) noexcept { if ( value.pUnk ) value.pUnk->Release( ); }
+        template<typename T>
+        void ReleaseObjEnumValue( T*& value ) noexcept { if ( value ) value->Release( ); }
+
+        template<typename T>
+        class ObjEnumBuffer
+        {
+        public:
+            std::vector<T> values;
+            explicit ObjEnumBuffer( ULONG count ) : values( count ) { }
+            ~ObjEnumBuffer( )
+            {
+                for ( auto& value : values ) ReleaseObjEnumValue( value );
+            }
+        };
+
+        template<typename T, typename Interface>
+        bool ObjEnumNext( Interface* itf, T& result )
+        {
+            T value{};
+            ULONG actual = 0;
+            auto hr = itf->Next( 1, &value, &actual );
+            if ( FAILED( hr ) || actual > 1 )
+            {
+                ReleaseObjEnumValue( value );
+                HCC_COM_CHECK_HRESULT2( hr, itf );
+                CheckHRESULT( E_UNEXPECTED );
+            }
+            if ( actual )
+            {
+                result = value;
+                return true;
+            }
+            ReleaseObjEnumValue( value );
+            return false;
+        }
+
+        template<typename T, typename Interface>
+        bool ObjEnumNext( Interface* itf, ULONG count, std::vector<T>& result )
+        {
+            if ( !count ) return false;
+            ObjEnumBuffer<T> buffer( count );
+            std::vector<T> replacement;
+            replacement.reserve( count );
+            ULONG actual = 0;
+            auto hr = itf->Next( count, buffer.values.data( ), &actual );
+            HCC_COM_CHECK_HRESULT2( hr, itf );
+            if ( actual > count ) CheckHRESULT( E_UNEXPECTED );
+            if ( !actual ) return false;
+            for ( ULONG i = 0; i < actual; ++i )
+            {
+                replacement.push_back( buffer.values[i] );
+                buffer.values[i] = {};
+            }
+            result.swap( replacement );
+            return true;
+        }
+
+        template<typename Wrapper, typename Interface>
+        bool ObjEnumNextInterface( Interface* itf, Wrapper& result )
+        {
+            typename Wrapper::InterfaceType* value = nullptr;
+            if ( !ObjEnumNext( itf, value ) ) return false;
+            result = Wrapper( value );
+            return true;
+        }
+
+        template<typename Wrapper, typename Interface>
+        bool ObjEnumNextInterface( Interface* itf, ULONG count, std::vector<Wrapper>& result )
+        {
+            if ( !count ) return false;
+            ObjEnumBuffer<typename Wrapper::InterfaceType*> buffer( count );
+            std::vector<Wrapper> replacement;
+            replacement.reserve( count );
+            ULONG actual = 0;
+            auto hr = itf->Next( count, buffer.values.data( ), &actual );
+            HCC_COM_CHECK_HRESULT2( hr, itf );
+            if ( actual > count ) CheckHRESULT( E_UNEXPECTED );
+            if ( !actual ) return false;
+            for ( ULONG i = 0; i < actual; ++i )
+            {
+                replacement.emplace_back( buffer.values[i] );
+                buffer.values[i] = nullptr;
+            }
+            result.swap( replacement );
+            return true;
+        }
+    }
+
     /// <summary>
     /// Wrapper for the IPersist interface.
     /// IPersist provides the CLSID of an object that can be stored persistently in the system. 
@@ -75,7 +177,9 @@ namespace Harlinn::Common::Core
         bool IsDirty( ) const
         {
             auto pInterface = GetInterface( );
-            return pInterface->IsDirty( ) == S_OK ? true : false;
+            auto hr = pInterface->IsDirty( );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return hr == S_OK;
         }
 
         /// <summary>
@@ -286,7 +390,7 @@ namespace Harlinn::Common::Core
             FILETIME result;
             auto hr = pInterface->GetTimeOfLastChange( pbc, pmkToLeft, &result );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            return DateTime::FromFileTime( *(long long*)&result );
+            return DateTime::FromFileTime( std::bit_cast<long long>( result ) );
         }
 
         Moniker Inverse( ) const
@@ -317,13 +421,11 @@ namespace Harlinn::Common::Core
         WideString GetDisplayName( IBindCtx* pbc, IMoniker* pmkToLeft = nullptr ) const
         {
             auto pInterface = GetInterface( );
-            Malloc malloc = Malloc::GetMalloc( );
             LPOLESTR result = nullptr;
             auto hr = pInterface->GetDisplayName( pbc, pmkToLeft, &result );
+            ComString name( result );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            WideString s( result );
-            malloc.Free( result );
-            return s;
+            return name.c_str( ) ? WideString( name.c_str( ) ) : WideString( );
         }
         Moniker ParseDisplayName( IBindCtx* pbc, IMoniker* pmkToLeft, LPOLESTR pszDisplayName, ULONG* pchEaten ) const
         {
@@ -347,37 +449,12 @@ namespace Harlinn::Common::Core
 
     inline bool EnumMoniker::Next( Moniker& theResult ) const
     {
-        auto pInterface = GetInterface( );
-        IMoniker* pElement = nullptr;
-        ULONG actual = 0;
-        auto hr = pInterface->Next( 1, &pElement, &actual );
-        if ( actual )
-        {
-            theResult.ResetPtr( pElement );
-            return true;
-        }
-        return false;
+        return Internal::ObjEnumNextInterface( GetInterface( ), theResult );
     }
 
     inline bool EnumMoniker::Next( ULONG requestedNumberOfElements, std::vector<Moniker>& result ) const
     {
-        auto pInterface = GetInterface( );
-        IMoniker** pElements = (IMoniker**)_malloca( requestedNumberOfElements * sizeof( IMoniker* ) );
-        std::unique_ptr<IMoniker*, FreeADeleter<IMoniker*>> elementsPtr( pElements );
-        memset( pElements, 0, requestedNumberOfElements * sizeof( IMoniker* ) );
-        ULONG actual = 0;
-
-        auto hr = pInterface->Next( requestedNumberOfElements, pElements, &actual );
-        if ( actual )
-        {
-            result.clear( );
-            for ( ULONG i = 0; i < actual; i++ )
-            {
-                result.push_back( Moniker( pElements[i] ) );
-            }
-            return true;
-        }
-        return false;
+        return Internal::ObjEnumNextInterface( GetInterface( ), requestedNumberOfElements, result );
     }
 
 
@@ -446,8 +523,8 @@ namespace Harlinn::Common::Core
         void NoteChangeTime( DWORD dwRegister, const DateTime& time ) const
         {
             auto pInterface = GetInterface( );
-            long long filetime = time.ToFileTime( );
-            auto hr = pInterface->NoteChangeTime( dwRegister, ( (FILETIME*)&filetime ) );
+            auto filetime = std::bit_cast<FILETIME>( time.ToFileTime( ) );
+            auto hr = pInterface->NoteChangeTime( dwRegister, &filetime );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
@@ -457,7 +534,7 @@ namespace Harlinn::Common::Core
             FILETIME result;
             auto hr = pInterface->GetTimeOfLastChange( pmkObjectName, &result );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            return DateTime::FromFileTime( *(long long*)&result );
+            return DateTime::FromFileTime( std::bit_cast<long long>( result ) );
         }
 
         EnumMoniker EnumRunning( ) const
@@ -522,7 +599,7 @@ namespace Harlinn::Common::Core
         void GetBindOptions( BIND_OPTS* pbindopts ) const
         {
             auto pInterface = GetInterface( );
-            auto hr = pInterface->SetBindOptions( pbindopts );
+            auto hr = pInterface->GetBindOptions( pbindopts );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
@@ -603,12 +680,7 @@ namespace Harlinn::Common::Core
         bool IsRunning( ) const
         {
             auto pInterface = GetInterface( );
-            auto hr = pInterface->IsRunning( );
-            if ( hr == TRUE )
-            {
-                return true;
-            }
-            return false;
+            return pInterface->IsRunning( ) != FALSE;
         }
 
         void LockRunning( bool lock, bool lastUnlockCloses ) const
@@ -644,6 +716,7 @@ namespace Harlinn::Common::Core
             ULONG actual = 0;
             auto hr = pInterface->GetComparisonData( buffer, 2048, &actual );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            if ( actual > sizeof( buffer ) ) CheckHRESULT( E_UNEXPECTED );
             std::vector<BYTE> result( buffer, buffer + actual );
             return result;
         }
@@ -661,38 +734,21 @@ namespace Harlinn::Common::Core
         typedef Unknown Base;
         HCC_COM_STANDARD_METHODS_IMPL( EnumSTATSTG, Unknown, IEnumSTATSTG, IUnknown )
 
+        /// <summary>Retrieves a storage entry.</summary>
+        /// <param name="theResult">Receives an entry whose name must be freed with CoTaskMemFree.</param>
+        /// <returns>True when an entry was retrieved.</returns>
         bool Next( STATSTG& theResult ) const
         {
-            auto pInterface = GetInterface( );
-            IUnknown* pElement = nullptr;
-            ULONG actual = 0;
-            auto hr = pInterface->Next( 1, &theResult, &actual );
-            if ( actual )
-            {
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNext( GetInterface( ), theResult );
         }
 
+        /// <summary>Retrieves a batch of storage entries.</summary>
+        /// <param name="requestedNumberOfElements">The maximum number to retrieve.</param>
+        /// <param name="result">Receives the entries; their names must be freed with CoTaskMemFree before reuse.</param>
+        /// <returns>True when at least one entry was retrieved.</returns>
         bool Next( ULONG requestedNumberOfElements, std::vector<STATSTG>& result ) const
         {
-            auto pInterface = GetInterface( );
-            STATSTG* pElements = (STATSTG*)_malloca( requestedNumberOfElements * sizeof( STATSTG ) );
-            std::unique_ptr<STATSTG, FreeADeleter<STATSTG>> elementsPtr( pElements );
-            memset( pElements, 0, requestedNumberOfElements * sizeof( STATSTG ) );
-            ULONG actual = 0;
-
-            auto hr = pInterface->Next( requestedNumberOfElements, pElements, &actual );
-            if ( actual )
-            {
-                result.clear( );
-                for ( ULONG i = 0; i < actual; i++ )
-                {
-                    result.push_back( pElements[i] );
-                }
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNext( GetInterface( ), requestedNumberOfElements, result );
         }
 
         void Skip( ULONG numberOfElements ) const
@@ -895,7 +951,7 @@ namespace Harlinn::Common::Core
             CLSID result = { 0, };
             auto hr = ReadClassStg( pInterface, &result );
             HCC_COM_CHECK_HRESULT( hr );
-            result;
+            return result;
         }
 
     };
@@ -936,7 +992,7 @@ namespace Harlinn::Common::Core
         void Save( LPCOLESTR pszFileName, BOOL remember ) const
         {
             auto pInterface = GetInterface( );
-            auto hr = pInterface->Load( pszFileName, remember );
+            auto hr = pInterface->Save( pszFileName, remember );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
@@ -950,13 +1006,12 @@ namespace Harlinn::Common::Core
         bool GetCurFile( WideString& theFilename ) const
         {
             auto pInterface = GetInterface( );
-            Malloc malloc = Malloc::GetMalloc( );
             LPOLESTR result = nullptr;
             auto hr = pInterface->GetCurFile( &result );
+            ComString name( result );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            WideString s( result );
-            malloc.Free( result );
-            theFilename = s;
+            WideString s = name.c_str( ) ? WideString( name.c_str( ) ) : WideString( );
+            theFilename = std::move( s );
             return hr == S_OK;
         }
     };
@@ -1044,7 +1099,9 @@ namespace Harlinn::Common::Core
         {
             auto pInterface = GetInterface( );
             ULONG result = 0;
-            auto hr = pInterface->ReadAt( *( (ULARGE_INTEGER*)&ulOffset ), pv, cb, &result );
+            ULARGE_INTEGER offset{};
+            offset.QuadPart = ulOffset;
+            auto hr = pInterface->ReadAt( offset, pv, cb, &result );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
             return result;
         }
@@ -1053,7 +1110,9 @@ namespace Harlinn::Common::Core
         {
             auto pInterface = GetInterface( );
             ULONG result = 0;
-            auto hr = pInterface->WriteAt( *( (ULARGE_INTEGER*)&ulOffset ), pv, cb, &result );
+            ULARGE_INTEGER offset{};
+            offset.QuadPart = ulOffset;
+            auto hr = pInterface->WriteAt( offset, pv, cb, &result );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
             return result;
         }
@@ -1069,24 +1128,29 @@ namespace Harlinn::Common::Core
         void SetSize( unsigned long long cb ) const
         {
             auto pInterface = GetInterface( );
-            ULONG result = 0;
-            auto hr = pInterface->SetSize( *( (ULARGE_INTEGER*)&cb ) );
+            ULARGE_INTEGER size{};
+            size.QuadPart = cb;
+            auto hr = pInterface->SetSize( size );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void LockRegion( unsigned long long libOffset, unsigned long long cb, DWORD dwLockType ) const
         {
             auto pInterface = GetInterface( );
-            ULONG result = 0;
-            auto hr = pInterface->LockRegion( *( (ULARGE_INTEGER*)&libOffset ), *( (ULARGE_INTEGER*)&cb ), dwLockType );
+            ULARGE_INTEGER offset{}, size{};
+            offset.QuadPart = libOffset;
+            size.QuadPart = cb;
+            auto hr = pInterface->LockRegion( offset, size, dwLockType );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void UnlockRegion( unsigned long long libOffset, unsigned long long cb, DWORD dwLockType ) const
         {
             auto pInterface = GetInterface( );
-            ULONG result = 0;
-            auto hr = pInterface->UnlockRegion( *( (ULARGE_INTEGER*)&libOffset ), *( (ULARGE_INTEGER*)&cb ), dwLockType );
+            ULARGE_INTEGER offset{}, size{};
+            offset.QuadPart = libOffset;
+            size.QuadPart = cb;
+            auto hr = pInterface->UnlockRegion( offset, size, dwLockType );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
@@ -1111,58 +1175,45 @@ namespace Harlinn::Common::Core
         HCC_COM_STANDARD_METHODS_IMPL( EnumFORMATETC, Unknown, IEnumFORMATETC, IUnknown )
 
 
+        /// <summary>Creates a native format enumerator over a nonempty array.</summary>
+        /// <param name="elements">The native format descriptors.</param>
+        /// <returns>The created enumerator.</returns>
+        /// <remarks>The native API requires static input storage; descriptors and target devices must outlive the enumerator and its clones.</remarks>
         static EnumFORMATETC Create( const std::vector<FORMATETC>& elements )
         {
-            UINT numberOfElements = UINT( elements.size( ) );
-            const FORMATETC* data = elements.data( );
-            IEnumFORMATETC* pResult;
-
-            auto hr = CreateFormatEnumerator( numberOfElements, const_cast<FORMATETC*>( data ), &pResult );
-            HCC_COM_CHECK_HRESULT( hr );
-            return EnumFORMATETC( pResult );
+            if ( elements.size( ) > ( std::numeric_limits<UINT>::max )( ) ) CheckHRESULT( E_INVALIDARG );
+            return Create( elements.data( ), static_cast<UINT>( elements.size( ) ) );
         }
 
+        /// <summary>Creates a native format enumerator over a nonempty array.</summary>
+        /// <param name="elements">The native format descriptors.</param>
+        /// <param name="numberOfElements">The number of descriptors.</param>
+        /// <returns>The created enumerator.</returns>
+        /// <remarks>The native API requires static input storage; descriptors and target devices must outlive the enumerator and its clones.</remarks>
         static EnumFORMATETC Create( const FORMATETC* elements, UINT numberOfElements )
         {
-            IEnumFORMATETC* pResult;
-
+            if ( !elements || !numberOfElements ) CheckHRESULT( E_INVALIDARG );
+            IEnumFORMATETC* pResult = nullptr;
             auto hr = CreateFormatEnumerator( numberOfElements, const_cast<FORMATETC*>( elements ), &pResult );
             HCC_COM_CHECK_HRESULT( hr );
             return EnumFORMATETC( pResult );
         }
 
 
+        /// <summary>Retrieves a format descriptor.</summary>
+        /// <param name="theResult">Receives a descriptor whose target device must be freed with CoTaskMemFree.</param>
+        /// <returns>True when a descriptor was retrieved.</returns>
         bool Next( FORMATETC& theResult ) const
         {
-            auto pInterface = GetInterface( );
-            IUnknown* pElement = nullptr;
-            ULONG actual = 0;
-            auto hr = pInterface->Next( 1, &theResult, &actual );
-            if ( actual )
-            {
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNext( GetInterface( ), theResult );
         }
+        /// <summary>Retrieves a batch of format descriptors.</summary>
+        /// <param name="requestedNumberOfElements">The maximum number to retrieve.</param>
+        /// <param name="result">Receives descriptors; their target devices must be freed before reuse.</param>
+        /// <returns>True when at least one descriptor was retrieved.</returns>
         bool Next( ULONG requestedNumberOfElements, std::vector<FORMATETC>& result ) const
         {
-            auto pInterface = GetInterface( );
-            FORMATETC* pElements = (FORMATETC*)_malloca( requestedNumberOfElements * sizeof( FORMATETC ) );
-            std::unique_ptr<FORMATETC, FreeADeleter<FORMATETC>> elementsPtr( pElements );
-            memset( pElements, 0, requestedNumberOfElements * sizeof( FORMATETC ) );
-            ULONG actual = 0;
-
-            auto hr = pInterface->Next( requestedNumberOfElements, pElements, &actual );
-            if ( actual )
-            {
-                result.clear( );
-                for ( ULONG i = 0; i < actual; i++ )
-                {
-                    result.push_back( pElements[i] );
-                }
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNext( GetInterface( ), requestedNumberOfElements, result );
         }
         void Skip( ULONG numberOfElements ) const
         {
@@ -1199,37 +1250,20 @@ namespace Harlinn::Common::Core
         typedef Unknown Base;
         HCC_COM_STANDARD_METHODS_IMPL( EnumSTATDATA, Unknown, IEnumSTATDATA, IUnknown )
 
+        /// <summary>Retrieves advisory connection information.</summary>
+        /// <param name="result">Receives a descriptor; the caller must free its target device and release its sink.</param>
+        /// <returns>True when a descriptor was retrieved.</returns>
         bool Next( STATDATA& result ) const
         {
-            auto pInterface = GetInterface( );
-            IUnknown* pElement = nullptr;
-            ULONG actual = 0;
-            auto hr = pInterface->Next( 1, &result, &actual );
-            if ( actual )
-            {
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNext( GetInterface( ), result );
         }
+        /// <summary>Retrieves a batch of advisory connection descriptors.</summary>
+        /// <param name="requestedNumberOfElements">The maximum number to retrieve.</param>
+        /// <param name="result">Receives descriptors; release their target devices and sinks before reuse.</param>
+        /// <returns>True when at least one descriptor was retrieved.</returns>
         bool Next( ULONG requestedNumberOfElements, std::vector<STATDATA>& result ) const
         {
-            auto pInterface = GetInterface( );
-            STATDATA* pElements = (STATDATA*)_malloca( requestedNumberOfElements * sizeof( STATDATA ) );
-            std::unique_ptr<STATDATA, FreeADeleter<STATDATA>> elementsPtr( pElements );
-            memset( pElements, 0, requestedNumberOfElements * sizeof( STATDATA ) );
-            ULONG actual = 0;
-
-            auto hr = pInterface->Next( requestedNumberOfElements, pElements, &actual );
-            if ( actual )
-            {
-                result.clear( );
-                for ( ULONG i = 0; i < actual; i++ )
-                {
-                    result.push_back( pElements[i] );
-                }
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNext( GetInterface( ), requestedNumberOfElements, result );
         }
         void Skip( ULONG numberOfElements ) const
         {
@@ -1478,14 +1512,8 @@ namespace Harlinn::Common::Core
     {
         STGMEDIUM* data;
 
-        StgMedium( const StgMedium& other )
-            : data( 0 )
-        {
-        }
-
-        StgMedium& operator = ( const StgMedium& other )
-        {
-        }
+        StgMedium( const StgMedium& other ) = delete;
+        StgMedium& operator = ( const StgMedium& other ) = delete;
     public:
 
         StgMedium( bool allocate = false )
@@ -1504,6 +1532,8 @@ namespace Harlinn::Common::Core
             other.data = nullptr;
         }
 
+        /// <summary>Takes ownership of a heap-allocated storage medium and its contents.</summary>
+        /// <param name="theData">A medium allocated with new, or null.</param>
         explicit StgMedium( STGMEDIUM* theData )
             : data( theData )
         {
@@ -1514,6 +1544,7 @@ namespace Harlinn::Common::Core
             if ( data )
             {
                 ReleaseStgMedium( data );
+                delete data;
             }
         }
 
@@ -1547,6 +1578,12 @@ namespace Harlinn::Common::Core
             return data;
         }
 
+        /// <summary>Transfers ownership of the allocated medium to the caller.</summary>
+        /// <returns>The medium, which must be released with ReleaseStgMedium and delete.</returns>
+        [[nodiscard]] STGMEDIUM* Detach( ) noexcept
+        {
+            return std::exchange( data, nullptr );
+        }
     };
 
 
@@ -1613,6 +1650,7 @@ namespace Harlinn::Common::Core
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
             return medium;
         }
+        [[deprecated( "Supply an initialized storage medium to GetDataHere" )]]
         StgMedium GetDataHere( FORMATETC* pformatetc ) const
         {
             auto pInterface = GetInterface( );
@@ -1620,6 +1658,15 @@ namespace Harlinn::Common::Core
             auto hr = pInterface->GetDataHere( pformatetc, medium.Data( ) );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
             return medium;
+        }
+        /// <summary>Renders data into a caller-provided storage medium.</summary>
+        /// <param name="pformatetc">The requested format and medium type.</param>
+        /// <param name="medium">The initialized medium supplied and owned by the caller.</param>
+        void GetDataHere( FORMATETC* pformatetc, STGMEDIUM& medium ) const
+        {
+            auto pInterface = GetInterface( );
+            auto hr = pInterface->GetDataHere( pformatetc, &medium );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
         bool QueryGetData( FORMATETC* pformatetc ) const
         {
@@ -1661,12 +1708,16 @@ namespace Harlinn::Common::Core
             return EnumFORMATETC( pEnum );
         }
 
-        DWORD DAdvise( FORMATETC* pformatetc, DWORD advf, IAdviseSink* pAdvSink, DWORD* pdwConnection ) const
+        DWORD DAdvise( FORMATETC* pformatetc, DWORD advf, IAdviseSink* pAdvSink, DWORD* pdwConnection = nullptr ) const
         {
             auto pInterface = GetInterface( );
             DWORD result = 0;
             auto hr = pInterface->DAdvise( pformatetc, advf, pAdvSink, &result );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            if ( pdwConnection )
+            {
+                *pdwConnection = result;
+            }
             return result;
         }
 
@@ -1840,7 +1891,9 @@ namespace Harlinn::Common::Core
         {
             auto pInterface = GetInterface( );
             ULONG result = 0;
-            auto hr = pInterface->FillAt( *( (ULARGE_INTEGER*)&ulOffset ), pv, cb, &result );
+            ULARGE_INTEGER offset{};
+            offset.QuadPart = ulOffset;
+            auto hr = pInterface->FillAt( offset, pv, cb, &result );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
             return result;
         }
@@ -1848,7 +1901,9 @@ namespace Harlinn::Common::Core
         void SetFillSize( unsigned long long ulSize ) const
         {
             auto pInterface = GetInterface( );
-            auto hr = pInterface->SetFillSize( *( (ULARGE_INTEGER*)&ulSize ) );
+            ULARGE_INTEGER size{};
+            size.QuadPart = ulSize;
+            auto hr = pInterface->SetFillSize( size );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
@@ -2234,23 +2289,28 @@ namespace Harlinn::Common::Core
         void GetDocumentation( MEMBERID memid, SysString& theName, SysString& theDocString, DWORD& pdwHelpContext, SysString& theHelpFile ) const
         {
             auto pInterface = GetInterface( );
-            BSTR bstrName;
-            BSTR bstrDocString;
-            BSTR bstrHelpFile;
+            BSTR bstrName = nullptr;
+            BSTR bstrDocString = nullptr;
+            BSTR bstrHelpFile = nullptr;
             auto hr = pInterface->GetDocumentation( memid, &bstrName, &bstrDocString, &pdwHelpContext, &bstrHelpFile );
+            SysString name, docString, helpFile;
+            name.Attach( bstrName );
+            docString.Attach( bstrDocString );
+            helpFile.Attach( bstrHelpFile );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            theName.Attach( bstrName );
-            theDocString.Attach( bstrDocString );
-            theHelpFile.Attach( bstrHelpFile );
+            theName = std::move( name );
+            theDocString = std::move( docString );
+            theHelpFile = std::move( helpFile );
         }
 
         SysString GetName( )
         {
             auto pInterface = GetInterface( );
-            BSTR bstrName;
+            BSTR bstrName = nullptr;
             auto hr = pInterface->GetDocumentation( MEMBERID_NIL, &bstrName, nullptr, nullptr, nullptr );
+            SysString result;
+            result.Attach( bstrName );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            SysString result( bstrName, true );
             return result;
         }
 
@@ -2259,12 +2319,15 @@ namespace Harlinn::Common::Core
         void GetDllEntry( MEMBERID memid, INVOKEKIND invKind, SysString& theDllName, SysString& theName, WORD& pwOrdinal ) const
         {
             auto pInterface = GetInterface( );
-            BSTR bstrName;
-            BSTR bstrDllName;
+            BSTR bstrName = nullptr;
+            BSTR bstrDllName = nullptr;
             auto hr = pInterface->GetDllEntry( memid, invKind, &bstrDllName, &bstrName, &pwOrdinal );
+            SysString name, dllName;
+            name.Attach( bstrName );
+            dllName.Attach( bstrDllName );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            theName.Attach( bstrName );
-            theDllName.Attach( bstrDllName );
+            theName = std::move( name );
+            theDllName = std::move( dllName );
         }
 
         TypeInfo GetRefTypeInfo( HREFTYPE hRefType ) const
@@ -2595,7 +2658,8 @@ namespace Harlinn::Common::Core
             auto typeInfo = GetTypeInfoOfGuid( guid );
             auto attributes = typeInfo.GetTypeAttributes( );
             auto typeKind = attributes.TypeKind( );
-            if ( typeKind != expectedTypeKind && typeKind == TKIND_ALIAS)
+            if ( typeKind != expectedTypeKind && typeKind == TKIND_ALIAS &&
+                 attributes.AliasedTypeDescriptor( )->vt == VT_USERDEFINED )
             {
                 auto hreftype = attributes.AliasedTypeDescriptor( )->hreftype;
                 auto aliasedTypeInfo = typeInfo.GetRefTypeInfo( hreftype );
@@ -3660,37 +3724,21 @@ namespace Harlinn::Common::Core
         typedef Unknown Base;
         HCC_COM_STANDARD_METHODS_IMPL( EnumOLEVERB, Unknown, IEnumOLEVERB, IUnknown )
 
+        /// <summary>Retrieves an OLE verb.</summary>
+        /// <param name="theResult">Receives a verb whose name must be freed with CoTaskMemFree.</param>
+        /// <returns>True when a verb was retrieved.</returns>
         bool Next( OLEVERB& theResult ) const
         {
-            auto pInterface = GetInterface( );
-            ULONG actual = 0;
-            auto hr = pInterface->Next( 1, &theResult, &actual );
-            HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            if ( actual )
-            {
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNext( GetInterface( ), theResult );
         }
 
+        /// <summary>Retrieves a batch of OLE verbs.</summary>
+        /// <param name="requestedNumberOfElements">The maximum number to retrieve.</param>
+        /// <param name="result">Receives verbs; free their names before reuse.</param>
+        /// <returns>True when at least one verb was retrieved.</returns>
         bool Next( ULONG requestedNumberOfElements, std::vector<OLEVERB>& result ) const
         {
-            auto pInterface = GetInterface( );
-            result.clear( );
-            result.resize( requestedNumberOfElements );
-            ULONG actual = 0;
-
-            auto hr = pInterface->Next( 1, result.data( ), &actual );
-            HCC_COM_CHECK_HRESULT2( hr, pInterface );
-            if ( actual )
-            {
-                if ( result.size( ) != actual )
-                {
-                    result.resize( actual );
-                }
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNext( GetInterface( ), requestedNumberOfElements, result );
         }
 
         void Skip( ULONG numberOfElements ) const
@@ -5389,11 +5437,11 @@ namespace Harlinn::Common::Core
         {
             if ( data )
             {
-                auto res = InterlockedDecrement( &data->referenceCount );
-                if ( res == 0 )
+                auto previous = data;
+                data = nullptr;
+                if ( InterlockedDecrement( &previous->referenceCount ) == 0 )
                 {
-                    delete data;
-                    data = 0;
+                    delete previous;
                 }
             }
         }
@@ -5450,7 +5498,7 @@ namespace Harlinn::Common::Core
 
         ConnectData& operator = ( ConnectData&& other ) noexcept
         {
-            if ( data != other.data )
+            if ( this != &other )
             {
                 Clear( );
                 data = other.data;
@@ -5491,10 +5539,18 @@ namespace Harlinn::Common::Core
         ConnectData& SetUnknown( IUnknown* pUnk, bool addref = false )
         {
             auto d = Get( );
-            d->pUnk = pUnk;
-            if ( pUnk && addref )
+            if ( d->pUnk != pUnk )
             {
-                pUnk->AddRef( );
+                if ( pUnk && addref )
+                {
+                    pUnk->AddRef( );
+                }
+                auto previous = d->pUnk;
+                d->pUnk = pUnk;
+                if ( previous )
+                {
+                    previous->Release( );
+                }
             }
             return *this;
         }
@@ -5517,45 +5573,37 @@ namespace Harlinn::Common::Core
 
         ConnectData& Set( DWORD cookie, IUnknown* pUnk, bool addref = false )
         {
-            auto d = Get( );
-            d->dwCookie = cookie;
-            d->pUnk = pUnk;
-            if ( pUnk && addref )
-            {
-                pUnk->AddRef( );
-            }
+            SetUnknown( pUnk, addref );
+            Get( )->dwCookie = cookie;
             return *this;
         }
 
         ConnectData& Set( const CONNECTDATA& theCONNECTDATA, bool addref = false )
         {
-            auto d = Get( );
-            d->dwCookie = theCONNECTDATA.dwCookie;
-            d->pUnk = theCONNECTDATA.pUnk;
-            if ( d->pUnk && addref )
-            {
-                d->pUnk->AddRef( );
-            }
-            return *this;
+            return Set( theCONNECTDATA.dwCookie, theCONNECTDATA.pUnk, addref );
         }
 
         HRESULT AssignTo( CONNECTDATA& theCONNECTDATA ) const
         {
-            HRESULT result = S_OK;
-            if ( theCONNECTDATA.pUnk )
-            {
-                theCONNECTDATA.pUnk->Release( );
-                theCONNECTDATA.pUnk = nullptr;
-            }
-            theCONNECTDATA.dwCookie = 0;
             auto d = Get( );
-            if ( d )
+            if ( d == &theCONNECTDATA )
             {
-                theCONNECTDATA.dwCookie = d->dwCookie;
-                theCONNECTDATA.pUnk = d->pUnk;
-                theCONNECTDATA.pUnk->AddRef( );
+                return S_OK;
             }
-            return result;
+            auto value = d ? d->pUnk : nullptr;
+            auto cookie = d ? d->dwCookie : 0;
+            if ( value )
+            {
+                value->AddRef( );
+            }
+            auto previous = theCONNECTDATA.pUnk;
+            theCONNECTDATA.pUnk = value;
+            theCONNECTDATA.dwCookie = cookie;
+            if ( previous )
+            {
+                previous->Release( );
+            }
+            return S_OK;
         }
 
 
@@ -5574,35 +5622,34 @@ namespace Harlinn::Common::Core
         bool Next( ConnectData& theResult ) const
         {
             auto pInterface = GetInterface( );
-            CONNECTDATA element = { 0, };
-            ULONG actual = 0;
-            auto hr = pInterface->Next( 1, &element, &actual );
-            if ( actual )
-            {
-                theResult.Set( element );
-                return true;
-            }
-            return false;
+            CONNECTDATA value{};
+            auto cleanup = []( CONNECTDATA* data ) { Internal::ReleaseObjEnumValue( *data ); };
+            std::unique_ptr<CONNECTDATA, decltype( cleanup )> owner( &value, cleanup );
+            if ( !Internal::ObjEnumNext( pInterface, value ) ) return false;
+            ConnectData replacement( value );
+            value = {};
+            theResult = std::move( replacement );
+            return true;
         }
         bool Next( ULONG requestedNumberOfElements, std::vector<ConnectData>& result ) const
         {
             auto pInterface = GetInterface( );
-            CONNECTDATA* elements = (CONNECTDATA*)_malloca( requestedNumberOfElements * sizeof( CONNECTDATA ) );
-            std::unique_ptr<CONNECTDATA, FreeADeleter<CONNECTDATA>> elementsPtr( elements );
-            memset( elements, 0, requestedNumberOfElements * sizeof( CONNECTDATA ) );
+            if ( !requestedNumberOfElements ) return false;
+            Internal::ObjEnumBuffer<CONNECTDATA> buffer( requestedNumberOfElements );
+            std::vector<ConnectData> replacement;
+            replacement.reserve( requestedNumberOfElements );
             ULONG actual = 0;
-
-            auto hr = pInterface->Next( requestedNumberOfElements, elements, &actual );
-            if ( actual )
+            auto hr = pInterface->Next( requestedNumberOfElements, buffer.values.data( ), &actual );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            if ( actual > requestedNumberOfElements ) CheckHRESULT( E_UNEXPECTED );
+            if ( !actual ) return false;
+            for ( ULONG i = 0; i < actual; ++i )
             {
-                result.clear( );
-                for ( ULONG i = 0; i < actual; i++ )
-                {
-                    result.push_back( ConnectData( elements[i] ) );
-                }
-                return true;
+                replacement.emplace_back( buffer.values[i] );
+                buffer.values[i] = {};
             }
-            return false;
+            result.swap( replacement );
+            return true;
         }
         void Skip( ULONG numberOfElements ) const
         {
@@ -5659,11 +5706,12 @@ namespace Harlinn::Common::Core
             return result;
         }
 
-        ConnectionPoint& Unadvise( DWORD dwCookie ) const
+        const ConnectionPoint& Unadvise( DWORD dwCookie ) const
         {
             auto pInterface = GetInterface( );
             auto hr = pInterface->Unadvise( dwCookie );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return *this;
         }
 
         EnumConnections EnumConnections( ) const
@@ -5689,36 +5737,11 @@ namespace Harlinn::Common::Core
 
         bool Next( ConnectionPoint& theResult ) const
         {
-            auto pInterface = GetInterface( );
-            IConnectionPoint* pElement = nullptr;
-            ULONG actual = 0;
-            auto hr = pInterface->Next( 1, &pElement, &actual );
-            if ( actual )
-            {
-                theResult.ResetPtr( pElement );
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNextInterface( GetInterface( ), theResult );
         }
         bool Next( ULONG requestedNumberOfElements, std::vector<ConnectionPoint>& result ) const
         {
-            auto pInterface = GetInterface( );
-            IConnectionPoint** pElements = (IConnectionPoint**)_malloca( requestedNumberOfElements * sizeof( IConnectionPoint* ) );
-            std::unique_ptr<IConnectionPoint*, FreeADeleter<IConnectionPoint*>> elementsPtr( pElements );
-            memset( pElements, 0, requestedNumberOfElements * sizeof( IConnectionPoint* ) );
-            ULONG actual = 0;
-
-            auto hr = pInterface->Next( requestedNumberOfElements, pElements, &actual );
-            if ( actual )
-            {
-                result.clear( );
-                for ( ULONG i = 0; i < actual; i++ )
-                {
-                    result.push_back( ConnectionPoint( pElements[i] ) );
-                }
-                return true;
-            }
-            return false;
+            return Internal::ObjEnumNextInterface( GetInterface( ), requestedNumberOfElements, result );
         }
         void Skip( ULONG numberOfElements ) const
         {
@@ -5944,7 +5967,7 @@ namespace Harlinn::Common::Core
             requires std::is_base_of_v<IUnknown, T>
         void CreateInstanceLic( const Unknown& outerUnknown, const SysString& bstrKey, T** result ) const
         {
-            CreateInstanceLic( outerUnknown.GetInterfacePointer( ), nullptr, __uuidof( T ), bstrKey.c_str( ), reinterpret_cast<void**>( result ) );
+            CreateInstanceLic( outerUnknown.GetInterfacePointer( ), nullptr, __uuidof( T ), const_cast<BSTR>( bstrKey.data( ) ), reinterpret_cast<void**>( result ) );
         }
         template<typename T>
             requires std::is_base_of_v<IUnknown, T>
@@ -5956,48 +5979,76 @@ namespace Harlinn::Common::Core
             requires std::is_base_of_v<IUnknown, T>
         void CreateInstanceLic( const SysString& bstrKey, T** result ) const
         {
-            CreateInstanceLic( nullptr, nullptr, __uuidof( T ), bstrKey.c_str( ), reinterpret_cast<void**>( result ) );
+            CreateInstanceLic( nullptr, nullptr, __uuidof( T ), const_cast<BSTR>( bstrKey.data( ) ), reinterpret_cast<void**>( result ) );
         }
 
+        /// <summary>Creates a licensed object and wraps its requested interface.</summary>
+        /// <typeparam name="T">The COM wrapper type to construct.</typeparam>
+        /// <param name="outerUnknown">The controlling unknown for aggregation, or null.</param>
+        /// <param name="bstrKey">The native license key.</param>
+        /// <returns>The created interface wrapper.</returns>
         template<typename T>
             requires std::is_base_of_v<Unknown, T>
-        void CreateInstanceLic( IUnknown* outerUnknown, BSTR bstrKey ) const
+        T CreateInstanceLic( IUnknown* outerUnknown, BSTR bstrKey ) const
         {
             using ItfT = typename T::InterfaceType;
             ItfT* ptr = nullptr;
             CreateInstanceLic( outerUnknown, bstrKey, &ptr );
             return T( ptr );
         }
+        /// <summary>Creates a licensed object using a wrapped controlling unknown.</summary>
+        /// <typeparam name="T">The COM wrapper type to construct.</typeparam>
+        /// <param name="outerUnknown">The controlling unknown for aggregation.</param>
+        /// <param name="bstrKey">The native license key.</param>
+        /// <returns>The created interface wrapper.</returns>
         template<typename T>
             requires std::is_base_of_v<Unknown, T>
-        void CreateInstanceLic( const Unknown& outerUnknown, BSTR bstrKey ) const
+        T CreateInstanceLic( const Unknown& outerUnknown, BSTR bstrKey ) const
         {
-            return CreateInstanceLic( outerUnknown.GetInterfacePointer(), bstrKey );
+            return CreateInstanceLic<T>( outerUnknown.GetInterfacePointer( ), bstrKey );
         }
+        /// <summary>Creates a licensed object using an owned license key.</summary>
+        /// <typeparam name="T">The COM wrapper type to construct.</typeparam>
+        /// <param name="outerUnknown">The controlling unknown for aggregation, or null.</param>
+        /// <param name="bstrKey">The license key.</param>
+        /// <returns>The created interface wrapper.</returns>
         template<typename T>
             requires std::is_base_of_v<Unknown, T>
-        void CreateInstanceLic( IUnknown* outerUnknown, const SysString& bstrKey ) const
+        T CreateInstanceLic( IUnknown* outerUnknown, const SysString& bstrKey ) const
         {
-            return CreateInstanceLic( outerUnknown.GetInterfacePointer( ), bstrKey.c_str( ) );
+            return CreateInstanceLic<T>( outerUnknown, const_cast<BSTR>( bstrKey.data( ) ) );
         }
+        /// <summary>Creates a licensed object using a wrapped controlling unknown and owned key.</summary>
+        /// <typeparam name="T">The COM wrapper type to construct.</typeparam>
+        /// <param name="outerUnknown">The controlling unknown for aggregation.</param>
+        /// <param name="bstrKey">The license key.</param>
+        /// <returns>The created interface wrapper.</returns>
         template<typename T>
             requires std::is_base_of_v<Unknown, T>
-        void CreateInstanceLic( const Unknown& outerUnknown, const SysString& bstrKey ) const
+        T CreateInstanceLic( const Unknown& outerUnknown, const SysString& bstrKey ) const
         {
-            return CreateInstanceLic( outerUnknown.GetInterfacePointer( ), bstrKey.c_str( ) );
+            return CreateInstanceLic<T>( outerUnknown.GetInterfacePointer( ), const_cast<BSTR>( bstrKey.data( ) ) );
         }
 
+        /// <summary>Creates a licensed non-aggregated object.</summary>
+        /// <typeparam name="T">The COM wrapper type to construct.</typeparam>
+        /// <param name="bstrKey">The native license key.</param>
+        /// <returns>The created interface wrapper.</returns>
         template<typename T>
             requires std::is_base_of_v<Unknown, T>
-        void CreateInstanceLic( BSTR bstrKey ) const
+        T CreateInstanceLic( BSTR bstrKey ) const
         {
-            return CreateInstanceLic( nullptr, bstrKey );
+            return CreateInstanceLic<T>( nullptr, bstrKey );
         }
+        /// <summary>Creates a licensed non-aggregated object using an owned key.</summary>
+        /// <typeparam name="T">The COM wrapper type to construct.</typeparam>
+        /// <param name="bstrKey">The license key.</param>
+        /// <returns>The created interface wrapper.</returns>
         template<typename T>
             requires std::is_base_of_v<Unknown, T>
-        void CreateInstanceLic( const SysString& bstrKey ) const
+        T CreateInstanceLic( const SysString& bstrKey ) const
         {
-            return CreateInstanceLic( nullptr, bstrKey.c_str( ) );
+            return CreateInstanceLic<T>( nullptr, const_cast<BSTR>( bstrKey.data( ) ) );
         }
     };
 
@@ -6100,7 +6151,7 @@ namespace Harlinn::Common::Core
         }
         void OnMnemonic( const MSG& msg ) const
         {
-            OnMnemonic( msg );
+            OnMnemonic( &msg );
         }
 
         void OnAmbientPropertyChange( DISPID dispID ) const
@@ -6247,7 +6298,7 @@ namespace Harlinn::Common::Core
         }
         void GetPageInfo( PROPPAGEINFO& pageInfo ) const
         {
-            GetPageInfo( pageInfo );
+            GetPageInfo( &pageInfo );
         }
 
         void SetObjects( ULONG numberOfObjects, IUnknown** objectArray ) const
@@ -6547,18 +6598,18 @@ namespace Harlinn::Common::Core
         void GetPages( PropertyPageIds& result ) const
         {
             CAUUID pages{};
-            GetPages( pages );
-            
-            if ( pages.cElems )
+            auto pInterface = GetInterface( );
+            auto hr = pInterface->GetPages( &pages );
+            std::unique_ptr<GUID, decltype( &CoTaskMemFree )> elements( pages.pElems, &CoTaskMemFree );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            if ( pages.cElems && !pages.pElems ) CheckHRESULT( E_UNEXPECTED );
+            PropertyPageIds replacement;
+            replacement.reserve( pages.cElems );
+            for ( ULONG i = 0; i < pages.cElems; ++i )
             {
-                result.resize( static_cast<size_t>( pages.cElems ) );
-                memcpy( result.data( ), pages.pElems, static_cast<size_t>( pages.cElems ) * sizeof( GUID ) );
-                CoTaskMemFree( pages.pElems );
+                replacement.emplace_back( pages.pElems[i] );
             }
-            else
-            {
-                result.clear( );
-            }
+            result.swap( replacement );
         }
         PropertyPageIds GetPages( ) const
         {
@@ -6658,8 +6709,10 @@ namespace Harlinn::Common::Core
         void GetSizeMax( __RPC__out UInt64* maxSizeInBytes ) const
         {
             auto pInterface = GetInterface( );
-            auto hr = pInterface->GetSizeMax( reinterpret_cast<ULARGE_INTEGER*>( maxSizeInBytes ) );
+            ULARGE_INTEGER size{};
+            auto hr = pInterface->GetSizeMax( maxSizeInBytes ? &size : nullptr );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            if ( maxSizeInBytes ) *maxSizeInBytes = size.QuadPart;
         }
         UInt64 GetSizeMax( ) const
         {

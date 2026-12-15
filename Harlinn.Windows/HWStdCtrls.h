@@ -258,6 +258,9 @@ namespace Harlinn::Windows
         }
     public:
         using Base = Handle<ImageList, HIMAGELIST>;
+        ImageList( ImageList&& ) noexcept = default;
+        ImageList& operator = ( ImageList&& ) noexcept = default;
+        ~ImageList( ) noexcept override { Close( ); }
         constexpr ImageList( ) noexcept
         {
         }
@@ -284,10 +287,11 @@ namespace Harlinn::Windows
         /// </summary>
         void Close( ) noexcept
         {
-            if ( OwnsHandle( ) )
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose )
             {
-                ImageList_Destroy( Value( ) );
-                Base::SetValue( nullptr, false );
+                ImageList_Destroy( handle );
             }
         }
 

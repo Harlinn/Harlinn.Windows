@@ -37,6 +37,9 @@ namespace Harlinn::Windows
         
 
         using Base = Handle<BitmapHandle, HBITMAP>;
+        BitmapHandle( BitmapHandle&& ) noexcept = default;
+        BitmapHandle& operator = ( BitmapHandle&& ) noexcept = default;
+        ~BitmapHandle( ) noexcept override { Close( ); }
         constexpr BitmapHandle( ) noexcept
             : Base()
         {
@@ -115,11 +118,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DeleteObject( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DeleteObject( handle );
         }
 
         SIZE Size( ) const
@@ -145,6 +146,9 @@ namespace Harlinn::Windows
     {
     public:
         using Base = Handle<IconHandle, HICON>;
+        IconHandle( IconHandle&& ) noexcept = default;
+        IconHandle& operator = ( IconHandle&& ) noexcept = default;
+        ~IconHandle( ) noexcept override { Close( ); }
 
         HW_EXPORT static const IconHandle Question;
         HW_EXPORT static const IconHandle WinLogo;
@@ -254,11 +258,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DeleteObject( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DestroyIcon( handle );
         }
 
     };
@@ -268,6 +270,9 @@ namespace Harlinn::Windows
     {
     public:
         using Base = Handle<CursorHandle, HCURSOR>;
+        CursorHandle( CursorHandle&& ) noexcept = default;
+        CursorHandle& operator = ( CursorHandle&& ) noexcept = default;
+        ~CursorHandle( ) noexcept override { Close( ); }
 
         HW_EXPORT static const CursorHandle Normal;
         HW_EXPORT static const CursorHandle IBeam;
@@ -363,11 +368,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DeleteObject( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DestroyCursor( handle );
         }
     };
 
@@ -376,8 +379,9 @@ namespace Harlinn::Windows
     {
     public:
         using Base = Handle<MenuHandle, HMENU>;
-
-        
+        MenuHandle( MenuHandle&& ) noexcept = default;
+        MenuHandle& operator = ( MenuHandle&& ) noexcept = default;
+        ~MenuHandle( ) noexcept override { Close( ); }
 
         constexpr MenuHandle( ) noexcept
         {
@@ -390,11 +394,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DestroyMenu( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DestroyMenu( handle );
         }
 
         void AddStyle( DWORD style ) const
@@ -892,6 +894,9 @@ namespace Harlinn::Windows
         friend class DeviceContextHandle;
     public:
         typedef Handle<BrushHandle, HBRUSH> Base;
+        BrushHandle( BrushHandle&& ) noexcept = default;
+        BrushHandle& operator = ( BrushHandle&& ) noexcept = default;
+        ~BrushHandle( ) noexcept override { Close( ); }
 
         constexpr BrushHandle( ) noexcept
         {
@@ -929,11 +934,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DeleteObject( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DeleteObject( handle );
         }
     };
 
@@ -943,6 +946,9 @@ namespace Harlinn::Windows
         friend class DeviceContextHandle;
     public:
         using Base = Handle<PenHandle, HPEN>;
+        PenHandle( PenHandle&& ) noexcept = default;
+        PenHandle& operator = ( PenHandle&& ) noexcept = default;
+        ~PenHandle( ) noexcept override { Close( ); }
         constexpr PenHandle( ) noexcept
         {
         }
@@ -955,11 +961,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DeleteObject( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DeleteObject( handle );
         }
     };
 
@@ -968,6 +972,9 @@ namespace Harlinn::Windows
         friend class DeviceContextHandle;
     public:
         using Base = Handle<FontHandle, HFONT>;
+        FontHandle( FontHandle&& ) noexcept = default;
+        FontHandle& operator = ( FontHandle&& ) noexcept = default;
+        ~FontHandle( ) noexcept override { Close( ); }
         constexpr FontHandle( ) noexcept
         {
         }
@@ -979,11 +986,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DeleteObject( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DeleteObject( handle );
         }
     };
 
@@ -1001,6 +1006,9 @@ namespace Harlinn::Windows
         friend class DeviceContextHandle;
     public:
         using Base = Handle<RegionHandle, HRGN>;
+        RegionHandle( RegionHandle&& ) noexcept = default;
+        RegionHandle& operator = ( RegionHandle&& ) noexcept = default;
+        ~RegionHandle( ) noexcept override { Close( ); }
 
         constexpr RegionHandle( ) noexcept
         {
@@ -1013,11 +1021,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DeleteObject( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DeleteObject( handle );
         }
     };
 
@@ -1026,6 +1032,9 @@ namespace Harlinn::Windows
         friend class DeviceContextHandle;
     public:
         using Base = Handle<PaletteHandle, HPALETTE>;
+        PaletteHandle( PaletteHandle&& ) noexcept = default;
+        PaletteHandle& operator = ( PaletteHandle&& ) noexcept = default;
+        ~PaletteHandle( ) noexcept override { Close( ); }
 
         constexpr PaletteHandle( ) noexcept
         {
@@ -1038,11 +1047,9 @@ namespace Harlinn::Windows
 
         void Close( ) noexcept
         {
-            auto* derived = static_cast<DerivedType*>( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
-            {
-                DeleteObject( value_ );
-            }
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose ) DeleteObject( handle );
         }
     };
 

@@ -20,6 +20,9 @@
 #include "HCCHandle.h"
 #include "HCCException.h"
 #include "HCCString.h"
+#include <bit>
+#include <cstring>
+#include <limits>
 
 namespace Harlinn::Common::Core
 {
@@ -75,6 +78,9 @@ namespace Harlinn::Common::Core
 
         }
 
+        RegistryHandle( RegistryHandle&& ) noexcept = default;
+        RegistryHandle& operator = ( RegistryHandle&& ) noexcept = default;
+        ~RegistryHandle( ) noexcept override { Close( ); }
 
         static constexpr HKEY InvalidHandleValue( ) noexcept
         {
@@ -90,14 +96,11 @@ namespace Harlinn::Common::Core
 
         void Close( ) noexcept
         {
-            if ( IsValid( ) )
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose )
             {
-                auto handleValue = value_;
-                value_ = this->InvalidHandleValue( );
-                if ( OwnsHandle( ) )
-                {
-                    RegCloseKey( ( HKEY )handleValue );
-                }
+                RegCloseKey( handle );
             }
         }
 
@@ -217,6 +220,18 @@ namespace Harlinn::Common::Core
             }
             RegistryHandle result( hKey, true );
             return result;
+        }
+
+        /// <summary>Retrieves the system registry quota and current usage.</summary>
+        /// <param name="quotaAllowed">Receives the maximum registry size in bytes.</param>
+        /// <param name="quotaUsed">Receives the current registry size in bytes.</param>
+        /// <exception cref="SystemException">The system quota query failed.</exception>
+        static void GetSystemRegistryQuota( DWORD& quotaAllowed, DWORD& quotaUsed )
+        {
+            if ( !::GetSystemRegistryQuota( &quotaAllowed, &quotaUsed ) )
+            {
+                ThrowLastOSError( );
+            }
         }
 
         static void DisablePredefinedCache( )
@@ -542,6 +557,40 @@ namespace Harlinn::Common::Core
             return result;
         }
 
+
+        /// <summary>Unloads a previously loaded registry hive.</summary>
+        /// <param name="subKey">The name of the loaded hive under this key.</param>
+        void UnloadKey( const wchar_t* subKey ) const
+        {
+            auto rc = RegUnLoadKeyW( Value( ), subKey );
+            if ( rc != ERROR_SUCCESS )
+            {
+                ThrowOSError( rc );
+            }
+        }
+
+        /// <summary>Deletes a subkey and all its descendants.</summary>
+        /// <param name="subKey">The subkey to delete, or null to delete the contents of this key.</param>
+        void DeleteTree( const wchar_t* subKey = nullptr ) const
+        {
+            auto rc = RegDeleteTreeW( Value( ), subKey );
+            if ( rc != ERROR_SUCCESS )
+            {
+                ThrowOSError( rc );
+            }
+        }
+
+        /// <summary>Copies a key's values and descendants into an open destination key.</summary>
+        /// <param name="destination">An open destination key.</param>
+        /// <param name="subKey">The source subkey, or null for this key.</param>
+        void CopyTree( const RegistryHandle& destination, const wchar_t* subKey = nullptr ) const
+        {
+            auto rc = RegCopyTreeW( Value( ), subKey, destination.Value( ) );
+            if ( rc != ERROR_SUCCESS )
+            {
+                ThrowOSError( rc );
+            }
+        }
 
         void DeleteKey( const AnsiString& theSubKey ) const
         {
@@ -898,53 +947,63 @@ namespace Harlinn::Common::Core
 
         long EnumKeyNames( std::vector<WideString>& result ) const
         {
-            long rc = ERROR_SUCCESS;
-            DWORD index = 0;
-            wchar_t nameBuffer[ 256 ] = { 0, };
             result.clear( );
-            auto self = ( HKEY )Value( );
-            do
+            std::vector<wchar_t> buffer( 256 );
+            for ( DWORD index = 0; ; )
             {
-                DWORD sizeOfTheNameBuffer = 256;
-                rc = RegEnumKeyExW( self, index, nameBuffer, &sizeOfTheNameBuffer, nullptr, nullptr, 0, nullptr );
-                if ( rc != ERROR_SUCCESS && rc != ERROR_MORE_DATA && rc != ERROR_NO_MORE_ITEMS )
+                DWORD size = static_cast<DWORD>( buffer.size( ) );
+                auto rc = RegEnumKeyExW( Value( ), index, buffer.data( ), &size, nullptr, nullptr, nullptr, nullptr );
+                if ( rc == ERROR_NO_MORE_ITEMS )
+                {
+                    return rc;
+                }
+                if ( rc == ERROR_MORE_DATA )
+                {
+                    if ( buffer.size( ) >= ( std::numeric_limits<DWORD>::max )( ) / 2 )
+                    {
+                        ThrowOSError( rc );
+                    }
+                    buffer.resize( buffer.size( ) * 2 );
+                    continue;
+                }
+                if ( rc != ERROR_SUCCESS )
                 {
                     ThrowOSError( rc );
                 }
-                else if ( rc == ERROR_SUCCESS )
-                {
-                    WideString name( nameBuffer, static_cast< size_t >( sizeOfTheNameBuffer ) );
-                    result.push_back( name );
-                }
-                index++;
-            } while ( rc == ERROR_SUCCESS );
-            return rc;
+                result.emplace_back( buffer.data( ), static_cast<size_t>( size ) );
+                ++index;
+            }
         }
 
 
         long EnumKeyNames( std::vector<AnsiString>& result ) const
         {
-            long rc = ERROR_SUCCESS;
-            DWORD index = 0;
-            char nameBuffer[ 256 ] = { 0, };
             result.clear( );
-            auto self = ( HKEY )Value( );
-            do
+            std::vector<char> buffer( 256 );
+            for ( DWORD index = 0; ; )
             {
-                DWORD sizeOfTheNameBuffer = 256;
-                rc = RegEnumKeyExA( self, index, nameBuffer, &sizeOfTheNameBuffer, nullptr, nullptr, 0, nullptr );
-                if ( rc != ERROR_SUCCESS && rc != ERROR_MORE_DATA && rc != ERROR_NO_MORE_ITEMS )
+                DWORD size = static_cast<DWORD>( buffer.size( ) );
+                auto rc = RegEnumKeyExA( Value( ), index, buffer.data( ), &size, nullptr, nullptr, nullptr, nullptr );
+                if ( rc == ERROR_NO_MORE_ITEMS )
+                {
+                    return rc;
+                }
+                if ( rc == ERROR_MORE_DATA )
+                {
+                    if ( buffer.size( ) >= ( std::numeric_limits<DWORD>::max )( ) / 2 )
+                    {
+                        ThrowOSError( rc );
+                    }
+                    buffer.resize( buffer.size( ) * 2 );
+                    continue;
+                }
+                if ( rc != ERROR_SUCCESS )
                 {
                     ThrowOSError( rc );
                 }
-                else if ( rc == ERROR_SUCCESS )
-                {
-                    AnsiString name( nameBuffer, static_cast< size_t >( sizeOfTheNameBuffer ) );
-                    result.push_back( name );
-                }
-                index++;
-            } while ( rc == ERROR_SUCCESS );
-            return rc;
+                result.emplace_back( buffer.data( ), static_cast<size_t>( size ) );
+                ++index;
+            }
         }
 
 
@@ -990,6 +1049,76 @@ namespace Harlinn::Common::Core
                 ThrowOSError( rc );
             }
             return rc;
+        }
+
+        /// <summary>Loads a localized resource string into a caller-provided buffer.</summary>
+        /// <remarks>The registry value contains an indirect resource reference; sizes are in bytes. The ANSI Windows API is not implemented.</remarks>
+        /// <param name="valueName">The value name, or null for the default value.</param>
+        /// <param name="buffer">The output buffer, or null to query its required size.</param>
+        /// <param name="bufferSize">The output buffer size in bytes.</param>
+        /// <param name="dataSize">Receives the number of bytes written or required; must be null with REG_MUI_STRING_TRUNCATE.</param>
+        /// <param name="flags">Zero or REG_MUI_STRING_TRUNCATE.</param>
+        /// <param name="directory">The optional directory prepended to resource paths.</param>
+        /// <returns>ERROR_SUCCESS or ERROR_MORE_DATA.</returns>
+        /// <exception cref="SystemException">The Windows registry operation failed.</exception>
+        long LoadMUIString( const wchar_t* valueName, wchar_t* buffer, DWORD bufferSize,
+            DWORD* dataSize = nullptr, DWORD flags = 0, const wchar_t* directory = nullptr ) const
+        {
+            auto rc = RegLoadMUIStringW( Value( ), valueName, buffer, bufferSize, dataSize, flags, directory );
+            if ( rc != ERROR_SUCCESS && rc != ERROR_MORE_DATA )
+            {
+                ThrowOSError( rc );
+            }
+            return rc;
+        }
+
+        /// <summary>Loads a complete localized registry string.</summary>
+        /// <param name="valueName">The value name, or null for the default value.</param>
+        /// <param name="directory">The optional directory prepended to resource paths.</param>
+        /// <returns>The localized string without its terminating null character.</returns>
+        /// <exception cref="SystemException">The Windows registry operation failed or returned invalid data.</exception>
+        WideString LoadMUIString( const wchar_t* valueName = nullptr, const wchar_t* directory = nullptr ) const
+        {
+            std::vector<wchar_t> buffer( 128 );
+            for ( ;; )
+            {
+                DWORD size = 0;
+                const auto capacity = buffer.size( ) * sizeof( wchar_t );
+                auto rc = LoadMUIString( valueName, buffer.data( ), static_cast<DWORD>( capacity ), &size, 0, directory );
+                if ( rc == ERROR_SUCCESS )
+                {
+                    if ( size == 0 || size > capacity || size % sizeof( wchar_t ) != 0 )
+                    {
+                        ThrowOSError( ERROR_INVALID_DATA );
+                    }
+                    const size_t characters = size / sizeof( wchar_t );
+                    size_t length = 0;
+                    while ( length < characters && buffer[ length ] != L'\0' )
+                    {
+                        ++length;
+                    }
+                    if ( length == characters )
+                    {
+                        ThrowOSError( ERROR_INVALID_DATA );
+                    }
+                    return WideString( buffer.data( ), length );
+                }
+                const size_t maxCharacters = ( std::numeric_limits<DWORD>::max )( ) / sizeof( wchar_t );
+                size_t required = size / sizeof( wchar_t ) + ( size % sizeof( wchar_t ) != 0 );
+                if ( required <= buffer.size( ) )
+                {
+                    if ( buffer.size( ) > maxCharacters / 2 )
+                    {
+                        ThrowOSError( ERROR_MORE_DATA );
+                    }
+                    required = buffer.size( ) * 2;
+                }
+                if ( required > maxCharacters )
+                {
+                    ThrowOSError( ERROR_MORE_DATA );
+                }
+                buffer.resize( required );
+            }
         }
 
         void LoadKey( const AnsiString& theSubKey, const AnsiString& theFilename ) const
@@ -1142,10 +1271,11 @@ namespace Harlinn::Common::Core
                     RegCloseKey( hKey );
                     return true;
                 }
-                else
+                else if ( rc == ERROR_FILE_NOT_FOUND || rc == ERROR_PATH_NOT_FOUND )
                 {
                     return false;
                 }
+                ThrowOSError( rc );
             }
             else
             {
@@ -1165,10 +1295,11 @@ namespace Harlinn::Common::Core
                     RegCloseKey( hKey );
                     return true;
                 }
-                else
+                else if ( rc == ERROR_FILE_NOT_FOUND || rc == ERROR_PATH_NOT_FOUND )
                 {
                     return false;
                 }
+                ThrowOSError( rc );
             }
             else
             {
@@ -1177,72 +1308,56 @@ namespace Harlinn::Common::Core
         }
 
 
-        RegistryHandle OpenKey( const AnsiString& theSubKey, REGSAM desiredAccess ) const
+        RegistryHandle OpenKey( const AnsiString& theSubKey, REGSAM desiredAccess = KEY_READ ) const
         {
             HKEY hKey = 0;
             auto self = Value( );
-            if ( self == HKEY_CLASSES_ROOT && theSubKey.data( ) == nullptr )
-            {
-                return RegistryHandle( HKEY_CLASSES_ROOT, false );
-            }
             auto rc = RegOpenKeyExA( self, theSubKey.data( ), 0, desiredAccess, &hKey );
             if ( rc != ERROR_SUCCESS )
             {
                 ThrowOSError( rc );
             }
-            RegistryHandle result( hKey, true );
+            RegistryHandle result( hKey, hKey != self );
             return result;
         }
 
-        RegistryHandle OpenKey( const char* theSubKey, REGSAM desiredAccess ) const
+        RegistryHandle OpenKey( const char* theSubKey, REGSAM desiredAccess = KEY_READ ) const
         {
             HKEY hKey = 0;
             auto self = ( HKEY )Value( );
-            if ( self == HKEY_CLASSES_ROOT && theSubKey == nullptr )
-            {
-                return RegistryHandle( HKEY_CLASSES_ROOT, false );
-            }
             auto rc = RegOpenKeyExA( self, theSubKey, 0, desiredAccess, &hKey );
             if ( rc != ERROR_SUCCESS )
             {
                 ThrowOSError( rc );
             }
-            RegistryHandle result( hKey, true );
+            RegistryHandle result( hKey, hKey != self );
             return result;
         }
 
 
-        RegistryHandle OpenKey( const WideString& theSubKey, REGSAM desiredAccess ) const
+        RegistryHandle OpenKey( const WideString& theSubKey, REGSAM desiredAccess = KEY_READ ) const
         {
             HKEY hKey = 0;
             auto self = ( HKEY )Value( );
-            if ( self == HKEY_CLASSES_ROOT && theSubKey.data( ) == nullptr )
-            {
-                return RegistryHandle( HKEY_CLASSES_ROOT, false );
-            }
             auto rc = RegOpenKeyExW( self, theSubKey.data( ), 0, desiredAccess, &hKey );
             if ( rc != ERROR_SUCCESS )
             {
                 ThrowOSError( rc );
             }
-            RegistryHandle result( hKey, true );
+            RegistryHandle result( hKey, hKey != self );
             return result;
         }
 
-        RegistryHandle OpenKey( const wchar_t* theSubKey, REGSAM desiredAccess ) const
+        RegistryHandle OpenKey( const wchar_t* theSubKey, REGSAM desiredAccess = KEY_READ ) const
         {
             HKEY hKey = 0;
             auto self = ( HKEY )Value( );
-            if ( self == HKEY_CLASSES_ROOT && theSubKey == nullptr )
-            {
-                return RegistryHandle( HKEY_CLASSES_ROOT, false );
-            }
             auto rc = RegOpenKeyExW( self, theSubKey, 0, desiredAccess, &hKey );
             if ( rc != ERROR_SUCCESS )
             {
                 ThrowOSError( rc );
             }
-            RegistryHandle result( hKey, true );
+            RegistryHandle result( hKey, hKey != self );
             return result;
         }
 
@@ -1383,6 +1498,25 @@ namespace Harlinn::Common::Core
             return rc;
         }
 
+        /// <summary>Reads a value from this key or a subkey using Windows type and expansion flags.</summary>
+        /// <param name="valueType">Receives the registry value type.</param>
+        /// <param name="data">Receives the value bytes, or null to query the required size.</param>
+        /// <param name="sizeOfData">The buffer capacity on input and required or returned size on output, in bytes.</param>
+        /// <param name="subKey">The subkey, or null for this key.</param>
+        /// <param name="valueName">The value name, or null for the default value.</param>
+        /// <param name="flags">Windows RRF flags controlling type filtering and expansion.</param>
+        /// <returns>ERROR_SUCCESS or ERROR_MORE_DATA; other errors throw.</returns>
+        long GetValue( DWORD& valueType, void* data, DWORD& sizeOfData, const wchar_t* subKey = nullptr,
+            const wchar_t* valueName = nullptr, DWORD flags = RRF_RT_ANY ) const
+        {
+            auto rc = RegGetValueW( Value( ), subKey, valueName, flags, &valueType, data, &sizeOfData );
+            if ( rc != ERROR_SUCCESS && rc != ERROR_MORE_DATA )
+            {
+                ThrowOSError( rc );
+            }
+            return rc;
+        }
+
         long QueryValue( const AnsiString& theValueName, DWORD& theValueType, void* theDataBuffer, DWORD& theSizeOfTheDataBuffer ) const
         {
             auto self = ( HKEY )Value( );
@@ -1442,272 +1576,146 @@ namespace Harlinn::Common::Core
     private:
         WideString ToString( const std::vector<char>& theData ) const
         {
-            WideString result;
-            size_t length = theData.size( ) / 2;
-            if ( length )
+            if ( theData.size( ) % sizeof( wchar_t ) != 0 )
             {
-                auto data = ( const wchar_t* )theData.data( );
-                while ( ( length ) && ( data[ length - 1 ] == 0 ) )
-                {
-                    length--;
-                }
-                if ( length )
-                {
-                    result = WideString( data, length );
-                }
+                ThrowOSError( ERROR_INVALID_DATA );
+            }
+            WideString result;
+            result.resize( theData.size( ) / sizeof( wchar_t ) );
+            if ( !theData.empty( ) )
+            {
+                std::memcpy( result.data( ), theData.data( ), theData.size( ) );
+            }
+            while ( !result.empty( ) && result.back( ) == L'\0' )
+            {
+                result.pop_back( );
             }
             return result;
         }
 
 
+        template<typename T>
+        static T ReadIntegralData( const std::vector<char>& data )
+        {
+            T result;
+            std::memcpy( &result, data.data( ), sizeof( result ) );
+            return result;
+        }
+
+        template<typename T>
+        static T ConvertIntegralData( DWORD valueType, const std::vector<char>& data )
+        {
+            if ( ( valueType == REG_DWORD && data.size( ) != sizeof( DWORD ) ) ||
+                 ( valueType == REG_QWORD && data.size( ) != sizeof( unsigned long long ) ) )
+            {
+                ThrowOSError( ERROR_INVALID_DATA );
+            }
+            if constexpr ( std::is_signed_v<T> )
+            {
+                switch ( data.size( ) )
+                {
+                    case 1: return static_cast<T>( ReadIntegralData<signed char>( data ) );
+                    case 2: return static_cast<T>( ReadIntegralData<short>( data ) );
+                    case 4: return static_cast<T>( ReadIntegralData<int>( data ) );
+                    case 8: return static_cast<T>( ReadIntegralData<long long>( data ) );
+                }
+            }
+            else
+            {
+                switch ( data.size( ) )
+                {
+                    case 1: return static_cast<T>( ReadIntegralData<unsigned char>( data ) );
+                    case 2: return static_cast<T>( ReadIntegralData<unsigned short>( data ) );
+                    case 4: return static_cast<T>( ReadIntegralData<unsigned int>( data ) );
+                    case 8: return static_cast<T>( ReadIntegralData<unsigned long long>( data ) );
+                }
+            }
+            ThrowOSError( ERROR_INVALID_DATA );
+        }
+
         bool ToBoolean( DWORD theValueType, const std::vector<char>& theData ) const
         {
-            bool result = false;
             switch ( theValueType )
             {
                 case REG_DWORD:
                 case REG_QWORD:
                 case REG_BINARY:
-                {
-                    switch ( theData.size( ) )
-                    {
-                        case 1:
-                        {
-                            auto data = ( const char* )theData.data( );
-                            result = *data ? true : false;
-                        }
-                        break;
-                        case 2:
-                        {
-                            auto data = ( const short* )theData.data( );
-                            result = *data ? true : false;
-                        }
-                        break;
-                        case 4:
-                        {
-                            auto data = ( const int* )theData.data( );
-                            result = *data ? true : false;
-                        }
-                        break;
-                        case 8:
-                        {
-                            auto data = ( const long long* )theData.data( );
-                            result = *data ? true : false;
-                        }
-                        break;
-                    }
-                }
-                break;
+                    return ConvertIntegralData<unsigned long long>( theValueType, theData ) != 0;
                 case REG_EXPAND_SZ:
                 case REG_MULTI_SZ:
                 case REG_SZ:
-                {
-                    auto s = ToString( theData );
-                    result = Common::Core::ParseBoolean( s );
-                }
-                break;
+                    return Common::Core::ParseBoolean( ToString( theData ) );
+                default:
+                    ThrowOSError( ERROR_DATATYPE_MISMATCH );
             }
-            return result;
         }
 
         int ToInt32( DWORD theValueType, const std::vector<char>& theData ) const
         {
-            int result = 0;
             switch ( theValueType )
             {
                 case REG_DWORD:
                 case REG_QWORD:
                 case REG_BINARY:
-                {
-                    switch ( theData.size( ) )
-                    {
-                        case 1:
-                        {
-                            auto data = ( const char* )theData.data( );
-                            result = static_cast< int >( *data );
-                        }
-                        break;
-                        case 2:
-                        {
-                            auto data = ( const short* )theData.data( );
-                            result = static_cast< int >( *data );
-                        }
-                        break;
-                        case 4:
-                        {
-                            auto data = ( const int* )theData.data( );
-                            result = static_cast< int >( *data );
-                        }
-                        break;
-                        case 8:
-                        {
-                            auto data = ( const long long* )theData.data( );
-                            result = static_cast< int >( *data );
-                        }
-                        break;
-                    }
-                }
-                break;
+                    return ConvertIntegralData<int>( theValueType, theData );
                 case REG_EXPAND_SZ:
                 case REG_MULTI_SZ:
                 case REG_SZ:
-                {
-                    auto s = ToString( theData );
-                    result = Common::Core::ParseInt32( s );
-                }
-                break;
+                    return Common::Core::ParseInt32( ToString( theData ) );
+                default:
+                    ThrowOSError( ERROR_DATATYPE_MISMATCH );
             }
-            return result;
         }
 
         unsigned int ToUInt32( DWORD theValueType, const std::vector<char>& theData ) const
         {
-            unsigned int result = 0;
             switch ( theValueType )
             {
                 case REG_DWORD:
                 case REG_QWORD:
                 case REG_BINARY:
-                {
-                    switch ( theData.size( ) )
-                    {
-                        case 1:
-                        {
-                            auto data = ( const unsigned char* )theData.data( );
-                            result = static_cast< unsigned int >( *data );
-                        }
-                        break;
-                        case 2:
-                        {
-                            auto data = ( const unsigned short* )theData.data( );
-                            result = static_cast< unsigned int >( *data );
-                        }
-                        break;
-                        case 4:
-                        {
-                            auto data = ( const unsigned int* )theData.data( );
-                            result = static_cast< unsigned int >( *data );
-                        }
-                        break;
-                        case 8:
-                        {
-                            auto data = ( const unsigned long long* )theData.data( );
-                            result = static_cast< unsigned int >( *data );
-                        }
-                        break;
-                    }
-                }
-                break;
+                    return ConvertIntegralData<unsigned int>( theValueType, theData );
                 case REG_EXPAND_SZ:
                 case REG_MULTI_SZ:
                 case REG_SZ:
-                {
-                    auto s = ToString( theData );
-                    result = Common::Core::ParseUInt32( s );
-                }
-                break;
+                    return Common::Core::ParseUInt32( ToString( theData ) );
+                default:
+                    ThrowOSError( ERROR_DATATYPE_MISMATCH );
             }
-            return result;
         }
 
         long long ToInt64( DWORD theValueType, const std::vector<char>& theData ) const
         {
-            long long result = 0;
             switch ( theValueType )
             {
                 case REG_DWORD:
                 case REG_QWORD:
                 case REG_BINARY:
-                {
-                    switch ( theData.size( ) )
-                    {
-                        case 1:
-                        {
-                            auto data = ( const char* )theData.data( );
-                            result = static_cast< long long >( *data );
-                        }
-                        break;
-                        case 2:
-                        {
-                            auto data = ( const short* )theData.data( );
-                            result = static_cast< long long >( *data );
-                        }
-                        break;
-                        case 4:
-                        {
-                            auto data = ( const int* )theData.data( );
-                            result = static_cast< long long >( *data );
-                        }
-                        break;
-                        case 8:
-                        {
-                            auto data = ( const long long* )theData.data( );
-                            result = static_cast< long long >( *data );
-                        }
-                        break;
-                    }
-                }
-                break;
+                    return ConvertIntegralData<long long>( theValueType, theData );
                 case REG_EXPAND_SZ:
                 case REG_MULTI_SZ:
                 case REG_SZ:
-                {
-                    auto s = ToString( theData );
-                    result = Common::Core::ParseInt64( s );
-                }
-                break;
+                    return Common::Core::ParseInt64( ToString( theData ) );
+                default:
+                    ThrowOSError( ERROR_DATATYPE_MISMATCH );
             }
-            return result;
         }
 
         unsigned long long ToUInt64( DWORD theValueType, const std::vector<char>& theData ) const
         {
-            unsigned long long result = 0;
             switch ( theValueType )
             {
                 case REG_DWORD:
                 case REG_QWORD:
                 case REG_BINARY:
-                {
-                    switch ( theData.size( ) )
-                    {
-                        case 1:
-                        {
-                            auto data = ( const unsigned char* )theData.data( );
-                            result = static_cast< unsigned long long >( *data );
-                        }
-                        break;
-                        case 2:
-                        {
-                            auto data = ( const unsigned short* )theData.data( );
-                            result = static_cast< unsigned long long >( *data );
-                        }
-                        break;
-                        case 4:
-                        {
-                            auto data = ( const unsigned int* )theData.data( );
-                            result = static_cast< unsigned long long >( *data );
-                        }
-                        break;
-                        case 8:
-                        {
-                            auto data = ( const unsigned long long* )theData.data( );
-                            result = static_cast< unsigned long long >( *data );
-                        }
-                        break;
-                    }
-                }
-                break;
+                    return ConvertIntegralData<unsigned long long>( theValueType, theData );
                 case REG_EXPAND_SZ:
                 case REG_MULTI_SZ:
                 case REG_SZ:
-                {
-                    auto s = ToString( theData );
-                    result = Common::Core::ParseUInt64( s );
-                }
-                break;
+                    return Common::Core::ParseUInt64( ToString( theData ) );
+                default:
+                    ThrowOSError( ERROR_DATATYPE_MISMATCH );
             }
-            return result;
         }
 
         char ToSByte( DWORD theValueType, const std::vector<char>& theData ) const
@@ -1722,26 +1730,24 @@ namespace Harlinn::Common::Core
 
         short ToInt16( DWORD theValueType, const std::vector<char>& theData ) const
         {
-            return static_cast< char >( ToInt32( theValueType, theData ) );
+            return static_cast< short >( ToInt32( theValueType, theData ) );
         }
 
         unsigned short ToUInt16( DWORD theValueType, const std::vector<char>& theData ) const
         {
-            return static_cast< unsigned char >( ToUInt32( theValueType, theData ) );
+            return static_cast< unsigned short >( ToUInt32( theValueType, theData ) );
         }
 
         double ToDouble( DWORD theValueType, const std::vector<char>& theData ) const
         {
             auto v = ToUInt64( theValueType, theData );
-            double result = *( double* )&v;
-            return result;
+            return std::bit_cast<double>( v );
         }
 
         float ToSingle( DWORD theValueType, const std::vector<char>& theData ) const
         {
             auto v = ToUInt32( theValueType, theData );
-            float result = *( float* )&v;
-            return result;
+            return std::bit_cast<float>( v );
         }
 
         WideString ToString( DWORD theValueType, const std::vector<char>& theData ) const
@@ -1754,43 +1760,17 @@ namespace Harlinn::Common::Core
                 case REG_SZ:
                 case REG_BINARY:
                 {
-                    size_t length = theData.size( ) / 2;
-                    if ( length )
-                    {
-                        auto data = ( const wchar_t* )theData.data( );
-                        while ( ( length ) && ( data[ length - 1 ] == 0 ) )
-                        {
-                            length--;
-                        }
-                        if ( length )
-                        {
-                            result = WideString( data, length );
-                        }
-                    }
+                    result = ToString( theData );
                 }
                 break;
                 case REG_DWORD:
-                {
-                    size_t length = theData.size( );
-                    if ( length == sizeof( int ) )
-                    {
-                        auto data = ( const int* )theData.data( );
-                        result = ToWideString( *data );
-                    }
-                }
-
-                break;
+                    result = ToWideString( ConvertIntegralData<int>( theValueType, theData ) );
+                    break;
                 case REG_QWORD:
-                {
-                    size_t length = theData.size( );
-                    if ( length == sizeof( long long ) )
-                    {
-                        auto data = ( const long long* )theData.data( );
-                        result = ToWideString( *data );
-                    }
-                }
-                break;
-
+                    result = ToWideString( ConvertIntegralData<long long>( theValueType, theData ) );
+                    break;
+                default:
+                    ThrowOSError( ERROR_DATATYPE_MISMATCH );
             }
             return result;
         }
@@ -1798,37 +1778,37 @@ namespace Harlinn::Common::Core
     public:
         bool ReadValue( const wchar_t* theValueName, DWORD& theValueType, std::vector<char>& theData ) const
         {
-            DWORD sizeOfTheDataBuffer = 128 * sizeof( WCHAR );
-            theData.clear( );
-            theData.resize( sizeOfTheDataBuffer );
-            auto self = ( HKEY )Value( );
-            auto rc = RegQueryValueExW( self, theValueName, nullptr, &theValueType, ( LPBYTE )theData.data( ), &sizeOfTheDataBuffer );
-            if ( rc == ERROR_SUCCESS )
+            std::vector<char> data( 128 * sizeof( WCHAR ) );
+            for ( ;; )
             {
-                theData.resize( sizeOfTheDataBuffer );
-            }
-            else if ( rc == ERROR_FILE_NOT_FOUND )
-            {
-                return false;
-            }
-            else
-            {
-                if ( rc == ERROR_MORE_DATA )
+                DWORD size = static_cast<DWORD>( data.size( ) );
+                DWORD valueType = 0;
+                auto rc = RegQueryValueExW( Value( ), theValueName, nullptr, &valueType, reinterpret_cast<LPBYTE>( data.data( ) ), &size );
+                if ( rc == ERROR_SUCCESS )
                 {
-                    theData.resize( sizeOfTheDataBuffer );
-                    rc = RegQueryValueExW( self, nullptr, nullptr, &theValueType, ( LPBYTE )theData.data( ), &sizeOfTheDataBuffer );
-                    if ( rc != ERROR_SUCCESS )
-                    {
-                        ThrowOSError( rc );
-                    }
+                    data.resize( size );
+                    theValueType = valueType;
+                    theData.swap( data );
+                    return true;
                 }
-
-                else
+                if ( rc == ERROR_FILE_NOT_FOUND )
+                {
+                    return false;
+                }
+                if ( rc != ERROR_MORE_DATA )
                 {
                     ThrowOSError( rc );
                 }
+                if ( size <= data.size( ) )
+                {
+                    if ( data.size( ) >= ( std::numeric_limits<DWORD>::max )( ) / 2 )
+                    {
+                        ThrowOSError( ERROR_MORE_DATA );
+                    }
+                    size = static_cast<DWORD>( data.size( ) * 2 );
+                }
+                data.resize( size );
             }
-            return true;
         }
 
 
@@ -2260,6 +2240,21 @@ namespace Harlinn::Common::Core
 
         
 
+        /// <summary>Writes a value in this key or a subkey.</summary>
+        /// <param name="subKey">The subkey, or null for this key.</param>
+        /// <param name="valueName">The value name, or null for the default value.</param>
+        /// <param name="valueType">The Windows registry value type.</param>
+        /// <param name="data">The bytes to write.</param>
+        /// <param name="sizeOfData">The number of bytes to write.</param>
+        void SetKeyValue( const wchar_t* subKey, const wchar_t* valueName, DWORD valueType, const void* data, DWORD sizeOfData ) const
+        {
+            auto rc = RegSetKeyValueW( Value( ), subKey, valueName, valueType, data, sizeOfData );
+            if ( rc != ERROR_SUCCESS )
+            {
+                ThrowOSError( rc );
+            }
+        }
+
         void SetValue( const char* valueName, DWORD valueType, const void* data, DWORD sizeOfData ) const
         {
             auto self = ( HKEY )Value( );
@@ -2334,6 +2329,22 @@ namespace Harlinn::Common::Core
         void SetValueA( RegistryValueType valueType, const void* data, DWORD sizeOfData ) const
         {
             SetValueA( static_cast< DWORD >( valueType ), data, sizeOfData );
+        }
+
+        /// <summary>Writes a 32-bit registry value.</summary>
+        /// <param name="value">The value to write.</param>
+        /// <param name="valueName">The value name, or null for the default value.</param>
+        void WriteUInt32( unsigned int value, const wchar_t* valueName = nullptr ) const
+        {
+            SetValue( valueName, REG_DWORD, &value, sizeof( value ) );
+        }
+
+        /// <summary>Writes a 64-bit registry value.</summary>
+        /// <param name="value">The value to write.</param>
+        /// <param name="valueName">The value name, or null for the default value.</param>
+        void WriteUInt64( unsigned long long value, const wchar_t* valueName = nullptr ) const
+        {
+            SetValue( valueName, REG_QWORD, &value, sizeof( value ) );
         }
 
         void SetValue( const AnsiString& valueName, const AnsiString& value ) const

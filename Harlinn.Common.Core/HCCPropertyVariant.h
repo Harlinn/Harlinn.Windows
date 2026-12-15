@@ -18,6 +18,10 @@
 */
 
 #include <HCCVariant.h>
+#include <cmath>
+#include <limits>
+#include <memory>
+#include <utility>
 
 namespace Harlinn::Common::Core
 {
@@ -99,7 +103,61 @@ namespace Harlinn::Common::Core
             return ( Type( ) & VariantType::Array ) != VariantType::Empty;
         }
 
+        /// <summary>Determines whether this value is a property vector.</summary>
+        /// <returns>True when the VT_VECTOR flag is set.</returns>
+        constexpr bool IsVector( ) const noexcept
+        {
+            return ( Base::vt & VT_VECTOR ) != 0;
+        }
 
+        /// <summary>Creates a byte-vector property variant by copying a buffer.</summary>
+        /// <param name="data">The bytes to copy, or null when size is zero.</param>
+        /// <param name="size">The number of bytes to copy.</param>
+        /// <returns>An independently owned byte-vector property variant.</returns>
+        /// <exception cref="SystemException">The buffer is invalid or allocation fails.</exception>
+        static PropertyVariant FromBuffer( const void* data, UINT size )
+        {
+            if ( !data && size )
+            {
+                CheckHRESULT( E_INVALIDARG );
+            }
+            PropertyVariant result;
+            const BYTE empty = 0;
+            auto hr = InitPropVariantFromBuffer( data ? data : &empty, size, &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        /// <summary>Creates a property variant containing a copy of a GUID.</summary>
+        /// <param name="value">The GUID to copy.</param>
+        /// <returns>An independently owned VT_CLSID value.</returns>
+        /// <exception cref="SystemException">Allocation fails.</exception>
+        static PropertyVariant FromGuid( const GUID& value )
+        {
+            PropertyVariant result;
+            auto hr = InitPropVariantFromCLSID( value, &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        /// <summary>Clears the current value and returns its address for a native output parameter.</summary>
+        /// <returns>An initialized empty PROPVARIANT ready to receive a value.</returns>
+        /// <exception cref="SystemException">The existing value could not be cleared.</exception>
+        PROPVARIANT* ReleaseAndGetAddressOf( )
+        {
+            Clear( );
+            PropVariantInit( this );
+            return this;
+        }
+
+        /// <summary>Transfers ownership of the value to a native PROPVARIANT.</summary>
+        /// <returns>The owned value; the caller must clear it using PropVariantClear.</returns>
+        PROPVARIANT Detach( ) noexcept
+        {
+            PROPVARIANT result = static_cast<const PROPVARIANT&>( *this );
+            PropVariantInit( this );
+            return result;
+        }
 
         constexpr PropertyVariant( ) noexcept
             : Base( )
@@ -244,6 +302,10 @@ namespace Harlinn::Common::Core
         {
             Base::vt = static_cast< USHORT >( VariantType::BStr );
             Base::bstrVal = nullptr;
+            if ( value.length( ) > ( std::numeric_limits<UINT>::max )( ) )
+            {
+                CheckHRESULT( E_INVALIDARG );
+            }
             if ( value.length( ) )
             {
                 Base::bstrVal = SysAllocStringLen( value.c_str( ), static_cast< UINT >( value.length( ) ) );
@@ -257,10 +319,14 @@ namespace Harlinn::Common::Core
         explicit PropertyVariant( const wchar_t* value )
             : Base( )
         {
+            Base::vt = static_cast< USHORT >( VariantType::BStr );
             if ( value && value[ 0 ] )
             {
                 auto length = wcslen( value );
-                Base::vt = static_cast< USHORT >( VariantType::BStr );
+                if ( length > ( std::numeric_limits<UINT>::max )( ) )
+                {
+                    CheckHRESULT( E_INVALIDARG );
+                }
                 Base::bstrVal = SysAllocStringLen( value, static_cast< UINT >( length ) );
                 if ( !Base::bstrVal )
                 {
@@ -380,34 +446,34 @@ namespace Harlinn::Common::Core
 
 
 
-        PropertyVariant( const PropertyVariant& other )
+        /// <summary>Creates a deep copy of a native property variant.</summary>
+        /// <param name="other">The initialized native value to copy.</param>
+        /// <exception cref="SystemException">The value cannot be copied.</exception>
+        explicit PropertyVariant( const PROPVARIANT& other )
+            : Base( )
         {
-            switch ( other.vt )
+            if ( other.vt == VT_BSTR )
             {
-                case VT_EMPTY:
-                case VT_NULL:
-                case VT_I1:
-                case VT_I2:
-                case VT_I4:
-                case VT_I8:
-                case VT_UI1:
-                case VT_UI2:
-                case VT_UI4:
-                case VT_UI8:
-                case VT_R4:
-                case VT_R8:
-                case VT_CY:
-                case VT_DATE:
-                    Base::vt = other.vt;
-                    Base::uhVal.QuadPart = other.uhVal.QuadPart;
-                    break;
-                default:
-                    PropVariantInit( this );
-                    auto hr = PropVariantCopy( ( PROPVARIANT* )this, &other );
-                    CheckHRESULT( hr );
-                    break;
-
+                if ( other.bstrVal )
+                {
+                    Base::bstrVal = SysAllocStringLen( other.bstrVal, SysStringLen( other.bstrVal ) );
+                    if ( !Base::bstrVal )
+                    {
+                        CheckHRESULT( E_OUTOFMEMORY );
+                    }
+                }
+                Base::vt = VT_BSTR;
             }
+            else
+            {
+                auto hr = PropVariantCopy( this, &other );
+                CheckHRESULT( hr );
+            }
+        }
+
+        PropertyVariant( const PropertyVariant& other )
+            : PropertyVariant( static_cast<const PROPVARIANT&>( other ) )
+        {
         }
 
         PropertyVariant( PropertyVariant&& other ) noexcept
@@ -420,6 +486,16 @@ namespace Harlinn::Common::Core
 
         void Clear( )
         {
+            if ( ( Base::vt & ( VT_ARRAY | VT_BYREF ) ) == VT_ARRAY )
+            {
+                if ( Base::parray )
+                {
+                    auto hr = SafeArrayDestroy( Base::parray );
+                    CheckHRESULT( hr );
+                }
+                PropVariantInit( this );
+                return;
+            }
             switch ( Base::vt )
             {
                 case VT_EMPTY:
@@ -456,42 +532,15 @@ namespace Harlinn::Common::Core
 
         PropertyVariant& operator = ( const PropertyVariant& other )
         {
-            if ( &vt != &other.vt )
+            if ( this != &other )
             {
-                if ( Base::vt != VT_EMPTY )
-                {
-                    Clear( );
-                }
-                switch ( other.vt )
-                {
-                    case VT_EMPTY:
-                    case VT_NULL:
-                    case VT_I1:
-                    case VT_I2:
-                    case VT_I4:
-                    case VT_I8:
-                    case VT_UI1:
-                    case VT_UI2:
-                    case VT_UI4:
-                    case VT_UI8:
-                    case VT_R4:
-                    case VT_R8:
-                    case VT_CY:
-                    case VT_DATE:
-                        Base::vt = other.vt;
-                        Base::uhVal.QuadPart = other.uhVal.QuadPart;
-                        break;
-                    default:
-                        auto hr = PropVariantCopy( this, &other );
-                        CheckHRESULT( hr );
-                        break;
-
-                }
+                PropertyVariant replacement( other );
+                *this = std::move( replacement );
             }
             return *this;
         }
 
-        PropertyVariant& operator = ( PropertyVariant&& other ) noexcept
+        PropertyVariant& operator = ( PropertyVariant&& other )
         {
             if ( this != &other )
             {
@@ -535,17 +584,51 @@ namespace Harlinn::Common::Core
 
         HRESULT AssignTo( PROPVARIANT& other ) const
         {
+            if ( static_cast<const PROPVARIANT*>( this ) == &other )
+            {
+                return S_OK;
+            }
             HRESULT result = S_OK;
             if ( other.vt != VT_EMPTY )
             {
-                result = PropVariantClear( &other );
-                if ( FAILED( result ) )
+                if ( ( other.vt & ( VT_ARRAY | VT_BYREF ) ) == VT_ARRAY )
                 {
-                    return result;
+                    if ( other.parray )
+                    {
+                        result = SafeArrayDestroy( other.parray );
+                    }
+                    if ( FAILED( result ) )
+                    {
+                        return result;
+                    }
+                    PropVariantInit( &other );
                 }
-                other.vt = VT_EMPTY;
+                else
+                {
+                    result = PropVariantClear( &other );
+                    if ( FAILED( result ) )
+                    {
+                        return result;
+                    }
+                }
             }
-            if ( IsEmpty( ) == FALSE )
+            if ( Base::vt == VT_BSTR )
+            {
+                if ( Base::bstrVal )
+                {
+                    other.bstrVal = SysAllocStringLen( Base::bstrVal, SysStringLen( Base::bstrVal ) );
+                    if ( !other.bstrVal )
+                    {
+                        return E_OUTOFMEMORY;
+                    }
+                }
+                else
+                {
+                    other.bstrVal = nullptr;
+                }
+                other.vt = VT_BSTR;
+            }
+            else if ( !IsEmpty( ) )
             {
                 result = PropVariantCopy( &other, this );
             }
@@ -569,6 +652,27 @@ namespace Harlinn::Common::Core
             Clear( );
             SetVariantType( VariantType::Long );
             Base::lVal = value;
+        }
+
+        /// <summary>Assigns a signed 32-bit integer.</summary>
+        /// <param name="value">The integer to assign.</param>
+        void Assign( Int32 value )
+        {
+            Assign( static_cast<LONG>( value ) );
+        }
+
+        /// <summary>Assigns an unsigned 32-bit integer.</summary>
+        /// <param name="value">The integer to assign.</param>
+        void Assign( UInt32 value )
+        {
+            Assign( static_cast<ULONG>( value ) );
+        }
+
+        /// <summary>Assigns a signed character.</summary>
+        /// <param name="value">The character to assign as an integer.</param>
+        void Assign( char value )
+        {
+            Assign( static_cast<signed char>( value ) );
         }
 
         void Assign( LONG value, VariantType variantType )
@@ -658,70 +762,46 @@ namespace Harlinn::Common::Core
         void Assign( const TimeSpan& value )
         {
             Clear( );
-            SetVariantType( VariantType::Double );
+            SetVariantType( VariantType::DateTime );
             Base::date = value.TotalDays( );
         }
 
         void Assign( const SysString& value )
         {
-            Clear( );
-            SetVariantType( VariantType::BStr );
-            Base::bstrVal = value.Copy( );
+            PropertyVariant replacement( value );
+            *this = std::move( replacement );
         }
 
         void Assign( const WideString& value )
         {
-            Clear( );
-            SetVariantType( VariantType::BStr );
-            Base::bstrVal = nullptr;
-            if ( value.length( ) )
-            {
-                Base::bstrVal = SysAllocStringLen( value.c_str( ), UINT( value.length( ) ) );
-                if ( !Base::bstrVal )
-                {
-                    CheckHRESULT( E_OUTOFMEMORY );
-                }
-            }
+            PropertyVariant replacement( value );
+            *this = std::move( replacement );
         }
 
+        /// <summary>Assigns a null-terminated wide string as a BSTR.</summary>
+        /// <param name="value">The string, or null for a null BSTR.</param>
+        void Assign( const wchar_t* value )
+        {
+            PropertyVariant replacement( value );
+            *this = std::move( replacement );
+        }
 
         void Assign( IUnknown* pInterface )
         {
-            Clear( );
-            SetVariantType( VariantType::Unknown );
-            Base::punkVal = pInterface;
-            if ( Base::punkVal )
-            {
-                Base::punkVal->AddRef( );
-            }
+            PropertyVariant replacement( pInterface );
+            *this = std::move( replacement );
         }
 
         void Assign( IDispatch* pInterface )
         {
-            Clear( );
-            SetVariantType( VariantType::Dispatch );
-            Base::pdispVal = pInterface;
-            if ( Base::pdispVal )
-            {
-                Base::pdispVal->AddRef( );
-            }
+            PropertyVariant replacement( pInterface );
+            *this = std::move( replacement );
         }
 
         void Assign( SAFEARRAY* safeArray )
         {
-            Clear( );
-            SetVariantType( VariantType::Array );
-            if ( safeArray )
-            {
-                auto vType = SafeArray::GetElementVariantType( safeArray );
-                SetVariantType( VariantType::Array | vType );
-                auto hr = SafeArrayCopy( safeArray, &parray );
-                CheckHRESULT( hr );
-            }
-            else
-            {
-                Base::parray = nullptr;
-            }
+            PropertyVariant replacement( safeArray );
+            *this = std::move( replacement );
         }
 
         void Assign( signed char value )
@@ -799,6 +879,10 @@ namespace Harlinn::Common::Core
                 case VariantType::UInt4:
                     return Base::ulVal != 0;
                     break;
+                case VariantType::Int:
+                    return Base::intVal != 0;
+                case VariantType::UInt:
+                    return Base::uintVal != 0;
                 case VariantType::Int8:
                     return Base::hVal.QuadPart != 0;
                     break;
@@ -844,55 +928,30 @@ namespace Harlinn::Common::Core
         }
 
     private:
+        template<typename T, typename SourceT>
+        static T CheckedNumericCast( SourceT value )
+        {
+            return Internal::CheckedVariantNumericCast<T>( value );
+        }
+
         template<typename T>
-        bool ConvertTo( T& result ) const noexcept
+        bool ConvertTo( T& result ) const
         {
             switch ( Type( ) )
             {
-                case VariantType::Bool:
-                    result = Base::boolVal != VARIANT_FALSE ? static_cast< T >( 1 ): static_cast< T >( 0 );
-                    return true;
-                    break;
-                case VariantType::Int1:
-                    result = static_cast< T >( Base::cVal );
-                    return true;
-                    break;
-                case VariantType::UInt1:
-                    result = static_cast< T >( Base::bVal );
-                    return true;
-                    break;
-                case VariantType::Int2:
-                    result = static_cast< T >( Base::iVal );
-                    return true;
-                    break;
-                case VariantType::UInt2:
-                    result = static_cast< T >( Base::uiVal );
-                    return true;
-                    break;
-                case VariantType::Int4:
-                    result = static_cast< T >( Base::lVal );
-                    return true;
-                    break;
-                case VariantType::UInt4:
-                    result = static_cast< T >( Base::ulVal );
-                    return true;
-                    break;
-                case VariantType::Int8:
-                    result = static_cast< T >( Base::hVal.QuadPart );
-                    return true;
-                    break;
-                case VariantType::UInt8:
-                    result = static_cast< T >( Base::uhVal.QuadPart );
-                    return true;
-                    break;
-                case VariantType::Real4:
-                    result = static_cast< T >( Base::fltVal );
-                    return true;
-                    break;
-                case VariantType::Real8:
-                    result = static_cast< T >( Base::dblVal );
-                    return true;
-                    break;
+                case VariantType::Bool: result = static_cast<T>( Base::boolVal != VARIANT_FALSE ); return true;
+                case VariantType::Int1: result = CheckedNumericCast<T>( static_cast<signed char>( Base::cVal ) ); return true;
+                case VariantType::UInt1: result = CheckedNumericCast<T>( Base::bVal ); return true;
+                case VariantType::Int2: result = CheckedNumericCast<T>( Base::iVal ); return true;
+                case VariantType::UInt2: result = CheckedNumericCast<T>( Base::uiVal ); return true;
+                case VariantType::Int4: result = CheckedNumericCast<T>( Base::lVal ); return true;
+                case VariantType::UInt4: result = CheckedNumericCast<T>( Base::ulVal ); return true;
+                case VariantType::Int: result = CheckedNumericCast<T>( Base::intVal ); return true;
+                case VariantType::UInt: result = CheckedNumericCast<T>( Base::uintVal ); return true;
+                case VariantType::Int8: result = CheckedNumericCast<T>( Base::hVal.QuadPart ); return true;
+                case VariantType::UInt8: result = CheckedNumericCast<T>( Base::uhVal.QuadPart ); return true;
+                case VariantType::Real4: result = CheckedNumericCast<T>( Base::fltVal ); return true;
+                case VariantType::Real8: result = CheckedNumericCast<T>( Base::dblVal ); return true;
             }
             return false;
         }
@@ -902,7 +961,7 @@ namespace Harlinn::Common::Core
     public:
         signed char AsSByte( ) const
         {
-            char result = 0;
+            signed char result = 0;
             if ( ConvertTo( result ) )
             {
                 return result;
@@ -1236,7 +1295,7 @@ namespace Harlinn::Common::Core
             {
                 return Base::fltVal;
             }
-            else if ( type == VariantType::BStr )
+            else if ( type == VariantType::BStr && Base::bstrVal )
             {
                 if ( TryParseInvariant( static_cast< const wchar_t* >( Base::bstrVal ), result ) )
                 {
@@ -1285,7 +1344,7 @@ namespace Harlinn::Common::Core
             {
                 return Base::dblVal;
             }
-            else if ( type == VariantType::BStr )
+            else if ( type == VariantType::BStr && Base::bstrVal )
             {
                 if ( TryParseInvariant( static_cast< const wchar_t* >( Base::bstrVal ), result ) )
                 {
@@ -1386,12 +1445,12 @@ namespace Harlinn::Common::Core
                 break;
                 case VariantType::Int64:
                 {
-                    result = ToWideString( iVal );
+                    result = ToWideString( hVal.QuadPart );
                 }
                 break;
                 case VariantType::UInt64:
                 {
-                    result = ToWideString( uiVal );
+                    result = ToWideString( uhVal.QuadPart );
                 }
                 break;
                 case VariantType::Single:
@@ -1413,20 +1472,17 @@ namespace Harlinn::Common::Core
                 {
                     wchar_t* ptr = nullptr;
                     auto hr = PropVariantToStringAlloc( *this, &ptr );
-                    if ( FAILED( hr ) )
-                    {
-                        CheckHRESULT( hr );
-                    }
+                    std::unique_ptr<wchar_t, decltype( &CoTaskMemFree )> owner( ptr, &CoTaskMemFree );
+                    CheckHRESULT( hr );
                     if ( ptr )
                     {
                         result = ptr;
-                        CoTaskMemFree( ptr );
                     }
                 }
                 break;
                 case VariantType::Currency:
                 {
-                    result = reinterpret_cast<const Currency&>(cyVal).ToWideString( );
+                    result = Currency( cyVal ).ToWideString( );
                 }
                 break;
                 case VariantType::DateTime:
@@ -1460,20 +1516,16 @@ namespace Harlinn::Common::Core
                 }
                 break;
                 default:
+                {
                     wchar_t* ptr = nullptr;
                     auto hr = PropVariantToStringAlloc( *this, &ptr );
-                    if ( FAILED( hr ) )
-                    {
-                        if ( hr != TYPE_E_TYPEMISMATCH )
-                        {
-                            CheckHRESULT( hr );
-                        }
-                    }
+                    std::unique_ptr<wchar_t, decltype( &CoTaskMemFree )> owner( ptr, &CoTaskMemFree );
+                    CheckHRESULT( hr );
                     if ( ptr )
                     {
                         result = ptr;
-                        CoTaskMemFree( ptr );
                     }
+                }
             }
             return result;
         }
@@ -1486,6 +1538,10 @@ namespace Harlinn::Common::Core
         template<>
         std::optional<WideString> As<std::optional<WideString>>( ) const
         {
+            if ( IsEmpty( ) || IsNull( ) )
+            {
+                return {};
+            }
             return AsWideString( );
         }
 
@@ -1495,7 +1551,7 @@ namespace Harlinn::Common::Core
             {
                 if ( Base::bstrVal )
                 {
-                    return std::wstring( Base::bstrVal );
+                    return std::wstring( Base::bstrVal, SysStringLen( Base::bstrVal ) );
                 }
                 else
                 {
@@ -1506,17 +1562,9 @@ namespace Harlinn::Common::Core
             {
                 wchar_t* ptr = nullptr;
                 auto hr = PropVariantToStringAlloc( *this, &ptr );
-                if ( FAILED( hr ) )
-                {
-                    CheckHRESULT( hr );
-                }
-                if ( ptr )
-                {
-                    std::wstring result(ptr);
-                    CoTaskMemFree( ptr );
-                    return result;
-                }
-                return {};
+                std::unique_ptr<wchar_t, decltype( &CoTaskMemFree )> owner( ptr, &CoTaskMemFree );
+                CheckHRESULT( hr );
+                return ptr ? std::wstring( ptr ) : std::wstring( );
             }
         }
 
@@ -1590,7 +1638,7 @@ namespace Harlinn::Common::Core
             {
                 if ( Base::bstrVal )
                 {
-                    return SysString( Base::bstrVal );
+                    return SysString( Base::bstrVal, static_cast<size_t>( SysStringLen( Base::bstrVal ) ) );
                 }
                 else
                 {
@@ -1604,7 +1652,7 @@ namespace Harlinn::Common::Core
                 CheckHRESULT( hr );
                 if ( result.bstrVal )
                 {
-                    return SysString( result.bstrVal );
+                    return SysString( result.bstrVal, static_cast<size_t>( SysStringLen( result.bstrVal ) ) );
                 }
                 else
                 {
@@ -1638,7 +1686,7 @@ namespace Harlinn::Common::Core
             {
                 return DateTime::FromOADate( Base::date );
             }
-            else if ( type == VariantType::BStr )
+            else if ( type == VariantType::BStr && Base::bstrVal )
             {
                 DateTime dateTime;
                 if ( DateTime::TryParse( static_cast< const wchar_t* >( Base::bstrVal ), dateTime ) )
@@ -1680,7 +1728,7 @@ namespace Harlinn::Common::Core
             {
                 return TimeSpan::FromDays( Base::fltVal );
             }
-            else if ( type == VariantType::BStr )
+            else if ( type == VariantType::BStr && Base::bstrVal )
             {
                 TimeSpan timeSpan;
                 if ( TimeSpan::TryParse( Base::bstrVal, timeSpan ) )

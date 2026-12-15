@@ -21,6 +21,7 @@
 #include <HCCException.h>
 #include <HCCPropertyVariant.h>
 #include <HCCObj.h>
+#include <utility>
 
 namespace Harlinn::Common::Core
 {
@@ -304,6 +305,32 @@ namespace Harlinn::Common::Core
         typedef ObjectWithPropertyKey Base;
         HCC_COM_STANDARD_METHODS_IMPL( PropertyChange, ObjectWithPropertyKey, IPropertyChange, IObjectWithPropertyKey )
 
+        /// <summary>Creates a simple property change.</summary>
+        /// <param name="flags">The operation to apply.</param>
+        /// <param name="key">The property to change.</param>
+        /// <param name="value">The change value.</param>
+        /// <returns>The created property change.</returns>
+        static PropertyChange Create( PKA_FLAGS flags, REFPROPERTYKEY key, REFPROPVARIANT value )
+        {
+            IPropertyChange* result = nullptr;
+            auto hr = PSCreateSimplePropertyChange( flags, key, value, __uuidof( IPropertyChange ), reinterpret_cast<void**>( &result ) );
+            if ( FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
+            return PropertyChange( result );
+        }
+
+        /// <summary>Applies this change to a property value.</summary>
+        /// <param name="value">The original property value.</param>
+        /// <returns>The resulting property value.</returns>
+        PropertyVariant ApplyToPropVariant( REFPROPVARIANT value ) const
+        {
+            PropertyVariant result;
+            ApplyToPropVariant( value, static_cast<PROPVARIANT*>( &result ) );
+            return result;
+        }
+
         void ApplyToPropVariant( REFPROPVARIANT propvarIn, PROPVARIANT* ppropvarOut ) const
         {
             auto pInterface = GetInterface( );
@@ -332,6 +359,19 @@ namespace Harlinn::Common::Core
         typedef Unknown Base;
         HCC_COM_STANDARD_METHODS_IMPL( PropertyChangeArray, Unknown, IPropertyChangeArray, IUnknown )
 
+        /// <summary>Creates an empty property change array.</summary>
+        /// <returns>The created array.</returns>
+        static PropertyChangeArray Create( )
+        {
+            IPropertyChangeArray* result = nullptr;
+            auto hr = PSCreatePropertyChangeArray( nullptr, nullptr, nullptr, 0, __uuidof( IPropertyChangeArray ), reinterpret_cast<void**>( &result ) );
+            if ( FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
+            return PropertyChangeArray( result );
+        }
+
         UINT GetCount( ) const
         {
             auto pInterface = GetInterface( );
@@ -354,7 +394,15 @@ namespace Harlinn::Common::Core
             {
                 CheckHRESULT( hr );
             }
-            return result;
+            return T( result );
+        }
+
+        /// <summary>Retrieves a property change by index.</summary>
+        /// <param name="iIndex">The zero-based index.</param>
+        /// <returns>The requested property change.</returns>
+        PropertyChange GetAt( UINT iIndex ) const
+        {
+            return GetAt<PropertyChange>( iIndex );
         }
 
         void InsertAt( UINT iIndex, IPropertyChange* ppropChange ) const
@@ -397,11 +445,18 @@ namespace Harlinn::Common::Core
             }
         }
 
+        /// <summary>Determines whether a property key is present.</summary>
+        /// <param name="key">The property key to find.</param>
+        /// <returns>True if the key is present; false for the native missing-key result.</returns>
+        /// <remarks>The native API uses E_FAIL for a missing key, so that code is indistinguishable from an implementation failure.</remarks>
         bool IsKeyInArray( REFPROPERTYKEY key ) const
         {
             auto pInterface = GetInterface( );
             auto hr = pInterface->IsKeyInArray( key );
-
+            if ( hr != E_FAIL && FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
             return hr == S_OK;
         }
 
@@ -418,7 +473,10 @@ namespace Harlinn::Common::Core
         {
             auto pInterface = GetInterface( );
             auto hr = pInterface->IsPropertyWritable( key );
-
+            if ( FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
             return hr == S_OK;
         }
     };
@@ -449,6 +507,17 @@ namespace Harlinn::Common::Core
             {
                 CheckHRESULT( hr );
             }
+        }
+
+        /// <summary>Retrieves a property's value and cache state.</summary>
+        /// <param name="key">The property key.</param>
+        /// <returns>The owned value and its cache state.</returns>
+        std::pair<PropertyVariant, PSC_STATE> GetValueAndState( REFPROPERTYKEY key ) const
+        {
+            PropertyVariant value;
+            PSC_STATE state = PSC_NORMAL;
+            GetValueAndState( key, &value, &state );
+            return { std::move( value ), state };
         }
 
         void SetState( REFPROPERTYKEY key, PSC_STATE state ) const
@@ -765,14 +834,16 @@ namespace Harlinn::Common::Core
         void GetRelativeDescription( REFPROPVARIANT propvar1, REFPROPVARIANT propvar2, ComString& desc1, ComString& desc2 ) const
         {
             auto pInterface = GetInterface( );
-            LPWSTR pDesc1, pDesc2;
+            LPWSTR pDesc1 = nullptr, pDesc2 = nullptr;
             auto hr = pInterface->GetRelativeDescription( propvar1, propvar2, &pDesc1, &pDesc2 );
+            ComString result1( pDesc1 );
+            ComString result2( pDesc2 );
             if ( FAILED( hr ) )
             {
                 CheckHRESULT( hr );
             }
-            desc1 = ComString( pDesc1 );
-            desc2 = ComString( pDesc2 );
+            desc1 = std::move( result1 );
+            desc2 = std::move( result2 );
         }
 
         PROPDESC_SORTDESCRIPTION GetSortDescription( ) const
@@ -850,15 +921,34 @@ namespace Harlinn::Common::Core
         }
 
 
-        PropertyVariant CoerceToCanonicalValue( ) const
+        /// <summary>Coerces an initialized property value in place.</summary>
+        /// <param name="value">The input value, replaced by its canonical form.</param>
+        /// <returns>The native success code, including INPLACE_S_TRUNCATED.</returns>
+        /// <remarks>The native API may clear the input on failure.</remarks>
+        HRESULT CoerceToCanonicalValueInPlace( PROPVARIANT& value ) const
         {
-            auto pInterface = GetInterface( );
-            PropertyVariant result;
-            auto hr = pInterface->CoerceToCanonicalValue( &result );
+            auto hr = GetInterface( )->CoerceToCanonicalValue( &value );
             if ( FAILED( hr ) )
             {
                 CheckHRESULT( hr );
             }
+            return hr;
+        }
+
+        /// <summary>Creates a canonicalized copy of a property value.</summary>
+        /// <param name="value">The initialized input value.</param>
+        /// <returns>The canonicalized copy.</returns>
+        PropertyVariant CoerceToCanonicalValue( REFPROPVARIANT value ) const
+        {
+            PropertyVariant result( value );
+            CoerceToCanonicalValueInPlace( result );
+            return result;
+        }
+
+        PropertyVariant CoerceToCanonicalValue( ) const
+        {
+            PropertyVariant result;
+            CoerceToCanonicalValueInPlace( result );
             return result;
         }
         ComString FormatForDisplay( REFPROPVARIANT propvar, PROPDESC_FORMAT_FLAGS pdfFlags ) const
@@ -1077,6 +1167,19 @@ namespace Harlinn::Common::Core
     public:
         typedef Unknown Base;
         HCC_COM_STANDARD_METHODS_IMPL( PropertySystem, Unknown, IPropertySystem, IUnknown )
+
+        /// <summary>Obtains the system property-system interface.</summary>
+        /// <returns>The property-system wrapper.</returns>
+        static PropertySystem Create( )
+        {
+            IPropertySystem* result = nullptr;
+            auto hr = PSGetPropertySystem( __uuidof( IPropertySystem ), reinterpret_cast<void**>( &result ) );
+            if ( FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
+            return PropertySystem( result );
+        }
 
         template <typename T >
         T GetPropertyDescription( REFPROPERTYKEY propkey ) const
@@ -1379,8 +1482,8 @@ namespace Harlinn::Common::Core
         T CreateObject( REFCLSID clsid, IUnknown* pUnkOuter = nullptr ) const
         {
             auto pInterface = GetInterface( );
-            typename T::InterfaceType* result;
-            auto hr = pInterface->CreateObject( clsid, pUnkOuter, __uuidof( T::InterfaceType ), &result );
+            typename T::InterfaceType* result = nullptr;
+            auto hr = pInterface->CreateObject( clsid, pUnkOuter, __uuidof( T::InterfaceType ), reinterpret_cast<void**>( &result ) );
             if ( FAILED( hr ) )
             {
                 CheckHRESULT( hr );

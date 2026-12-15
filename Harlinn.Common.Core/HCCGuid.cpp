@@ -21,88 +21,72 @@
 
 namespace Harlinn::Common::Core
 {
-    Guid::Guid( const char* uuid )
-        : data_( )
+    namespace
     {
-        auto s = Core::ToWideString( uuid );
-        auto hr = IIDFromString( s.c_str( ), (LPIID)&data_ );
-        if ( hr != S_OK )
+        template<typename CharT>
+        bool TryParseGuid( std::basic_string_view<CharT> text, Guid& result ) noexcept
         {
-            CheckHRESULT( hr );
+            result = Guid( );
+            if ( text.size( ) == 38 && text.front( ) == '{' && text.back( ) == '}' )
+            {
+                text = text.substr( 1, 36 );
+            }
+            if ( text.size( ) != 36 || text[8] != '-' || text[13] != '-' || text[18] != '-' || text[23] != '-' )
+            {
+                return false;
+            }
+            Guid::Bytes bytes{};
+            size_t byteIndex = 0;
+            int high = -1;
+            for ( size_t i = 0; i < text.size( ); ++i )
+            {
+                if ( i == 8 || i == 13 || i == 18 || i == 23 ) continue;
+                const auto ch = text[i];
+                int value;
+                if ( ch >= '0' && ch <= '9' ) value = ch - '0';
+                else if ( ch >= 'a' && ch <= 'f' ) value = ch - 'a' + 10;
+                else if ( ch >= 'A' && ch <= 'F' ) value = ch - 'A' + 10;
+                else return false;
+                if ( high < 0 ) high = value;
+                else
+                {
+                    bytes[byteIndex++] = static_cast<Byte>( ( high << 4 ) | value );
+                    high = -1;
+                }
+            }
+            result = Guid::FromRfc4122Bytes( bytes );
+            return true;
         }
     }
 
-    Guid::Guid( const wchar_t* uuid )
-        : data_( )
-    {
-        auto hr = IIDFromString( uuid, (LPIID)&data_ );
-        if ( hr != S_OK )
-        {
-            CheckHRESULT( hr );
-        }
-    }
-
-    Guid::Guid( const AnsiString& uuid )
-        : data_( )
-    {
-        auto s = Core::ToWideString( uuid );
-        auto hr = IIDFromString( s.c_str( ), (LPIID)&data_ );
-        if ( hr != S_OK )
-        {
-            CheckHRESULT( hr );
-        }
-    }
-    Guid::Guid( const WideString& uuid )
-        : data_( )
-    {
-        auto hr = IIDFromString( uuid.c_str(), (LPIID)&data_ );
-        if ( hr != S_OK )
-        {
-            CheckHRESULT( hr );
-        }
-    }
+    Guid::Guid( const char* uuid ) : Guid( Parse( uuid ) ) { }
+    Guid::Guid( const wchar_t* uuid ) : Guid( Parse( uuid ) ) { }
+    Guid::Guid( const AnsiString& uuid ) : Guid( Parse( uuid ) ) { }
+    Guid::Guid( const WideString& uuid ) : Guid( Parse( uuid ) ) { }
 
     bool Guid::TryParse( const char* uuid, Guid& result )
     {
-        auto s = Core::ToWideString( uuid );
-        auto hr = IIDFromString( s.c_str(), (LPIID)&result.data_ );
-        if ( hr != S_OK )
-        {
-            result = GUID{ 0, };
-            return false;
-        }
-        return true;
+        return TryParseGuid( uuid ? std::string_view( uuid ) : std::string_view( ), result );
     }
     bool Guid::TryParse( const wchar_t* uuid, Guid& result ) noexcept
     {
-        auto hr = IIDFromString( uuid, (LPIID)&result.data_ );
-        if ( hr != S_OK )
-        {
-            result = GUID{ 0, };
-            return false;
-        }
-        return true;
+        return TryParseGuid( uuid ? std::wstring_view( uuid ) : std::wstring_view( ), result );
     }
     bool Guid::TryParse( const AnsiString& uuid, Guid& result )
     {
-        auto s = Core::ToWideString( uuid );
-        auto hr = IIDFromString( s.c_str( ), (LPIID)&result.data_ );
-        if ( hr != S_OK )
-        {
-            result = GUID{ 0, };
-            return false;
-        }
-        return true;
+        return TryParseGuid( std::string_view( uuid.c_str( ), uuid.size( ) ), result );
     }
     bool Guid::TryParse( const WideString& uuid, Guid& result ) noexcept
     {
-        auto hr = IIDFromString( uuid.c_str(), (LPIID)&result.data_ );
-        if ( hr != S_OK )
-        {
-            result = GUID{ 0, };
-            return false;
-        }
-        return true;
+        return TryParseGuid( std::wstring_view( uuid.c_str( ), uuid.size( ) ), result );
+    }
+    bool Guid::TryParse( std::string_view uuid, Guid& result ) noexcept
+    {
+        return TryParseGuid( uuid, result );
+    }
+    bool Guid::TryParse( std::wstring_view uuid, Guid& result ) noexcept
+    {
+        return TryParseGuid( uuid, result );
     }
 
     Guid Guid::Parse( const char* uuid )
@@ -153,23 +137,27 @@ namespace Harlinn::Common::Core
             HCC_THROW( ArgumentException, L"Invalid GUID" );
         }
     }
-
+    Guid Guid::Parse( std::string_view uuid )
+    {
+        Guid guid;
+        if ( TryParse( uuid, guid ) ) return guid;
+        HCC_THROW( ArgumentException, L"Invalid GUID" );
+    }
+    Guid Guid::Parse( std::wstring_view uuid )
+    {
+        Guid guid;
+        if ( TryParse( uuid, guid ) ) return guid;
+        HCC_THROW( ArgumentException, L"Invalid GUID" );
+    }
 
     WideString Guid::ToWideString( ) const
     {
-        LPOLESTR ptr = nullptr;
-        auto hr = StringFromIID( *this, &ptr );
-        if ( SUCCEEDED( hr ) )
+        wchar_t buffer[39];
+        if ( StringFromGUID2( data_, buffer, static_cast<int>( std::size( buffer ) ) ) == 0 )
         {
-            WideString result( ptr );
-            CoTaskMemFree( ptr );
-            return result;
+            HCC_THROW( InvalidOperationException, L"Failed to format GUID" );
         }
-        else
-        {
-            CheckHRESULT( hr );
-            return {};
-        }
+        return WideString( buffer, 38 );
     }
 
     AnsiString Guid::ToAnsiString( ) const
@@ -177,64 +165,17 @@ namespace Harlinn::Common::Core
         return Core::ToAnsiString( ToWideString( ) );
     }
 
-    namespace
-    {
-        bool IsHexadecimal( wchar_t value )
-        {
-            if ( value >= L'0' && value <= L'9' )
-            {
-                return true;
-            }
-            if ( value >= L'A' && value <= L'F' )
-            {
-                return true;
-            }
-            if ( value >= L'a' && value <= L'f' )
-            {
-                return true;
-            }
-            return false;
-        }
-        bool IsGuidImpl( const wchar_t* ptr )
-        {
-            // 8        4    4    4    12
-            //"97AF57A2-4079-4C9A-8033-8A254E021C12"
-            return IsHexadecimal( ptr[ 0 ] ) && IsHexadecimal( ptr[ 1 ] ) && IsHexadecimal( ptr[ 2 ] ) && IsHexadecimal( ptr[ 3 ] ) &&
-                IsHexadecimal( ptr[ 4 ] ) && IsHexadecimal( ptr[ 5 ] ) && IsHexadecimal( ptr[ 6 ] ) && IsHexadecimal( ptr[ 7 ] ) &&
-                ptr[ 8 ] == L'-' &&
-                IsHexadecimal( ptr[ 9 ] ) && IsHexadecimal( ptr[ 10 ] ) && IsHexadecimal( ptr[ 11 ] ) && IsHexadecimal( ptr[ 12 ] ) &&
-                ptr[ 13 ] == L'-' &&
-                IsHexadecimal( ptr[ 14 ] ) && IsHexadecimal( ptr[ 15 ] ) && IsHexadecimal( ptr[ 16 ] ) && IsHexadecimal( ptr[ 17 ] ) &&
-                ptr[ 18 ] == L'-' &&
-                IsHexadecimal( ptr[ 19 ] ) && IsHexadecimal( ptr[ 20 ] ) && IsHexadecimal( ptr[ 21 ] ) && IsHexadecimal( ptr[ 22 ] ) &&
-                ptr[ 23 ] == L'-' &&
-                IsHexadecimal( ptr[ 24 ] ) && IsHexadecimal( ptr[ 25 ] ) && IsHexadecimal( ptr[ 26 ] ) && IsHexadecimal( ptr[ 27 ] ) &&
-                IsHexadecimal( ptr[ 28 ] ) && IsHexadecimal( ptr[ 29 ] ) && IsHexadecimal( ptr[ 30 ] ) && IsHexadecimal( ptr[ 31 ] ) &&
-                IsHexadecimal( ptr[ 32 ] ) && IsHexadecimal( ptr[ 33 ] ) && IsHexadecimal( ptr[ 34 ] ) && IsHexadecimal( ptr[ 35 ] );
-        }
-    }
     bool Guid::IsGuid( const WideString& uuid )
     {
-        //"{97AF57A2-4079-4C9A-8033-8A254E021C12}"
-        auto length = uuid.Length( );
-        auto ptr = uuid.c_str( );
-        if ( length == 38 && ptr[ 0 ] == L'{' && ptr[ 37 ] == L'}' )
-        {
-            return IsGuidImpl( ptr + 1 );
-        }
-        else if ( length == 36 )
-        {
-            return IsGuidImpl( ptr );
-        }
-        return false;
-
+        Guid result;
+        return TryParse( uuid, result );
     }
 
 
     Guid Guid::NewGuid( )
     {
         Guid result;
-        auto hr = CoCreateGuid( (GUID*)&result );
+        auto hr = CoCreateGuid( &result.Value( ) );
         CheckHRESULT( hr );
         return result;
     }

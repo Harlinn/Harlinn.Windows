@@ -15,6 +15,10 @@
 */
 
 #include "pch.h"
+#include <HCCPropertyVariant.h>
+#include <HCCPropSys.h>
+#include <propkey.h>
+#include <limits>
 
 using namespace Harlinn::Common;
 using namespace Harlinn::Common::Core;
@@ -26,7 +30,180 @@ namespace
         LocalFixture( ) {}
         ~LocalFixture( ) {}
     };
+
+    class TestPropertyCapabilities final : public IPropertyStoreCapabilities
+    {
+        ULONG references_ = 1;
+    public:
+        HRESULT response = S_OK;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID iid, void** result ) override
+        {
+            if ( !result ) return E_POINTER;
+            *result = nullptr;
+            if ( iid == __uuidof( IUnknown ) || iid == __uuidof( IPropertyStoreCapabilities ) )
+            {
+                *result = static_cast<IPropertyStoreCapabilities*>( this );
+                AddRef( );
+                return S_OK;
+            }
+            return E_NOINTERFACE;
+        }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references_; }
+        ULONG STDMETHODCALLTYPE Release( ) override
+        {
+            auto count = --references_;
+            if ( !count ) delete this;
+            return count;
+        }
+        HRESULT STDMETHODCALLTYPE IsPropertyWritable( REFPROPERTYKEY ) override { return response; }
+    };
+
+    class TestPropertyChangeArray final : public IPropertyChangeArray
+    {
+        ULONG references_ = 1;
+    public:
+        HRESULT response = S_OK;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID iid, void** result ) override
+        {
+            if ( !result ) return E_POINTER;
+            *result = nullptr;
+            if ( iid == __uuidof( IUnknown ) || iid == __uuidof( IPropertyChangeArray ) )
+            {
+                *result = static_cast<IPropertyChangeArray*>( this );
+                AddRef( );
+                return S_OK;
+            }
+            return E_NOINTERFACE;
+        }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references_; }
+        ULONG STDMETHODCALLTYPE Release( ) override
+        {
+            auto count = --references_;
+            if ( !count ) delete this;
+            return count;
+        }
+        HRESULT STDMETHODCALLTYPE GetCount( UINT* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE GetAt( UINT, REFIID, void** ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE InsertAt( UINT, IPropertyChange* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Append( IPropertyChange* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE AppendOrReplace( IPropertyChange* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE RemoveAt( UINT ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE IsKeyInArray( REFPROPERTYKEY ) override { return response; }
+    };
+
+    class TestCreateObject final : public ICreateObject
+    {
+        ULONG references_ = 1;
+    public:
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID iid, void** result ) override
+        {
+            if ( !result ) return E_POINTER;
+            *result = nullptr;
+            if ( iid == __uuidof( IUnknown ) || iid == __uuidof( ICreateObject ) )
+            {
+                *result = static_cast<ICreateObject*>( this );
+                AddRef( );
+                return S_OK;
+            }
+            return E_NOINTERFACE;
+        }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references_; }
+        ULONG STDMETHODCALLTYPE Release( ) override
+        {
+            auto count = --references_;
+            if ( !count ) delete this;
+            return count;
+        }
+        HRESULT STDMETHODCALLTYPE CreateObject( REFCLSID, IUnknown*, REFIID iid, void** result ) override
+        {
+            return PSCreateMemoryPropertyStore( iid, result );
+        }
+    };
 }
+
+BOOST_FIXTURE_TEST_SUITE( PropertySystemWrapperTests, LocalFixture )
+
+BOOST_AUTO_TEST_CASE( MemoryStoreAndChanges )
+{
+    auto store = PropertyStore::Create( );
+    PropertyVariant value( L"example" );
+    store.SetValue( PKEY_Title, value );
+    store.Commit( );
+    bool result = store.GetCount( ) == 1 && store.GetValue( PKEY_Title ).AsWideString( ) == L"example";
+    BOOST_TEST( result );
+    result = store.GetValue( DWORD( 0 ) ).AsWideString( ) == L"example";
+    BOOST_TEST( result );
+    auto change = PropertyChange::Create( PKA_SET, PKEY_Title, PropertyVariant( L"updated" ) );
+    auto changes = PropertyChangeArray::Create( );
+    changes.Append( change );
+    result = changes.GetCount( ) == 1 && changes.IsKeyInArray( PKEY_Title ) && !changes.IsKeyInArray( PKEY_Comment );
+    BOOST_TEST( result );
+    auto retrieved = changes.GetAt( 0 );
+    auto applied = retrieved.ApplyToPropVariant( value );
+    result = applied.AsWideString( ) == L"updated";
+    BOOST_TEST( result );
+    changes.RemoveAt( 0 );
+    result = changes.GetCount( ) == 0 && !changes.IsKeyInArray( PKEY_Title );
+    BOOST_TEST( result );
+    BOOST_CHECK_THROW( changes.GetAt( 0 ), std::exception );
+
+    PropertyStoreCache cache( store );
+    cache.SetValueAndState( PKEY_Title, &value, PSC_DIRTY );
+    auto [cached, state] = cache.GetValueAndState( PKEY_Title );
+    result = state == PSC_DIRTY && cached.AsWideString( ) == L"example";
+    BOOST_TEST( result );
+    cache.SetState( PKEY_Title, PSC_NORMAL );
+    result = cache.GetState( PKEY_Title ) == PSC_NORMAL && cached.AsWideString( ) == L"example";
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( CanonicalizationUsesInput )
+{
+    auto system = Harlinn::Common::Core::PropertySystem::Create( );
+    auto description = system.GetPropertyDescription( PKEY_Title );
+    PropertyVariant original( L"  Example  " );
+    auto canonical = description.CoerceToCanonicalValue( original );
+    bool result = canonical.AsWideString( ) == L"Example" && original.AsWideString( ) == L"  Example  ";
+    BOOST_TEST( result );
+    PropertyVariant inplace( L"  Value  " );
+    auto status = description.CoerceToCanonicalValueInPlace( inplace );
+    result = SUCCEEDED( status ) && inplace.AsWideString( ) == L"Value";
+    BOOST_TEST( result );
+    auto numericDescription = system.GetPropertyDescription( PKEY_Size );
+    PropertyVariant invalid( L"not a number" );
+    BOOST_CHECK_THROW( numericDescription.CoerceToCanonicalValue( invalid ), std::exception );
+    result = invalid.AsWideString( ) == L"not a number";
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( CapabilityFailuresAndObjectFactory )
+{
+    auto* raw = new TestPropertyCapabilities;
+    PropertyStoreCapabilities capabilities( raw );
+    bool result = capabilities.IsPropertyWritable( PKEY_Title );
+    BOOST_TEST( result );
+    raw->response = S_FALSE;
+    result = !capabilities.IsPropertyWritable( PKEY_Title );
+    BOOST_TEST( result );
+    raw->response = E_ACCESSDENIED;
+    BOOST_CHECK_THROW( capabilities.IsPropertyWritable( PKEY_Title ), std::exception );
+    auto* rawArray = new TestPropertyChangeArray;
+    PropertyChangeArray array( rawArray );
+    result = array.IsKeyInArray( PKEY_Title );
+    BOOST_TEST( result );
+    rawArray->response = E_FAIL;
+    result = !array.IsKeyInArray( PKEY_Title );
+    BOOST_TEST( result );
+    rawArray->response = E_ACCESSDENIED;
+    BOOST_CHECK_THROW( array.IsKeyInArray( PKEY_Title ), std::exception );
+    CreateObject_ factory( new TestCreateObject );
+    auto store = factory.CreateObject<PropertyStore>( CLSID_NULL );
+    store.SetValue( PKEY_Title, PropertyVariant( L"factory" ) );
+    result = store.GetValue( PKEY_Title ).AsWideString( ) == L"factory";
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_SUITE_END( )
 
 BOOST_FIXTURE_TEST_SUITE( VariantTests, LocalFixture )
 
@@ -2369,7 +2546,322 @@ BOOST_AUTO_TEST_CASE( ImpTest1 )
     BOOST_CHECK( converted == expectedValue );
 }
 
+BOOST_AUTO_TEST_SUITE_END( )
 
+BOOST_AUTO_TEST_SUITE( PropertyVariantTests )
 
+BOOST_AUTO_TEST_CASE( StringsAndOptionals )
+{
+    const wchar_t chars[] = { L'a', L'\0', L'b' };
+    const WideString original( chars, 3 );
+    PropertyVariant value( original );
+    BOOST_CHECK( value.AsWideString( ) == original );
+    const auto standard = value.AsStdWideString( );
+    BOOST_CHECK_EQUAL( standard.size( ), 3U );
+    BOOST_CHECK( standard[ 2 ] == L'b' );
+    auto sys = value.AsSysString( );
+    BOOST_CHECK_EQUAL( sys.size( ), 3U );
+    BOOST_CHECK( sys.data( )[ 2 ] == L'b' );
+    PropertyVariant copy( value );
+    value.Assign( value.bstrVal );
+    BOOST_CHECK( value.AsStdWideString( ) == L"a" );
+    BOOST_CHECK( copy.AsWideString( ) == original );
+    PropertyVariant emptyText( L"" );
+    BOOST_CHECK( emptyText.Type( ) == VariantType::BStr );
+    BOOST_CHECK( emptyText.As<std::optional<WideString>>( ).has_value( ) );
+    PropertyVariant empty;
+    BOOST_CHECK( !empty.As<std::optional<WideString>>( ).has_value( ) );
+    empty.vt = VT_NULL;
+    BOOST_CHECK( !empty.As<std::optional<WideString>>( ).has_value( ) );
+    copy.AssignTo( copy );
+    BOOST_CHECK( copy.AsWideString( ) == original );
+    PROPVARIANT native{};
+    BOOST_REQUIRE_EQUAL( copy.AssignTo( native ), S_OK );
+    BOOST_CHECK_EQUAL( SysStringLen( native.bstrVal ), 3U );
+    BOOST_CHECK( native.bstrVal[ 2 ] == L'b' );
+    BOOST_CHECK_EQUAL( PropVariantClear( &native ), S_OK );
+    SysString alias( copy.bstrVal, true );
+    copy.Assign( alias );
+    (void)alias.Detach( );
+    BOOST_CHECK( copy.AsWideString( ) == original );
+    value = L"assigned";
+    BOOST_CHECK( value.AsWideString( ) == L"assigned" );
+}
+
+BOOST_AUTO_TEST_CASE( NumericConversions )
+{
+    PropertyVariant signedValue( static_cast<Int64>( -1234567890123LL ) );
+    PropertyVariant unsignedValue( static_cast<UInt64>( 12345678901234ULL ) );
+    BOOST_CHECK( signedValue.AsWideString( ) == L"-1234567890123" );
+    BOOST_CHECK( unsignedValue.AsWideString( ) == L"12345678901234" );
+    BOOST_CHECK_THROW( signedValue.AsUInt32( ), SystemException );
+    BOOST_CHECK_THROW( unsignedValue.AsInt32( ), SystemException );
+    PropertyVariant negative( -1.5 );
+    BOOST_CHECK_EQUAL( negative.AsInt32( ), -1 );
+    BOOST_CHECK_THROW( negative.AsUInt32( ), SystemException );
+    PropertyVariant infinity( ( std::numeric_limits<double>::infinity )( ) );
+    BOOST_CHECK_THROW( infinity.AsInt64( ), SystemException );
+    PropertyVariant nan( ( std::numeric_limits<double>::quiet_NaN )( ) );
+    BOOST_CHECK_THROW( nan.AsInt32( ), SystemException );
+    PropertyVariant tooLarge( ( std::numeric_limits<double>::max )( ) );
+    BOOST_CHECK_THROW( tooLarge.AsSingle( ), SystemException );
+    PropertyVariant number;
+    number = Int32( -42 );
+    BOOST_CHECK_EQUAL( number.AsInt32( ), -42 );
+    number = UInt32( 4000000000U );
+    BOOST_CHECK_EQUAL( number.AsUInt32( ), 4000000000U );
+    number.vt = VT_INT;
+    number.intVal = -7;
+    BOOST_CHECK_EQUAL( number.AsInt64( ), -7 );
+    BOOST_CHECK( number.AsBoolean( ) );
+    auto duration = TimeSpan::FromDays( 1 );
+    PropertyVariant first( duration );
+    PropertyVariant second;
+    second.Assign( duration );
+    BOOST_CHECK( first.Type( ) == second.Type( ) );
+}
+
+BOOST_AUTO_TEST_CASE( NativeOwnershipAndVector )
+{
+    const BYTE data[] = { 1, 2, 3, 4 };
+    auto value = PropertyVariant::FromBuffer( data, sizeof( data ) );
+    BOOST_CHECK( value.IsVector( ) );
+    BOOST_CHECK_EQUAL( value.caub.cElems, 4U );
+    PropertyVariant copy( static_cast<const PROPVARIANT&>( value ) );
+    value.caub.pElems[ 0 ] = 9;
+    BOOST_CHECK_EQUAL( copy.caub.pElems[ 0 ], 1 );
+    auto raw = value.Detach( );
+    BOOST_CHECK( value.IsEmpty( ) );
+    BOOST_CHECK_EQUAL( raw.caub.pElems[ 0 ], 9 );
+    BOOST_CHECK_EQUAL( PropVariantClear( &raw ), S_OK );
+    BOOST_CHECK_EQUAL( InitPropVariantFromUInt32( 17, copy.ReleaseAndGetAddressOf( ) ), S_OK );
+    BOOST_CHECK_EQUAL( copy.AsUInt32( ), 17U );
+    const GUID id = { 0x12345678, 0xabcd, 0x9876, { 1, 2, 3, 4, 5, 6, 7, 8 } };
+    auto guid = PropertyVariant::FromGuid( id );
+    BOOST_REQUIRE( guid.puuid != nullptr );
+    BOOST_CHECK( InlineIsEqualGUID( *guid.puuid, id ) );
+    BOOST_CHECK_THROW( PropertyVariant::FromBuffer( nullptr, 1 ), SystemException );
+    auto zero = PropertyVariant::FromBuffer( nullptr, 0 );
+    BOOST_CHECK( zero.IsVector( ) );
+    BOOST_CHECK_EQUAL( zero.caub.cElems, 0U );
+}
+
+BOOST_AUTO_TEST_CASE( AliasedSafeArrayAssignment )
+{
+    SAFEARRAY* array = SafeArrayCreateVector( VT_I4, 0, 2 );
+    BOOST_REQUIRE( array != nullptr );
+    LONG index = 0;
+    LONG element = 42;
+    BOOST_REQUIRE_EQUAL( SafeArrayPutElement( array, &index, &element ), S_OK );
+    PropertyVariant value( array );
+    BOOST_REQUIRE_EQUAL( SafeArrayDestroy( array ), S_OK );
+    value.Assign( value.parray );
+    element = 0;
+    BOOST_REQUIRE_EQUAL( SafeArrayGetElement( value.parray, &index, &element ), S_OK );
+    BOOST_CHECK_EQUAL( element, 42 );
+    BOOST_REQUIRE_EQUAL( ::SafeArrayLock( value.parray ), S_OK );
+    PropertyVariant replacement( Int32( 10 ) );
+    BOOST_CHECK_EQUAL( replacement.AssignTo( value ), DISP_E_ARRAYISLOCKED );
+    BOOST_CHECK( value.IsArray( ) );
+    BOOST_CHECK_THROW( value = std::move( replacement ), SystemException );
+    BOOST_CHECK( value.IsArray( ) );
+    BOOST_CHECK_EQUAL( replacement.AsInt32( ), 10 );
+    BOOST_REQUIRE_EQUAL( ::SafeArrayUnlock( value.parray ), S_OK );
+    value = std::move( replacement );
+    BOOST_CHECK_EQUAL( value.AsInt32( ), 10 );
+    BOOST_CHECK( replacement.IsEmpty( ) );
+}
+
+namespace
+{
+    class TestUnknown final : public IUnknown
+    {
+    public:
+        ULONG references = 1;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID iid, void** result ) override
+        {
+            if ( !result ) return E_POINTER;
+            *result = nullptr;
+            if ( InlineIsEqualGUID( iid, IID_IUnknown ) )
+            {
+                *result = static_cast<IUnknown*>( this );
+                AddRef( );
+                return S_OK;
+            }
+            return E_NOINTERFACE;
+        }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+    };
+}
+
+BOOST_AUTO_TEST_CASE( AliasedInterfaceAssignment )
+{
+    TestUnknown object;
+    {
+        PropertyVariant value( static_cast<IUnknown*>( &object ) );
+        BOOST_CHECK_EQUAL( object.references, 2U );
+        value.Assign( value.punkVal );
+        BOOST_CHECK_EQUAL( object.references, 2U );
+        BOOST_CHECK( value.punkVal == &object );
+    }
+    BOOST_CHECK_EQUAL( object.references, 1U );
+}
+
+BOOST_AUTO_TEST_SUITE_END( )
+
+BOOST_AUTO_TEST_SUITE( VariantSafetyTests )
+
+BOOST_AUTO_TEST_CASE( SysStringOwnershipAndComparison )
+{
+    const wchar_t chars[] = { L'a', L'\0', L'b' };
+    SysString text( chars, size_t( 3 ) );
+    auto clone = text.clone( );
+    BOOST_CHECK_EQUAL( clone.size( ), 3U );
+    BOOST_CHECK( clone[ 2 ] == L'b' );
+    BOOST_CHECK( text == clone );
+    const std::wstring_view prefix( text.data( ), 1 );
+    BOOST_CHECK( !( text == prefix ) );
+    BOOST_CHECK( text.CompareTo( prefix ) > 0 );
+    const std::wstring expected( chars, 3 );
+    BOOST_CHECK_EQUAL( text.CompareTo( expected ), 0 );
+    SysString empty;
+    SysString allocatedEmpty( L"" );
+    BOOST_CHECK( empty == allocatedEmpty );
+    BOOST_CHECK_EQUAL( empty.Hash( ), allocatedEmpty.Hash( ) );
+    BOOST_CHECK( empty == std::wstring_view( ) );
+    text.resize( 5 );
+    BOOST_CHECK_EQUAL( text.size( ), 5U );
+    BOOST_CHECK( text[ 2 ] == L'b' && text[ 3 ] == 0 && text[ 4 ] == 0 );
+    text.resize( 2 );
+    BOOST_CHECK_EQUAL( text.size( ), 2U );
+    BOOST_CHECK( text[ 0 ] == L'a' && text[ 1 ] == 0 );
+    BOOST_CHECK_THROW( text.resize( ( std::numeric_limits<UINT>::max )( ) ), SystemException );
+}
+
+BOOST_AUTO_TEST_CASE( SafeArrayDimensionsAndComparison )
+{
+    SAFEARRAYBOUND bounds[] = { { 2, 0 }, { 3, 0 } };
+    SafeArray matrix( VariantType::Int32, 2, bounds );
+    BOOST_CHECK_EQUAL( matrix.size( ), 6U );
+    const std::vector<int> source = { 1, 2, 3 };
+    SafeArray array( source );
+    BOOST_CHECK_EQUAL( array.size( ), 3U );
+    BOOST_CHECK_EQUAL( array.CompareTo( source ), 0 );
+    const std::vector<int> shorter = { 1, 2 };
+    const std::vector<int> longer = { 1, 2, 3, 4 };
+    BOOST_CHECK_LT( array.CompareTo( shorter ), 0 );
+    BOOST_CHECK_GT( array.CompareTo( longer ), 0 );
+    std::vector<int> roundtrip;
+    array.AssignTo( roundtrip );
+    BOOST_CHECK_EQUAL_COLLECTIONS( source.begin( ), source.end( ), roundtrip.begin( ), roundtrip.end( ) );
+    SafeArray empty;
+    array = empty;
+    BOOST_CHECK_EQUAL( array.Dimensions( ), 0U );
+    const std::vector<WideString> strings = { WideString( L"alpha" ), WideString( L"beta" ) };
+    SafeArray stringArray( strings );
+    BOOST_CHECK( stringArray.IsBSTR( ) );
+    BOOST_CHECK( stringArray.GetVariantType( ) == VariantType::BStr );
+    SAFEARRAY* rawCopy = nullptr;
+    BOOST_REQUIRE_EQUAL( ::SafeArrayCopy( stringArray.AsSAFEARRAY( ), &rawCopy ), S_OK );
+    BOOST_REQUIRE( rawCopy != nullptr );
+    BOOST_CHECK_THROW( ( SafeArrayT<int>{ rawCopy } ), SystemException );
+    SafeArrayT<WideString> typedCopy( rawCopy );
+    BOOST_CHECK( typedCopy.GetVariantType( ) == VariantType::BStr );
+    std::vector<WideString> copied;
+    stringArray.AssignTo( copied );
+    BOOST_CHECK( copied == strings );
+    BOOST_CHECK_EQUAL( stringArray.CompareTo( strings ), 0 );
+    const std::vector<WideString> shorterStrings = { WideString( L"alpha" ) };
+    BOOST_CHECK_LT( stringArray.CompareTo( shorterStrings ), 0 );
+    const std::vector<int> noElements;
+    SafeArray zero( noElements );
+    BOOST_CHECK( zero.EqualTo( noElements ) );
+    roundtrip = source;
+    zero.AssignTo( roundtrip );
+    BOOST_CHECK( roundtrip.empty( ) );
+}
+
+BOOST_AUTO_TEST_CASE( SafeArrayLockMoves )
+{
+    SafeArray array( VariantType::Int32, 2 );
+    auto raw = array.AsSAFEARRAY( );
+    {
+        SafeArray::Lock first( array );
+        {
+            SafeArray::Lock second( std::move( first ) );
+            BOOST_CHECK_EQUAL( raw->cLocks, 1U );
+        }
+        BOOST_CHECK_EQUAL( raw->cLocks, 0U );
+    }
+    {
+        SafeArray::DataLock first( array );
+        {
+            SafeArray::DataLock second( std::move( first ) );
+            BOOST_CHECK_EQUAL( raw->cLocks, 1U );
+            BOOST_CHECK( second.Data<int>( ) != nullptr );
+        }
+        BOOST_CHECK_EQUAL( raw->cLocks, 0U );
+    }
+}
+
+BOOST_AUTO_TEST_CASE( VariantOwnershipAndConversions )
+{
+    const wchar_t chars[] = { L'a', L'\0', L'b' };
+    const WideString original( chars, 3 );
+    Variant value( original );
+    Variant nativeCopy( static_cast<const VARIANT&>( value ) );
+    BOOST_CHECK( nativeCopy.AsWideString( ) == original );
+    BOOST_CHECK( value.AsWideString( ) == original );
+    BOOST_CHECK_EQUAL( value.AsStdWideString( ).size( ), 3U );
+    BOOST_CHECK_EQUAL( value.AsSysString( ).size( ), 3U );
+    BOOST_CHECK_EQUAL( value.AssignTo( value ), S_OK );
+    BOOST_CHECK( value.AsWideString( ) == original );
+    value.Assign( value.bstrVal );
+    BOOST_CHECK( value.AsWideString( ) == L"a" );
+    Variant emptyText( L"" );
+    BOOST_CHECK( emptyText.Type( ) == VariantType::BStr );
+    Variant number( -1.5 );
+    BOOST_CHECK_EQUAL( number.AsInt32( ), -1 );
+    BOOST_CHECK_THROW( number.AsUInt32( ), SystemException );
+    Variant nan( ( std::numeric_limits<double>::quiet_NaN )( ) );
+    BOOST_CHECK_THROW( nan.AsInt64( ), SystemException );
+    Variant large( ( std::numeric_limits<double>::max )( ) );
+    BOOST_CHECK_THROW( large.AsSingle( ), SystemException );
+    number = Int32( 42 );
+    auto native = number.Detach( );
+    BOOST_CHECK( number.IsEmpty( ) );
+    BOOST_CHECK_EQUAL( native.lVal, 42 );
+    BOOST_CHECK_EQUAL( VariantClear( &native ), S_OK );
+    auto output = number.ReleaseAndGetAddressOf( );
+    output->vt = VT_UI4;
+    output->ulVal = 123;
+    BOOST_CHECK_EQUAL( number.AsUInt32( ), 123U );
+    const auto duration = TimeSpan::FromDays( 1 );
+    Variant constructed( duration );
+    number.Assign( duration );
+    BOOST_CHECK( constructed.Type( ) == number.Type( ) );
+    PropertyVariantTests::TestUnknown object;
+    {
+        Variant interfaceValue( static_cast<IUnknown*>( &object ) );
+        interfaceValue.Assign( interfaceValue.punkVal );
+        BOOST_CHECK_EQUAL( object.references, 2U );
+    }
+    BOOST_CHECK_EQUAL( object.references, 1U );
+}
+
+BOOST_AUTO_TEST_CASE( LockedVariantAssignment )
+{
+    SafeArray array( VariantType::Int32, 2 );
+    Variant value( std::move( array ) );
+    BOOST_REQUIRE_EQUAL( ::SafeArrayLock( value.parray ), S_OK );
+    Variant replacement( Int32( 7 ) );
+    BOOST_CHECK_THROW( value = std::move( replacement ), SystemException );
+    BOOST_CHECK( value.IsArray( ) );
+    BOOST_CHECK_EQUAL( replacement.AsInt32( ), 7 );
+    BOOST_REQUIRE_EQUAL( ::SafeArrayUnlock( value.parray ), S_OK );
+    value = std::move( replacement );
+    BOOST_CHECK_EQUAL( value.AsInt32( ), 7 );
+}
 
 BOOST_AUTO_TEST_SUITE_END( )

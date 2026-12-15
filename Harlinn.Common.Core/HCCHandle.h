@@ -18,9 +18,18 @@
 */
 
 #include "HCCDef.h"
+#include <algorithm>
+#include <iterator>
+#include <vector>
 
 namespace Harlinn::Common::Core
 {
+    /// <summary>Provides move-only ownership tracking for a native handle.</summary>
+    /// <typeparam name="DerivedT">The handle wrapper that implements Close and IsValid.</typeparam>
+    /// <typeparam name="HandleT">The native handle type.</typeparam>
+    /// <remarks>Derived destructors must call Close while the derived object is still alive.
+    /// Close must release owned resources and invalidate the wrapper. When move-assigning
+    /// aliases of the same handle, ownership is retained if either wrapper owned it.</remarks>
     template<typename DerivedT, typename HandleT>
     class Handle
     {
@@ -65,11 +74,7 @@ namespace Harlinn::Common::Core
         }
 
     public:
-        virtual ~Handle( ) noexcept
-        {
-            auto* derived = static_cast<DerivedType*>( this );
-            derived->Close( );
-        }
+        virtual ~Handle( ) noexcept = default;
 
         static constexpr HandleType InvalidHandleValue( ) noexcept
         {
@@ -78,12 +83,12 @@ namespace Harlinn::Common::Core
 
         constexpr bool IsValid( ) const noexcept
         {
-            return value_ != static_cast<HandleType>( 0 );
+            return value_ != DerivedType::InvalidHandleValue( );
         }
 
 
         Handle( const Handle& other ) = delete;
-        Handle& operator = ( Handle& other ) = delete;
+        Handle& operator = ( const Handle& other ) = delete;
 
         Handle( Handle&& other ) noexcept
             : value_( other.value_ ),
@@ -98,12 +103,19 @@ namespace Harlinn::Common::Core
             {
                 auto* derived = static_cast<DerivedType*>( this );
 
-                if ( ownsHandle_ && derived->IsValid( ) )
+                if ( value_ == other.value_ )
                 {
-                    derived->Close( );
+                    ownsHandle_ = ownsHandle_ || other.ownsHandle_;
                 }
-                value_ = other.value_;
-                ownsHandle_ = other.ownsHandle_;
+                else
+                {
+                    if ( ownsHandle_ && derived->IsValid( ) )
+                    {
+                        derived->Close( );
+                    }
+                    value_ = other.value_;
+                    ownsHandle_ = other.ownsHandle_;
+                }
                 other.value_ = DerivedType::InvalidHandleValue( );
                 other.ownsHandle_ = false;
             }
@@ -142,7 +154,18 @@ namespace Harlinn::Common::Core
         {
             return ownsHandle_;
         }
-    };
+
+        /// <summary>Transfers the handle out without closing it, including a borrowed handle.</summary>
+        /// <returns>The previous native handle.</returns>
+        HandleType Detach( ) noexcept
+        {
+            auto result = value_;
+            value_ = DerivedType::InvalidHandleValue( );
+            ownsHandle_ = false;
+            return result;
+        }
+
+        };
 
 
     class ModuleHandle final : public Handle<ModuleHandle, HMODULE>
@@ -159,6 +182,10 @@ namespace Harlinn::Common::Core
             : Base( hModule, closeHandle )
         {
         }
+
+        ModuleHandle( ModuleHandle&& ) noexcept = default;
+        ModuleHandle& operator = ( ModuleHandle&& ) noexcept = default;
+        ~ModuleHandle( ) noexcept override { Close( ); }
 
         ModuleHandle( const wchar_t* moduleName, DWORD flags = 0 )
         {
@@ -190,31 +217,61 @@ namespace Harlinn::Common::Core
         {
         }
 
+        /// <summary>Releases an owned module and invalidates this wrapper.</summary>
         void Close( ) noexcept
         {
-            auto* derived = static_cast< DerivedType* >( this );
-            if ( OwnsHandle( ) && derived->IsValid( ) )
+            const bool shouldClose = OwnsHandle( ) && IsValid( );
+            const auto handle = Detach( );
+            if ( shouldClose )
             {
-                FreeLibrary( value_ );
+                FreeLibrary( handle );
             }
         }
 
 
         using Base::SetValue;
 
+        /// <summary>Closes the current owned module and adopts or borrows a replacement.</summary>
+        /// <param name="handle">The replacement module, or null to clear the wrapper.</param>
+        /// <param name="ownsHandle">Whether the replacement is owned.</param>
+        /// <remarks>For the same handle, this only changes the ownership flag.</remarks>
+        void Reset( HMODULE handle = nullptr, bool ownsHandle = true )
+        {
+            SetValue( handle, handle && ownsHandle );
+        }
 
         WideString ModuleFileName( ) const
         {
             if ( IsValid( ) )
             {
-                wchar_t buffer[ 512 ];
-                WideString::size_type length = ::GetModuleFileNameW( Value( ), buffer, 512 );
-                if ( length == 0 )
+                wchar_t initialBuffer[512];
+                const DWORD initialLength = ::GetModuleFileNameW( Value( ), initialBuffer, static_cast<DWORD>( std::size( initialBuffer ) ) );
+                if ( initialLength == 0 )
                 {
                     ThrowLastOSError( );
                 }
-                WideString result( buffer, length );
-                return result;
+                if ( initialLength < std::size( initialBuffer ) )
+                {
+                    return WideString( initialBuffer, initialLength );
+                }
+                std::vector<wchar_t> buffer( 1024 );
+                for ( ;; )
+                {
+                    const DWORD length = ::GetModuleFileNameW( Value( ), buffer.data( ), static_cast<DWORD>( buffer.size( ) ) );
+                    if ( length == 0 )
+                    {
+                        ThrowLastOSError( );
+                    }
+                    if ( length < buffer.size( ) )
+                    {
+                        return WideString( buffer.data( ), length );
+                    }
+                    if ( buffer.size( ) >= 32768 )
+                    {
+                        throw InvalidOperationException( "The module path exceeds the supported length." );
+                    }
+                    buffer.resize( ( std::min )( buffer.size( ) * 2, size_t( 32768 ) ) );
+                }
             }
             return {};
         }
@@ -233,6 +290,7 @@ namespace Harlinn::Common::Core
 
         void* GetProcAddress( const char* symbolName ) const
         {
+            CheckPointerNotNull( symbolName );
             if ( IsValid( ) )
             {
                 return ::GetProcAddress( Value( ), symbolName );

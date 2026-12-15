@@ -15,6 +15,7 @@
 */
 
 #include "pch.h"
+#include "HCCStringBuilder.h"
 
 using namespace Harlinn::Common::Core;
 
@@ -40,6 +41,90 @@ namespace
         BOOST_TEST( p[ s.size( ) ] == static_cast<typename TString::value_type>( 0 ) );
     }
 }
+
+BOOST_FIXTURE_TEST_SUITE( StringBuilderTests, LocalFixture )
+
+BOOST_AUTO_TEST_CASE( StateAndEmbeddedNulls )
+{
+    StringBuilder<char> builder;
+    bool result = builder.Empty( ) && builder.Size( ) == 0 && builder.ToString( ).empty( );
+    BOOST_TEST( result );
+    const char chars[] = { 'a', '\0', 'b' };
+    builder.AppendRange( chars, 3 );
+    builder.Append( std::string_view( chars, 3 ) );
+    result = builder.Size( ) == 6 && builder.ToString<std::string>( ) == std::string( "a\0ba\0b", 6 );
+    BOOST_TEST( result );
+    builder.AppendRange( static_cast<const char*>( nullptr ), 0 );
+    builder.AppendRange( static_cast<const wchar_t*>( nullptr ), 0 );
+    builder.Append( static_cast<const char*>( nullptr ) );
+    BOOST_CHECK_THROW( builder.AppendRange( static_cast<const char*>( nullptr ), 1 ), ArgumentNullException );
+    BOOST_CHECK_THROW( builder.AppendRange( static_cast<const wchar_t*>( nullptr ), 1 ), ArgumentNullException );
+    result = builder.Size( ) == 6;
+    BOOST_TEST( result );
+    builder.Clear( );
+    result = builder.Empty( ) && builder.Size( ) == 0;
+    BOOST_TEST( result );
+    builder.AppendLine( "again" );
+    result = builder.ToString<std::string>( ) == "again\r\n";
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( WideAndCrossCharacterAppends )
+{
+    const char narrow[] = { 'A', '\0', 'B' };
+    const wchar_t wide[] = { L'X', L'\0', L'Y' };
+    StringBuilder<wchar_t> wideBuilder;
+    wideBuilder.AppendRange( narrow, 3 );
+    wideBuilder.AppendRange( wide, 3 );
+    wideBuilder.AppendLine( L"{} {}", L"value", 42 );
+    auto wideResult = wideBuilder.ToString<std::wstring>( );
+    bool result = wideResult == std::wstring( L"A\0BX\0Y", 6 ) + L"value 42\r\n" && wideBuilder.Size( ) == wideResult.size( );
+    BOOST_TEST( result );
+    StringBuilder<char> narrowBuilder;
+    narrowBuilder.AppendRange( wide, 3 );
+    narrowBuilder.AppendRange( narrow, 3 );
+    narrowBuilder.AppendLine( "{} {}", "value", 42 );
+    auto narrowResult = narrowBuilder.ToString<std::string>( );
+    result = narrowResult == std::string( "X\0YA\0B", 6 ) + "value 42\r\n" && narrowBuilder.Size( ) == narrowResult.size( );
+    BOOST_TEST( result );
+    narrowBuilder.Append( L"{}", 7 );
+    wideBuilder.Append( "{}", 7 );
+    result = narrowBuilder.ToString<std::string>( ).ends_with( "7" ) && wideBuilder.ToString<std::wstring>( ).ends_with( L"7" );
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_CASE( RepetitionAndOversizedInput )
+{
+    constexpr size_t count = IO::Blocks::Stream::BlockDataSize + 301;
+    StringBuilder<char> narrow;
+    narrow.Append( 'x', count );
+    narrow.Append( L'y', 257 );
+    narrow.Append( '\0', 2 );
+    narrow.Append( L'\0', 2 );
+    auto actual = narrow.ToString<std::string>( );
+    bool result = actual == std::string( count, 'x' ) + std::string( 257, 'y' ) + std::string( 4, '\0' );
+    BOOST_TEST( result );
+    StringBuilder<wchar_t> wide;
+    wide.Append( L'z', count );
+    wide.Append( 'q', 257 );
+    wide.Append( '\0', 2 );
+    auto wideActual = wide.ToString<std::wstring>( );
+    result = wideActual == std::wstring( count, L'z' ) + std::wstring( 257, L'q' ) + std::wstring( 2, L'\0' );
+    BOOST_TEST( result );
+    narrow.Append( 'x', 0 );
+    wide.Append( L'x', 0 );
+    BOOST_CHECK_THROW( narrow.Append( 'x', ( std::numeric_limits<size_t>::max )( ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( wide.Append( L'x', ( std::numeric_limits<size_t>::max )( ) ), ArgumentOutOfRangeException );
+    const wchar_t one = L'a';
+    BOOST_CHECK_THROW( wide.AppendRange( &one, ( std::numeric_limits<size_t>::max )( ) / sizeof( wchar_t ) + 1 ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( narrow.AppendRange( &one, static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) + 1 ), ArgumentOutOfRangeException );
+    const char oneByte = 'a';
+    BOOST_CHECK_THROW( wide.AppendRange( &oneByte, static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) + 1 ), ArgumentOutOfRangeException );
+    result = narrow.ToString<std::string>( ) == actual && wide.ToString<std::wstring>( ) == wideActual;
+    BOOST_TEST( result );
+}
+
+BOOST_AUTO_TEST_SUITE_END( )
 
 BOOST_FIXTURE_TEST_SUITE( StringTests, LocalFixture )
 

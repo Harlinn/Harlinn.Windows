@@ -15,6 +15,7 @@
 */
 
 #include "pch.h"
+#include <unordered_set>
 
 using namespace Harlinn::Common::Core;
 namespace
@@ -166,7 +167,123 @@ BOOST_AUTO_TEST_CASE( GtEqTest1 )
     BOOST_CHECK( guid1a >= guid1b );
 }
 
+namespace
+{
+    constexpr Guid ConstZero;
+    constexpr Guid ConstLow( 0x80, 0 );
+    constexpr Guid ConstHigh( 0xff, 0 );
+    static_assert( ConstZero.empty( ) && !static_cast<bool>( ConstZero ) );
+    static_assert( ConstLow < ConstHigh && ConstHigh > ConstLow );
+    static_assert( ConstLow <= ConstLow && ConstLow >= ConstLow && ConstLow == ConstLow );
+    static_assert( ConstLow != ConstHigh && ConstLow.CompareTo( ConstHigh ) < 0 );
+    static_assert( ConstLow.ToArray( )[0] == 0x80 );
+    constexpr auto ConstRfc = ConstLow.ToRfc4122Bytes( );
+    static_assert( Guid::FromRfc4122Bytes( ConstRfc ) == ConstLow );
+    static_assert( Guid( 7, MAXUINT64 ).Next( ).Lo( ) == 8 );
+    static_assert( Guid( MAXUINT64, MAXUINT64 ).Next( ).empty( ) );
+}
 
+BOOST_AUTO_TEST_CASE( ParseBoundedAndInvalidInputs )
+{
+    const Guid expected( 0x8d544315, 0x5a2f, 0x4807, 0x93, 0xd5, 0xf6, 0x6e, 0x5d, 0x69, 0x01, 0x97 );
+    Guid result;
+    BOOST_CHECK( Guid::TryParse( "{8d544315-5a2f-4807-93d5-f66e5d690197}", result ) );
+    BOOST_CHECK( result == expected );
+    BOOST_CHECK( Guid::TryParse( L"8D544315-5A2F-4807-93D5-F66E5D690197", result ) );
+    BOOST_CHECK( result == expected );
+    BOOST_CHECK( Guid::IsGuid( L"8D544315-5A2F-4807-93D5-F66E5D690197" ) );
+    const std::string buffer = "x8D544315-5A2F-4807-93D5-F66E5D690197y";
+    BOOST_CHECK( Guid::Parse( std::string_view( buffer.data( ) + 1, 36 ) ) == expected );
+    const std::wstring wideBuffer = L"x{8D544315-5A2F-4807-93D5-F66E5D690197}y";
+    BOOST_CHECK( Guid::Parse( std::wstring_view( wideBuffer.data( ) + 1, 38 ) ) == expected );
+    BOOST_CHECK( Guid::TryParse( buffer.substr( 1, 36 ), result ) );
+    BOOST_CHECK( result == expected );
+    BOOST_CHECK( Guid::TryParse( wideBuffer.substr( 1, 38 ), result ) );
+    BOOST_CHECK( result == expected );
+    const std::string withNul( "{8D544315-5A2F-4807-93D5-F66E5D690197}\0junk", 43 );
+    BOOST_CHECK_THROW( Guid::Parse( withNul ), ArgumentException );
+    BOOST_CHECK( !Guid::TryParse( std::string_view( withNul ), result ) );
+    BOOST_CHECK( result.empty( ) );
+    BOOST_CHECK( !Guid::TryParse( withNul, result ) );
+    const AnsiString ansiWithNul( withNul.data( ), withNul.size( ) );
+    BOOST_CHECK( !Guid::TryParse( ansiWithNul, result ) );
+    const wchar_t wideWithNul[] = L"{8D544315-5A2F-4807-93D5-F66E5D690197}\0junk";
+    const WideString ownedWideWithNul( wideWithNul, std::size( wideWithNul ) - 1 );
+    BOOST_CHECK( !Guid::TryParse( ownedWideWithNul, result ) );
+    BOOST_CHECK( !Guid::IsGuid( ownedWideWithNul ) );
+    BOOST_CHECK_THROW( static_cast<void>( Guid{ ownedWideWithNul } ), ArgumentException );
+    result = expected;
+    BOOST_CHECK( !Guid::TryParse( static_cast<const wchar_t*>( nullptr ), result ) );
+    BOOST_CHECK( result.empty( ) );
+    BOOST_CHECK( !Guid::TryParse( static_cast<const char*>( nullptr ), result ) );
+    BOOST_CHECK_THROW( Guid( static_cast<const wchar_t*>( nullptr ) ), ArgumentException );
+    const char* invalid[] = { "", "{8D544315-5A2F-4807-93D5-F66E5D690197", "8D544315-5A2F-4807-93D5-F66E5D69019G", "8D544315_5A2F-4807-93D5-F66E5D690197", "{8D544315-5A2F-4807-93D5-F66E5D690197}x" };
+    for ( const auto text : invalid )
+    {
+        result = expected;
+        BOOST_CHECK( !Guid::TryParse( text, result ) );
+        BOOST_CHECK( result.empty( ) );
+        BOOST_CHECK_THROW( Guid::Parse( text ), ArgumentException );
+    }
+}
 
+BOOST_AUTO_TEST_CASE( ByteOrderAndNext )
+{
+    const Guid expected( L"{8D544315-5A2F-4807-93D5-F66E5D690197}" );
+    const Guid::Bytes rfc{ 0x8d, 0x54, 0x43, 0x15, 0x5a, 0x2f, 0x48, 0x07, 0x93, 0xd5, 0xf6, 0x6e, 0x5d, 0x69, 0x01, 0x97 };
+    BOOST_CHECK( expected.ToRfc4122Bytes( ) == rfc );
+    BOOST_CHECK( Guid::FromRfc4122Bytes( rfc ) == expected );
+    BOOST_CHECK( expected.ToArray( )[0] == 0x15 );
+    BOOST_CHECK( Guid( expected.ToArray( ) ) == expected );
+    BOOST_CHECK( Guid( 7, 9 ).Next( ) == Guid( 7, 10 ) );
+    BOOST_CHECK( Guid( 7, MAXUINT64 ).Next( ) == Guid( 8, 0 ) );
+    BOOST_CHECK( Guid( MAXUINT64, MAXUINT64 ).Next( ).empty( ) );
+    BOOST_CHECK( Guid::Parse( expected.ToAnsiString( ) ) == expected );
+    BOOST_CHECK( Guid::Parse( expected.ToWideString( ) ) == expected );
+}
+
+BOOST_AUTO_TEST_CASE( HashUsesBothWords )
+{
+    std::unordered_set<size_t> hashes;
+    Guid value( 123, 0 );
+    const std::hash<Guid> hasher;
+    for ( size_t i = 0; i < 1024; ++i )
+    {
+        hashes.insert( hasher( value ) );
+        value = value.Next( );
+    }
+    BOOST_CHECK_GE( hashes.size( ), 1000u );
+    BOOST_CHECK_NE( hasher( Guid( 123, 456 ) ), hasher( Guid( 124, 456 ) ) );
+    BOOST_CHECK_EQUAL( hasher( Guid( 123, 456 ) ), hasher( Guid( 123, 456 ) ) );
+}
+
+BOOST_AUTO_TEST_CASE( CompareAllBytePositions )
+{
+    for ( size_t i = 0; i < 16; ++i )
+    {
+        for ( unsigned a : { 0u, 0x7fu, 0x80u, 0xffu } )
+        {
+            for ( unsigned b : { 0u, 0x7fu, 0x80u, 0xffu } )
+            {
+                Guid::Bytes leftBytes{};
+                Guid::Bytes rightBytes{};
+                leftBytes[i] = static_cast<Guid::Bytes::value_type>( a );
+                rightBytes[i] = static_cast<Guid::Bytes::value_type>( b );
+                if ( i < 15 ) { leftBytes[i + 1] = 0xff; rightBytes[i + 1] = 0; }
+                const Guid left( leftBytes ), right( rightBytes );
+                const int expected = leftBytes < rightBytes ? -1 : ( rightBytes < leftBytes ? 1 : 0 );
+                const GUID native = right.Value( );
+                const auto boostUuid = std::bit_cast<boost::uuids::uuid>( rightBytes );
+                BOOST_CHECK_EQUAL( left.CompareTo( right ), expected );
+                BOOST_CHECK_EQUAL( left < right, expected < 0 );
+                BOOST_CHECK_EQUAL( left <= native, expected <= 0 );
+                BOOST_CHECK_EQUAL( left > boostUuid, expected > 0 );
+                BOOST_CHECK_EQUAL( left >= right, expected >= 0 );
+                BOOST_CHECK_EQUAL( left == native, expected == 0 );
+                BOOST_CHECK_EQUAL( left != boostUuid, expected != 0 );
+            }
+        }
+    }
+}
 
 BOOST_AUTO_TEST_SUITE_END( )

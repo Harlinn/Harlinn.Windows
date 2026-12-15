@@ -21,6 +21,8 @@
 #include <HCCException.h>
 #include <HCCVariant.h>
 #include <HCCIO.h>
+#include <utility>
+#include <vector>
 
 
 namespace Harlinn::Common::Core
@@ -178,7 +180,7 @@ namespace Harlinn::Common::Core
     };
 
 
-    class EnumUnknown : Unknown
+    class EnumUnknown : public Unknown
     {
     public:
         typedef Unknown Base;
@@ -186,45 +188,85 @@ namespace Harlinn::Common::Core
 
         bool Next( Unknown& result ) const
         {
-            auto pInterface = GetInterface( );
-            IUnknown* pElement = nullptr;
+            IUnknown* element = nullptr;
             ULONG actual = 0;
-            auto hr = pInterface->Next( 1, &pElement, &actual );
-            if ( actual )
-            {
-                result.ResetPtr( pElement );
-                return true;
-            }
-            return false;
-        }
-        bool Next( ULONG requestedNumberOfElements, std::vector<Unknown>& result ) const
-        {
-            auto pInterface = GetInterface( );
-            IUnknown** pElements = (IUnknown**)_malloca( requestedNumberOfElements * sizeof( IUnknown* ) );
-            std::unique_ptr<IUnknown*, FreeADeleter<IUnknown*>> elementsPtr( pElements );
-            memset( pElements, 0, requestedNumberOfElements * sizeof( IUnknown* ) );
-            ULONG actual = 0;
-
-            auto hr = pInterface->Next( requestedNumberOfElements, pElements, &actual );
-            if ( actual )
-            {
-                result.clear( );
-                for ( ULONG i = 0; i < actual; i++ )
-                {
-                    result.push_back( Unknown( pElements[i] ) );
-                }
-                return true;
-            }
-            return false;
-        }
-        void Skip( ULONG numberOfElements ) const
-        {
-            auto pInterface = GetInterface( );
-            auto hr = pInterface->Skip( numberOfElements );
+            auto hr = GetInterface( )->Next( 1, &element, &actual );
+            Unknown ownedElement( element );
             if ( FAILED( hr ) )
             {
                 CheckHRESULT( hr );
             }
+            if ( actual > 1 )
+            {
+                CheckHRESULT( E_UNEXPECTED );
+            }
+            if ( actual )
+            {
+                result = std::move( ownedElement );
+                return true;
+            }
+            return false;
+        }
+        /// <summary>Retrieves up to the requested number of interface pointers.</summary>
+        /// <param name="requestedNumberOfElements">The maximum number to retrieve.</param>
+        /// <param name="result">Receives the retrieved interfaces, replacing previous contents on success.</param>
+        /// <returns>True if at least one element was retrieved.</returns>
+        /// <remarks>A zero request clears the result without advancing the enumerator. Failures leave the result unchanged.</remarks>
+        bool Next( ULONG requestedNumberOfElements, std::vector<Unknown>& result ) const
+        {
+            auto pInterface = GetInterface( );
+            if ( !requestedNumberOfElements )
+            {
+                result.clear( );
+                return false;
+            }
+            struct Elements
+            {
+                std::vector<IUnknown*> values;
+                explicit Elements( ULONG count ) : values( count, nullptr ) { }
+                ~Elements( )
+                {
+                    for ( auto value : values )
+                    {
+                        if ( value ) value->Release( );
+                    }
+                }
+            } elements( requestedNumberOfElements );
+            std::vector<Unknown> replacement;
+            replacement.reserve( requestedNumberOfElements );
+            ULONG actual = 0;
+            auto hr = pInterface->Next( requestedNumberOfElements, elements.values.data( ), &actual );
+            if ( FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
+            if ( actual > requestedNumberOfElements )
+            {
+                CheckHRESULT( E_UNEXPECTED );
+            }
+            for ( ULONG i = 0; i < actual; ++i )
+            {
+                replacement.emplace_back( elements.values[i] );
+                elements.values[i] = nullptr;
+            }
+            result.swap( replacement );
+            return actual != 0;
+        }
+        /// <summary>Skips elements and reports whether the full count was skipped.</summary>
+        /// <param name="numberOfElements">The number of elements to skip.</param>
+        /// <returns>True if the full count was skipped; false if the end was reached.</returns>
+        bool TrySkip( ULONG numberOfElements ) const
+        {
+            auto hr = GetInterface( )->Skip( numberOfElements );
+            if ( FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
+            return hr == S_OK;
+        }
+        void Skip( ULONG numberOfElements ) const
+        {
+            (void)TrySkip( numberOfElements );
         }
 
         void Reset( ) const
@@ -257,45 +299,98 @@ namespace Harlinn::Common::Core
         typedef Unknown Base;
         HCC_COM_STANDARD_METHODS_IMPL( EnumVARIANT, Unknown, IEnumVARIANT, IUnknown )
 
+        /// <summary>Retrieves a native variant from the enumerator.</summary>
+        /// <param name="result">An empty native output variant, which the caller must clear even after failure.</param>
+        /// <returns>True if an element was retrieved.</returns>
         bool Next( VARIANT& result ) const
         {
-            auto pInterface = GetInterface( );
             ULONG actual = 0;
-            auto hr = pInterface->Next( 1, &result, &actual );
-            if ( actual )
-            {
-                return true;
-            }
-            return false;
-        }
-
-        bool Next( ULONG requestedNumberOfElements, std::vector<Variant>& result ) const
-        {
-            auto pInterface = GetInterface( );
-            result.clear( );
-            result.resize( requestedNumberOfElements );
-            ULONG actual = 0;
-
-            auto hr = pInterface->Next( 1, reinterpret_cast<VARIANT*>(result.data( )), &actual );
-            if ( actual )
-            {
-                if ( result.size( ) != actual )
-                {
-                    result.resize( actual );
-                }
-                return true;
-            }
-            return false;
-        }
-
-        void Skip( ULONG numberOfElements ) const
-        {
-            auto pInterface = GetInterface( );
-            auto hr = pInterface->Skip( numberOfElements );
+            auto hr = GetInterface( )->Next( 1, &result, &actual );
             if ( FAILED( hr ) )
             {
                 CheckHRESULT( hr );
             }
+            if ( actual > 1 )
+            {
+                CheckHRESULT( E_UNEXPECTED );
+            }
+            return actual != 0;
+        }
+
+        /// <summary>Retrieves an owned variant from the enumerator.</summary>
+        /// <param name="result">Receives the value when an element is retrieved.</param>
+        /// <returns>True if an element was retrieved.</returns>
+        /// <remarks>The result remains unchanged on exhaustion or failure.</remarks>
+        bool Next( Variant& result ) const
+        {
+            Variant value;
+            if ( Next( static_cast<VARIANT&>( value ) ) )
+            {
+                result = std::move( value );
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Retrieves up to the requested number of variant values.</summary>
+        /// <param name="requestedNumberOfElements">The maximum number to retrieve.</param>
+        /// <param name="result">Receives the retrieved values, replacing previous contents on success.</param>
+        /// <returns>True if at least one element was retrieved.</returns>
+        /// <remarks>A zero request clears the result without advancing the enumerator. Failures leave the result unchanged.</remarks>
+        bool Next( ULONG requestedNumberOfElements, std::vector<Variant>& result ) const
+        {
+            auto pInterface = GetInterface( );
+            if ( !requestedNumberOfElements )
+            {
+                result.clear( );
+                return false;
+            }
+            struct Elements
+            {
+                std::vector<VARIANT> values;
+                explicit Elements( ULONG count ) : values( count ) { }
+                ~Elements( )
+                {
+                    for ( auto& value : values ) VariantClear( &value );
+                }
+            } elements( requestedNumberOfElements );
+            std::vector<Variant> replacement;
+            replacement.reserve( requestedNumberOfElements );
+            ULONG actual = 0;
+            auto hr = pInterface->Next( requestedNumberOfElements, elements.values.data( ), &actual );
+            if ( FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
+            if ( actual > requestedNumberOfElements )
+            {
+                CheckHRESULT( E_UNEXPECTED );
+            }
+            for ( ULONG i = 0; i < actual; ++i )
+            {
+                replacement.emplace_back( );
+                static_cast<VARIANT&>( replacement.back( ) ) = elements.values[i];
+                VariantInit( &elements.values[i] );
+            }
+            result.swap( replacement );
+            return actual != 0;
+        }
+
+        /// <summary>Skips elements and reports whether the full count was skipped.</summary>
+        /// <param name="numberOfElements">The number of elements to skip.</param>
+        /// <returns>True if the full count was skipped; false if the end was reached.</returns>
+        bool TrySkip( ULONG numberOfElements ) const
+        {
+            auto hr = GetInterface( )->Skip( numberOfElements );
+            if ( FAILED( hr ) )
+            {
+                CheckHRESULT( hr );
+            }
+            return hr == S_OK;
+        }
+        void Skip( ULONG numberOfElements ) const
+        {
+            (void)TrySkip( numberOfElements );
         }
 
         void Reset( ) const
@@ -449,7 +544,11 @@ namespace Harlinn::Common::Core
         void LockRegion( unsigned long long offset, unsigned long long sizeOfRegion, DWORD lockType ) const
         {
             auto pInterface = GetInterface( );
-            auto hr = pInterface->LockRegion( *(ULARGE_INTEGER*)&offset, *(ULARGE_INTEGER*)&sizeOfRegion, lockType );
+            ULARGE_INTEGER nativeOffset = { };
+            ULARGE_INTEGER nativeSize = { };
+            nativeOffset.QuadPart = offset;
+            nativeSize.QuadPart = sizeOfRegion;
+            auto hr = pInterface->LockRegion( nativeOffset, nativeSize, lockType );
             if ( FAILED( hr ) )
             {
                 CheckHRESULT( hr );
@@ -459,7 +558,11 @@ namespace Harlinn::Common::Core
         void UnlockRegion( unsigned long long offset, unsigned long long sizeOfRegion, DWORD lockType ) const
         {
             auto pInterface = GetInterface( );
-            auto hr = pInterface->UnlockRegion( *(ULARGE_INTEGER*)&offset, *(ULARGE_INTEGER*)&sizeOfRegion, lockType );
+            ULARGE_INTEGER nativeOffset = { };
+            ULARGE_INTEGER nativeSize = { };
+            nativeOffset.QuadPart = offset;
+            nativeSize.QuadPart = sizeOfRegion;
+            auto hr = pInterface->UnlockRegion( nativeOffset, nativeSize, lockType );
             if ( FAILED( hr ) )
             {
                 CheckHRESULT( hr );
@@ -507,7 +610,7 @@ namespace Harlinn::Common::Core
             {
                 CheckHRESULT( hr );
             }
-            result;
+            return result;
         }
     };
 }

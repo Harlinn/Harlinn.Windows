@@ -16,12 +16,15 @@
 
 #include <HWCommon.h>
 #include <HWMenu.h>
+#include <HWStdCtrls.h>
 #include <HCCDateTime.h>
 #include <HCCGuid.h>
 #include <vector>
 
 #define BOOST_TEST_DYN_LINK
 #include <boost/test/unit_test.hpp>
+
+#pragma comment(lib, "Comctl32.lib")
 
 using namespace Harlinn::Common::Core;
 using namespace Harlinn::Windows;
@@ -39,6 +42,64 @@ namespace
 }
 
 BOOST_FIXTURE_TEST_SUITE( HWCommonTests, LocalFixture )
+
+BOOST_AUTO_TEST_CASE( HandleOwnershipAndClose )
+{
+    HBRUSH raw = CreateSolidBrush( RGB( 1, 2, 3 ) );
+    BOOST_REQUIRE( raw != nullptr );
+    {
+        BrushHandle brush( raw );
+        BrushHandle moved( std::move( brush ) );
+        BOOST_CHECK( !brush.IsValid( ) && moved.IsValid( ) );
+        moved.Close( );
+        moved.Close( );
+        BOOST_CHECK( !moved.IsValid( ) && !moved.OwnsHandle( ) );
+    }
+    HBRUSH borrowedRaw = CreateSolidBrush( RGB( 4, 5, 6 ) );
+    BOOST_REQUIRE( borrowedRaw != nullptr );
+    {
+        BrushHandle borrowed( borrowedRaw, false );
+        borrowed.Close( );
+        BOOST_CHECK( !borrowed.IsValid( ) );
+    }
+    BOOST_CHECK_EQUAL( GetObjectType( borrowedRaw ), OBJ_BRUSH );
+    DeleteObject( borrowedRaw );
+
+    HIMAGELIST image = ImageList_Create( 8, 8, ILC_COLOR32, 1, 1 );
+    BOOST_REQUIRE( image != nullptr );
+    {
+        ImageList images( image );
+        images.Close( );
+        images.Close( );
+        BOOST_CHECK( !images.IsValid( ) && !images.OwnsHandle( ) );
+    }
+    HMENU menu = CreatePopupMenu( );
+    BOOST_REQUIRE( menu != nullptr );
+    {
+        MenuHandle owner( menu );
+    }
+    BOOST_CHECK( !IsMenu( menu ) );
+
+    HICON icon = CopyIcon( LoadIconW( nullptr, IDI_APPLICATION ) );
+    BOOST_REQUIRE( icon != nullptr );
+    {
+        IconHandle owner( icon );
+        owner.Close( );
+        BOOST_CHECK( !owner.IsValid( ) );
+    }
+    ICONINFO info{};
+    const bool iconRemains = GetIconInfo( icon, &info ) != FALSE;
+    BOOST_CHECK( !iconRemains );
+    if ( iconRemains ) { DeleteObject( info.hbmMask ); DeleteObject( info.hbmColor ); }
+    HCURSOR cursor = static_cast<HCURSOR>( CopyImage( LoadCursorW( nullptr, IDC_ARROW ), IMAGE_CURSOR, 0, 0, 0 ) );
+    BOOST_REQUIRE( cursor != nullptr );
+    {
+        CursorHandle owner( cursor );
+    }
+    const bool cursorRemains = GetIconInfo( cursor, &info ) != FALSE;
+    BOOST_CHECK( !cursorRemains );
+    if ( cursorRemains ) { DeleteObject( info.hbmMask ); DeleteObject( info.hbmColor ); }
+}
 
 BOOST_AUTO_TEST_CASE( MenuItemSignalDispatchAndDisconnect )
 {

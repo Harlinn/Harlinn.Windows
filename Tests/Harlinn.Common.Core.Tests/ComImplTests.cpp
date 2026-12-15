@@ -114,7 +114,344 @@ namespace
         }
     };
 
+    class EnumerationValue : public IUnknown
+    {
+    public:
+        ULONG references = 1;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+    };
 
+    class UnknownEnumerator : public IEnumUnknown
+    {
+        ULONG references_ = 1;
+        ULONG position_ = 0;
+        EnumerationValue& value_;
+    public:
+        bool fail = false;
+        explicit UnknownEnumerator( EnumerationValue& value ) : value_( value ) { }
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references_; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references_; }
+        HRESULT STDMETHODCALLTYPE Next( ULONG count, IUnknown** values, ULONG* fetched ) override
+        {
+            *fetched = 0;
+            while ( *fetched < count && position_ < 3 )
+            {
+                value_.AddRef( );
+                values[(*fetched)++] = &value_;
+                ++position_;
+                if ( fail ) return E_ACCESSDENIED;
+            }
+            return *fetched == count ? S_OK : S_FALSE;
+        }
+        HRESULT STDMETHODCALLTYPE Skip( ULONG count ) override
+        {
+            if ( fail ) return E_ACCESSDENIED;
+            auto remaining = 3 - position_;
+            auto skipped = (std::min)( count, remaining );
+            position_ += skipped;
+            return skipped == count ? S_OK : S_FALSE;
+        }
+        HRESULT STDMETHODCALLTYPE Reset( ) override { position_ = 0; return S_OK; }
+        HRESULT STDMETHODCALLTYPE Clone( IEnumUnknown** ) override { return E_NOTIMPL; }
+    };
+
+    class VariantEnumerator : public IEnumVARIANT
+    {
+        ULONG references_ = 1;
+        ULONG position_ = 0;
+        EnumerationValue& value_;
+    public:
+        bool fail = false;
+        explicit VariantEnumerator( EnumerationValue& value ) : value_( value ) { }
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references_; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references_; }
+        HRESULT STDMETHODCALLTYPE Next( ULONG count, VARIANT* values, ULONG* fetched ) override
+        {
+            *fetched = 0;
+            while ( *fetched < count && position_ < 3 )
+            {
+                auto& value = values[(*fetched)++];
+                VariantInit( &value );
+                value.vt = VT_UNKNOWN;
+                value.punkVal = &value_;
+                value_.AddRef( );
+                ++position_;
+                if ( fail ) return E_ACCESSDENIED;
+            }
+            return *fetched == count ? S_OK : S_FALSE;
+        }
+        HRESULT STDMETHODCALLTYPE Skip( ULONG count ) override
+        {
+            if ( fail ) return E_ACCESSDENIED;
+            auto remaining = 3 - position_;
+            auto skipped = (std::min)( count, remaining );
+            position_ += skipped;
+            return skipped == count ? S_OK : S_FALSE;
+        }
+        HRESULT STDMETHODCALLTYPE Reset( ) override { position_ = 0; return S_OK; }
+        HRESULT STDMETHODCALLTYPE Clone( IEnumVARIANT** ) override { return E_NOTIMPL; }
+    };
+
+    class PersistFileMock : public IPersistFile
+    {
+    public:
+        ULONG references = 1;
+        int loadCalls = 0;
+        int saveCalls = 0;
+        BOOL remembered = FALSE;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE GetClassID( CLSID* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE IsDirty( ) override { return S_FALSE; }
+        HRESULT STDMETHODCALLTYPE Load( LPCOLESTR, DWORD ) override { ++loadCalls; return S_OK; }
+        HRESULT STDMETHODCALLTYPE Save( LPCOLESTR, BOOL remember ) override { ++saveCalls; remembered = remember; return S_OK; }
+        HRESULT STDMETHODCALLTYPE SaveCompleted( LPCOLESTR ) override { return S_OK; }
+        HRESULT STDMETHODCALLTYPE GetCurFile( LPOLESTR* ) override { return E_NOTIMPL; }
+    };
+
+    class PersistStreamMock : public IPersistStream
+    {
+    public:
+        ULONG references = 1;
+        HRESULT response = S_OK;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE GetClassID( CLSID* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE IsDirty( ) override { return response; }
+        HRESULT STDMETHODCALLTYPE Load( IStream* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Save( IStream*, BOOL ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE GetSizeMax( ULARGE_INTEGER* ) override { return E_NOTIMPL; }
+    };
+
+    class PersistStreamInitMock : public IPersistStreamInit
+    {
+    public:
+        ULONG references = 1;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE GetClassID( CLSID* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE IsDirty( ) override { return S_FALSE; }
+        HRESULT STDMETHODCALLTYPE Load( IStream* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Save( IStream*, BOOL ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE GetSizeMax( ULARGE_INTEGER* size ) override
+        {
+            if ( !size ) return E_POINTER;
+            size->QuadPart = 0x123456789ULL;
+            return S_OK;
+        }
+        HRESULT STDMETHODCALLTYPE InitNew( ) override { return E_NOTIMPL; }
+    };
+
+    class VerbEnumeratorMock : public IEnumOLEVERB
+    {
+        ULONG references_ = 1;
+        ULONG position_ = 0;
+    public:
+        bool fail = false;
+        ULONG lastRequested = 0;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references_; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references_; }
+        HRESULT STDMETHODCALLTYPE Next( ULONG count, OLEVERB* values, ULONG* fetched ) override
+        {
+            lastRequested = count;
+            *fetched = 0;
+            while ( *fetched < count && position_ < 3 )
+            {
+                auto& value = values[(*fetched)++];
+                value.lVerb = static_cast<LONG>( ++position_ );
+                value.lpszVerbName = static_cast<LPOLESTR>( CoTaskMemAlloc( 2 * sizeof( OLECHAR ) ) );
+                if ( !value.lpszVerbName ) return E_OUTOFMEMORY;
+                value.lpszVerbName[0] = L'v';
+                value.lpszVerbName[1] = 0;
+                if ( fail ) return E_ACCESSDENIED;
+            }
+            return *fetched == count ? S_OK : S_FALSE;
+        }
+        HRESULT STDMETHODCALLTYPE Skip( ULONG ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Reset( ) override { position_ = 0; return S_OK; }
+        HRESULT STDMETHODCALLTYPE Clone( IEnumOLEVERB** ) override { return E_NOTIMPL; }
+    };
+
+    class ConnectionsEnumeratorMock : public IEnumConnections
+    {
+        ULONG references_ = 1;
+        ULONG position_ = 0;
+        EnumerationValue& value_;
+    public:
+        bool fail = false;
+        explicit ConnectionsEnumeratorMock( EnumerationValue& value ) : value_( value ) { }
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references_; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references_; }
+        HRESULT STDMETHODCALLTYPE Next( ULONG count, CONNECTDATA* values, ULONG* fetched ) override
+        {
+            *fetched = 0;
+            while ( *fetched < count && position_ < 3 )
+            {
+                auto& value = values[(*fetched)++];
+                value.pUnk = &value_;
+                value.dwCookie = ++position_;
+                value_.AddRef( );
+                if ( fail ) return E_ACCESSDENIED;
+            }
+            return *fetched == count ? S_OK : S_FALSE;
+        }
+        HRESULT STDMETHODCALLTYPE Skip( ULONG ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Reset( ) override { position_ = 0; return S_OK; }
+        HRESULT STDMETHODCALLTYPE Clone( IEnumConnections** ) override { return E_NOTIMPL; }
+    };
+
+    class DataObjectMock : public IDataObject
+    {
+    public:
+        ULONG references = 1;
+        STGMEDIUM* received = nullptr;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE GetData( FORMATETC*, STGMEDIUM* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE GetDataHere( FORMATETC*, STGMEDIUM* medium ) override { received = medium; return medium && medium->tymed == TYMED_HGLOBAL ? S_OK : DV_E_TYMED; }
+        HRESULT STDMETHODCALLTYPE QueryGetData( FORMATETC* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE GetCanonicalFormatEtc( FORMATETC*, FORMATETC* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE SetData( FORMATETC*, STGMEDIUM*, BOOL ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE EnumFormatEtc( DWORD, IEnumFORMATETC** ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE DAdvise( FORMATETC*, DWORD, IAdviseSink*, DWORD* cookie ) override { *cookie = 123; return S_OK; }
+        HRESULT STDMETHODCALLTYPE DUnadvise( DWORD ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE EnumDAdvise( IEnumSTATDATA** ) override { return E_NOTIMPL; }
+    };
+
+    class PropertyPageMock : public IPropertyPage
+    {
+    public:
+        ULONG references = 1;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE SetPageSite( IPropertyPageSite* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Activate( HWND, LPCRECT, BOOL ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Deactivate( ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE GetPageInfo( PROPPAGEINFO* info ) override { info->size.cx = 42; return S_OK; }
+        HRESULT STDMETHODCALLTYPE SetObjects( ULONG, IUnknown** ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Show( UINT ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Move( LPCRECT ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE IsPageDirty( ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Apply( ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Help( LPCOLESTR ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE TranslateAccelerator( MSG* ) override { return E_NOTIMPL; }
+    };
+
+    class OleControlMock : public IOleControl
+    {
+    public:
+        ULONG references = 1;
+        MSG* received = nullptr;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE GetControlInfo( CONTROLINFO* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE OnMnemonic( MSG* msg ) override { received = msg; return S_OK; }
+        HRESULT STDMETHODCALLTYPE OnAmbientPropertyChange( DISPID ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE FreezeEvents( BOOL ) override { return E_NOTIMPL; }
+    };
+
+    class LicensedFactoryMock : public IClassFactory2
+    {
+        EnumerationValue& value_;
+    public:
+        ULONG references = 1;
+        IUnknown* outer = nullptr;
+        BSTR key = nullptr;
+        HRESULT response = S_OK;
+        explicit LicensedFactoryMock( EnumerationValue& value ) : value_( value ) { }
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE CreateInstance( IUnknown*, REFIID, void** ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE LockServer( BOOL ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE GetLicInfo( LICINFO* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE RequestLicKey( DWORD, BSTR* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE CreateInstanceLic( IUnknown* outerUnknown, IUnknown*, REFIID iid, BSTR licenseKey, void** result ) override
+        {
+            outer = outerUnknown;
+            key = licenseKey;
+            *result = nullptr;
+            if ( FAILED( response ) ) return response;
+            if ( iid != __uuidof( IUnknown ) ) return E_NOINTERFACE;
+            value_.AddRef( );
+            *result = static_cast<IUnknown*>( &value_ );
+            return S_OK;
+        }
+    };
+
+    class ConnectionPointMock : public IConnectionPoint
+    {
+    public:
+        ULONG references = 1;
+        DWORD lastCookie = 0;
+        HRESULT response = S_OK;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE GetConnectionInterface( IID* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE GetConnectionPointContainer( IConnectionPointContainer** ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Advise( IUnknown*, DWORD* ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Unadvise( DWORD cookie ) override { lastCookie = cookie; return response; }
+        HRESULT STDMETHODCALLTYPE EnumConnections( IEnumConnections** ) override { return E_NOTIMPL; }
+    };
+
+    class SpecifyPagesMock : public ISpecifyPropertyPages
+    {
+    public:
+        ULONG references = 1;
+        HRESULT response = S_OK;
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references; }
+        HRESULT STDMETHODCALLTYPE GetPages( CAUUID* pages ) override
+        {
+            pages->cElems = 1;
+            pages->pElems = static_cast<GUID*>( CoTaskMemAlloc( sizeof( GUID ) ) );
+            if ( !pages->pElems ) return E_OUTOFMEMORY;
+            pages->pElems[0] = CLSID_StdFont;
+            return response;
+        }
+    };
+
+    class MonikerEnumeratorMock : public IEnumMoniker
+    {
+        ULONG references_ = 1;
+        ULONG position_ = 0;
+        IMoniker* moniker_;
+    public:
+        bool fail = false;
+        explicit MonikerEnumeratorMock( IMoniker* moniker ) : moniker_( moniker ) { }
+        HRESULT STDMETHODCALLTYPE QueryInterface( REFIID, void** ) override { return E_NOTIMPL; }
+        ULONG STDMETHODCALLTYPE AddRef( ) override { return ++references_; }
+        ULONG STDMETHODCALLTYPE Release( ) override { return --references_; }
+        HRESULT STDMETHODCALLTYPE Next( ULONG count, IMoniker** values, ULONG* fetched ) override
+        {
+            *fetched = 0;
+            while ( *fetched < count && position_ < 3 )
+            {
+                moniker_->AddRef( );
+                values[(*fetched)++] = moniker_;
+                ++position_;
+                if ( fail ) return E_ACCESSDENIED;
+            }
+            return *fetched == count ? S_OK : S_FALSE;
+        }
+        HRESULT STDMETHODCALLTYPE Skip( ULONG ) override { return E_NOTIMPL; }
+        HRESULT STDMETHODCALLTYPE Reset( ) override { position_ = 0; return S_OK; }
+        HRESULT STDMETHODCALLTYPE Clone( IEnumMoniker** ) override { return E_NOTIMPL; }
+    };
 }
 
 BOOST_FIXTURE_TEST_SUITE( ComImplTests, LocalFixture )
@@ -677,6 +1014,421 @@ BOOST_AUTO_TEST_CASE( ModuleRegistrationFailureRestoresState )
     BOOST_TEST( !module.Registering( ) );
     BOOST_TEST( FAILED( module.UnregisterServer( ) ) );
     BOOST_TEST( !module.Unregistering( ) );
+}
+
+BOOST_AUTO_TEST_CASE( UnknownEnumerationOwnershipAndErrors )
+{
+    using CoreUnknown = Harlinn::Common::Core::Unknown;
+    static_assert( std::is_convertible_v<EnumUnknown*, CoreUnknown*> );
+    EnumerationValue value;
+    UnknownEnumerator native( value );
+    EnumUnknown enumerator( &native, true );
+    {
+        CoreUnknown item;
+        bool ok = enumerator.Next( item );
+        BOOST_TEST( ok );
+        ok = enumerator.Next( item );
+        BOOST_TEST( ok );
+        ok = value.references == 2;
+        BOOST_TEST( ok );
+        std::vector<CoreUnknown> items;
+        ok = enumerator.Next( 4, items );
+        BOOST_TEST( ok );
+        ok = items.size( ) == 1 && value.references == 3;
+        BOOST_TEST( ok );
+        ok = !enumerator.Next( 4, items ) && items.empty( );
+        BOOST_TEST( ok );
+        enumerator.Reset( );
+        ok = enumerator.TrySkip( 2 ) && !enumerator.TrySkip( 2 );
+        BOOST_TEST( ok );
+        enumerator.Reset( );
+        ok = enumerator.Next( 2, items );
+        BOOST_TEST( ok );
+        native.fail = true;
+        BOOST_CHECK_THROW( enumerator.Next( 2, items ), std::exception );
+        ok = items.size( ) == 2 && value.references == 4;
+        BOOST_TEST( ok );
+        enumerator.Reset( );
+        BOOST_CHECK_THROW( enumerator.Next( item ), std::exception );
+        BOOST_CHECK_THROW( enumerator.TrySkip( 1 ), std::exception );
+        ok = value.references == 4;
+        BOOST_TEST( ok );
+        ok = !enumerator.Next( 0, items ) && items.empty( );
+        BOOST_TEST( ok );
+        EnumUnknown empty;
+        BOOST_CHECK_THROW( empty.Next( 0, items ), std::exception );
+    }
+    bool released = value.references == 1;
+    BOOST_TEST( released );
+}
+
+BOOST_AUTO_TEST_CASE( VariantEnumerationBatchesAndErrors )
+{
+    EnumerationValue value;
+    VariantEnumerator native( value );
+    EnumVARIANT enumerator( &native, true );
+    {
+        std::vector<Variant> items;
+        bool ok = enumerator.Next( 2, items );
+        BOOST_TEST( ok );
+        ok = items.size( ) == 2 && items[0].vt == VT_UNKNOWN && items[0].punkVal == &value && value.references == 3;
+        BOOST_TEST( ok );
+        ok = enumerator.Next( 4, items );
+        BOOST_TEST( ok );
+        ok = items.size( ) == 1 && value.references == 2;
+        BOOST_TEST( ok );
+        ok = !enumerator.Next( 1, items ) && items.empty( ) && value.references == 1;
+        BOOST_TEST( ok );
+        enumerator.Reset( );
+        ok = enumerator.TrySkip( 2 ) && !enumerator.TrySkip( 2 );
+        BOOST_TEST( ok );
+        enumerator.Reset( );
+        ok = enumerator.Next( 2, items );
+        BOOST_TEST( ok );
+        native.fail = true;
+        BOOST_CHECK_THROW( enumerator.Next( 2, items ), std::exception );
+        ok = items.size( ) == 2 && value.references == 3;
+        BOOST_TEST( ok );
+        enumerator.Reset( );
+        Variant item( LONG( 42 ) );
+        BOOST_CHECK_THROW( enumerator.Next( item ), std::exception );
+        BOOST_CHECK_THROW( enumerator.TrySkip( 1 ), std::exception );
+        ok = value.references == 3 && item.vt == VT_I4 && item.lVal == 42;
+        BOOST_TEST( ok );
+        native.fail = false;
+        enumerator.Reset( );
+        ok = enumerator.Next( item ) && item.vt == VT_UNKNOWN && item.punkVal == &value;
+        BOOST_TEST( ok );
+        ok = value.references == 4;
+        BOOST_TEST( ok );
+        item.Clear( );
+        ok = !enumerator.Next( 0, items ) && items.empty( ) && value.references == 1;
+        BOOST_TEST( ok );
+        EnumVARIANT empty;
+        BOOST_CHECK_THROW( empty.Next( 0, items ), std::exception );
+    }
+    bool released = value.references == 1;
+    BOOST_TEST( released );
+}
+
+BOOST_AUTO_TEST_CASE( StreamClassIdentifierRoundTrip )
+{
+    IStream* native = nullptr;
+    auto hr = CreateStreamOnHGlobal( nullptr, TRUE, &native );
+    BOOST_REQUIRE( SUCCEEDED( hr ) );
+    Stream stream( native );
+    stream.WriteClassId( CLSID_StdFont );
+    stream.Seek( 0, IO::SeekOrigin::StartOfFile );
+    auto id = stream.ReadClassId( );
+    bool matches = IsEqualCLSID( id, CLSID_StdFont ) != FALSE;
+    BOOST_TEST( matches );
+}
+
+BOOST_AUTO_TEST_CASE( PersistAndBindContextForwarding )
+{
+    PersistFileMock file;
+    PersistFile wrapper( &file, true );
+    wrapper.Save( L"test", TRUE );
+    bool ok = file.saveCalls == 1 && file.loadCalls == 0 && file.remembered == TRUE;
+    BOOST_TEST( ok );
+    PersistStreamMock nativeStream;
+    PersistStream stream( &nativeStream, true );
+    ok = stream.IsDirty( );
+    BOOST_TEST( ok );
+    nativeStream.response = S_FALSE;
+    ok = !stream.IsDirty( );
+    BOOST_TEST( ok );
+    nativeStream.response = E_ACCESSDENIED;
+    BOOST_CHECK_THROW( stream.IsDirty( ), std::exception );
+    PersistStreamInitMock nativeInit;
+    PersistStreamInit init( &nativeInit, true );
+    ok = init.GetSizeMax( ) == 0x123456789ULL;
+    BOOST_TEST( ok );
+    BOOST_CHECK_THROW( init.GetSizeMax( nullptr ), std::exception );
+
+    auto context = BindCtx::Create( );
+    BIND_OPTS options{};
+    options.cbStruct = sizeof( options );
+    options.grfMode = STGM_READWRITE;
+    context.SetBindOptions( &options );
+    BIND_OPTS actual{};
+    actual.cbStruct = sizeof( actual );
+    context.GetBindOptions( &actual );
+    ok = actual.grfMode == STGM_READWRITE;
+    BOOST_TEST( ok );
+}
+
+BOOST_AUTO_TEST_CASE( StorageClassIdentifierAndMediumOwnership )
+{
+    ILockBytes* bytes = nullptr;
+    auto hr = CreateILockBytesOnHGlobal( nullptr, TRUE, &bytes );
+    BOOST_REQUIRE( SUCCEEDED( hr ) );
+    IStorage* native = nullptr;
+    hr = StgCreateDocfileOnILockBytes( bytes, STGM_CREATE | STGM_READWRITE | STGM_SHARE_EXCLUSIVE, 0, &native );
+    bytes->Release( );
+    BOOST_REQUIRE( SUCCEEDED( hr ) );
+    ILockBytes* rawBuffer = nullptr;
+    hr = CreateILockBytesOnHGlobal( nullptr, TRUE, &rawBuffer );
+    BOOST_REQUIRE( SUCCEEDED( hr ) );
+    LockBytes buffer( rawBuffer );
+    const char original[] = "data";
+    char copied[sizeof( original )]{};
+    auto written = buffer.WriteAt( 7, original, sizeof( original ) );
+    auto read = buffer.ReadAt( 7, copied, sizeof( copied ) );
+    bool contentsMatch = written == sizeof( original ) && read == sizeof( copied ) && std::equal( std::begin( original ), std::end( original ), std::begin( copied ) );
+    BOOST_TEST( contentsMatch );
+    buffer.SetSize( 4 );
+    STATSTG bufferStat{};
+    buffer.Stat( &bufferStat, STATFLAG_NONAME );
+    bool sizeCorrect = bufferStat.cbSize.QuadPart == 4;
+    BOOST_TEST( sizeCorrect );
+    Storage storage( native );
+    storage.WriteClassId( CLSID_StdFont );
+    auto id = storage.ReadClassId( );
+    bool ok = IsEqualCLSID( id, CLSID_StdFont ) != FALSE;
+    BOOST_TEST( ok );
+    auto first = storage.CreateStream( L"first", STGM_CREATE | STGM_READWRITE | STGM_SHARE_EXCLUSIVE );
+    auto second = storage.CreateStream( L"second", STGM_CREATE | STGM_READWRITE | STGM_SHARE_EXCLUSIVE );
+    auto entries = storage.EnumElements( );
+    std::vector<STATSTG> stats;
+    ok = entries.Next( 3, stats ) && stats.size( ) == 2;
+    BOOST_TEST( ok );
+    for ( auto& stat : stats ) CoTaskMemFree( stat.pwcsName );
+    stats.clear( );
+    ok = !entries.Next( 1, stats );
+    BOOST_TEST( ok );
+
+    EnumerationValue owner;
+    {
+        StgMedium medium( true );
+        owner.AddRef( );
+        medium.Data( )->tymed = TYMED_HGLOBAL;
+        medium.Data( )->pUnkForRelease = &owner;
+        StgMedium moved( std::move( medium ) );
+        ok = moved.Data( ) != nullptr && medium.Data( ) == nullptr && owner.references == 2;
+        BOOST_TEST( ok );
+    }
+    ok = owner.references == 1;
+    BOOST_TEST( ok );
+    StgMedium detachable( true );
+    auto detached = detachable.Detach( );
+    ok = detached != nullptr && detachable.Data( ) == nullptr;
+    BOOST_TEST( ok );
+    ReleaseStgMedium( detached );
+    delete detached;
+}
+
+BOOST_AUTO_TEST_CASE( OleVerbBatchAndFailureHandling )
+{
+    VerbEnumeratorMock native;
+    EnumOLEVERB verbs( &native, true );
+    std::vector<OLEVERB> values;
+    bool ok = verbs.Next( 2, values );
+    BOOST_TEST( ok );
+    ok = native.lastRequested == 2 && values.size( ) == 2 && values[0].lVerb == 1 && values[1].lVerb == 2;
+    BOOST_TEST( ok );
+    for ( auto& value : values ) CoTaskMemFree( value.lpszVerbName );
+    values.clear( );
+    ok = verbs.Next( 4, values );
+    BOOST_TEST( ok );
+    ok = values.size( ) == 1 && values[0].lVerb == 3;
+    BOOST_TEST( ok );
+    CoTaskMemFree( values[0].lpszVerbName );
+    values.clear( );
+    ok = !verbs.Next( 0, values );
+    BOOST_TEST( ok );
+    verbs.Reset( );
+    native.fail = true;
+    BOOST_CHECK_THROW( verbs.Next( 2, values ), std::exception );
+    BOOST_CHECK_THROW( verbs.Next( 2, values ), std::exception );
+}
+
+BOOST_AUTO_TEST_CASE( ConnectionDataOwnershipAndEnumeration )
+{
+    EnumerationValue first;
+    EnumerationValue second;
+    {
+        ConnectData value;
+        CONNECTDATA empty{};
+        auto hr = value.AssignTo( empty );
+        bool ok = hr == S_OK && empty.pUnk == nullptr && empty.dwCookie == 0;
+        BOOST_TEST( ok );
+        value.Set( 1, &first, true );
+        ConnectData shared = value;
+        value.SetUnknown( &second, true );
+        ok = first.references == 1 && second.references == 2 && shared.Unknown( ) == &second;
+        BOOST_TEST( ok );
+        value = std::move( shared );
+        ok = !shared && value.Unknown( ) == &second && second.references == 2;
+        BOOST_TEST( ok );
+        CONNECTDATA output{};
+        hr = value.AssignTo( output );
+        ok = hr == S_OK && output.pUnk == &second && output.dwCookie == 1 && second.references == 3;
+        BOOST_TEST( ok );
+        hr = value.AssignTo( output );
+        ok = hr == S_OK && output.pUnk == &second && second.references == 3;
+        BOOST_TEST( ok );
+        hr = value.AssignTo( *value.Get( ) );
+        ok = hr == S_OK && value.Unknown( ) == &second && second.references == 3;
+        BOOST_TEST( ok );
+        output.pUnk->Release( );
+    }
+    bool released = first.references == 1 && second.references == 1;
+    BOOST_TEST( released );
+    ConnectionsEnumeratorMock native( first );
+    EnumConnections connections( &native, true );
+    {
+        ConnectData item;
+        bool ok = connections.Next( item ) && item.Cookie( ) == 1;
+        BOOST_TEST( ok );
+        ok = connections.Next( item ) && item.Cookie( ) == 2 && first.references == 2;
+        BOOST_TEST( ok );
+        std::vector<ConnectData> values;
+        ok = connections.Next( 3, values ) && values.size( ) == 1 && values[0].Cookie( ) == 3;
+        BOOST_TEST( ok );
+        connections.Reset( );
+        native.fail = true;
+        BOOST_CHECK_THROW( connections.Next( item ), std::exception );
+        BOOST_CHECK_THROW( connections.Next( 2, values ), std::exception );
+        ok = first.references == 3 && item.Cookie( ) == 2 && values.size( ) == 1;
+        BOOST_TEST( ok );
+    }
+    released = first.references == 1;
+    BOOST_TEST( released );
+}
+
+BOOST_AUTO_TEST_CASE( DataObjectAndReferenceOverloadForwarding )
+{
+    DataObjectMock nativeData;
+    DataObject data( &nativeData, true );
+    FORMATETC format{};
+    STGMEDIUM medium{};
+    medium.tymed = TYMED_HGLOBAL;
+    data.GetDataHere( &format, medium );
+    bool ok = nativeData.received == &medium;
+    BOOST_TEST( ok );
+    DWORD output = 0;
+    auto cookie = data.DAdvise( &format, 0, nullptr, &output );
+    ok = output == 123 && cookie == 123;
+    BOOST_TEST( ok );
+    cookie = data.DAdvise( &format, 0, nullptr );
+    ok = cookie == 123;
+    BOOST_TEST( ok );
+    medium.tymed = TYMED_NULL;
+    BOOST_CHECK_THROW( data.GetDataHere( &format, medium ), std::exception );
+
+    PropertyPageMock nativePage;
+    PropertyPage page( &nativePage, true );
+    PROPPAGEINFO info{};
+    page.GetPageInfo( info );
+    ok = info.size.cx == 42;
+    BOOST_TEST( ok );
+    OleControlMock nativeControl;
+    OleControl control( &nativeControl, true );
+    MSG message{};
+    control.OnMnemonic( message );
+    ok = nativeControl.received == &message;
+    BOOST_TEST( ok );
+
+    SpecifyPagesMock nativePages;
+    SpecifyPropertyPages pages( &nativePages, true );
+    auto ids = pages.GetPages( );
+    ok = ids.size( ) == 1 && IsEqualGUID( ids[0], CLSID_StdFont );
+    BOOST_TEST( ok );
+    nativePages.response = E_ACCESSDENIED;
+    BOOST_CHECK_THROW( pages.GetPages( ids ), std::exception );
+    ok = ids.size( ) == 1 && IsEqualGUID( ids[0], CLSID_StdFont );
+    BOOST_TEST( ok );
+
+    ConnectionPointMock nativePoint;
+    ConnectionPoint point( &nativePoint, true );
+    const auto& returned = point.Unadvise( 17 );
+    ok = &returned == &point && nativePoint.lastCookie == 17;
+    BOOST_TEST( ok );
+    nativePoint.response = E_ACCESSDENIED;
+    BOOST_CHECK_THROW( point.Unadvise( 18 ), std::exception );
+}
+
+BOOST_AUTO_TEST_CASE( FormatAndMonikerEnumerators )
+{
+    static FORMATETC formats[2]{};
+    formats[0].cfFormat = CF_TEXT;
+    formats[0].dwAspect = DVASPECT_CONTENT;
+    formats[0].lindex = -1;
+    formats[0].tymed = TYMED_HGLOBAL;
+    formats[1] = formats[0];
+    formats[1].cfFormat = CF_UNICODETEXT;
+    auto enumerator = EnumFORMATETC::Create( formats, 2 );
+    BOOST_CHECK_THROW( EnumFORMATETC::Create( nullptr, 0 ), std::exception );
+    std::vector<FORMATETC> found;
+    bool ok = enumerator.Next( 3, found ) && found.size( ) == 2 && found[0].cfFormat == CF_TEXT && found[1].cfFormat == CF_UNICODETEXT;
+    BOOST_TEST( ok );
+    for ( auto& format : found ) CoTaskMemFree( format.ptd );
+    found.clear( );
+    ok = !enumerator.Next( 0, found ) && !enumerator.Next( 1, found );
+    BOOST_TEST( ok );
+
+    IMoniker* nativeMoniker = nullptr;
+    auto hr = CreateItemMoniker( L"!", L"item", &nativeMoniker );
+    BOOST_REQUIRE( SUCCEEDED( hr ) );
+    Moniker held( nativeMoniker );
+    MonikerEnumeratorMock native( nativeMoniker );
+    EnumMoniker monikers( &native, true );
+    Moniker item;
+    ok = monikers.Next( item ) && monikers.Next( item );
+    BOOST_TEST( ok );
+    std::vector<Moniker> batch;
+    ok = monikers.Next( 3, batch ) && batch.size( ) == 1;
+    BOOST_TEST( ok );
+    monikers.Reset( );
+    native.fail = true;
+    BOOST_CHECK_THROW( monikers.Next( item ), std::exception );
+    BOOST_CHECK_THROW( monikers.Next( 2, batch ), std::exception );
+    ok = batch.size( ) == 1 && static_cast<IMoniker*>( item ) == nativeMoniker;
+    BOOST_TEST( ok );
+}
+
+BOOST_AUTO_TEST_CASE( LicensedFactoryTypedOverloads )
+{
+    using CoreUnknown = Harlinn::Common::Core::Unknown;
+    EnumerationValue value;
+    EnumerationValue controlling;
+    LicensedFactoryMock native( value );
+    ClassFactory2 factory( &native, true );
+    CoreUnknown outer( &controlling, true );
+    const wchar_t contents[] = { L'a', L'\0', L'b' };
+    SysString key( contents, size_t( 3 ) );
+    auto nativeKey = const_cast<BSTR>( key.data( ) );
+    {
+        auto a = factory.CreateInstanceLic<CoreUnknown>( nativeKey );
+        auto b = factory.CreateInstanceLic<CoreUnknown>( key );
+        auto c = factory.CreateInstanceLic<CoreUnknown>( static_cast<IUnknown*>( &controlling ), nativeKey );
+        auto d = factory.CreateInstanceLic<CoreUnknown>( outer, nativeKey );
+        auto e = factory.CreateInstanceLic<CoreUnknown>( static_cast<IUnknown*>( &controlling ), key );
+        auto f = factory.CreateInstanceLic<CoreUnknown>( outer, key );
+        bool ok = a && b && c && d && e && f && native.outer == &controlling && native.key == nativeKey && SysStringLen( native.key ) == 3 && value.references == 7;
+        BOOST_TEST( ok );
+        IUnknown* raw = nullptr;
+        factory.CreateInstanceLic( key, &raw );
+        ok = raw == &value && native.key == nativeKey;
+        BOOST_TEST( ok );
+        raw->Release( );
+        factory.CreateInstanceLic( outer, key, &raw );
+        ok = raw == &value && native.outer == &controlling && native.key == nativeKey;
+        BOOST_TEST( ok );
+        raw->Release( );
+        SysString emptyKey;
+        auto emptyResult = factory.CreateInstanceLic<CoreUnknown>( emptyKey );
+        ok = emptyResult && native.key == nullptr;
+        BOOST_TEST( ok );
+        emptyResult = nullptr;
+        native.response = E_ACCESSDENIED;
+        BOOST_CHECK_THROW( factory.CreateInstanceLic<CoreUnknown>( key ), std::exception );
+        ok = value.references == 7;
+        BOOST_TEST( ok );
+    }
+    bool released = value.references == 1;
+    BOOST_TEST( released );
 }
 
 BOOST_AUTO_TEST_SUITE_END( )

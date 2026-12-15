@@ -19,6 +19,8 @@
 
 #include <HCCLib.h>
 #include <HCCExport.h>
+#include <bit>
+#include <string_view>
 
 namespace Harlinn::Common::Core
 {
@@ -29,8 +31,10 @@ namespace Harlinn::Common::Core
     /// Represents a globally unique identifier (GUID).
     /// </summary>
     /// <remarks>
-    /// A GUID is a 128-bit integer (16 bytes) that can be used across all computers and networks wherever 
-    /// a unique identifier is required. Such an identifier has a very low probability of being duplicated.
+    /// A GUID is a 128-bit integer (16 bytes) that can be used across all computers and networks wherever
+    /// a unique identifier is required. Comparisons and byte-array and Boost UUID conversions use the
+    /// Windows GUID memory representation, not RFC 4122 wire order. Use FromRfc4122Bytes and
+    /// ToRfc4122Bytes for interchange in UUID text or network byte order.
     /// </remarks>
     class Guid
     {
@@ -56,15 +60,9 @@ namespace Harlinn::Common::Core
             }
 
             constexpr DataT( uint64_t lo, uint64_t hi ) noexcept
-                : Base{ lo & 0XFFFFFFFF, ( ( lo >> 32 ) & 0XFFFF ), ( ( lo >> 48 ) & 0XFFFF ), 
-                    {( hi & 0xFF ), 
-                    ( ( hi >> 8 ) & 0xFF ), 
-                    ( ( hi >> 16 ) & 0xFF ), 
-                    ( ( hi >> 24 ) & 0xFF ), 
-                    ( ( hi >> 32 ) & 0xFF ), 
-                    ( ( hi >> 40 ) & 0xFF ), 
-                    ( ( hi >> 48 ) & 0xFF ), 
-                    ( ( hi >> 56 ) & 0xFF )} }
+                : Base{ static_cast<decltype( GUID::Data1 )>( lo ), static_cast<decltype( GUID::Data2 )>( lo >> 32 ), static_cast<decltype( GUID::Data3 )>( lo >> 48 ),
+                    { static_cast<Byte>( hi ), static_cast<Byte>( hi >> 8 ), static_cast<Byte>( hi >> 16 ), static_cast<Byte>( hi >> 24 ),
+                      static_cast<Byte>( hi >> 32 ), static_cast<Byte>( hi >> 40 ), static_cast<Byte>( hi >> 48 ), static_cast<Byte>( hi >> 56 ) } }
             {
             }
 
@@ -99,9 +97,17 @@ namespace Harlinn::Common::Core
                 return static_cast< UInt64 >( Base::Data1 ) | ( static_cast< UInt64 >( Base::Data2 ) << 32 ) | ( static_cast< UInt64 >( Base::Data3 ) << 48 );
             }
 
-            constexpr UInt64 Hi( ) const
+            constexpr UInt64 Hi( ) const noexcept
             {
                 return std::bit_cast< UInt64 >( Base::Data4 );
+            }
+
+            constexpr Byte ByteAt( size_t index ) const noexcept
+            {
+                if ( index < 4 ) return static_cast<Byte>( Base::Data1 >> ( index * 8 ) );
+                if ( index < 6 ) return static_cast<Byte>( Base::Data2 >> ( ( index - 4 ) * 8 ) );
+                if ( index < 8 ) return static_cast<Byte>( Base::Data3 >> ( ( index - 6 ) * 8 ) );
+                return Base::Data4[index - 8];
             }
         };
         
@@ -158,8 +164,8 @@ namespace Harlinn::Common::Core
 
         /// <summary>
         /// <para>
-        /// Creates a new Guid by treating the current value as a
-        /// 128-bit unsigned integer that gets incremented by 1.
+        /// Creates a new Guid by incrementing Hi as the low-order word and carrying into Lo.
+        /// The value wraps to zero on overflow; this is not the same as comparison order.
         /// </para>
         /// <para>
         /// This can be useful when writing tests that are easier 
@@ -182,7 +188,7 @@ namespace Harlinn::Common::Core
         }
 
         /// <summary>
-        /// Compares this Guid with another Guid.
+        /// Compares the unsigned bytes of two GUIDs lexicographically in Windows memory order.
         /// </summary>
         /// <param name="other">
         /// 
@@ -198,41 +204,22 @@ namespace Harlinn::Common::Core
         {
             if ( std::is_constant_evaluated( ) )
             {
-                auto self = std::bit_cast<std::array<Byte, 16>, GUID>( data_ );
-                auto othr = std::bit_cast<std::array<Byte, 16>, GUID>( other.data_ );
-                size_t i = 0;
-                while ( i < self.size() )
+                for ( size_t i = 0; i < 16; ++i )
                 {
-                    if ( self[i] != othr[i] )
-                    {
-                        return static_cast<int>(self[i]) - static_cast<int>( othr[i] );
-                    }
-                    ++i;
+                    const auto left = data_.ByteAt( i );
+                    const auto right = other.data_.ByteAt( i );
+                    if ( left != right ) return left < right ? -1 : 1;
                 }
                 return 0;
             }
-            else
-            {
-                __m128i self = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
-                __m128i othr = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &other ) );
-
-                const __m128i signsMask = _mm_xor_si128( self, othr );
-
-                __m128i compareResult = _mm_cmpgt_epi8( othr, self );
-                __m128i reverseCompareResult = _mm_cmpgt_epi8( self, othr );
-
-                // Flip sign-bits
-                compareResult = _mm_xor_si128( signsMask, compareResult );
-                reverseCompareResult = _mm_xor_si128( signsMask, reverseCompareResult );
-
-                UInt32 cmp = static_cast<UInt32>( _mm_movemask_epi8( compareResult ) );
-                UInt32 rcmp = static_cast<UInt32>( _mm_movemask_epi8( reverseCompareResult ) );
-
-                cmp = ( cmp - 1u ) ^ cmp;
-                rcmp = ( rcmp - 1u ) ^ rcmp;
-
-                return cmp < rcmp ? -1 : cmp == rcmp ? 0 : 1;
-            }
+            const auto self = _mm_loadu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
+            const auto rhs = _mm_loadu_si128( reinterpret_cast<const __m128i*>( &other.data_ ) );
+            const unsigned differences = static_cast<unsigned>( ~_mm_movemask_epi8( _mm_cmpeq_epi8( self, rhs ) ) ) & 0xffffu;
+            if ( !differences ) return 0;
+            const auto index = std::countr_zero( differences );
+            const auto* left = reinterpret_cast<const unsigned char*>( &data_ );
+            const auto* right = reinterpret_cast<const unsigned char*>( &other.data_ );
+            return left[index] < right[index] ? -1 : 1;
         }
 
         /// <summary>
@@ -241,10 +228,9 @@ namespace Harlinn::Common::Core
         /// <returns>
         /// true if the Guid is empty.
         /// </returns>
-        bool empty( ) const noexcept
+        constexpr bool empty( ) const noexcept
         {
-            __m128i self = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
-            return _mm_test_all_zeros( self, self ) != 0;
+            return data_.Lo( ) == 0 && data_.Hi( ) == 0;
         }
 
         /// <summary>
@@ -253,7 +239,7 @@ namespace Harlinn::Common::Core
         /// <returns>
         /// true if the Guid is empty.
         /// </returns>
-        bool IsEmpty( ) const noexcept
+        constexpr bool IsEmpty( ) const noexcept
         {
             return empty( );
         }
@@ -261,14 +247,13 @@ namespace Harlinn::Common::Core
         /// <summary>
         /// Test if the Guid is not empty.
         /// </summary>
-        explicit operator bool( ) const noexcept
+        constexpr explicit operator bool( ) const noexcept
         {
-            __m128i self = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
-            return _mm_test_all_zeros( self, self ) == 0;
+            return !empty( );
         }
         /// <summary>
         /// Constructs a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
         /// </summary>
         /// <param name="uuid">
         /// A zero terminated c-style character string.
@@ -276,7 +261,7 @@ namespace Harlinn::Common::Core
         HCC_EXPORT explicit Guid( const char* uuid );
         /// <summary>
         /// Constructs a Guid from its string representation.
-        /// The string representation must match L"{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
         /// </summary>
         /// <param name="uuid">
         /// A zero terminated c-style wide character string.
@@ -284,7 +269,7 @@ namespace Harlinn::Common::Core
         HCC_EXPORT explicit Guid( const wchar_t* uuid );
         /// <summary>
         /// Constructs a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
         /// </summary>
         /// <param name="uuid">
         /// A const reference to an AnsiString.
@@ -292,7 +277,7 @@ namespace Harlinn::Common::Core
         HCC_EXPORT explicit Guid( const AnsiString& uuid );
         /// <summary>
         /// Constructs a Guid from its string representation.
-        /// The string representation must match L"{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
         /// </summary>
         /// <param name="uuid">
         /// A const reference to a WideString.
@@ -301,7 +286,8 @@ namespace Harlinn::Common::Core
 
         /// <summary>
         /// Tries to parse a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
+        /// The result is cleared on failure.
         /// </summary>
         /// <param name="uuid">
         /// A zero terminated c-style character string.
@@ -312,7 +298,8 @@ namespace Harlinn::Common::Core
         HCC_EXPORT static bool TryParse( const char* uuid, Guid& result );
         /// <summary>
         /// Tries to parse a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
+        /// The result is cleared on failure.
         /// </summary>
         /// <param name="uuid">
         /// A zero terminated c-style wide character string.
@@ -323,7 +310,8 @@ namespace Harlinn::Common::Core
         HCC_EXPORT static bool TryParse( const wchar_t* uuid, Guid& result ) noexcept;
         /// <summary>
         /// Tries to parse a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
+        /// The result is cleared on failure.
         /// </summary>
         /// <param name="uuid">
         /// A const reference to an AnsiString.
@@ -334,7 +322,8 @@ namespace Harlinn::Common::Core
         HCC_EXPORT static bool TryParse( const AnsiString& uuid, Guid& result );
         /// <summary>
         /// Tries to parse a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
+        /// The result is cleared on failure.
         /// </summary>
         /// <param name="uuid">
         /// A const reference to a WideString.
@@ -344,9 +333,32 @@ namespace Harlinn::Common::Core
         /// </returns>
         HCC_EXPORT static bool TryParse( const WideString& uuid, Guid& result ) noexcept;
 
+        /// <summary>Parses a bounded ASCII GUID string, with or without braces.</summary>
+        /// <param name="uuid">The complete input, which need not be null terminated.</param>
+        /// <param name="result">Receives the parsed GUID, or an empty GUID on failure.</param>
+        /// <returns>True if the entire input is a valid GUID.</returns>
+        HCC_EXPORT static bool TryParse( std::string_view uuid, Guid& result ) noexcept;
+        /// <summary>Parses a bounded wide GUID string, with or without braces.</summary>
+        /// <param name="uuid">The complete input, which need not be null terminated.</param>
+        /// <param name="result">Receives the parsed GUID, or an empty GUID on failure.</param>
+        /// <returns>True if the entire input is a valid GUID.</returns>
+        HCC_EXPORT static bool TryParse( std::wstring_view uuid, Guid& result ) noexcept;
+
+        /// <summary>Parses an entire string-like GUID value, with or without braces.</summary>
+        /// <typeparam name="StringT">A string-like type containing char or wchar_t characters.</typeparam>
+        /// <param name="uuid">The complete input.</param>
+        /// <param name="result">Receives the parsed GUID, or an empty GUID on failure.</param>
+        /// <returns>True if the entire input is a valid GUID.</returns>
+        template<SimpleStringLike StringT>
+            requires ( std::is_same_v<StringT, AnsiString> == false && std::is_same_v<StringT, WideString> == false )
+        static bool TryParse( const StringT& uuid, Guid& result )
+        {
+            return TryParse( std::basic_string_view<typename StringT::value_type>( uuid.c_str( ), uuid.size( ) ), result );
+        }
+
         /// <summary>
         /// Parse a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
         /// </summary>
         /// <param name="uuid">
         /// A zero terminated c-style character string.
@@ -357,7 +369,7 @@ namespace Harlinn::Common::Core
         HCC_EXPORT static Guid Parse( const char* uuid );
         /// <summary>
         /// Parse a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
         /// </summary>
         /// <param name="uuid">
         /// A zero terminated c-style wide character string.
@@ -368,7 +380,7 @@ namespace Harlinn::Common::Core
         HCC_EXPORT static Guid Parse( const wchar_t* uuid );
         /// <summary>
         /// Parse a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
         /// </summary>
         /// <param name="uuid">
         /// A const reference to an AnsiString.
@@ -379,7 +391,7 @@ namespace Harlinn::Common::Core
         HCC_EXPORT static Guid Parse( const AnsiString& uuid );
         /// <summary>
         /// Parse a Guid from its string representation.
-        /// The string representation must match "{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
+        /// The format is xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx, optionally enclosed in braces.
         /// </summary>
         /// <param name="uuid">
         /// A const reference to a WideString.
@@ -389,11 +401,27 @@ namespace Harlinn::Common::Core
         /// </returns>
         HCC_EXPORT static Guid Parse( const WideString& uuid );
 
+        /// <summary>Parses a bounded ASCII GUID string, with or without braces.</summary>
+        /// <param name="uuid">The complete input.</param>
+        /// <returns>The parsed GUID.</returns>
+        /// <exception cref="ArgumentException">The input is not a valid GUID.</exception>
+        HCC_EXPORT static Guid Parse( std::string_view uuid );
+        /// <summary>Parses a bounded wide GUID string, with or without braces.</summary>
+        /// <param name="uuid">The complete input.</param>
+        /// <returns>The parsed GUID.</returns>
+        /// <exception cref="ArgumentException">The input is not a valid GUID.</exception>
+        HCC_EXPORT static Guid Parse( std::wstring_view uuid );
+
+        /// <summary>Parses an entire string-like GUID value, with or without braces.</summary>
+        /// <typeparam name="StringT">A string-like type containing char or wchar_t characters.</typeparam>
+        /// <param name="uuid">The complete input.</param>
+        /// <returns>The parsed GUID.</returns>
+        /// <exception cref="ArgumentException">The input is not a valid GUID.</exception>
         template<SimpleStringLike StringT>
             requires ( std::is_same_v<StringT,AnsiString> == false && std::is_same_v<StringT, WideString> == false )
         static Guid Parse( const StringT& uuid )
         {
-            return Parse( uuid.c_str( ) );
+            return Parse( std::basic_string_view<typename StringT::value_type>( uuid.c_str( ), uuid.size( ) ) );
         }
 
         HCC_EXPORT WideString ToWideString( ) const;
@@ -428,20 +456,20 @@ namespace Harlinn::Common::Core
         }
 
         /// <summary>
-        /// Retrieves the 64 most significant bits of this Guid as an unsigned 64-bit integer.
+        /// Retrieves the last eight Windows GUID memory bytes as a little-endian integer.
         /// </summary>
         /// <returns>
-        /// the 64 most significant bits of this Guid.
+        /// The last eight bytes as an unsigned 64-bit integer.
         /// </returns>
         constexpr uint64_t Hi( ) const noexcept
         {
             return data_.Hi( );
         }
         /// <summary>
-        /// Retrieves the 64 least significant bits of this Guid as an unsigned 64-bit integer.
+        /// Retrieves the first eight Windows GUID memory bytes as a little-endian integer.
         /// </summary>
         /// <returns>
-        /// the 64 least significant bits of this Guid.
+        /// The first eight bytes as an unsigned 64-bit integer.
         /// </returns>
 
         constexpr uint64_t Lo( ) const noexcept
@@ -455,11 +483,35 @@ namespace Harlinn::Common::Core
         /// <returns>
         /// The data of this Guid as a std::array&lt;Byte, 16&gt;.
         /// </returns>
-        constexpr std::array<Byte, 16> ToArray( ) const
+        constexpr std::array<Byte, 16> ToArray( ) const noexcept
         {
-            return std::bit_cast<const std::array<Byte, 16>>( data_ );
+            Bytes result{};
+            for ( size_t i = 0; i < result.size( ); ++i ) result[i] = data_.ByteAt( i );
+            return result;
         }
-        
+
+        /// <summary>Constructs a GUID from RFC 4122 network-order bytes.</summary>
+        /// <param name="bytes">The 16 bytes in UUID text order.</param>
+        /// <returns>The corresponding GUID.</returns>
+        static constexpr Guid FromRfc4122Bytes( const Bytes& bytes ) noexcept
+        {
+            return Guid( ( static_cast<UInt32>( bytes[0] ) << 24 ) | ( static_cast<UInt32>( bytes[1] ) << 16 ) | ( static_cast<UInt32>( bytes[2] ) << 8 ) | bytes[3],
+                static_cast<UInt16>( ( bytes[4] << 8 ) | bytes[5] ), static_cast<UInt16>( ( bytes[6] << 8 ) | bytes[7] ),
+                bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15] );
+        }
+
+        /// <summary>Returns the GUID as RFC 4122 network-order bytes.</summary>
+        /// <returns>The 16 bytes in UUID text order.</returns>
+        constexpr Bytes ToRfc4122Bytes( ) const noexcept
+        {
+            auto result = ToArray( );
+            std::swap( result[0], result[3] );
+            std::swap( result[1], result[2] );
+            std::swap( result[4], result[5] );
+            std::swap( result[6], result[7] );
+            return result;
+        }
+
         /// <summary>
         /// Retrieves the data of this Guid as a std::array&lt;Byte, 16&gt;.
         /// </summary>
@@ -513,8 +565,9 @@ namespace Harlinn::Common::Core
         /// true if this Guid is equal to other, otherwise false.
         /// </returns>
         template<GuidType T>
-        bool operator == ( const T& other ) const noexcept
+        constexpr bool operator == ( const T& other ) const noexcept
         {
+            if ( std::is_constant_evaluated( ) ) return CompareTo( Guid( other ) ) == 0;
             __m128i self = _mm_lddqu_si128( reinterpret_cast< const __m128i* >( &data_ ) );
             __m128i othr = _mm_lddqu_si128( reinterpret_cast< const __m128i* >( &other ) );
             __m128i mask = _mm_xor_si128( self, othr );
@@ -534,8 +587,9 @@ namespace Harlinn::Common::Core
         /// true if this Guid is not equal to other, otherwise false.
         /// </returns>
         template<GuidType T>
-        bool operator != ( const T& other ) const noexcept
+        constexpr bool operator != ( const T& other ) const noexcept
         {
+            if ( std::is_constant_evaluated( ) ) return CompareTo( Guid( other ) ) != 0;
             __m128i self = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
             __m128i othr = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &other ) );
             __m128i mask = _mm_xor_si128( self, othr );
@@ -557,6 +611,7 @@ namespace Harlinn::Common::Core
         template<GuidType T>
         constexpr bool operator <= ( const T& other ) const noexcept
         {
+            if ( std::is_constant_evaluated( ) ) return CompareTo( Guid( other ) ) <= 0;
             __m128i self = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
             __m128i othr = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &other ) );
 
@@ -591,8 +646,9 @@ namespace Harlinn::Common::Core
         /// true if this Guid is less than other, otherwise false.
         /// </returns>
         template<GuidType T>
-        bool operator < ( const T& other ) const noexcept
+        constexpr bool operator < ( const T& other ) const noexcept
         {
+            if ( std::is_constant_evaluated( ) ) return CompareTo( Guid( other ) ) < 0;
             __m128i self = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
             __m128i othr = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &other ) );
 
@@ -630,6 +686,7 @@ namespace Harlinn::Common::Core
         template<GuidType T>
         constexpr bool operator >= ( const T& other ) const noexcept
         {
+            if ( std::is_constant_evaluated( ) ) return CompareTo( Guid( other ) ) >= 0;
             __m128i self = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
             __m128i othr = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &other ) );
 
@@ -666,6 +723,7 @@ namespace Harlinn::Common::Core
         template<GuidType T>
         constexpr bool operator > ( const T& other ) const noexcept
         {
+            if ( std::is_constant_evaluated( ) ) return CompareTo( Guid( other ) ) > 0;
             __m128i self = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &data_ ) );
             __m128i othr = _mm_lddqu_si128( reinterpret_cast<const __m128i*>( &other ) );
 
@@ -723,14 +781,16 @@ namespace std
 {
     /// <summary>
     /// This specialization of std::hash for Harlinn::Common::Core::Guid
-    /// assumes that the distribution of values for the 8 last bytes of the
-    /// Guid is random enough to be used as a hash value.
+    /// mixes both 64-bit words of the GUID.
     /// </summary>
     template<> struct hash<Harlinn::Common::Core::Guid>
     {
         constexpr std::size_t operator()( const Harlinn::Common::Core::Guid& guid ) const noexcept
         {
-            return guid.Lo( );
+            auto value = guid.Lo( ) ^ std::rotl( guid.Hi( ), 1 );
+            value = ( value ^ ( value >> 30 ) ) * 0xbf58476d1ce4e5b9ULL;
+            value = ( value ^ ( value >> 27 ) ) * 0x94d049bb133111ebULL;
+            return static_cast<std::size_t>( value ^ ( value >> 31 ) );
         }
     };
 }

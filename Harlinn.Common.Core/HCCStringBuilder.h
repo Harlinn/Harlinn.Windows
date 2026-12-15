@@ -20,22 +20,101 @@
 
 #include "HCCBlocks.h"
 #include "HCCString.h"
+#include <algorithm>
+#include <array>
+#include <limits>
 
 namespace Harlinn::Common::Core
 {
+    /// <summary>Builds a string in blocks, preserving embedded null characters.</summary>
+    /// <typeparam name="T">The output character type, char or wchar_t.</typeparam>
+    /// <remarks>Cross-character appends use the system ANSI code page. Instances are not thread-safe.</remarks>
     template<typename T>
         requires std::is_same_v<T,char> || std::is_same_v<T, wchar_t>
     class StringBuilder
     {
         IO::Blocks::Stream stream_;
         static constexpr bool isWide = std::is_same_v<T, wchar_t>;
+
+        void CheckAppendSize( size_t characterCount ) const
+        {
+            constexpr auto maxBytes = ( std::min )( static_cast<unsigned long long>( ( std::numeric_limits<size_t>::max )( ) ),
+                static_cast<unsigned long long>( ( std::numeric_limits<long long>::max )( ) ) );
+            if ( characterCount > ( maxBytes - stream_.size( ) ) / sizeof( T ) )
+            {
+                throw ArgumentOutOfRangeException( "characterCount" );
+            }
+        }
+
+        void WriteCharacters( const T* data, size_t count )
+        {
+            CheckAppendSize( count );
+            stream_.Write( data, count * sizeof( T ) );
+        }
+
+        void WriteRepeated( const T* data, size_t length, size_t count )
+        {
+            if ( !count || !length )
+            {
+                return;
+            }
+            constexpr size_t maxCharacters = static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) / sizeof( T );
+            if ( count > maxCharacters / length )
+            {
+                throw ArgumentOutOfRangeException( "count" );
+            }
+            CheckAppendSize( count * length );
+            std::array<T, 256> buffer;
+            const size_t copiesPerBatch = buffer.size( ) / length;
+            if ( !copiesPerBatch )
+            {
+                while ( count-- )
+                {
+                    WriteCharacters( data, length );
+                }
+                return;
+            }
+            const size_t initializedCopies = ( std::min )( count, copiesPerBatch );
+            for ( size_t i = 0; i < initializedCopies; ++i )
+            {
+                std::copy_n( data, length, buffer.data( ) + i * length );
+            }
+            while ( count )
+            {
+                const size_t copies = ( std::min )( count, copiesPerBatch );
+                WriteCharacters( buffer.data( ), copies * length );
+                count -= copies;
+            }
+        }
     public:
         using value_type = T;
         using string_type = std::conditional_t<std::is_same_v<T, wchar_t>, WideString, AnsiString>;
 
         StringBuilder( ) = default;
 
-        string_type ToString( ) const
+        /// <summary>Returns the number of output characters currently stored.</summary>
+        /// <returns>The number of output characters, including embedded nulls.</returns>
+        [[nodiscard]] size_t Size( ) const noexcept
+        {
+            return stream_.size( ) / sizeof( value_type );
+        }
+
+        /// <summary>Tests whether the builder contains any characters.</summary>
+        /// <returns>True when the builder is empty.</returns>
+        [[nodiscard]] bool Empty( ) const noexcept
+        {
+            return stream_.size( ) == 0;
+        }
+
+        /// <summary>Removes all characters and releases the stored blocks.</summary>
+        void Clear( )
+        {
+            stream_.Clear( );
+        }
+
+        /// <summary>Copies the builder contents into its native string type.</summary>
+        /// <returns>A string containing all output characters.</returns>
+        [[nodiscard]] string_type ToString( ) const
         {
             if constexpr ( isWide )
             {
@@ -47,9 +126,12 @@ namespace Harlinn::Common::Core
             }
         }
 
+        /// <summary>Copies the builder contents into a compatible string type.</summary>
+        /// <typeparam name="StringT">A mutable string type with the builder's character type.</typeparam>
+        /// <returns>A string containing all output characters.</returns>
         template<StringLike StringT>
             requires std::is_same_v<typename StringT::value_type, value_type>
-        StringT ToString( ) const
+        [[nodiscard]] StringT ToString( ) const
         {
             return stream_.ToString<StringT>( );
         }
@@ -57,159 +139,158 @@ namespace Harlinn::Common::Core
 
 
 
+        /// <summary>Appends a CRLF line terminator.</summary>
         void AppendLine( )
         {
             if constexpr ( isWide )
             {
-                stream_.Write( L"\r\n", 2 * sizeof( wchar_t ) );
+                WriteCharacters( L"\r\n", 2 );
             }
             else
             {
-                stream_.Write( "\r\n", 2 );
+                WriteCharacters( "\r\n", 2 );
             }
         }
 
+        /// <summary>Formats and appends wide text.</summary>
+        /// <typeparam name="Types">The format argument types.</typeparam>
+        /// <param name="fmt">The format string.</param>
+        /// <param name="args">The format arguments.</param>
         template <class... Types>
         void Append( const std::wformat_string<Types...> fmt, Types&&... args )
         {
-            auto wstr = FormatV( fmt.get( ), std::make_wformat_args( args... ) );
-            if ( wstr )
-            {
-                if constexpr ( isWide )
-                {
-                    stream_.Write( wstr.c_str( ), wstr.Length( )*sizeof(wchar_t) );
-                }
-                else
-                {
-                    auto str = AnsiString::From( wstr );
-                    stream_.Write( str.c_str( ), str.Length( ) );
-                }
-            }
+            Append( FormatV( fmt.get( ), std::make_wformat_args( args... ) ) );
         }
+        /// <summary>Formats wide text and appends a CRLF terminator.</summary>
+        /// <typeparam name="Types">The format argument types.</typeparam>
+        /// <param name="fmt">The format string.</param>
+        /// <param name="args">The format arguments.</param>
         template <class... Types>
         void AppendLine( const std::wformat_string<Types...> fmt, Types&&... args )
         {
-            auto wstr = FormatV( fmt.get( ), std::make_wformat_args( args... ) );
-            if ( wstr )
-            {
-                if constexpr ( isWide )
-                {
-                    stream_.Write( wstr.c_str( ), wstr.Length( ) * sizeof( wchar_t ) );
-                }
-                else
-                {
-                    auto str = AnsiString::From( wstr );
-                    stream_.Write( str.c_str( ), str.Length( ) );
-                }
-            }
+            Append( FormatV( fmt.get( ), std::make_wformat_args( args... ) ) );
             AppendLine( );
         }
 
+        /// <summary>Formats and appends narrow text.</summary>
+        /// <typeparam name="Types">The format argument types.</typeparam>
+        /// <param name="fmt">The format string.</param>
+        /// <param name="args">The format arguments.</param>
         template <class... Types>
         void Append( const std::format_string<Types...> fmt, Types&&... args )
         {
-            auto str = FormatV( fmt.get( ), std::make_format_args( args... ) );
-            if ( str )
-            {
-                if constexpr ( isWide )
-                {
-                    auto wstr = WideString::From( str );
-                    stream_.Write( wstr.c_str( ), wstr.Length( ) * sizeof( wchar_t ) );
-                }
-                else
-                {
-                    stream_.Write( str.c_str( ), str.Length( ) );
-                }
-            }
+            Append( FormatV( fmt.get( ), std::make_format_args( args... ) ) );
         }
 
+        /// <summary>Formats narrow text and appends a CRLF terminator.</summary>
+        /// <typeparam name="Types">The format argument types.</typeparam>
+        /// <param name="fmt">The format string.</param>
+        /// <param name="args">The format arguments.</param>
         template <class... Types>
         void AppendLine( const std::format_string<Types...> fmt, Types&&... args )
         {
-            auto str = FormatV( fmt.get( ), std::make_format_args( args... ) );
-            if ( str )
-            {
-                if constexpr ( isWide )
-                {
-                    auto wstr = WideString::From( str );
-                    stream_.Write( wstr.c_str( ), wstr.Length( ) * sizeof( wchar_t ) );
-                }
-                else
-                {
-                    stream_.Write( str.c_str( ), str.Length( ) );
-                }
-            }
+            Append( FormatV( fmt.get( ), std::make_format_args( args... ) ) );
             AppendLine( );
         }
 
+        /// <summary>Appends null-terminated narrow text.</summary>
+        /// <param name="str">The source text; null has no effect.</param>
         void Append( const char* str )
         {
             if ( str )
             {
-                if constexpr ( isWide )
-                {
-                    auto wstr = WideString::From( str );
-                    stream_.Write( wstr.c_str( ), wstr.Length( ) * sizeof( wchar_t ) );
-                }
-                else
-                {
-                    auto strLength = LengthOf( str );
-                    stream_.Write( str, strLength );
-                }
+                AppendRange( str, LengthOf( str ) );
             }
         }
 
+        /// <summary>Appends null-terminated wide text.</summary>
+        /// <param name="wstr">The source text; null has no effect.</param>
         void Append( const wchar_t* wstr )
         {
             if ( wstr )
             {
-                if constexpr ( isWide )
-                {
-                    auto strLength = LengthOf( wstr );
-                    stream_.Write( wstr, strLength * sizeof( wchar_t ) );
-                }
-                else
-                {
-                    auto str = AnsiString::From( wstr );
-                    stream_.Write( str, str.Length() );
-                }
+                AppendRange( wstr, LengthOf( wstr ) );
             }
         }
 
+        /// <summary>Appends a specified number of narrow characters, including embedded nulls.</summary>
+        /// <param name="data">Source characters, or null when count is zero.</param>
+        /// <param name="count">Number of source characters.</param>
+        /// <exception cref="ArgumentNullException">The source is null and count is nonzero.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">The length exceeds the stream or conversion limit.</exception>
+        void AppendRange( const char* data, size_t count )
+        {
+            if ( !data && count )
+            {
+                throw ArgumentNullException( "data" );
+            }
+            if ( !count )
+            {
+                return;
+            }
+            if constexpr ( isWide )
+            {
+                if ( count > static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) )
+                {
+                    throw ArgumentOutOfRangeException( "count" );
+                }
+                auto converted = WideString::From( std::string_view( data, count ) );
+                WriteCharacters( converted.data( ), converted.size( ) );
+            }
+            else
+            {
+                WriteCharacters( data, count );
+            }
+        }
+
+        /// <summary>Appends a specified number of wide characters, including embedded nulls.</summary>
+        /// <param name="data">Source characters, or null when count is zero.</param>
+        /// <param name="count">Number of source characters.</param>
+        /// <exception cref="ArgumentNullException">The source is null and count is nonzero.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">The length exceeds the stream or conversion limit.</exception>
+        void AppendRange( const wchar_t* data, size_t count )
+        {
+            if ( !data && count )
+            {
+                throw ArgumentNullException( "data" );
+            }
+            if ( !count )
+            {
+                return;
+            }
+            if constexpr ( isWide )
+            {
+                WriteCharacters( data, count );
+            }
+            else
+            {
+                if ( count > static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) )
+                {
+                    throw ArgumentOutOfRangeException( "count" );
+                }
+                auto converted = AnsiString::From( std::wstring_view( data, count ) );
+                WriteCharacters( converted.data( ), converted.size( ) );
+            }
+        }
+
+        /// <summary>Appends narrow string contents, including embedded nulls.</summary>
+        /// <typeparam name="StringT">A supported narrow string or string view.</typeparam>
+        /// <param name="str">The source string.</param>
         template<typename StringT>
             requires std::is_same_v<StringT, std::string_view> || std::is_same_v<StringT, std::string> || std::is_same_v<StringT, AnsiString>
         void Append( const StringT& str )
         {
-            if ( str.empty() == false )
-            {
-                if constexpr ( isWide )
-                {
-                    auto wstr = WideString::From( str );
-                    stream_.Write( wstr.c_str( ), wstr.Length( ) * sizeof( wchar_t ) );
-                }
-                else
-                {
-                    stream_.Write( str.data(), str.size() );
-                }
-            }
+            AppendRange( str.data( ), str.size( ) );
         }
 
+        /// <summary>Appends wide string contents, including embedded nulls.</summary>
+        /// <typeparam name="StringT">A supported wide string or string view.</typeparam>
+        /// <param name="str">The source string.</param>
         template<typename StringT>
             requires std::is_same_v<StringT, std::wstring_view> || std::is_same_v<StringT, std::wstring> || std::is_same_v<StringT, WideString>
         void Append( const StringT& str )
         {
-            if ( str.empty( ) == false )
-            {
-                if constexpr ( isWide )
-                {
-                    stream_.Write( str.data( ), str.size( ) * sizeof( wchar_t ) );
-                }
-                else
-                {
-                    auto astr = AnsiString::From( str );
-                    stream_.Write( astr.c_str( ), astr.Length( ) );
-                }
-            }
+            AppendRange( str.data( ), str.size( ) );
         }
 
         template<typename StringT>
@@ -222,71 +303,57 @@ namespace Harlinn::Common::Core
         }
 
 
+        /// <summary>Appends one narrow character.</summary>
+        /// <param name="c">The source character.</param>
         void Append( char c )
         {
-            if constexpr ( isWide )
-            {
-                std::string_view view( &c, 1 );
-                auto wstr = WideString::From( view );
-                stream_.Write( wstr.c_str( ), wstr.Length( ) * sizeof( wchar_t ) );
-            }
-            else
-            {
-                stream_.Write( &c, 1 );
-            }
+            AppendRange( &c, 1 );
         }
 
+        /// <summary>Appends repeated copies of a narrow character.</summary>
+        /// <param name="c">The source character.</param>
+        /// <param name="count">The number of copies.</param>
         void Append( char c, size_t count )
         {
+            if ( !count )
+            {
+                return;
+            }
             if constexpr ( isWide )
             {
-                std::string_view view( &c, 1 );
-                auto wstr = WideString::From( view );
-                for ( size_t i = 0; i < count; i++ )
-                {
-                    stream_.Write( wstr.c_str( ), wstr.Length( ) * sizeof( wchar_t ) );
-                }
+                auto converted = WideString::From( std::string_view( &c, 1 ) );
+                WriteRepeated( converted.data( ), converted.size( ), count );
             }
             else
             {
-                for ( size_t i = 0; i < count; i++ )
-                {
-                    stream_.Write( &c, 1 );
-                }
+                WriteRepeated( &c, 1, count );
             }
         }
 
+        /// <summary>Appends one wide character.</summary>
+        /// <param name="c">The source character.</param>
         void Append( wchar_t c )
         {
-            if constexpr ( isWide )
-            {
-                stream_.Write( &c, sizeof( wchar_t ) );
-            }
-            else
-            {
-                std::wstring_view view( &c, 1 );
-                auto str = AnsiString::From( view );
-                stream_.Write( str, str.Length( ) );
-            }
+            AppendRange( &c, 1 );
         }
 
+        /// <summary>Appends repeated copies of a wide character.</summary>
+        /// <param name="c">The source character.</param>
+        /// <param name="count">The number of copies.</param>
         void Append( wchar_t c, size_t count )
         {
+            if ( !count )
+            {
+                return;
+            }
             if constexpr ( isWide )
             {
-                for ( size_t i = 0; i < count; i++ )
-                {
-                    stream_.Write( &c, sizeof( wchar_t ) );
-                }
+                WriteRepeated( &c, 1, count );
             }
             else
             {
-                std::wstring_view view( &c, 1 );
-                auto str = AnsiString::From( view );
-                for ( size_t i = 0; i < count; i++ )
-                {
-                    stream_.Write( str, str.Length( ) );
-                }
+                auto converted = AnsiString::From( std::wstring_view( &c, 1 ) );
+                WriteRepeated( converted.data( ), converted.size( ), count );
             }
         }
 

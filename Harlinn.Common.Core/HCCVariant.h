@@ -22,6 +22,9 @@
 #include <HCCDateTime.h>
 #include <HCCCurrency.h>
 #include <HCCLogging.h>
+#include <cmath>
+#include <limits>
+#include <utility>
 
 #pragma comment(lib,"Propsys.lib")
 
@@ -124,6 +127,36 @@ namespace Harlinn::Common::Core
 
     namespace Internal
     {
+        template<typename T, typename SourceT>
+        T CheckedVariantNumericCast( SourceT value )
+        {
+            if constexpr ( std::is_integral_v<T> && std::is_integral_v<SourceT> )
+            {
+                if ( !std::in_range<T>( value ) )
+                {
+                    CheckHRESULT( DISP_E_OVERFLOW );
+                }
+            }
+            else if constexpr ( std::is_integral_v<T> && std::is_floating_point_v<SourceT> )
+            {
+                const double truncated = std::trunc( static_cast<double>( value ) );
+                const double upper = std::ldexp( 1.0, std::numeric_limits<T>::digits );
+                const double lower = std::is_signed_v<T> ? -upper : 0.0;
+                if ( !( truncated >= lower && truncated < upper ) )
+                {
+                    CheckHRESULT( DISP_E_OVERFLOW );
+                }
+            }
+            else if constexpr ( std::is_floating_point_v<T> && std::is_floating_point_v<SourceT> && sizeof( T ) < sizeof( SourceT ) )
+            {
+                if ( std::isfinite( value ) && ( value > std::numeric_limits<T>::max( ) || value < -std::numeric_limits<T>::max( ) ) )
+                {
+                    CheckHRESULT( DISP_E_OVERFLOW );
+                }
+            }
+            return static_cast<T>( value );
+        }
+
         template<Core::VariantType vt, typename ValueT, typename VariantValueT = ValueT >
         struct VariantTypeTraits : public std::true_type
         {
@@ -208,7 +241,16 @@ namespace Harlinn::Common::Core
             auto valueSize = value.size( );
             if ( valueSize )
             {
-                return SysAllocStringLen( value.c_str( ), static_cast< UINT >( valueSize ) );
+                if ( valueSize > ( std::numeric_limits<UINT>::max )( ) / sizeof( wchar_t ) )
+                {
+                    CheckHRESULT( E_INVALIDARG );
+                }
+                auto result = SysAllocStringLen( value.c_str( ), static_cast<UINT>( valueSize ) );
+                if ( !result )
+                {
+                    CheckHRESULT( E_OUTOFMEMORY );
+                }
+                return result;
             }
             else
             {
@@ -303,7 +345,7 @@ namespace Harlinn::Common::Core
             {
                 UINT length = SysStringLen( bstr );
                 auto result = SysAllocStringLen( bstr, length );
-                if ( ( !result ) && length )
+                if ( !result )
                 {
                     CheckHRESULT( E_OUTOFMEMORY );
                 }
@@ -321,8 +363,12 @@ namespace Harlinn::Common::Core
         explicit SysString( const StringT& str )
             : bstr_( 0 )
         {
-            bstr_ = SysAllocStringLen( str.c_str( ), UINT( str.length( ) ) );
-            if ( ( bstr_ == nullptr ) && ( str.length( ) ) )
+            if ( str.length( ) > ( std::numeric_limits<UINT>::max )( ) / sizeof( wchar_t ) )
+            {
+                CheckHRESULT( E_INVALIDARG );
+            }
+            bstr_ = SysAllocStringLen( str.c_str( ), static_cast<UINT>( str.length( ) ) );
+            if ( bstr_ == nullptr )
             {
                 CheckHRESULT( E_OUTOFMEMORY );
             }
@@ -333,8 +379,12 @@ namespace Harlinn::Common::Core
             : bstr_( 0 )
         {
             auto wstr = Core::ToWideString( str );
-            bstr_ = SysAllocStringLen( wstr.c_str( ), UINT( wstr.length( ) ) );
-            if ( ( bstr_ == nullptr ) && ( wstr.length( ) ) )
+            if ( wstr.length( ) > ( std::numeric_limits<UINT>::max )( ) / sizeof( wchar_t ) )
+            {
+                CheckHRESULT( E_INVALIDARG );
+            }
+            bstr_ = SysAllocStringLen( wstr.c_str( ), static_cast<UINT>( wstr.length( ) ) );
+            if ( bstr_ == nullptr )
             {
                 CheckHRESULT( E_OUTOFMEMORY );
             }
@@ -347,7 +397,7 @@ namespace Harlinn::Common::Core
             if ( !attach )
             {
                 bstr_ = SysAllocString( str );
-                if ( ( bstr_ == nullptr ) && str && str[0] )
+                if ( !bstr_ && str )
                 {
                     CheckHRESULT( E_OUTOFMEMORY );
                 }
@@ -361,8 +411,12 @@ namespace Harlinn::Common::Core
         explicit SysString( const wchar_t* str, size_t strLength )
             : bstr_( 0 )
         {
-            bstr_ = SysAllocStringLen( str, UINT( strLength ) );
-            if ( ( bstr_ == nullptr ) && str && str[0] )
+            if ( strLength > ( std::numeric_limits<UINT>::max )( ) / sizeof( wchar_t ) )
+            {
+                CheckHRESULT( E_INVALIDARG );
+            }
+            bstr_ = SysAllocStringLen( str, static_cast<UINT>( strLength ) );
+            if ( !bstr_ )
             {
                 CheckHRESULT( E_OUTOFMEMORY );
             }
@@ -405,14 +459,11 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] size_t Hash( ) const noexcept
         {
-            if ( bstr_ )
+            if ( !empty( ) )
             {
                 return XXH3_64bits( bstr_, length( ) * sizeof( CharType ) );
             }
-            else
-            {
-                return 0;
-            }
+            return 0;
         }
 
 
@@ -421,12 +472,9 @@ namespace Harlinn::Common::Core
         {
             if ( bstr_ != other.bstr_ )
             {
-                if ( bstr_ )
-                {
-                    SysFreeString( bstr_ );
-                    bstr_ = nullptr;
-                }
-                bstr_ = Copy( other.bstr_ );
+                auto replacement = Copy( other.bstr_ );
+                SysFreeString( bstr_ );
+                bstr_ = replacement;
             }
             return *this;
         }
@@ -452,7 +500,7 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] constexpr iterator end( ) noexcept
         {
-            return iterator( bstr_ + length() );
+            return iterator( bstr_ ? bstr_ + length( ) : nullptr );
         }
 
         [[nodiscard]] constexpr const_iterator begin( ) const noexcept
@@ -462,7 +510,7 @@ namespace Harlinn::Common::Core
 
         [[nodiscard]] constexpr const_iterator end( ) const noexcept
         {
-            return const_iterator( bstr_ + length( ) );
+            return const_iterator( bstr_ ? bstr_ + length( ) : nullptr );
         }
 
         [[nodiscard]] constexpr const_iterator cbegin( ) const noexcept
@@ -527,23 +575,7 @@ namespace Harlinn::Common::Core
 
         bool operator == ( const SysString& other ) const
         {
-            if ( bstr_ != other.bstr_ )
-            {
-                if ( bstr_ && other.bstr_ )
-                {
-                    auto len = SysStringLen( bstr_ );
-                    auto lenOther = SysStringLen( other.bstr_ );
-                    if ( len == lenOther )
-                    {
-                        return wmemcmp( bstr_, other.bstr_, len ) == 0;
-                    }
-                }
-                return false;
-            }
-            else
-            {
-                return true;
-            }
+            return std::wstring_view( c_str( ), length( ) ) == std::wstring_view( other.c_str( ), other.length( ) );
         }
         bool operator != ( const SysString& other ) const
         {
@@ -552,23 +584,7 @@ namespace Harlinn::Common::Core
 
         bool operator == ( const wchar_t* other ) const
         {
-            if ( bstr_ != other )
-            {
-                if ( bstr_ && other )
-                {
-                    auto len = SysStringLen( bstr_ );
-                    auto lenOther = wcslen( other );
-                    if ( len == lenOther )
-                    {
-                        return wmemcmp( bstr_, other, len ) == 0;
-                    }
-                }
-                return false;
-            }
-            else
-            {
-                return true;
-            }
+            return CompareTo( other ) == 0;
         }
         bool operator != ( const wchar_t* other ) const
         {
@@ -578,20 +594,7 @@ namespace Harlinn::Common::Core
         template<WideStringLike StringT>
         bool operator == ( const StringT& other ) const
         {
-            if ( bstr_ )
-            {
-                auto len = SysStringLen( bstr_ );
-                auto lenOther = other.size();
-                if ( len == lenOther )
-                {
-                    return wmemcmp( bstr_, other.data(), len ) == 0;
-                }
-                return false;
-            }
-            else
-            {
-                return other.empty( );
-            }
+            return std::wstring_view( c_str( ), length( ) ) == std::wstring_view( other.c_str( ), other.size( ) );
         }
         template<WideStringLike StringT>
         bool operator != ( const StringT& other ) const
@@ -601,23 +604,7 @@ namespace Harlinn::Common::Core
 
         bool operator == ( const std::wstring_view& other ) const
         {
-            if ( bstr_ != other.data() )
-            {
-                if ( bstr_ && ( other.empty() == false ) )
-                {
-                    auto len = SysStringLen( bstr_ );
-                    auto lenOther = other.size();
-                    if ( len == lenOther )
-                    {
-                        return wmemcmp( bstr_, other.data(), len ) == 0;
-                    }
-                }
-                return false;
-            }
-            else
-            {
-                return true;
-            }
+            return std::wstring_view( c_str( ), length( ) ) == other;
         }
         bool operator != ( const std::wstring_view& other ) const
         {
@@ -638,26 +625,7 @@ namespace Harlinn::Common::Core
 
         int CompareTo( const SysString& other ) const
         {
-            if ( bstr_ != other.bstr_ )
-            {
-                auto len = length( );
-                auto otherLen = other.length( );
-                auto maxCompareLength = std::min( len, otherLen );
-                auto result = wmemcmp( bstr_, other.data( ), maxCompareLength );
-                if ( result == 0 )
-                {
-                    if ( len == otherLen )
-                    {
-                        return 0;
-                    }
-                    return len < otherLen ? -1 : 1;
-                }
-                return result;
-            }
-            else
-            {
-                return 0;
-            }
+            return std::wstring_view( c_str( ), length( ) ).compare( std::wstring_view( other.c_str( ), other.length( ) ) );
         }
         bool operator < ( const SysString & other ) const
         {
@@ -679,26 +647,7 @@ namespace Harlinn::Common::Core
 
         int CompareTo( const wchar_t* other ) const
         {
-            if ( bstr_ != other )
-            {
-                auto len = length( );
-                auto otherLen = wcslen(other);
-                auto maxCompareLength = std::min( len, otherLen );
-                auto result = wmemcmp( bstr_, other, maxCompareLength );
-                if ( result == 0 )
-                {
-                    if ( len == otherLen )
-                    {
-                        return 0;
-                    }
-                    return len < otherLen ? -1 : 1;
-                }
-                return result;
-            }
-            else
-            {
-                return 0;
-            }
+            return std::wstring_view( c_str( ), length( ) ).compare( other ? std::wstring_view( other ) : std::wstring_view( ) );
         }
         bool operator < ( const wchar_t* other ) const
         {
@@ -721,26 +670,7 @@ namespace Harlinn::Common::Core
         template<WideStringLike StringT>
         int CompareTo( const StringT& other ) const
         {
-            if ( bstr_ != other )
-            {
-                auto len = length( );
-                auto otherLen = other.size();
-                auto maxCompareLength = std::min( len, otherLen );
-                auto result = wmemcmp( bstr_, other.data(), maxCompareLength );
-                if ( result == 0 )
-                {
-                    if ( len == otherLen )
-                    {
-                        return 0;
-                    }
-                    return len < otherLen ? -1 : 1;
-                }
-                return result;
-            }
-            else
-            {
-                return 0;
-            }
+            return std::wstring_view( c_str( ), length( ) ).compare( std::wstring_view( other.c_str( ), other.size( ) ) );
         }
 
         template<WideStringLike StringT>
@@ -766,26 +696,7 @@ namespace Harlinn::Common::Core
 
         int CompareTo( const std::wstring_view& other ) const
         {
-            if ( bstr_ != other )
-            {
-                auto len = length( );
-                auto otherLen = other.size( );
-                auto maxCompareLength = std::min( len, otherLen );
-                auto result = wmemcmp( bstr_, other.data( ), maxCompareLength );
-                if ( result == 0 )
-                {
-                    if ( len == otherLen )
-                    {
-                        return 0;
-                    }
-                    return len < otherLen ? -1 : 1;
-                }
-                return result;
-            }
-            else
-            {
-                return 0;
-            }
+            return std::wstring_view( c_str( ), length( ) ).compare( other );
         }
         bool operator < ( const std::wstring_view& other ) const
         {
@@ -840,49 +751,39 @@ namespace Harlinn::Common::Core
 
         SysString clone() const
         {
-            return SysString( bstr_ );
+            return SysString( *this );
         }
 
         void resize( size_type newLength )
         {
-            if ( newLength )
+            if ( newLength > ( std::numeric_limits<UINT>::max )( ) / sizeof( CharType ) )
             {
-                if ( bstr_ )
-                {
-                    auto size = size_t( SysStringLen( bstr_ ) );
-                    if ( newLength > size )
-                    {
-                        auto tmp = SysAllocStringByteLen( nullptr, static_cast< UInt32 >( newLength * sizeof( CharType ) ) );
-                        if ( tmp == nullptr )
-                        {
-                            CheckHRESULT( E_OUTOFMEMORY );
-                        }
-                        wmemcpy_s( tmp, newLength, bstr_, size );
-                        SysFreeString( bstr_ );
-                        bstr_ = tmp;
-                    }
-                    else if ( newLength < size )
-                    {
-                        auto tmp = SysAllocStringLen( bstr_, static_cast< UInt32 >( newLength ) );
-                        if ( tmp == nullptr )
-                        {
-                            CheckHRESULT( E_OUTOFMEMORY );
-                        }
-                        SysFreeString( bstr_ );
-                        bstr_ = tmp;
-                    }
-                }
-                else
-                {
-                    bstr_ = SysAllocStringByteLen( nullptr, static_cast< UInt32 >( newLength * sizeof( CharType ) ) );
-                }
+                CheckHRESULT( E_INVALIDARG );
             }
-            else if ( bstr_ )
+            const auto oldLength = length( );
+            if ( newLength == oldLength )
             {
-                auto tmp = bstr_;
+                return;
+            }
+            if ( !newLength )
+            {
+                SysFreeString( bstr_ );
                 bstr_ = nullptr;
-                SysFreeString( tmp );
+                return;
             }
+            auto replacement = SysAllocStringLen( nullptr, static_cast<UINT>( newLength ) );
+            if ( !replacement )
+            {
+                CheckHRESULT( E_OUTOFMEMORY );
+            }
+            const auto preserved = std::min( oldLength, newLength );
+            if ( preserved )
+            {
+                std::copy_n( bstr_, preserved, replacement );
+            }
+            std::fill( replacement + preserved, replacement + newLength, L'\0' );
+            SysFreeString( bstr_ );
+            bstr_ = replacement;
         }
 
 
@@ -1033,6 +934,7 @@ namespace Harlinn::Common::Core
                 {
                     CheckHRESULT( hr );
                 }
+                return static_cast<VariantType>( vt );
             }
             else
             {
@@ -1062,7 +964,10 @@ namespace Harlinn::Common::Core
                 }
             }
             SafeArrayLock( const SafeArrayLock& other ) = delete;
-            SafeArrayLock( SafeArrayLock&& other ) = default;
+            SafeArrayLock( SafeArrayLock&& other ) noexcept
+                : safeArray_( std::exchange( other.safeArray_, nullptr ) )
+            {
+            }
             SafeArrayLock& operator = ( const SafeArrayLock& other ) = delete;
             SafeArrayLock& operator = ( SafeArrayLock&& other ) noexcept
             {
@@ -1113,7 +1018,10 @@ namespace Harlinn::Common::Core
             }
 
             DataLock( const DataLock& other ) = delete;
-            DataLock( DataLock&& other ) = default;
+            DataLock( DataLock&& other ) noexcept
+                : safeArray_( std::exchange( other.safeArray_, nullptr ) ), data_( std::exchange( other.data_, nullptr ) )
+            {
+            }
             DataLock& operator = ( const DataLock& other ) = delete;
             DataLock& operator = ( DataLock&& other ) noexcept
             {
@@ -1175,16 +1083,20 @@ namespace Harlinn::Common::Core
             using TraitsType = TraitsT;
 
             constexpr auto variantType = TraitsType::VariantType;
+            static_assert( TraitsType::value, "Unsupported SAFEARRAY element type" );
             auto containerSize = container.size( );
-
-            ptr_ = SafeArrayCreateVector( static_cast< VARTYPE >( variantType ), 0, static_cast<ULONG>( containerSize ) );
-            if ( !ptr_ )
+            if ( containerSize > ( std::numeric_limits<ULONG>::max )( ) )
+            {
+                CheckHRESULT( E_INVALIDARG );
+            }
+            SafeArray result( SafeArrayCreateVector( static_cast<VARTYPE>( variantType ), 0, static_cast<ULONG>( containerSize ) ) );
+            if ( !result.ptr_ )
             {
                 ThrowHRESULT( E_OUTOFMEMORY );
             }
             if ( containerSize )
             {
-                DataLock dataLock( *this );
+                DataLock dataLock( result );
                 auto containerData = container.data( );
                 auto data = dataLock.Data< typename TraitsType::VariantValueType >();
 
@@ -1200,6 +1112,7 @@ namespace Harlinn::Common::Core
                     memcpy( data, containerData, containerSize * sizeof( typename TraitsType::ValueType ) );
                 }
             }
+            ptr_ = result.Detach( );
         }
 
 
@@ -1455,19 +1368,8 @@ namespace Harlinn::Common::Core
         /// </summary>
         bool IsBSTR( ) const
         {
-            if ( ptr_ )
-            {
-                return ( ptr_->fFeatures & FADF_BSTR ) != 0;
-            }
-            if ( HaveVariantType( ) )
-            {
-                auto variantType = GetVariantType( );
-                if ( variantType == VariantType::BStr )
-                {
-                    return true;
-                }
-            }
-            return false;
+            return ptr_ && ( ( ptr_->fFeatures & FADF_BSTR ) != 0 ||
+                ( HaveVariantType( ) && GetVariantType( ) == VariantType::BStr ) );
         }
 
         /// <summary>
@@ -1520,21 +1422,31 @@ namespace Harlinn::Common::Core
 
         SafeArray& operator = ( const SafeArray& other )
         {
-            if (  ptr_ != other.ptr_  )
+            if ( ptr_ != other.ptr_ )
             {
+                SafeArray replacement( other );
                 if ( ptr_ )
                 {
                     auto hr = SafeArrayDestroy( ptr_ );
                     CheckHRESULT( hr );
-                    ptr_ = nullptr;
                 }
-                auto hr = SafeArrayCopy( other.ptr_, &ptr_ );
-                if ( FAILED( hr ) )
-                {
-                    CheckHRESULT( hr );
-                }
+                ptr_ = replacement.Detach( );
             }
             return *this;
+        }
+
+        /// <summary>Destroys the current array and obtains an address for a native output parameter.</summary>
+        /// <returns>A pointer to the empty SAFEARRAY handle.</returns>
+        /// <exception cref="SystemException">The existing array is locked or cannot be destroyed.</exception>
+        SAFEARRAY** ReleaseAndGetAddressOf( )
+        {
+            if ( ptr_ )
+            {
+                auto hr = SafeArrayDestroy( ptr_ );
+                CheckHRESULT( hr );
+                ptr_ = nullptr;
+            }
+            return &ptr_;
         }
 
         SafeArray& operator = ( SafeArray&& other ) noexcept
@@ -1602,12 +1514,20 @@ namespace Harlinn::Common::Core
 
         size_t size( ) const
         {
-            size_t result = 0;
             auto dimensions = Dimensions( );
-            auto bounds = Bounds( );
-            for ( UINT i = 0; i < dimensions; i++ )
+            if ( !dimensions )
             {
-                result += bounds[ i ].size( );
+                return 0;
+            }
+            size_t result = 1;
+            for ( UINT i = 0; i < dimensions; ++i )
+            {
+                auto count = static_cast<size_t>( ptr_->rgsabound[ i ].cElements );
+                if ( count && result > ( std::numeric_limits<size_t>::max )( ) / count )
+                {
+                    CheckHRESULT( DISP_E_OVERFLOW );
+                }
+                result *= count;
             }
             return result;
         }
@@ -1680,10 +1600,10 @@ namespace Harlinn::Common::Core
         {
             if ( ptr_ )
             {
-                VariantType result;
-                auto hr = SafeArrayGetVartype( ptr_, reinterpret_cast< VARTYPE* >( &result ) );
+                VARTYPE result = VT_EMPTY;
+                auto hr = SafeArrayGetVartype( ptr_, &result );
                 CheckHRESULT( hr );
-                return result;
+                return static_cast<VariantType>( result );
             }
             return VariantType::Empty;
         }
@@ -1710,9 +1630,13 @@ namespace Harlinn::Common::Core
                                 container[ i ] = TraitsType::Convert( dataPtr[ i ] );
                             }
                         }
-                        else
+                        else if ( length )
                         {
                             container.assign( dataPtr, dataPtr + length );
+                        }
+                        else
+                        {
+                            container.clear( );
                         }
                     }
                     else
@@ -1781,7 +1705,7 @@ namespace Harlinn::Common::Core
                             }
                             else
                             {
-                                return std::equal( container.begin(), container.end(), dataPtr, dataPtr + containerSize );
+                                return !containerSize || std::equal( container.begin( ), container.end( ), dataPtr, dataPtr + containerSize );
                             }
                         }
                     }
@@ -1804,17 +1728,23 @@ namespace Harlinn::Common::Core
                         auto length = static_cast< size_t >( Length( ) );
                         auto containerSize = container.size( );
                         auto compareSize = std::min( length, containerSize );
-                        Int32 result = 0;
                         DataLock dataLock( *this );
                         auto* dataPtr = dataLock.Data<typename TraitsType::VariantValueType>( );
-                        if constexpr ( TraitsType::RequiresConversion )
+                        for ( size_t i = 0; i < compareSize; ++i )
                         {
-                            return Core::Compare( container.data( ), container.size( ), dataPtr, containerSize, TraitsType::Convert );
+                            if constexpr ( TraitsType::RequiresConversion )
+                            {
+                                auto element = TraitsType::Convert( dataPtr[ i ] );
+                                if ( container[ i ] < element ) return -1;
+                                if ( element < container[ i ] ) return 1;
+                            }
+                            else
+                            {
+                                if ( container[ i ] < dataPtr[ i ] ) return -1;
+                                if ( dataPtr[ i ] < container[ i ] ) return 1;
+                            }
                         }
-                        else
-                        {
-                            return Core::Compare( container.data( ), container.size( ), dataPtr, containerSize );
-                        }
+                        return containerSize < length ? -1 : ( containerSize > length ? 1 : 0 );
                         
                     }
                     else
@@ -1884,13 +1814,13 @@ namespace Harlinn::Common::Core
                 {
                     CheckHRESULT( E_INVALIDARG );
                 }
-                VariantType variantType;
-                auto hr = SafeArrayGetVartype( ptr, reinterpret_cast< VARTYPE* >( &variantType ) );
+                VARTYPE variantType = VT_EMPTY;
+                auto hr = SafeArrayGetVartype( ptr, &variantType );
                 if ( FAILED( hr ) )
                 {
                     CheckHRESULT( hr );
                 }
-                if ( variantType != Traits::VariantType )
+                if ( static_cast<VariantType>( variantType ) != Traits::VariantType )
                 {
                     CheckHRESULT( E_INVALIDARG );
                 }
@@ -1999,7 +1929,24 @@ namespace Harlinn::Common::Core
             return ( Type( ) & VariantType::Array ) != VariantType::Empty;
         }
 
+        /// <summary>Clears the value and prepares it for a native output parameter.</summary>
+        /// <returns>A pointer to an initialized empty VARIANT.</returns>
+        /// <exception cref="SystemException">The existing value could not be cleared.</exception>
+        VARIANT* ReleaseAndGetAddressOf( )
+        {
+            Clear( );
+            VariantInit( this );
+            return this;
+        }
 
+        /// <summary>Transfers ownership of the value to a native VARIANT.</summary>
+        /// <returns>A VARIANT that the caller must clear with VariantClear.</returns>
+        [[nodiscard]] VARIANT Detach( ) noexcept
+        {
+            VARIANT result = static_cast<const VARIANT&>( *this );
+            VariantInit( this );
+            return result;
+        }
 
         constexpr Variant( ) noexcept
             : Base( )
@@ -2144,6 +2091,10 @@ namespace Harlinn::Common::Core
         {
             Base::vt = static_cast<USHORT>( VariantType::BStr );
             Base::bstrVal = nullptr;
+            if ( value.length( ) > ( std::numeric_limits<UINT>::max )( ) / sizeof( wchar_t ) )
+            {
+                CheckHRESULT( E_INVALIDARG );
+            }
             if ( value.length( ) )
             {
                 Base::bstrVal = SysAllocStringLen( value.c_str( ), static_cast<UINT>( value.length( ) ) );
@@ -2157,10 +2108,14 @@ namespace Harlinn::Common::Core
         explicit Variant( const wchar_t* value )
             : Base( )
         {
+            Base::vt = static_cast<USHORT>( VariantType::BStr );
             if ( value && value[0] )
             {
                 auto length = wcslen( value );
-                Base::vt = static_cast<USHORT>( VariantType::BStr );
+                if ( length > ( std::numeric_limits<UINT>::max )( ) / sizeof( wchar_t ) )
+                {
+                    CheckHRESULT( E_INVALIDARG );
+                }
                 Base::bstrVal = SysAllocStringLen( value, static_cast<UINT>( length ) );
                 if ( !Base::bstrVal )
                 {
@@ -2291,34 +2246,19 @@ namespace Harlinn::Common::Core
         }
 
 
-        Variant( const Variant& other )
+        /// <summary>Creates a deep copy of a native VARIANT.</summary>
+        /// <param name="other">The initialized VARIANT to copy.</param>
+        /// <exception cref="SystemException">The value could not be copied.</exception>
+        explicit Variant( const VARIANT& other )
+            : Base( )
         {
-            switch ( other.vt )
-            {
-                case VT_EMPTY:
-                case VT_NULL:
-                case VT_I1:
-                case VT_I2:
-                case VT_I4:
-                case VT_I8:
-                case VT_UI1:
-                case VT_UI2:
-                case VT_UI4:
-                case VT_UI8:
-                case VT_R4:
-                case VT_R8:
-                case VT_CY:
-                case VT_DATE:
-                    Base::vt = other.vt;
-                    Base::ullVal = other.ullVal;
-                    break;
-                default:
-                    VariantInit( this );
-                    auto hr = VariantCopy( ( VARIANT* )this, &other );
-                    CheckHRESULT( hr );
-                    break;
+            auto hr = VariantCopy( this, &other );
+            CheckHRESULT( hr );
+        }
 
-            }
+        Variant( const Variant& other )
+            : Variant( static_cast<const VARIANT&>( other ) )
+        {
         }
 
         Variant( Variant&& other ) noexcept
@@ -2367,42 +2307,15 @@ namespace Harlinn::Common::Core
 
         Variant& operator = ( const Variant& other )
         {
-            if ( &vt != &other.vt )
+            if ( this != &other )
             {
-                if ( vt != VT_EMPTY )
-                {
-                    Clear( );
-                }
-                switch ( other.vt )
-                {
-                    case VT_EMPTY:
-                    case VT_NULL:
-                    case VT_I1:
-                    case VT_I2:
-                    case VT_I4:
-                    case VT_I8:
-                    case VT_UI1:
-                    case VT_UI2:
-                    case VT_UI4:
-                    case VT_UI8:
-                    case VT_R4:
-                    case VT_R8:
-                    case VT_CY:
-                    case VT_DATE:
-                        vt = other.vt;
-                        ullVal = other.ullVal;
-                        break;
-                    default:
-                        auto hr = VariantCopy( this, &other );
-                        CheckHRESULT( hr );
-                        break;
-
-                }
+                Variant replacement( other );
+                *this = std::move( replacement );
             }
             return *this;
         }
 
-        Variant& operator = ( Variant&& other ) noexcept
+        Variant& operator = ( Variant&& other )
         {
             if ( this != &other )
             {
@@ -2447,6 +2360,10 @@ namespace Harlinn::Common::Core
 
         HRESULT AssignTo( VARIANT& other ) const
         {
+            if ( static_cast<const VARIANT*>( this ) == &other )
+            {
+                return S_OK;
+            }
             HRESULT result = S_OK;
             if ( other.vt != VT_EMPTY )
             {
@@ -2481,6 +2398,27 @@ namespace Harlinn::Common::Core
             Clear( );
             SetVariantType( VariantType::Long );
             Base::lVal = value;
+        }
+
+        /// <summary>Assigns a signed 32-bit integer.</summary>
+        /// <param name="value">The value to assign.</param>
+        void Assign( Int32 value )
+        {
+            Assign( static_cast<LONG>( value ) );
+        }
+
+        /// <summary>Assigns an unsigned 32-bit integer.</summary>
+        /// <param name="value">The value to assign.</param>
+        void Assign( UInt32 value )
+        {
+            Assign( static_cast<ULONG>( value ) );
+        }
+
+        /// <summary>Assigns a character as a signed byte.</summary>
+        /// <param name="value">The value to assign.</param>
+        void Assign( char value )
+        {
+            Assign( static_cast<signed char>( value ) );
         }
 
         void Assign( LONG value, VariantType variantType )
@@ -2570,70 +2508,47 @@ namespace Harlinn::Common::Core
         void Assign( const TimeSpan& value )
         {
             Clear( );
-            SetVariantType( VariantType::Double );
+            SetVariantType( VariantType::DateTime );
             Base::date = value.TotalDays( );
         }
 
         void Assign( const SysString& value )
         {
-            Clear( );
-            SetVariantType( VariantType::BStr );
-            Base::bstrVal = value.Copy( );
+            Variant replacement( value );
+            *this = std::move( replacement );
         }
 
         void Assign( const WideString& value )
         {
-            Clear( );
-            SetVariantType( VariantType::BStr );
-            Base::bstrVal = nullptr;
-            if ( value.length( ) )
-            {
-                Base::bstrVal = SysAllocStringLen( value.c_str( ), UINT( value.length( ) ) );
-                if ( !Base::bstrVal )
-                {
-                    CheckHRESULT( E_OUTOFMEMORY );
-                }
-            }
+            Variant replacement( value );
+            *this = std::move( replacement );
+        }
+
+        /// <summary>Assigns a null-terminated string as a BSTR.</summary>
+        /// <param name="value">The string, or null for a null BSTR.</param>
+        void Assign( const wchar_t* value )
+        {
+            Variant replacement( value );
+            *this = std::move( replacement );
         }
 
 
         void Assign( IUnknown* pInterface )
         {
-            Clear( );
-            SetVariantType( VariantType::Unknown );
-            Base::punkVal = pInterface;
-            if ( Base::punkVal )
-            {
-                Base::punkVal->AddRef( );
-            }
+            Variant replacement( pInterface );
+            *this = std::move( replacement );
         }
 
         void Assign( IDispatch* pInterface )
         {
-            Clear( );
-            SetVariantType( VariantType::Dispatch );
-            Base::pdispVal = pInterface;
-            if ( Base::pdispVal )
-            {
-                Base::pdispVal->AddRef( );
-            }
+            Variant replacement( pInterface );
+            *this = std::move( replacement );
         }
 
         void Assign( SAFEARRAY* safeArray )
         {
-            Clear( );
-            SetVariantType( VariantType::Array );
-            if ( safeArray )
-            {
-                auto vType = SafeArray::GetElementVariantType( safeArray );
-                SetVariantType( VariantType::Array | vType );
-                auto hr = SafeArrayCopy( safeArray, &parray );
-                CheckHRESULT( hr );
-            }
-            else
-            {
-                Base::parray = nullptr;
-            }
+            Variant replacement( safeArray );
+            *this = std::move( replacement );
         }
 
         void Assign( signed char value )
@@ -2711,6 +2626,10 @@ namespace Harlinn::Common::Core
                 case VariantType::UInt4:
                     return Base::ulVal != 0;
                     break;
+                case VariantType::Int:
+                    return Base::intVal != 0;
+                case VariantType::UInt:
+                    return Base::uintVal != 0;
                 case VariantType::Int8:
                     return Base::llVal != 0;
                     break;
@@ -2756,55 +2675,30 @@ namespace Harlinn::Common::Core
         }
 
     private:
+        template<typename T, typename SourceT>
+        static T CheckedNumericCast( SourceT value )
+        {
+            return Internal::CheckedVariantNumericCast<T>( value );
+        }
+
         template<typename T>
-        bool ConvertTo( T& result ) const noexcept
+        bool ConvertTo( T& result ) const
         {
             switch ( Type( ) )
             {
-                case VariantType::Bool:
-                    result = static_cast<T>( Base::boolVal != VARIANT_FALSE ? 1 : 0);
-                    return true;
-                    break;
-                case VariantType::Int1:
-                    result = static_cast<T>( Base::cVal );
-                    return true;
-                    break;
-                case VariantType::UInt1:
-                    result = static_cast<T>( Base::bVal );
-                    return true;
-                    break;
-                case VariantType::Int2:
-                    result = static_cast<T>( Base::iVal );
-                    return true;
-                    break;
-                case VariantType::UInt2:
-                    result = static_cast<T>( Base::uiVal );
-                    return true;
-                    break;
-                case VariantType::Int4:
-                    result = static_cast<T>( Base::lVal );
-                    return true;
-                    break;
-                case VariantType::UInt4:
-                    result = static_cast<T>( Base::ulVal );
-                    return true;
-                    break;
-                case VariantType::Int8:
-                    result = static_cast<T>( Base::llVal );
-                    return true;
-                    break;
-                case VariantType::UInt8:
-                    result = static_cast<T>( Base::ullVal );
-                    return true;
-                    break;
-                case VariantType::Real4:
-                    result = static_cast<T>( Base::fltVal );
-                    return true;
-                    break;
-                case VariantType::Real8:
-                    result = static_cast<T>( Base::dblVal );
-                    return true;
-                    break;
+                case VariantType::Bool: result = static_cast<T>( Base::boolVal != VARIANT_FALSE ); return true;
+                case VariantType::Int1: result = CheckedNumericCast<T>( static_cast<signed char>( Base::cVal ) ); return true;
+                case VariantType::UInt1: result = CheckedNumericCast<T>( Base::bVal ); return true;
+                case VariantType::Int2: result = CheckedNumericCast<T>( Base::iVal ); return true;
+                case VariantType::UInt2: result = CheckedNumericCast<T>( Base::uiVal ); return true;
+                case VariantType::Int4: result = CheckedNumericCast<T>( Base::lVal ); return true;
+                case VariantType::UInt4: result = CheckedNumericCast<T>( Base::ulVal ); return true;
+                case VariantType::Int: result = CheckedNumericCast<T>( Base::intVal ); return true;
+                case VariantType::UInt: result = CheckedNumericCast<T>( Base::uintVal ); return true;
+                case VariantType::Int8: result = CheckedNumericCast<T>( Base::llVal ); return true;
+                case VariantType::UInt8: result = CheckedNumericCast<T>( Base::ullVal ); return true;
+                case VariantType::Real4: result = CheckedNumericCast<T>( Base::fltVal ); return true;
+                case VariantType::Real8: result = CheckedNumericCast<T>( Base::dblVal ); return true;
             }
             return false;
         }
@@ -2814,7 +2708,7 @@ namespace Harlinn::Common::Core
     public:
         signed char AsSByte( ) const
         {
-            char result = 0;
+            signed char result = 0;
             if ( ConvertTo( result ) )
             {
                 return result;
@@ -3148,7 +3042,7 @@ namespace Harlinn::Common::Core
             {
                 return Base::fltVal;
             }
-            else if ( type == VariantType::BStr )
+            else if ( type == VariantType::BStr && Base::bstrVal )
             {
                 if ( TryParseInvariant( static_cast< const wchar_t* >( Base::bstrVal ), result ) )
                 {
@@ -3197,7 +3091,7 @@ namespace Harlinn::Common::Core
             {
                 return Base::dblVal;
             }
-            else if ( type == VariantType::BStr )
+            else if ( type == VariantType::BStr && Base::bstrVal )
             {
                 if ( TryParseInvariant( static_cast< const wchar_t* >( Base::bstrVal ), result ) )
                 {
@@ -3246,7 +3140,7 @@ namespace Harlinn::Common::Core
             {
                 if ( Base::bstrVal )
                 {
-                    return WideString( Base::bstrVal );
+                    return WideString( Base::bstrVal, static_cast<size_t>( SysStringLen( Base::bstrVal ) ) );
                 }
                 else
                 {
@@ -3260,7 +3154,7 @@ namespace Harlinn::Common::Core
                 CheckHRESULT( hr );
                 if ( result.bstrVal )
                 {
-                    return WideString( result.bstrVal );
+                    return WideString( result.bstrVal, static_cast<size_t>( SysStringLen( result.bstrVal ) ) );
                 }
                 else
                 {
@@ -3291,7 +3185,7 @@ namespace Harlinn::Common::Core
             {
                 if ( Base::bstrVal )
                 {
-                    return std::wstring( Base::bstrVal );
+                    return std::wstring( Base::bstrVal, SysStringLen( Base::bstrVal ) );
                 }
                 else
                 {
@@ -3305,7 +3199,7 @@ namespace Harlinn::Common::Core
                 CheckHRESULT( hr );
                 if ( result.bstrVal )
                 {
-                    return std::wstring( result.bstrVal );
+                    return std::wstring( result.bstrVal, SysStringLen( result.bstrVal ) );
                 }
                 else
                 {
@@ -3384,7 +3278,7 @@ namespace Harlinn::Common::Core
             {
                 if ( Base::bstrVal )
                 {
-                    return SysString( Base::bstrVal );
+                    return SysString( Base::bstrVal, static_cast<size_t>( SysStringLen( Base::bstrVal ) ) );
                 }
                 else
                 {
@@ -3398,7 +3292,7 @@ namespace Harlinn::Common::Core
                 CheckHRESULT( hr );
                 if ( result.bstrVal )
                 {
-                    return SysString( result.bstrVal );
+                    return SysString( result.bstrVal, static_cast<size_t>( SysStringLen( result.bstrVal ) ) );
                 }
                 else
                 {
@@ -3432,7 +3326,7 @@ namespace Harlinn::Common::Core
             {
                 return DateTime::FromOADate( Base::date );
             }
-            else if ( type == VariantType::BStr )
+            else if ( type == VariantType::BStr && Base::bstrVal )
             {
                 DateTime dateTime;
                 if ( DateTime::TryParse( static_cast<const wchar_t*>(Base::bstrVal), dateTime ) )
@@ -3474,7 +3368,7 @@ namespace Harlinn::Common::Core
             {
                 return TimeSpan::FromDays( Base::fltVal );
             }
-            else if ( type == VariantType::BStr )
+            else if ( type == VariantType::BStr && Base::bstrVal )
             {
                 TimeSpan timeSpan;
                 if ( TimeSpan::TryParse( Base::bstrVal, timeSpan ) )

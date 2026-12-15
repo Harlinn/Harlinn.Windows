@@ -23,6 +23,13 @@
 #include "HCCIO.h"
 #include "HCCMemory.h"
 #include "HCCThread.h"
+#include <algorithm>
+#include <exception>
+#include <future>
+#include <limits>
+#include <stdexcept>
+#include <system_error>
+#include <vector>
 
 namespace Harlinn::Common::Core::ZeroMq
 {
@@ -199,8 +206,12 @@ namespace Harlinn::Common::Core::ZeroMq
         {
             return Base::send( message, flags );
         }
-        
-        SendResult Send( ConstBuffer& buffer, SendFlags flags = SendFlags::none )
+
+        /// <summary>Sends a buffer view, including temporary views.</summary>
+        /// <param name="buffer">Bytes to send.</param>
+        /// <param name="flags">ZeroMQ send flags.</param>
+        /// <returns>The bytes sent, or an empty result if sending would block.</returns>
+        SendResult Send( ConstBuffer buffer, SendFlags flags = SendFlags::none )
         {
             return Base::send( buffer, flags );
         }
@@ -252,7 +263,11 @@ namespace Harlinn::Common::Core::ZeroMq
             return Base::recv( message, flags );
         }
 
-        ReceiveBufferResult Receive( MutableBuffer& buffer, ReceiveFlags flags = ReceiveFlags::none )
+        /// <summary>Receives a message into a buffer view.</summary>
+        /// <param name="buffer">Destination for received bytes.</param>
+        /// <param name="flags">ZeroMQ receive flags.</param>
+        /// <returns>The received and untruncated sizes, or an empty result if receiving would block.</returns>
+        ReceiveBufferResult Receive( MutableBuffer buffer, ReceiveFlags flags = ReceiveFlags::none )
         {
             return Base::recv( buffer, flags );
         }
@@ -334,8 +349,8 @@ namespace Harlinn::Common::Core::ZeroMq
         using recv_result_t = zmq::recv_result_t;
     private:
         Message message_;
-        recv_result_t recvResult_;
         bool more_ = false;
+        bool received_ = false;
         Byte* buffer_ = nullptr;
         size_t bufferSize_ = 0;
         size_t bufferPosition_ = 0;
@@ -347,53 +362,53 @@ namespace Harlinn::Common::Core::ZeroMq
         {
         }
     private:
-        void ReceiveMessage( bool dontWait = false )
+        bool ReceiveMessage( )
         {
-            auto& socket = Socket( );
-            recvResult_ = socket.recv( message_, dontWait ? zmq::recv_flags::dontwait : zmq::recv_flags::none );
+            auto result = Socket( ).recv( message_, zmq::recv_flags::dontwait );
+            if ( !result )
+            {
+                return false;
+            }
+            received_ = true;
             more_ = message_.more( );
             buffer_ = reinterpret_cast< Byte* >( message_.data( ) );
             bufferSize_ = message_.size( );
             bufferPosition_ = 0;
+            return true;
         }
     public:
+        /// <summary>Reads available bytes from one multipart message without waiting.</summary>
+        /// <param name="buffer">Destination buffer, which must hold the requested bytes.</param>
+        /// <param name="numberOfBytesToRead">Maximum number of bytes to read.</param>
+        /// <returns>The number of bytes read; zero indicates no data or the end of the message.</returns>
         long long Read( void* buffer, size_t numberOfBytesToRead )
         {
-            Byte* bufferPtr = reinterpret_cast< Byte* >( buffer );
-            auto numberOfBytesRemainingToRead = numberOfBytesToRead;
-            if ( numberOfBytesRemainingToRead )
+            if ( numberOfBytesToRead > static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) ||
+                ( numberOfBytesToRead && !buffer ) )
             {
-                do
-                {
-                    if ( bufferPosition_ >= bufferSize_ )
-                    {
-                        do
-                        {
-                            ReceiveMessage( true );
-                        } while ( bufferSize_ == 0 && more_ == true );
-                        if ( bufferSize_ == 0 )
-                        {
-                            return static_cast< long long >( numberOfBytesToRead - numberOfBytesRemainingToRead );
-                        }
-                    }
-                    auto remaining = bufferSize_ - bufferPosition_;
-                    if ( numberOfBytesRemainingToRead < remaining )
-                    {
-                        memcpy( bufferPtr, buffer_ + bufferPosition_, numberOfBytesRemainingToRead );
-                        bufferPtr += numberOfBytesRemainingToRead;
-                        bufferPosition_ += numberOfBytesRemainingToRead;
-                        numberOfBytesRemainingToRead = 0;
-                    }
-                    else
-                    {
-                        memcpy( bufferPtr, buffer_ + bufferPosition_, remaining );
-                        bufferPtr += remaining;
-                        bufferPosition_ += remaining;
-                        numberOfBytesRemainingToRead -= remaining;
-                    }
-                } while ( numberOfBytesRemainingToRead );
+                throw std::invalid_argument( "Invalid read buffer or size" );
             }
-            return numberOfBytesToRead;
+            auto* bufferPtr = reinterpret_cast<Byte*>( buffer );
+            size_t bytesRead = 0;
+            while ( bytesRead < numberOfBytesToRead )
+            {
+                if ( bufferPosition_ == bufferSize_ )
+                {
+                    if ( ( received_ && !more_ ) || !ReceiveMessage( ) )
+                    {
+                        break;
+                    }
+                    if ( bufferSize_ == 0 )
+                    {
+                        continue;
+                    }
+                }
+                const auto count = ( std::min )( bufferSize_ - bufferPosition_, numberOfBytesToRead - bytesRead );
+                MemCopy( reinterpret_cast<char*>( bufferPtr + bytesRead ), reinterpret_cast<const char*>( buffer_ + bufferPosition_ ), count );
+                bufferPosition_ += count;
+                bytesRead += count;
+            }
+            return static_cast<long long>( bytesRead );
         }
 
         constexpr bool CanRead( ) const noexcept
@@ -422,66 +437,61 @@ namespace Harlinn::Common::Core::ZeroMq
         static constexpr size_t BufferSize = Context::BlockSize;
     private:
         size_t bufferPosition_ = 0;
-        Byte* buffer_ = nullptr;
+        std::vector<Byte> buffer_;
         bool lastSeen_ = false;
+        bool sentFrames_ = false;
     public:
         using Base = ZMQStreamBase;
 
         ZMQWriteStream( ZeroMq::Socket& socket )
-            : Base( socket )
+            : Base( socket ), buffer_( BufferSize )
         {
-            buffer_ = AllocateBuffer( );
         }
-        ~ZMQWriteStream( )
+        ZMQWriteStream( const ZMQWriteStream& ) = delete;
+        ZMQWriteStream& operator = ( const ZMQWriteStream& ) = delete;
+
+        /// <summary>Flushes buffered data unless an exception is already unwinding.</summary>
+        /// <remarks>Call Flush explicitly to observe send errors before destruction.</remarks>
+        ~ZMQWriteStream( ) noexcept( false )
         {
-            if ( bufferPosition_ )
+            if ( !lastSeen_ && ( bufferPosition_ || sentFrames_ ) && !std::uncaught_exceptions( ) )
             {
                 Flush( );
             }
-            FreeBuffer( );
         }
     private:
-        Byte* AllocateBuffer()
-        { 
-            auto& socket = Socket( );
-            auto* memoryManager = socket.MemoryManager( );
-            return reinterpret_cast< Byte* >( memoryManager->Malloc( ) );
-        }
-        void FreeBuffer( )
-        {
-            if ( buffer_ )
-            {
-                auto& socket = Socket( );
-                auto* memoryManager = socket.MemoryManager();
-                memoryManager->Free( buffer_ );
-            }
-        }
-
         void SendMessage( bool last )
         {
-            if ( lastSeen_ == false )
+            if ( !lastSeen_ )
             {
+                ConstBuffer data( buffer_.data( ), bufferPosition_ );
+                auto result = Socket( ).send( data, last ? SendFlags::none : SendFlags::sndmore );
+                if ( !result )
+                {
+                    throw zmq::error_t( EAGAIN );
+                }
+                bufferPosition_ = 0;
                 lastSeen_ = last;
-                if ( bufferPosition_ )
-                {
-                    auto& socket = Socket( );
-                    auto* memoryManager = socket.MemoryManager( );
-                    Message message( buffer_, bufferPosition_, []( void* data, void* hint ) {if ( data && hint ) { reinterpret_cast< ZeroMq::MemoryManager* >( hint )->Free( data ); }}, memoryManager );
-                    socket.send( std::move( message ), last ? SendFlags::none : SendFlags::sndmore );
-                    bufferPosition_ = 0;
-                    buffer_ = AllocateBuffer( );
-                }
-                else if ( last )
-                {
-                    auto& socket = Socket( );
-                    Message message;
-                    socket.send( std::move( message ), SendFlags::none );
-                }
+                sentFrames_ = true;
             }
         }
     public:
+        /// <summary>Writes bytes to a single multipart message.</summary>
+        /// <param name="buffer">Source buffer containing the requested bytes.</param>
+        /// <param name="numberOfBytesToWrite">Number of bytes to write.</param>
+        /// <returns>The number of bytes written.</returns>
+        /// <remarks>Writes after Flush are invalid; construct another stream for another message.</remarks>
         long long Write( const void* buffer, size_t numberOfBytesToWrite )
         {
+            if ( lastSeen_ )
+            {
+                throw std::logic_error( "Cannot write after flushing a ZeroMQ message" );
+            }
+            if ( numberOfBytesToWrite > static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) ||
+                ( numberOfBytesToWrite && !buffer ) )
+            {
+                throw std::invalid_argument( "Invalid write buffer or size" );
+            }
             const Byte* bufferPtr = reinterpret_cast< const Byte* >( buffer );
             auto numberOfBytesRemainingToWrite = numberOfBytesToWrite;
             while ( numberOfBytesRemainingToWrite )
@@ -489,14 +499,14 @@ namespace Harlinn::Common::Core::ZeroMq
                 auto remaining = BufferSize - bufferPosition_;
                 if ( numberOfBytesRemainingToWrite < remaining )
                 {
-                    memcpy( buffer_ + bufferPosition_, bufferPtr, numberOfBytesRemainingToWrite );
+                    MemCopy( reinterpret_cast<char*>( buffer_.data( ) + bufferPosition_ ), reinterpret_cast<const char*>( bufferPtr ), numberOfBytesRemainingToWrite );
                     bufferPosition_ += numberOfBytesRemainingToWrite;
                     bufferPtr += numberOfBytesRemainingToWrite;
                     numberOfBytesRemainingToWrite = 0;
                 }
                 else
                 {
-                    memcpy( buffer_ + bufferPosition_, bufferPtr, remaining );
+                    MemCopy( reinterpret_cast<char*>( buffer_.data( ) + bufferPosition_ ), reinterpret_cast<const char*>( bufferPtr ), remaining );
                     bufferPosition_ = BufferSize;
                     SendMessage( false );
                     bufferPtr += remaining;
@@ -507,13 +517,10 @@ namespace Harlinn::Common::Core::ZeroMq
         }
     
 
+        /// <summary>Completes the multipart message, sending an empty final frame when necessary.</summary>
         void Flush( )
         {
-            auto& socket = Socket( );
-            if ( socket.handle( ) != nullptr )
-            {
-                SendMessage( true );
-            }
+            SendMessage( true );
         }
     public:
 
@@ -540,6 +547,8 @@ namespace Harlinn::Common::Core::ZeroMq
     static_assert( IO::StreamWriter<ZMQWriteStream> );
     static_assert( IO::StreamFlush<ZMQWriteStream> );
 
+    /// <summary>Processes requests on a dedicated ZeroMQ server thread.</summary>
+    /// <remarks>Call Stop before destroying the most-derived server or its context. Start and Stop must be serialized by the caller.</remarks>
     class ZMQServer : public std::enable_shared_from_this<ZMQServer>
     {
     public:
@@ -548,6 +557,9 @@ namespace Harlinn::Common::Core::ZeroMq
         AnsiString serverEndpoint_;
         AnsiString serverInprocEndpoint_;
         Thread thread_;
+    private:
+        std::promise<void> startup_;
+        std::exception_ptr failure_;
     public:
         ::Harlinn::Common::Core::Signal<void( ZMQServer* sender, IO::MemoryStream& requestStream, IO::MemoryStream& replyStream, IO::MemoryStream& errorStream )> OnProcess;
 
@@ -570,28 +582,77 @@ namespace Harlinn::Common::Core::ZeroMq
             return context_;
         }
 
+        /// <summary>Starts the server and waits until its endpoints are bound.</summary>
+        /// <remarks>Bind and initialization errors are propagated to the caller.</remarks>
         virtual void Start( )
         {
+            if ( thread_.GetHandle( ) )
+            {
+                throw std::logic_error( "ZeroMQ server is already started" );
+            }
             if ( threadName_.empty( ) )
             {
                 threadName_ = L"ZMQServer";
             }
-            auto threadRunner = std::bind( &ZMQServer::Run, this );
-            thread_ = Thread( [ threadRunner ]( )
-                {
-                    threadRunner( );
-                } );
+            failure_ = nullptr;
+            startup_ = std::promise<void>( );
+            auto ready = startup_.get_future( );
+            thread_ = Thread( [this] { Run( ); } );
+            try
+            {
+                ready.get( );
+            }
+            catch ( ... )
+            {
+                thread_.join( );
+                thread_.Close( );
+                throw;
+            }
         }
 
+        /// <summary>Stops and joins the server, reporting any worker failure.</summary>
+        /// <remarks>Notification-server shutdown cancels outstanding and queued notifications.</remarks>
         virtual void Stop( )
         {
             if ( thread_.GetHandle( ) )
             {
-                auto socket = CreateInprocServerRequestSocket( );
-                socket.Connect( serverInprocEndpoint_ );
-                socket.Send( "S" );
-                socket.Disconnect( serverInprocEndpoint_ );
-                thread_.join( );
+                if ( thread_.Id( ) == CurrentThread::Id( ) )
+                {
+                    throw std::system_error( std::make_error_code( std::errc::resource_deadlock_would_occur ) );
+                }
+                if ( !thread_.Wait( 0 ) )
+                {
+                    try
+                    {
+                        auto socket = CreateInprocServerRequestSocket( );
+                        socket.set( zmq::sockopt::linger, 0 );
+                        socket.Connect( serverInprocEndpoint_ );
+                        if ( !socket.Send( "S" ) )
+                        {
+                            throw zmq::error_t( EAGAIN );
+                        }
+                        thread_.join( );
+                    }
+                    catch ( const zmq::error_t& error )
+                    {
+                        if ( error.num( ) != ETERM )
+                        {
+                            throw;
+                        }
+                        thread_.join( );
+                        thread_.Close( );
+                        if ( failure_ )
+                        {
+                            std::rethrow_exception( failure_ );
+                        }
+                        throw;
+                    }
+                }
+                thread_.Close( );
+                if ( failure_ )
+                {
+                    std::rethrow_exception( failure_ );
+                }
             }
         }
 
@@ -635,17 +696,38 @@ namespace Harlinn::Common::Core::ZeroMq
 
         void Run( )
         {
+            bool ready = false;
+            bool initialized = false;
             try
             {
-                if ( this->BeforeProcessMessages( ) )
+                if ( !this->BeforeProcessMessages( ) )
                 {
-                    ProcessMessages( );
-                    this->AfterProcessMessages( );
+                    throw std::runtime_error( "ZeroMQ server initialization failed" );
                 }
+                initialized = true;
+                ProcessMessages( ready );
             }
             catch ( ... )
             {
-
+                failure_ = std::current_exception( );
+                if ( !ready )
+                {
+                    startup_.set_exception( failure_ );
+                }
+            }
+            if ( initialized )
+            {
+                try
+                {
+                    this->AfterProcessMessages( );
+                }
+                catch ( ... )
+                {
+                    if ( !failure_ )
+                    {
+                        failure_ = std::current_exception( );
+                    }
+                }
             }
         }
     protected:
@@ -659,85 +741,65 @@ namespace Harlinn::Common::Core::ZeroMq
 
         }
     private:
-        void ProcessMessages( )
+        void ProcessMessages( bool& ready )
         {
-            try
+            if ( !threadName_.empty( ) )
             {
-                if ( threadName_.empty( ) == false )
-                {
-                    CurrentThread::SetDescription( threadName_.c_str( ) );
-                }
-
-                AnsiString endpoint = serverEndpoint_;
-                AnsiString inprocEndPoint = serverInprocEndpoint_;
-
-                auto socket = CreateServerSocket( );
-                auto inprocSocket = CreateCreateInprocServerResponseSocket( );
-
-                socket.bind( endpoint.c_str( ) );
-                inprocSocket.bind( inprocEndPoint.c_str( ) );
-
-                printf( "TCP Server listening on:%s\n", endpoint.c_str( ) );
-
-                PollItem pollItems[ 2 ] =
-                {
-                    { socket.handle( ), 0, static_cast< short >( ZMQ_POLLIN ), 0 },
-                    { inprocSocket.handle( ), 0, static_cast< short >( ZMQ_POLLIN ), 0 }
-                };
-
-
-                while ( true )
-                {
-                    zmq::poll( pollItems, 2 );
-
-                    if ( ( pollItems[ 0 ].revents & ZMQ_POLLIN ) == ZMQ_POLLIN )
-                    {
-                        /*
-                        ZMQReadStream requestStream( socket );
-                        ZMQWriteStream replyStream( socket );
-                        ZMQWriteStream errorStream( socket );
-                        bool processed = this->Process( requestStream, replyStream, errorStream );
-                        */
-                        
-                        Message requestMessage;
-                        socket.Receive( requestMessage );
-
-                        IO::MemoryStream requestStream( reinterpret_cast<Byte*>(requestMessage.data()), requestMessage.size(), false );
-                        IO::MemoryStream replyStream;
-                        replyStream.SetCapacity( 64 * 1024 );
-                        
-                        IO::MemoryStream errorStream;
-
-                        bool processed = this->Process( requestStream, replyStream, errorStream );
-
-                        if ( processed )
-                        {
-                            socket.Send( replyStream );
-                        }
-                        else
-                        {
-                            socket.Send( errorStream );
-                        }
-                    }
-
-                    if ( ( pollItems[ 1 ].revents & ZMQ_POLLIN ) == ZMQ_POLLIN )
-                    {
-                        Message message;
-                        inprocSocket.Receive( message );
-
-                        break;
-                    }
-                }
-
-                wprintf( L"TCP Server shutting down\n" );
-
+                CurrentThread::SetDescription( threadName_.c_str( ) );
             }
-            catch ( ... )
-            {
 
+            auto socket = CreateServerSocket( );
+            auto inprocSocket = CreateCreateInprocServerResponseSocket( );
+            socket.Bind( serverEndpoint_ );
+            inprocSocket.Bind( serverInprocEndpoint_ );
+            ready = true;
+            startup_.set_value( );
+
+            PollItem pollItems[ 2 ] =
+            {
+                { socket.handle( ), 0, static_cast<short>( ZMQ_POLLIN ), 0 },
+                { inprocSocket.handle( ), 0, static_cast<short>( ZMQ_POLLIN ), 0 }
+            };
+            while ( true )
+            {
+                zmq::poll( pollItems, 2 );
+                if ( pollItems[ 1 ].revents & ZMQ_POLLIN )
+                {
+                    Message message;
+                    if ( !inprocSocket.Receive( message ) )
+                    {
+                        throw zmq::error_t( EAGAIN );
+                    }
+                    break;
+                }
+                if ( pollItems[ 0 ].revents & ZMQ_POLLIN )
+                {
+                    Message requestMessage;
+                    IO::MemoryStream requestStream;
+                    do
+                    {
+                        if ( !socket.Receive( requestMessage ) )
+                        {
+                            throw zmq::error_t( EAGAIN );
+                        }
+                        if ( requestMessage.size( ) )
+                        {
+                            requestStream.Write( requestMessage.data( ), requestMessage.size( ) );
+                        }
+                    } while ( requestMessage.more( ) );
+                    requestStream.SetPosition( 0 );
+                    IO::MemoryStream replyStream;
+                    replyStream.SetCapacity( 64 * 1024 );
+                    IO::MemoryStream errorStream;
+                    const bool processed = this->Process( requestStream, replyStream, errorStream );
+                    if ( !socket.Send( processed ? replyStream : errorStream ) )
+                    {
+                        throw zmq::error_t( EAGAIN );
+                    }
+                }
             }
         }
-        
+
     };
 
     class ZMQNotification : public std::enable_shared_from_this<ZMQNotification>
@@ -833,11 +895,12 @@ namespace Harlinn::Common::Core::ZeroMq
             ZMQNotificationServer& server_;
             ConcurrentQueue messages_;
             WideString threadName_;
-            std::atomic<bool> started_;
-            std::atomic<bool> stopped_;
+            std::atomic<bool> started_{ false };
+            std::atomic<bool> stopped_{ false };
             std::shared_ptr<ZMQNotificationClientEndPoint> clientEndpoint_;
             std::unique_ptr<Socket> socket_;
             Thread thread_;
+            std::exception_ptr failure_;
         public:
             NotificationEntry( ZMQNotificationServer& server, const std::shared_ptr<ZMQNotificationClientEndPoint>& clientEndpoint )
                 : server_( server ), clientEndpoint_( clientEndpoint )
@@ -852,21 +915,19 @@ namespace Harlinn::Common::Core::ZeroMq
             void Start( )
             {
                 auto self = shared_from_this( );
-                thread_ = Thread( [ self ]
-                    {
-                        const auto& threadName = self->ThreadName( );
-                        CurrentThread::SetDescription( threadName.c_str( ) );
-                        self->Run( );
-                    } );
+                thread_ = Thread( [ self ] { self->Run( ); } );
+                started_ = true;
             }
             void Stop( )
             {
-                if ( stopped_ )
+                if ( stopped_.exchange( true ) )
                     return;
-                stopped_ = true;
-                PostStopMessage( );
                 messages_.Close( );
-                thread_.Wait( );
+                thread_.join( );
+                if ( failure_ )
+                {
+                    std::rethrow_exception( failure_ );
+                }
             }
 
 
@@ -896,8 +957,7 @@ namespace Harlinn::Common::Core::ZeroMq
                 if ( messages_.IsClosed( ) == false )
                 {
                     NotificationMessage message{ .Type = NotificationMessageType::Send, .Payload = notification };
-                    messages_.Push( message );
-                    return true;
+                    return messages_.Push( message );
                 }
                 else
                 {
@@ -910,8 +970,7 @@ namespace Harlinn::Common::Core::ZeroMq
                 if ( messages_.IsClosed( ) == false )
                 {
                     NotificationMessage message{ .Type = NotificationMessageType::Stop, .Payload = nullptr };
-                    messages_.Push( message );
-                    return true;
+                    return messages_.Push( message );
                 }
                 else
                 {
@@ -945,13 +1004,24 @@ namespace Harlinn::Common::Core::ZeroMq
                     if ( socket_ == nullptr )
                     {
                         socket_ = std::make_unique<Socket>( server_.Context(), SocketType::req );
+                        socket_->set( zmq::sockopt::linger, 0 );
+                        socket_->set( zmq::sockopt::sndtimeo, 100 );
+                        socket_->set( zmq::sockopt::rcvtimeo, 100 );
                         socket_->Connect( clientEndpoint_->EndPoint() );
                     }
                     DoBeforeSendNotification( notification );
-                    socket_->Send( notification->data(), notification->size() );
+                    while ( !stopped_ && !socket_->Send( notification->data(), notification->size() ) )
+                    {
+                    }
                     Message replyMessage;
-                    socket_->Receive( replyMessage );
-                    DoAfterSendNotification( notification );
+                    while ( !stopped_ )
+                    {
+                        if ( socket_->Receive( replyMessage ) )
+                        {
+                            DoAfterSendNotification( notification );
+                            break;
+                        }
+                    }
                 }
             }
 
@@ -959,41 +1029,30 @@ namespace Harlinn::Common::Core::ZeroMq
             {
                 try
                 {
+                    if ( !threadName_.empty( ) )
+                    {
+                        CurrentThread::SetDescription( threadName_.c_str( ) );
+                    }
                     ProcessMessages( );
                 }
-                catch(...)
-                { }
-                if ( socket_ != nullptr )
+                catch ( ... )
                 {
-                    socket_->Disconnect( clientEndpoint_->EndPoint() );
-                    socket_->Close( );
-                    socket_.reset( );
+                    failure_ = std::current_exception( );
+                    messages_.Close( );
                 }
-                
+                socket_.reset( );
             }
 
             void ProcessMessages( )
             {
                 while ( true )
                 {
-                    try
+                    NotificationMessage message;
+                    if ( !messages_.Pop( message ) || stopped_ || message.Type == NotificationMessageType::Stop )
                     {
-                        NotificationMessage message;
-                        messages_.Pop( message );
-                        if ( message.Type != NotificationMessageType::Stop )
-                        {
-                            ProcessMessage( message );
-                        }
-                        else
-                        {
-                            break;
-                        }
+                        break;
                     }
-                    catch ( std::exception& ex )
-                    {
-                        auto message = Format( L"Exception caught in {}", CURRENT_FUNCTION );
-                     //   HandleException( ex, message );
-                    }
+                    ProcessMessage( message );
                 }
             }
         };
@@ -1021,15 +1080,34 @@ namespace Harlinn::Common::Core::ZeroMq
             {
                 return it->second.get( );
             }
+            return nullptr;
         }
 
         void RemoveAll(  )
         {
-            std::lock_guard guard( criticalSection_ );
-            while ( entries_.size( ) )
+            decltype( entries_ ) entries;
             {
-                auto name = entries_.begin( )->first;
-                RemoveClient( name );
+                std::lock_guard guard( criticalSection_ );
+                entries.swap( entries_ );
+            }
+            std::exception_ptr failure;
+            for ( auto& entry : entries )
+            {
+                try
+                {
+                    entry.second->Stop( );
+                }
+                catch ( ... )
+                {
+                    if ( !failure )
+                    {
+                        failure = std::current_exception( );
+                    }
+                }
+            }
+            if ( failure )
+            {
+                std::rethrow_exception( failure );
             }
         }
     protected:
@@ -1039,15 +1117,55 @@ namespace Harlinn::Common::Core::ZeroMq
             Base::AfterProcessMessages( );
         }
     public:
+        /// <summary>Stops the server and all notification workers, including pre-start clients.</summary>
+        void Stop( ) override
+        {
+            std::exception_ptr failure;
+            try
+            {
+                Base::Stop( );
+            }
+            catch ( ... )
+            {
+                failure = std::current_exception( );
+            }
+            try
+            {
+                RemoveAll( );
+            }
+            catch ( ... )
+            {
+                if ( !failure )
+                {
+                    failure = std::current_exception( );
+                }
+            }
+            if ( failure )
+            {
+                std::rethrow_exception( failure );
+            }
+        }
 
         bool AddClient( const std::shared_ptr<ZMQNotificationClientEndPoint>& clientEndpoint )
         {
+            if ( !clientEndpoint )
+            {
+                throw std::invalid_argument( "Null notification endpoint" );
+            }
             std::lock_guard guard( criticalSection_ );
             if ( entries_.contains( clientEndpoint->EndPoint() ) == false )
             {
                 auto newEntry = std::make_shared<NotificationEntry>( *this, clientEndpoint );
-                entries_.emplace( clientEndpoint->EndPoint( ), newEntry );
-                newEntry->Start( );
+                auto [it, inserted] = entries_.emplace( clientEndpoint->EndPoint( ), newEntry );
+                try
+                {
+                    newEntry->Start( );
+                }
+                catch ( ... )
+                {
+                    entries_.erase( it );
+                    throw;
+                }
                 return true;
             }
             return false;
@@ -1060,51 +1178,59 @@ namespace Harlinn::Common::Core::ZeroMq
 
         bool RemoveClient( const AnsiString& clientEndpoint )
         {
-            std::lock_guard guard( criticalSection_ );
-            auto it = entries_.find( clientEndpoint );
-            if ( it != entries_.end( ) )
+            std::shared_ptr<NotificationEntry> entry;
             {
-                auto entry = it->second;
-                entries_.erase( clientEndpoint );
-                entry->Stop( );
+                std::lock_guard guard( criticalSection_ );
+                auto it = entries_.find( clientEndpoint );
+                if ( it == entries_.end( ) )
+                {
+                    return false;
+                }
+                entry = it->second;
+                entries_.erase( it );
             }
-            return false;
+            entry->Stop( );
+            return true;
         }
         bool RemoveClient( const std::shared_ptr<ZMQNotificationClientEndPoint>& clientEndpoint )
         {
+            if ( !clientEndpoint )
+            {
+                throw std::invalid_argument( "Null notification endpoint" );
+            }
             return RemoveClient( clientEndpoint->EndPoint( ) );
         }
 
 
         bool Publish( const std::shared_ptr<ZMQNotification>& notification )
         {
-            std::lock_guard guard( criticalSection_ );
-            if ( entries_.size( ) )
-            {
-                for ( auto& entry : entries_ )
-                {
-                    entry.second->PostNotification( notification );
-                }
-                return true;
-            }
-            return false;
+            return Publish( AnsiString( ), notification );
         }
 
         bool Publish( const AnsiString& sender, const std::shared_ptr<ZMQNotification>& notification )
         {
-            std::lock_guard guard( criticalSection_ );
-            if ( entries_.size( ) )
+            if ( !notification )
             {
-                for ( auto& entry : entries_ )
+                throw std::invalid_argument( "Null notification" );
+            }
+            std::vector<std::shared_ptr<NotificationEntry>> entries;
+            {
+                std::lock_guard guard( criticalSection_ );
+                entries.reserve( entries_.size( ) );
+                for ( const auto& entry : entries_ )
                 {
-                    if ( entry.first != sender )
+                    if ( sender.empty( ) || entry.first != sender )
                     {
-                        entry.second->PostNotification( notification );
+                        entries.push_back( entry.second );
                     }
                 }
-                return true;
             }
-            return false;
+            bool posted = false;
+            for ( const auto& entry : entries )
+            {
+                posted = entry->PostNotification( notification ) || posted;
+            }
+            return posted;
         }
 
 
@@ -1145,7 +1271,7 @@ namespace Harlinn::Common::Core::ZeroMq
 
         void Disconnect( )
         {
-            clientSocket_.Connect( serverEndpoint_ );
+            clientSocket_.Disconnect( serverEndpoint_ );
         }
 
         SendResult Send( Message& message, SendFlags flags = SendFlags::none )
@@ -1153,7 +1279,11 @@ namespace Harlinn::Common::Core::ZeroMq
             return clientSocket_.Send( message, flags );
         }
 
-        SendResult Send( ConstBuffer& buffer, SendFlags flags = SendFlags::none )
+        /// <summary>Sends a buffer view, including temporary views.</summary>
+        /// <param name="buffer">Bytes to send.</param>
+        /// <param name="flags">ZeroMQ send flags.</param>
+        /// <returns>The bytes sent, or an empty result if sending would block.</returns>
+        SendResult Send( ConstBuffer buffer, SendFlags flags = SendFlags::none )
         {
             return clientSocket_.Send( buffer, flags );
         }
@@ -1204,7 +1334,11 @@ namespace Harlinn::Common::Core::ZeroMq
             return clientSocket_.Receive( message, flags );
         }
 
-        ReceiveBufferResult Receive( MutableBuffer& buffer, ReceiveFlags flags = ReceiveFlags::none )
+        /// <summary>Receives a message into a buffer view.</summary>
+        /// <param name="buffer">Destination for received bytes.</param>
+        /// <param name="flags">ZeroMQ receive flags.</param>
+        /// <returns>The received and untruncated sizes, or an empty result if receiving would block.</returns>
+        ReceiveBufferResult Receive( MutableBuffer buffer, ReceiveFlags flags = ReceiveFlags::none )
         {
             return clientSocket_.Receive( buffer, flags );
         }
