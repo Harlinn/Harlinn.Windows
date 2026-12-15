@@ -17,6 +17,8 @@
    limitations under the License.
 */
 
+#include <HCCRapidXml.h>
+
 class LocalFixture
 {
 public:
@@ -27,39 +29,39 @@ public:
     WideString Alias;
 
     LocalFixture( )
+        : LocalFixture( DefaultConfigurationPath( ) )
+    {
+    }
+
+    explicit LocalFixture( const WideString& xmlFilename )
     {
         using namespace Harlinn::Common::Core;
-        CoInitializeEx( nullptr, COINIT_MULTITHREADED );
-        auto xmlFilename = IO::Directory::GetExecutableDirectory<WideString>( ) + L"Harlinn.OCI.Tests.xml";
-
-        auto document = Xml::Dom::Document::Create( );
-        document.SetAsync( false );
-        document.SetValidateOnParse( false );
-        document.SetResolveExternals( false );
-        document.SetPreserveWhiteSpace( true );
-
-        auto success = document.Load( xmlFilename );
-
-
-        auto documentElement = document.DocumentElement( );
-        auto list = documentElement.ElementsByTagName( L"Oracle" );
-        if ( list.size( ) )
+        RapidXml::XmlParser<wchar_t> parser;
+        parser.LoadFromFile( xmlFilename );
+        auto documentElement = parser.Document( ).DocumentElement( );
+        auto element = documentElement.FindElement( L"Oracle" );
+        if ( !element || !element.HasAttribute( L"Username" ) || !element.HasAttribute( L"Password" ) || !element.HasAttribute( L"Alias" ) )
         {
-            Xml::Dom::Element element = list[0];
-
-            auto username = element.Attribute( L"Username" );
-            auto password = element.Attribute( L"Password" );
-            auto alias = element.Attribute( L"Alias" );
-
-            Username = username.As<WideString>( );
-            Password = password.As<WideString>( );
-            Alias = alias.As<WideString>( );
+            HCC_THROW( ArgumentException, L"OCI test configuration requires an Oracle element with Username, Password, and Alias attributes" );
         }
-
+        Username = element.Read<WideString>( L"Username" );
+        Password = element.Read<WideString>( L"Password" );
+        Alias = element.Read<WideString>( L"Alias" );
     }
-    ~LocalFixture( )
+
+private:
+    static WideString DefaultConfigurationPath( )
     {
-        CoUninitialize( );
+        auto executable = Harlinn::Common::Core::IO::File::GetExecutableW( );
+        std::wstring path( executable.data( ), executable.size( ) );
+        const auto separator = path.find_last_of( L"\\/" );
+        if ( separator == std::wstring::npos )
+        {
+            HCC_THROW( Harlinn::Common::Core::ArgumentException, L"Executable path has no parent directory" );
+        }
+        path.resize( separator + 1 );
+        path += L"Harlinn.OCI.Tests.xml";
+        return WideString( path.data( ), path.size( ) );
     }
 };
 

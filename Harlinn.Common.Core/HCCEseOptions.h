@@ -18,7 +18,7 @@
 */
 
 #include "HCCEse.h"
-#include "HCCXml.h"
+#include "HCCRapidXml.h"
 #include "HCCEnvironment.h"
 
 namespace Harlinn::Common::Core::Ese
@@ -29,7 +29,7 @@ namespace Harlinn::Common::Core::Ese
     class InitializedInstanceOptions : public std::enable_shared_from_this<InitializedInstanceOptions>
     {
     public:
-        using Element = Xml::Dom::Element;
+        using Element = RapidXml::XmlNode<wchar_t>;
     private:
         std::optional<TimeSpan> snapshotTimeout_;
         std::optional<Int32> dbExtensionSize_;
@@ -385,7 +385,7 @@ namespace Harlinn::Common::Core::Ese
         std::optional<Int32> maxTemporaryTableCount_;
         std::optional<Int32> maxVersionPageCount_;
     public:
-        using Element = Xml::Dom::Element;
+        using Element = RapidXml::XmlNode<wchar_t>;
         UninitializedInstanceOptions( ) = default;
 
         void ReadFrom( const Element& element )
@@ -587,7 +587,7 @@ namespace Harlinn::Common::Core::Ese
         std::optional<Int32> globalMinimumVersionPageCount_;
         std::optional<Int32> maximumInstanceCount_;
     public:
-        using Element = Xml::Dom::Element;
+        using Element = RapidXml::XmlNode<wchar_t>;
         GlobalOptions( ) = default;
 
         void ReadFrom( const Element& element )
@@ -688,7 +688,7 @@ namespace Harlinn::Common::Core::Ese
         WideString displayName_{ L"Default" };
         std::optional<Ese::InitFlags> initFlags_;
     public:
-        using Element = Xml::Dom::Element;
+        using Element = RapidXml::XmlNode<wchar_t>;
         InstanceOptions()
             : initializedInstanceOptions_(std::make_shared<Ese::InitializedInstanceOptions>()), uninitializedInstanceOptions_( std::make_shared<Ese::UninitializedInstanceOptions>() )
         { }
@@ -766,9 +766,9 @@ namespace Harlinn::Common::Core::Ese
         WideString seed_;
         std::optional<UInt32> databaseSizeMax_;
         std::optional<Ese::CreateDatabaseFlags> createDatabaseFlags_;
-        
+
     public:
-        using Element = Xml::Dom::Element;
+        using Element = RapidXml::XmlNode<wchar_t>;
         DatabaseOptions( ) = default;
         DatabaseOptions( const WideString& name, const WideString& filename, Ese::CreateDatabaseFlags createDatabaseFlags )
             : name_( name ), filename_( filename ), createDatabaseFlags_( createDatabaseFlags )
@@ -865,7 +865,7 @@ namespace Harlinn::Common::Core::Ese
         std::map<WideString, std::shared_ptr<DatabaseOptions>> databases_;
         WideString currentDatabaseName_{ L"Default" };
     public:
-        using Element = Xml::Dom::Element;
+        using Element = RapidXml::XmlNode<wchar_t>;
         Options( )
             : instanceOptions_( std::make_shared<Ese::InstanceOptions>() ), globalOptions_(std::make_shared<Ese::GlobalOptions>())
         {
@@ -949,23 +949,29 @@ namespace Harlinn::Common::Core::Ese
             auto databases = element.FindElement( L"Databases" );
             if( databases )
             {
-                auto nodes = databases.ElementsByTagName( L"Database" );
-                if ( nodes )
+                std::vector<Element> pending;
+                auto node = databases.FirstNode( );
+                while ( node || !pending.empty( ) )
                 {
-                    auto count = nodes.size( );
-                    for ( size_t i = 0; i < count; i++ )
+                    if ( !node )
                     {
-                        auto node = nodes[ i ];
-                        auto databaseElement = node.As<Element>( );
-                        if ( databaseElement )
-                        {
-                            auto databaseOptions = std::make_shared<DatabaseOptions>( );
-                            databaseOptions->ReadFrom( databaseElement );
-                            auto databaseName = databaseOptions->Name( );
-                            databases_.emplace( databaseName, databaseOptions );
-
-                        }
+                        node = pending.back( );
+                        pending.pop_back( );
                     }
+                    if ( node.NodeType( ) == RapidXml::NodeType::node_element && node.Name( ) == L"Database" )
+                    {
+                        auto databaseOptions = std::make_shared<DatabaseOptions>( );
+                        databaseOptions->ReadFrom( node );
+                        auto databaseName = databaseOptions->Name( );
+                        databases_.emplace( databaseName, databaseOptions );
+                    }
+                    auto next = node.NextSibling( );
+                    auto child = node.FirstNode( );
+                    if ( child && next )
+                    {
+                        pending.push_back( next );
+                    }
+                    node = child ? child : next;
                 }
                 if ( databases.HasAttribute( L"CurrentDatabaseName" ) )
                 {
@@ -974,26 +980,28 @@ namespace Harlinn::Common::Core::Ese
             }
         }
 
+        /// <summary>
+        /// Loads ESE options from a descendant element in a UTF-8 XML configuration file.
+        /// </summary>
+        /// <param name="filename">The configuration file path.</param>
+        /// <param name="elementTagName">The descendant element name.</param>
+        /// <returns>The options, or an empty pointer if the element is absent.</returns>
+        /// <remarks>File, decoding, and parsing errors are propagated to the caller.</remarks>
         static std::shared_ptr<Options> LoadFromFile( const WideString& filename, const WideString& elementTagName = WideString(L"StorageEngine") )
         {
-            Xml::Dom::Document document = Xml::Dom::Document::Create( );
-            document.SetAsync( false );
-            document.SetValidateOnParse( false );
-            document.SetResolveExternals( false );
-            document.SetPreserveWhiteSpace( false );
-            if ( document.Load( filename ) )
+            RapidXml::XmlParser<wchar_t> parser;
+            parser.LoadFromFile( filename );
+            auto documentElement = parser.Document( ).DocumentElement( );
+            if ( !documentElement )
             {
-                auto documentElement = document.DocumentElement( );
-                if ( documentElement )
-                {
-                    auto element = documentElement.FindElement( elementTagName.c_str() );
-                    if ( element )
-                    {
-                        auto result = std::make_shared<Options>( );
-                        result->ReadFrom( element );
-                        return result;
-                    }
-                }
+                HCC_THROW( ArgumentException, L"ESE configuration XML has no document element" );
+            }
+            auto element = documentElement.FindElement( std::wstring_view( elementTagName.c_str( ) ) );
+            if ( element )
+            {
+                auto result = std::make_shared<Options>( );
+                result->ReadFrom( element );
+                return result;
             }
             return {};
         }

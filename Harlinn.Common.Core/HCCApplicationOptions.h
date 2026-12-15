@@ -19,15 +19,25 @@
 
 #include <HCCDef.h>
 #include <HCCIO.h>
-#include <HCCXml.h>
+#include <HCCRapidXml.h>
 
 namespace Harlinn::Common::Core
 {
     class ApplicationOptions : public std::enable_shared_from_this<ApplicationOptions>
     {
-        
+        static RapidXml::XmlNode<wchar_t> LoadRoot( RapidXml::XmlParser<wchar_t>& parser, const WideString& filename )
+        {
+            parser.LoadFromFile( filename );
+            auto root = parser.Document( ).DocumentElement( );
+            if ( !root )
+            {
+                HCC_THROW( ArgumentException, L"Configuration XML has no document element" );
+            }
+            return root;
+        }
+
     public:
-        using Element = Xml::Dom::Element;
+        using Element = RapidXml::XmlNode<wchar_t>;
         ApplicationOptions()
         { }
 
@@ -37,9 +47,13 @@ namespace Harlinn::Common::Core
         ApplicationOptions& operator = ( const ApplicationOptions& other ) = delete;
         ApplicationOptions& operator = ( ApplicationOptions&& other ) = delete;
 
+        /// <summary>
+        /// Reads options from an XML element.
+        /// </summary>
+        /// <param name="element">A non-owning node valid only during this call; copy values needed later.</param>
         virtual void ReadFrom( const Element& element )
         {
-            
+
         }
 
         static WideString DefaultConfigurationFilename( )
@@ -50,23 +64,17 @@ namespace Harlinn::Common::Core
         }
 
 
+        /// <summary>
+        /// Loads options from the root element of a UTF-8 XML file if it exists.
+        /// </summary>
+        /// <param name="filename">The configuration file path.</param>
+        /// <remarks>File, decoding, and XML parsing errors are propagated to the caller.</remarks>
         void Load( const WideString& filename )
         {
             if ( IO::File::Exist( filename ) )
             {
-                Xml::Dom::Document document = Xml::Dom::Document::Create( );
-                document.SetAsync( false );
-                document.SetValidateOnParse( false );
-                document.SetResolveExternals( false );
-                document.SetPreserveWhiteSpace( false );
-                if ( document.Load( filename ) )
-                {
-                    auto documentElement = document.DocumentElement( );
-                    if ( documentElement )
-                    {
-                        this->ReadFrom( documentElement );
-                    }
-                }
+                RapidXml::XmlParser<wchar_t> parser;
+                this->ReadFrom( LoadRoot( parser, filename ) );
             }
         }
         void Load( )
@@ -85,24 +93,14 @@ namespace Harlinn::Common::Core
         {
             if ( IO::File::Exist( filename ) )
             {
-                Xml::Dom::Document document = Xml::Dom::Document::Create( );
-                document.SetAsync( false );
-                document.SetValidateOnParse( false );
-                document.SetResolveExternals( false );
-                document.SetPreserveWhiteSpace( false );
-                if ( document.Load( filename ) )
+                RapidXml::XmlParser<wchar_t> parser;
+                auto documentElement = LoadRoot( parser, filename );
+                auto element = documentElement.FindElement( std::wstring_view( elementTagName.data( ), elementTagName.size( ) ) );
+                if ( element )
                 {
-                    auto documentElement = document.DocumentElement( );
-                    if ( documentElement )
-                    {
-                        auto element = documentElement.FindElement( elementTagName.c_str( ) );
-                        if ( element )
-                        {
-                            auto result = std::make_shared<ApplicationOptionsT>( );
-                            result->ReadFrom( element );
-                            return result;
-                        }
-                    }
+                    auto result = std::make_shared<ApplicationOptionsT>( );
+                    result->ReadFrom( element );
+                    return result;
                 }
             }
             return {};
@@ -114,21 +112,11 @@ namespace Harlinn::Common::Core
         {
             if ( IO::File::Exist( filename ) )
             {
-                Xml::Dom::Document document = Xml::Dom::Document::Create( );
-                document.SetAsync( false );
-                document.SetValidateOnParse( false );
-                document.SetResolveExternals( false );
-                document.SetPreserveWhiteSpace( false );
-                if ( document.Load( filename ) )
-                {
-                    auto documentElement = document.DocumentElement( );
-                    if ( documentElement )
-                    {
-                        auto result = std::make_shared<ApplicationOptionsT>( );
-                        result->ReadFrom( documentElement );
-                        return result;
-                    }
-                }
+                RapidXml::XmlParser<wchar_t> parser;
+                auto documentElement = LoadRoot( parser, filename );
+                auto result = std::make_shared<ApplicationOptionsT>( );
+                result->ReadFrom( documentElement );
+                return result;
             }
             return {};
         }

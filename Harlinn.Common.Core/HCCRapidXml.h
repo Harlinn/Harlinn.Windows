@@ -226,16 +226,31 @@ namespace Harlinn::Common::Core::RapidXml
         StringT ToString( ) const
         {
             auto value = Value( );
-            StringT result;
-            ToWideString( value.data(), value.size(), result );
-            return result;
+            if constexpr ( std::is_same_v<Ch, wchar_t> )
+            {
+                return value.empty( ) ? StringT( ) : StringT( value.data( ), value.size( ) );
+            }
+            else
+            {
+                StringT result;
+                ToWideString( value.data( ), value.size( ), result );
+                return result;
+            }
         }
         template<AnsiStringLike StringT = std::string>
         StringT ToString( ) const
         {
             auto value = Value( );
-            StringT result( value.data( ), value.size( ) );
-            return result;
+            if constexpr ( std::is_same_v<Ch, char> )
+            {
+                return value.empty( ) ? StringT( ) : StringT( value.data( ), value.size( ) );
+            }
+            else
+            {
+                StringT result;
+                ToAnsiString( value.data( ), value.size( ), result );
+                return result;
+            }
         }
 
     };
@@ -389,7 +404,7 @@ namespace Harlinn::Common::Core::RapidXml
         T Read( ) const
         {
             StringType str( data_->value( ), data_->value_size( ) );
-            return ParseInvariant( str );
+            return ParseInvariant<T>( str );
         }
 
         template<typename T>
@@ -409,6 +424,24 @@ namespace Harlinn::Common::Core::RapidXml
             }
         }
 
+
+        /// <summary>
+        /// Parses an attribute value as a time span.
+        /// </summary>
+        /// <typeparam name="T">The TimeSpan type.</typeparam>
+        /// <returns>The parsed time span.</returns>
+        template<typename T>
+            requires std::is_same_v<T, TimeSpan>
+        T Read( ) const
+        {
+            auto value = Base::Value( );
+            T result;
+            if ( !TimeSpan::TryParse( value.data( ), value.size( ), result ) )
+            {
+                HCC_THROW( ArgumentException, L"Invalid time span attribute" );
+            }
+            return result;
+        }
 
         template<WideStringLike T>
         T Read( ) const
@@ -446,7 +479,7 @@ namespace Harlinn::Common::Core::RapidXml
             if ( data )
             {
                 auto node = data->previous_attribute( n, nsize, case_sensitive );
-                return XmlNode<Ch>( node );
+                return XmlAttribute<Ch>( node );
             }
             return {};
         }
@@ -457,7 +490,7 @@ namespace Harlinn::Common::Core::RapidXml
             if ( data )
             {
                 auto node = data->next_attribute( n, nsize, case_sensitive );
-                return XmlNode<Ch>( node );
+                return XmlAttribute<Ch>( node );
             }
             return {};
         }
@@ -496,30 +529,24 @@ namespace Harlinn::Common::Core::RapidXml
 
         bool HasAttribute( const Ch* name ) const
         {
-            rapidxml::xml_node<Ch>* data = Data( );
-            auto attr = data->first_attribute( name );
-            return attr != nullptr;
+            return static_cast<bool>( Attribute( name ) );
         }
 
         bool HasAttribute( const StringView& name ) const
         {
-            rapidxml::xml_node<Ch>* data = Data( );
-            auto attr = data->first_attribute( name.data( ), name.size( ) );
-            return attr != nullptr;
+            return static_cast<bool>( Attribute( name ) );
         }
 
         XmlAttribute<Ch> Attribute( const Ch* name ) const
         {
-            rapidxml::xml_node<Ch>* data = Data( );
-            auto attr = data->first_attribute( name );
-            return XmlAttribute<Ch>( attr );
+            auto data = Data( );
+            return data && name && *name ? XmlAttribute<Ch>( data->first_attribute( name ) ) : XmlAttribute<Ch>( );
         }
 
         XmlAttribute<Ch> Attribute( const StringView& name ) const
         {
-            rapidxml::xml_node<Ch>* data = Data( );
-            auto attr = data->first_attribute( name.data(), name.size() );
-            return XmlAttribute<Ch>( attr );
+            auto data = Data( );
+            return data && !name.empty( ) ? XmlAttribute<Ch>( data->first_attribute( name.data( ), name.size( ) ) ) : XmlAttribute<Ch>( );
         }
 
         template<typename T>
@@ -572,6 +599,51 @@ namespace Harlinn::Common::Core::RapidXml
         }
 
 
+        /// <summary>
+        /// Reads an optional typed attribute.
+        /// </summary>
+        /// <typeparam name="T">An optional arithmetic, string, enum, or TimeSpan type.</typeparam>
+        /// <param name="name">The attribute name.</param>
+        /// <returns>The value, or an empty optional if the attribute is absent or an enum is invalid.</returns>
+        template<typename T>
+            requires IsStdOptional<T> && ( std::is_arithmetic_v<typename T::value_type> ||
+                std::is_enum_v<typename T::value_type> || StringLike<typename T::value_type> ||
+                std::is_same_v<typename T::value_type, TimeSpan> )
+        T Read( const StringView& name ) const
+        {
+            auto attr = Attribute( name );
+            if ( !attr )
+            {
+                return {};
+            }
+            using ValueType = typename T::value_type;
+            if constexpr ( std::is_enum_v<ValueType> )
+            {
+                auto text = attr.template ToString<WideString>( );
+                ValueType value{};
+                return TryParse( text, value ) ? T( value ) : T( );
+            }
+            else
+            {
+                return T( attr.template Read<ValueType>( ) );
+            }
+        }
+
+        /// <summary>
+        /// Reads an optional typed attribute using a null-terminated name.
+        /// </summary>
+        /// <typeparam name="T">An optional arithmetic, string, enum, or TimeSpan type.</typeparam>
+        /// <param name="name">The attribute name, or null.</param>
+        /// <returns>The value, or an empty optional if the attribute is absent or an enum is invalid.</returns>
+        template<typename T>
+            requires IsStdOptional<T> && ( std::is_arithmetic_v<typename T::value_type> ||
+                std::is_enum_v<typename T::value_type> || StringLike<typename T::value_type> ||
+                std::is_same_v<typename T::value_type, TimeSpan> )
+        T Read( const Ch* name ) const
+        {
+            return name ? Read<T>( StringView( name ) ) : T( );
+        }
+
         template<StringLike T>
         T Read( const Ch* name ) const
         {
@@ -594,6 +666,41 @@ namespace Harlinn::Common::Core::RapidXml
             return {};
         }
 
+
+        /// <summary>
+        /// Finds the first descendant element with the specified name in document order.
+        /// </summary>
+        /// <param name="name">The exact element name to find.</param>
+        /// <returns>The matching element, or an empty node if none exists.</returns>
+        XmlNode<Ch> FindElement( StringView name ) const
+        {
+            if ( !data_ || name.empty( ) )
+            {
+                return {};
+            }
+            auto root = Data( );
+            auto node = root->first_node( );
+            while ( node )
+            {
+                if ( node->type( ) == rapidxml::node_element && StringView( node->name( ), node->name_size( ) ) == name )
+                {
+                    return XmlNode<Ch>( node );
+                }
+                if ( node->first_node( ) )
+                {
+                    node = node->first_node( );
+                }
+                else
+                {
+                    while ( node && node != root && !node->next_sibling( ) )
+                    {
+                        node = node->parent( );
+                    }
+                    node = node && node != root ? node->next_sibling( ) : nullptr;
+                }
+            }
+            return {};
+        }
 
         XmlNode<Ch> Child( const Ch* name ) const
         {
@@ -955,7 +1062,7 @@ namespace Harlinn::Common::Core::RapidXml
             requires std::is_same_v<typename SpanT::value_type, Ch>
         XmlNode<Ch> FirstNode( const SpanT& name, bool case_sensitive = true ) const
         {
-            return FirstNode( name.data( ), name.size( ), case_sensitive );
+            return name.size( ) ? FirstNode( name.data( ), name.size( ), case_sensitive ) : XmlNode<Ch>( );
         }
 
         XmlNode<Ch> LastNode( const Ch* n = 0, std::size_t nsize = 0, bool case_sensitive = true ) const
@@ -973,7 +1080,7 @@ namespace Harlinn::Common::Core::RapidXml
             requires std::is_same_v<typename SpanT::value_type, Ch>
         XmlNode<Ch> LastNode( const SpanT& name, bool case_sensitive = true ) const
         {
-            return LastNode( name.data( ), name.size( ), case_sensitive );
+            return name.size( ) ? LastNode( name.data( ), name.size( ), case_sensitive ) : XmlNode<Ch>( );
         }
 
         XmlNode<Ch> PreviousSibling( const Ch* n = 0, std::size_t nsize = 0, bool case_sensitive = true ) const
@@ -991,7 +1098,7 @@ namespace Harlinn::Common::Core::RapidXml
             requires std::is_same_v<typename SpanT::value_type, Ch>
         XmlNode<Ch> PreviousSibling( const SpanT& name, bool case_sensitive = true ) const
         {
-            return PreviousSibling( name.data( ), name.size( ), case_sensitive );
+            return name.size( ) ? PreviousSibling( name.data( ), name.size( ), case_sensitive ) : XmlNode<Ch>( );
         }
 
 
@@ -1010,13 +1117,13 @@ namespace Harlinn::Common::Core::RapidXml
             requires std::is_same_v<typename SpanT::value_type, Ch>
         XmlNode<Ch> NextSibling( const SpanT& name, bool case_sensitive = true ) const
         {
-            return NextSibling( name.data( ), name.size( ), case_sensitive );
+            return name.size( ) ? NextSibling( name.data( ), name.size( ), case_sensitive ) : XmlNode<Ch>( );
         }
 
 
         XmlAttribute<Ch> FirstAttribute( const Ch* n = 0, std::size_t nsize = 0, bool case_sensitive = true ) const
         {
-            rapidxml::xml_attribute<Ch>* data = Data( );
+            rapidxml::xml_node<Ch>* data = Data( );
             if ( data )
             {
                 auto attr = data->first_attribute( n, nsize, case_sensitive );
@@ -1027,14 +1134,14 @@ namespace Harlinn::Common::Core::RapidXml
 
         template<SimpleSpanLike SpanT>
             requires std::is_same_v<typename SpanT::value_type, Ch>
-        XmlNode<Ch> FirstAttribute( const SpanT& name, bool case_sensitive = true ) const
+        XmlAttribute<Ch> FirstAttribute( const SpanT& name, bool case_sensitive = true ) const
         {
-            return FirstAttribute( name.data( ), name.size( ), case_sensitive );
+            return name.size( ) ? FirstAttribute( name.data( ), name.size( ), case_sensitive ) : XmlAttribute<Ch>( );
         }
 
         XmlAttribute<Ch> LastAttribute( const Ch* n = 0, std::size_t nsize = 0, bool case_sensitive = true ) const
         {
-            rapidxml::xml_attribute<Ch>* data = Data( );
+            rapidxml::xml_node<Ch>* data = Data( );
             if ( data )
             {
                 auto attr = data->last_attribute( n, nsize, case_sensitive );
@@ -1045,9 +1152,9 @@ namespace Harlinn::Common::Core::RapidXml
 
         template<SimpleSpanLike SpanT>
             requires std::is_same_v<typename SpanT::value_type, Ch>
-        XmlNode<Ch> LastAttribute( const SpanT& name, bool case_sensitive = true ) const
+        XmlAttribute<Ch> LastAttribute( const SpanT& name, bool case_sensitive = true ) const
         {
-            return LastAttribute( name.data( ), name.size( ), case_sensitive );
+            return name.size( ) ? LastAttribute( name.data( ), name.size( ), case_sensitive ) : XmlAttribute<Ch>( );
         }
 
 
@@ -1074,6 +1181,21 @@ namespace Harlinn::Common::Core::RapidXml
             return static_cast< rapidxml::xml_document<Ch>* >( Base::data_ );
         }
     public:
+        /// <summary>
+        /// Returns the first document element, skipping declarations and comments.
+        /// </summary>
+        /// <returns>The root element, or an empty node if absent.</returns>
+        XmlNode<Ch> DocumentElement( ) const
+        {
+            auto data = Data( );
+            auto node = data ? data->first_node( ) : nullptr;
+            while ( node && node->type( ) != rapidxml::node_element )
+            {
+                node = node->next_sibling( );
+            }
+            return XmlNode<Ch>( node );
+        }
+
         template<ParsingFlags flags>
         void Parse( Ch* str )
         {
@@ -1117,6 +1239,7 @@ namespace Harlinn::Common::Core::RapidXml
     template<typename Ch>
     class XmlParser
     {
+        std::vector<Ch> text_;
         mutable rapidxml::xml_document<Ch> document_;
     public:
         XmlParser( )
@@ -1133,6 +1256,33 @@ namespace Harlinn::Common::Core::RapidXml
         }
 
 
+        /// <summary>
+        /// Parses a copy of the input, validating closing tag names by default.
+        /// </summary>
+        /// <typeparam name="flags">RapidXML parsing flags.</typeparam>
+        /// <param name="text">XML text without embedded null characters.</param>
+        /// <remarks>
+        /// Nodes and views are invalidated by the next parse or destruction of this parser.
+        /// RapidXML is not a validating XML parser.
+        /// </remarks>
+        template<ParsingFlags flags = ParsingFlags::ValidateClosingTags>
+        void ParseCopy( std::basic_string_view<Ch> text )
+        {
+            if ( text.find( Ch( ) ) != std::basic_string_view<Ch>::npos )
+            {
+                HCC_THROW( ArgumentException, L"XML text contains an embedded null character" );
+            }
+            std::vector<Ch> buffer;
+            if ( !text.empty( ) )
+            {
+                buffer.assign( text.begin( ), text.end( ) );
+            }
+            buffer.insert( buffer.end( ), 3, Ch( ) );
+            document_.clear( );
+            text_.swap( buffer );
+            document_.parse<static_cast<int>( flags )>( text_.data( ) );
+        }
+
         template<ParsingFlags flags>
         void Parse( Ch* str )
         {
@@ -1142,9 +1292,54 @@ namespace Harlinn::Common::Core::RapidXml
         {
             document_.parse<0>( str );
         }
+
+
+        /// <summary>
+        /// Loads and parses an XML file into storage owned by this parser.
+        /// </summary>
+        /// <typeparam name="flags">RapidXML parsing flags.</typeparam>
+        /// <typeparam name="StringT">A narrow or wide string type for the file path.</typeparam>
+        /// <param name="path">The file path without embedded null characters.</param>
+        /// <remarks>
+        /// File contents are UTF-8. Wide parsers decode UTF-8 with invalid sequences rejected;
+        /// narrow parsers preserve the input bytes. RapidXML's wide parser does not correctly decode
+        /// non-ASCII numeric character references. Nodes and views are invalidated by the next
+        /// parse or destruction of this parser. RapidXML is not a validating XML parser.
+        /// </remarks>
+        template<ParsingFlags flags = ParsingFlags::ValidateClosingTags, StringLike StringT>
+        void LoadFromFile( const StringT& path )
+        {
+            using PathChar = typename StringT::value_type;
+            const std::basic_string_view<PathChar> pathView( path.data( ), path.size( ) );
+            if ( pathView.find( PathChar( ) ) != pathView.npos )
+            {
+                HCC_THROW( ArgumentException, L"File path contains an embedded null character" );
+            }
+            std::basic_string<PathChar> filePath;
+            if ( !pathView.empty( ) )
+            {
+                filePath.assign( pathView.data( ), pathView.size( ) );
+            }
+            std::string bytes;
+            IO::File::ReadAndAppendAllTextTo( filePath, bytes );
+            if constexpr ( std::is_same_v<Ch, char> )
+            {
+                ParseCopy<flags>( bytes );
+            }
+            else
+            {
+                static_assert( std::is_same_v<Ch, wchar_t>, "Only char and wchar_t parsers are supported" );
+                if ( bytes.size( ) > static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) )
+                {
+                    HCC_THROW( ArgumentException, L"XML file is too large to decode as UTF-8" );
+                }
+                std::wstring text;
+                ToWideString( bytes.data( ), bytes.size( ), CP_UTF8, MB_ERR_INVALID_CHARS, text );
+                ParseCopy<flags>( text );
+            }
+        }
+
     };
-
-
 }
 
 #endif

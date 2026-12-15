@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_CASE( SystemFontCollectionIteratorTest1 )
 
     auto systemFontCollection = factory.GetSystemFontCollection( );
 
-    for ( auto& fontFamily : systemFontCollection )
+    for ( auto fontFamily : systemFontCollection )
     {
         auto familyName = fontFamily.GetFamilyNames( ).GetString( 0 );
         PrintLn( L"Font Family: {}", familyName );

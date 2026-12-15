@@ -25,6 +25,7 @@
 #include <HCCArray.h>
 #include <HCCApplication.h>
 #include <HCCIterator.h>
+#include <HCCCom.h>
 
 namespace Harlinn::Common::Core::Services
 {

@@ -15,7 +15,6 @@
 */
 
 #include <HOCI.h>
-#include <HCCXml.h>
 #include <HCCIO.h>
 
 #define BOOST_TEST_DYN_LINK
@@ -25,6 +24,39 @@
 using namespace Harlinn::Common;
 using namespace Harlinn::OCI;
 using namespace Harlinn;
+
+BOOST_AUTO_TEST_SUITE( FixtureConfigurationTests )
+
+BOOST_AUTO_TEST_CASE( LoadsAndValidatesOracleConfiguration )
+{
+    wchar_t temporaryDirectory[MAX_PATH + 1] = {};
+    wchar_t temporaryFile[MAX_PATH + 1] = {};
+    BOOST_REQUIRE( GetTempPathW( MAX_PATH, temporaryDirectory ) );
+    BOOST_REQUIRE( GetTempFileNameW( temporaryDirectory, L"oci", 0, temporaryFile ) );
+    struct FileCleanup
+    {
+        const wchar_t* path;
+        ~FileCleanup( ) { DeleteFileW( path ); }
+    } cleanup{ temporaryFile };
+    const std::wstring standardPath( temporaryFile );
+    const Core::WideString path( standardPath.data( ), standardPath.size( ) );
+    Core::IO::File::WriteAllText( path, Core::AnsiString( "<settings><group><Oracle Username=\"caf\xC3\xA9\" Password=\"p&amp;q\" Alias=\"local\"/></group></settings>" ) );
+    LocalFixture fixture( path );
+    BOOST_CHECK( fixture.Username == L"caf\u00e9" );
+    BOOST_CHECK( fixture.Password == L"p&q" );
+    BOOST_CHECK( fixture.Alias == L"local" );
+    Core::IO::File::WriteAllText( path, Core::AnsiString( "<settings><Oracle Username=\"u\" Password=\"p\"/></settings>" ) );
+    BOOST_CHECK_THROW( LocalFixture{ path }, Core::ArgumentException );
+    Core::IO::File::WriteAllText( path, Core::AnsiString( "<settings/>" ) );
+    BOOST_CHECK_THROW( LocalFixture{ path }, Core::ArgumentException );
+    Core::IO::File::WriteAllText( path, Core::AnsiString( "<settings></bad>" ) );
+    BOOST_CHECK_THROW( LocalFixture{ path }, Core::RapidXml::rapidxml::parse_error );
+    const std::wstring missingPath = standardPath + L".missing";
+    const Core::WideString missing( missingPath.data( ), missingPath.size( ) );
+    BOOST_CHECK_THROW( LocalFixture{ missing }, Core::SystemException );
+}
+
+BOOST_AUTO_TEST_SUITE_END( )
 
 BOOST_FIXTURE_TEST_SUITE( EnvironmentTests, LocalFixture )
 

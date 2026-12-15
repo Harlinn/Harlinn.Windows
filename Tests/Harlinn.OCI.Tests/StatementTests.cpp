@@ -15,7 +15,6 @@
 */
 
 #include <HOCI.h>
-#include <HCCXml.h>
 #include <HCCIO.h>
 
 #define BOOST_TEST_DYN_LINK

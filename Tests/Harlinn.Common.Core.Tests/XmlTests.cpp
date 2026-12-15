@@ -15,9 +15,249 @@
 */
 
 #include "pch.h"
+#include <HCCRapidXml.h>
+#include <HCCApplicationOptions.h>
 
 using namespace Harlinn::Common::Core;
 using namespace Harlinn::Common::Core::Xml;
+namespace RapidXml = Harlinn::Common::Core::RapidXml;
+
+namespace RapidXmlTestTypes
+{
+    enum class Mode { One, Two };
+
+    bool TryParse( const WideString& text, Mode& result )
+    {
+        if ( text == L"two" )
+        {
+            result = Mode::Two;
+            return true;
+        }
+        return false;
+    }
+}
+
+BOOST_AUTO_TEST_SUITE( RapidXmlTests )
+
+BOOST_AUTO_TEST_CASE( OwnedParsingAndDescendants )
+{
+    RapidXml::XmlParser<> parser;
+    {
+        std::string source = "<root><group><item value=\"1.5\">A &amp; B</item></group><item/></root>";
+        parser.ParseCopy( source );
+    }
+    auto root = parser.Document( ).DocumentElement( );
+    BOOST_REQUIRE( root );
+    BOOST_CHECK( root.Name( ) == "root" );
+    auto item = root.FindElement( "item" );
+    BOOST_REQUIRE( item );
+    BOOST_CHECK( item.Content<std::string>( ) == "A & B" );
+    BOOST_CHECK_EQUAL( item.Read<double>( "value" ), 1.5 );
+    BOOST_CHECK( !root.FindElement( "missing" ) );
+    BOOST_CHECK( !root.FirstNode( std::string_view( ) ) );
+    BOOST_CHECK( !root.Attribute( std::string_view( ) ) );
+    parser.ParseCopy( "<new/>" );
+    BOOST_CHECK( parser.Document( ).DocumentElement( ).Name( ) == "new" );
+    BOOST_CHECK_THROW( parser.ParseCopy( "<x></y>" ), RapidXml::rapidxml::parse_error );
+    const std::string embedded( "<x/>\0<y/>", 9 );
+    BOOST_CHECK_THROW( parser.ParseCopy( embedded ), ArgumentException );
+}
+
+BOOST_AUTO_TEST_CASE( AttributeNavigationAndConversions )
+{
+    RapidXml::XmlParser<> parser;
+    parser.ParseCopy( "<root first=\"yes\" second=\"2.5\" third=\"text\"/>" );
+    auto root = parser.Document( ).DocumentElement( );
+    auto first = root.FirstAttribute( );
+    auto second = first.NextAttribute( );
+    auto third = root.LastAttribute( std::string_view( "third" ) );
+    BOOST_REQUIRE( first );
+    BOOST_REQUIRE( second );
+    BOOST_REQUIRE( third );
+    BOOST_CHECK( first.Read<bool>( ) );
+    BOOST_CHECK_EQUAL( second.Read<float>( ), 2.5f );
+    BOOST_CHECK( second.PreviousAttribute( ).Name( ) == "first" );
+    BOOST_CHECK( root.FirstAttribute( std::string_view( "second" ) ).Name( ) == "second" );
+    BOOST_CHECK( third.ToString<std::wstring>( ) == L"text" );
+    BOOST_CHECK( third.ToString<AnsiString>( ) == "text" );
+    BOOST_CHECK( !third.NextAttribute( ) );
+    RapidXml::XmlNode<> empty;
+    BOOST_CHECK( !empty.HasAttribute( "first" ) );
+    BOOST_CHECK( !empty.Attribute( "first" ) );
+}
+
+BOOST_AUTO_TEST_CASE( OptionalConfigurationValues )
+{
+    RapidXml::XmlParser<wchar_t> parser;
+    parser.ParseCopy( L"<options enabled=\"yes\" count=\"42\" name=\"example\" timeout=\"00:01:30\" mode=\"two\" invalid=\"bad\"/>" );
+    auto root = parser.Document( ).DocumentElement( );
+    auto enabled = root.Read<std::optional<bool>>( L"enabled" );
+    auto count = root.Read<std::optional<int>>( L"count" );
+    auto name = root.Read<std::optional<WideString>>( L"name" );
+    auto timeout = root.Read<std::optional<TimeSpan>>( L"timeout" );
+    BOOST_REQUIRE( enabled );
+    BOOST_REQUIRE( count );
+    BOOST_REQUIRE( name );
+    BOOST_REQUIRE( timeout );
+    BOOST_CHECK( *enabled );
+    BOOST_CHECK_EQUAL( *count, 42 );
+    BOOST_CHECK( *name == L"example" );
+    BOOST_CHECK_EQUAL( timeout->Ticks( ), TimeSpan::FromSeconds( 90 ).Ticks( ) );
+    auto mode = root.Read<std::optional<RapidXmlTestTypes::Mode>>( L"mode" );
+    BOOST_CHECK( mode && *mode == RapidXmlTestTypes::Mode::Two );
+    BOOST_CHECK( !root.Read<std::optional<RapidXmlTestTypes::Mode>>( L"invalid" ) );
+    BOOST_CHECK( root.Attribute( L"name" ).ToString<WideString>( ) == L"example" );
+    BOOST_CHECK( !root.Read<std::optional<int>>( L"missing" ) );
+    BOOST_CHECK_THROW( root.Read<std::optional<TimeSpan>>( L"invalid" ), ArgumentException );
+}
+
+BOOST_AUTO_TEST_CASE( WideInputAndNonDestructiveParsing )
+{
+    RapidXml::XmlParser<wchar_t> parser;
+    parser.ParseCopy<RapidXml::ParsingFlags::NonDestructive>( L"<root a=\"word\"/>" );
+    auto root = parser.Document( ).DocumentElement( );
+    auto attribute = root.Attribute( L"a" );
+    BOOST_REQUIRE( attribute );
+    BOOST_CHECK( attribute.ToString<std::string>( ) == "word" );
+    BOOST_CHECK( attribute.ToString<std::wstring>( ) == L"word" );
+    BOOST_CHECK( !root.LastAttribute( std::wstring_view( ) ) );
+}
+
+BOOST_AUTO_TEST_CASE( LoadFromFileOwnsTextAndAcceptsPaths )
+{
+    wchar_t temporaryDirectory[MAX_PATH + 1] = {};
+    wchar_t temporaryFile[MAX_PATH + 1] = {};
+    BOOST_REQUIRE( GetTempPathW( MAX_PATH, temporaryDirectory ) );
+    BOOST_REQUIRE( GetTempFileNameW( temporaryDirectory, L"rxm", 0, temporaryFile ) );
+    struct FileCleanup
+    {
+        const wchar_t* path;
+        ~FileCleanup( ) { DeleteFileW( path ); }
+    } cleanup{ temporaryFile };
+
+    const std::wstring standardPath( temporaryFile );
+    const WideString path( standardPath.data( ), standardPath.size( ) );
+    const AnsiString input( "\xEF\xBB\xBF<root value=\"caf\xC3\xA9\"/>" );
+    IO::File::WriteAllText( path, input );
+
+    RapidXml::XmlParser<> parser;
+    parser.LoadFromFile( standardPath );
+    auto root = parser.Document( ).DocumentElement( );
+    BOOST_REQUIRE( root );
+    BOOST_CHECK( root.Attribute( "value" ).Read<std::string>( ) == "caf\xC3\xA9" );
+    parser.LoadFromFile<RapidXml::ParsingFlags::NonDestructive>( path );
+    BOOST_CHECK( parser.Document( ).DocumentElement( ).Attribute( "value" ).Read<std::string>( ) == "caf\xC3\xA9" );
+
+    RapidXml::XmlParser<wchar_t> wideParser;
+    wideParser.LoadFromFile( standardPath );
+    BOOST_CHECK( wideParser.Document( ).DocumentElement( ).Attribute( L"value" ).Read<std::wstring>( ) == L"caf\u00e9" );
+    wideParser.LoadFromFile( path );
+    BOOST_CHECK( wideParser.Document( ).DocumentElement( ).Name( ) == L"root" );
+
+    const std::wstring embeddedPath = standardPath + std::wstring( L"\0extra", 6 );
+    BOOST_CHECK_THROW( parser.LoadFromFile( embeddedPath ), ArgumentException );
+    IO::File::WriteAllText( path, AnsiString( "<a></b>" ) );
+    BOOST_CHECK_THROW( parser.LoadFromFile( path ), RapidXml::rapidxml::parse_error );
+    IO::File::WriteAllText( path, AnsiString( "<a>\xFF</a>" ) );
+    BOOST_CHECK_THROW( wideParser.LoadFromFile( path ), SystemException );
+    IO::File::WriteAllText( path, AnsiString( "<a/>\0<b/>", 9 ) );
+    BOOST_CHECK_THROW( parser.LoadFromFile( path ), ArgumentException );
+    BOOST_CHECK_THROW( wideParser.LoadFromFile( path ), ArgumentException );
+}
+
+BOOST_AUTO_TEST_CASE( LoadFromFileAcceptsNarrowPaths )
+{
+    char temporaryDirectory[MAX_PATH + 1] = {};
+    char temporaryFile[MAX_PATH + 1] = {};
+    BOOST_REQUIRE( GetTempPathA( MAX_PATH, temporaryDirectory ) );
+    BOOST_REQUIRE( GetTempFileNameA( temporaryDirectory, "rxm", 0, temporaryFile ) );
+    struct FileCleanup
+    {
+        const char* path;
+        ~FileCleanup( ) { DeleteFileA( path ); }
+    } cleanup{ temporaryFile };
+    const std::string standardPath( temporaryFile );
+    const AnsiString path( standardPath.data( ), standardPath.size( ) );
+    IO::File::WriteAllText( path, AnsiString( "<root name=\"value\"/>" ) );
+    RapidXml::XmlParser<> parser;
+    parser.LoadFromFile( standardPath );
+    BOOST_CHECK( parser.Document( ).DocumentElement( ).Attribute( "name" ).Read<std::string>( ) == "value" );
+    parser.LoadFromFile( path );
+    BOOST_CHECK( parser.Document( ).DocumentElement( ).Name( ) == "root" );
+    RapidXml::XmlParser<wchar_t> wideParser;
+    wideParser.LoadFromFile( standardPath );
+    BOOST_CHECK( wideParser.Document( ).DocumentElement( ).Name( ) == L"root" );
+}
+
+BOOST_AUTO_TEST_CASE( TruncatedUtf8BomIsRejected )
+{
+    RapidXml::XmlParser<> parser;
+    BOOST_CHECK_THROW( parser.ParseCopy( std::string( "\xEF", 1 ) ), RapidXml::rapidxml::parse_error );
+    BOOST_CHECK_THROW( parser.ParseCopy( std::string( "\xEF\xBB", 2 ) ), RapidXml::rapidxml::parse_error );
+}
+
+BOOST_AUTO_TEST_SUITE_END( )
+
+namespace
+{
+    class TestApplicationOptions : public ApplicationOptions
+    {
+    public:
+        WideString name;
+        int count = 0;
+        void ReadFrom( const Element& element ) override
+        {
+            name = element.Read<WideString>( L"name" );
+            count = element.Read<int>( L"count" );
+        }
+    };
+}
+
+BOOST_AUTO_TEST_SUITE( ApplicationOptionsTests )
+
+BOOST_AUTO_TEST_CASE( LoadsDerivedOptionsWithoutCom )
+{
+    wchar_t temporaryDirectory[MAX_PATH + 1] = {};
+    wchar_t temporaryFile[MAX_PATH + 1] = {};
+    BOOST_REQUIRE( GetTempPathW( MAX_PATH, temporaryDirectory ) );
+    BOOST_REQUIRE( GetTempFileNameW( temporaryDirectory, L"opt", 0, temporaryFile ) );
+    struct FileCleanup
+    {
+        const wchar_t* path;
+        ~FileCleanup( ) { DeleteFileW( path ); }
+    } cleanup{ temporaryFile };
+    const std::wstring standardPath( temporaryFile );
+    const WideString path( standardPath.data( ), standardPath.size( ) );
+    IO::File::WriteAllText( path, AnsiString( "<root name=\"root\" count=\"3\"><group><options name=\"caf\xC3\xA9 &amp; tea\" count=\"42\"/></group></root>" ) );
+
+    auto root = ApplicationOptions::LoadFromFile<TestApplicationOptions>( path );
+    BOOST_REQUIRE( root );
+    BOOST_CHECK( root->name == L"root" );
+    BOOST_CHECK_EQUAL( root->count, 3 );
+    auto nested = ApplicationOptions::LoadFromFile<TestApplicationOptions>( path, WideString( L"options" ) );
+    BOOST_REQUIRE( nested );
+    BOOST_CHECK( nested->name == L"caf\u00e9 & tea" );
+    BOOST_CHECK_EQUAL( nested->count, 42 );
+    TestApplicationOptions instance;
+    instance.Load( path );
+    BOOST_CHECK( instance.name == L"root" );
+    BOOST_CHECK_EQUAL( instance.count, 3 );
+    BOOST_CHECK( !ApplicationOptions::LoadFromFile<TestApplicationOptions>( path, WideString( L"missing" ) ) );
+    BOOST_CHECK( !ApplicationOptions::LoadFromFile<TestApplicationOptions>( path, WideString( L"root" ) ) );
+    IO::File::WriteAllText( path, AnsiString( "<root></wrong>" ) );
+    BOOST_CHECK_THROW( instance.Load( path ), RapidXml::rapidxml::parse_error );
+    BOOST_CHECK_THROW( ApplicationOptions::LoadFromFile<TestApplicationOptions>( path ), RapidXml::rapidxml::parse_error );
+    IO::File::WriteAllText( path, AnsiString( "" ) );
+    BOOST_CHECK_THROW( instance.Load( path ), ArgumentException );
+    BOOST_CHECK_THROW( ApplicationOptions::LoadFromFile<TestApplicationOptions>( path ), ArgumentException );
+    BOOST_CHECK_THROW( ApplicationOptions::LoadFromFile<TestApplicationOptions>( path, WideString( L"options" ) ), ArgumentException );
+    const WideString missing = path + L".missing";
+    BOOST_CHECK( !ApplicationOptions::LoadFromFile<TestApplicationOptions>( missing ) );
+    BOOST_CHECK_NO_THROW( instance.Load( missing ) );
+}
+
+BOOST_AUTO_TEST_SUITE_END( )
+
 namespace
 {
     class LocalFixture

@@ -15,7 +15,6 @@
 */
 
 #include <HOCI.h>
-#include <HCCXml.h>
 #include <HCCIO.h>
 #include <oci.h>
 #pragma comment(lib, "oci.lib")
@@ -150,12 +149,3 @@ BOOST_AUTO_TEST_CASE( BinaryWriteAndResizeValidation )
 
 BOOST_AUTO_TEST_SUITE_END( )
 
-BOOST_FIXTURE_TEST_SUITE( BindTests, LocalFixture )
-
-// --run_test=BindTests/ExecuteTest1
-BOOST_AUTO_TEST_CASE( ExecuteTest1 )
-{
-
-}
-
-BOOST_AUTO_TEST_SUITE_END( )
