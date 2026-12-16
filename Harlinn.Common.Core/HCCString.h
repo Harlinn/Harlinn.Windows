@@ -8649,6 +8649,206 @@ namespace Harlinn::Common::Core
     public:
 
         /// <summary>
+        /// Determines whether the string contains the specified character.
+        /// </summary>
+        /// <param name="value">
+        /// The character to search for.
+        /// </param>
+        /// <returns>
+        /// True when the character occurs in the string; otherwise, false.
+        /// </returns>
+        [[nodiscard]] bool Contains( CharType value ) const
+        {
+            return IndexOf( value ) != npos;
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified character buffer.
+        /// </summary>
+        /// <param name="buffer">
+        /// The character buffer to search for. May be nullptr only when bufferLength is zero.
+        /// </param>
+        /// <param name="bufferLength">
+        /// The number of characters in the buffer.
+        /// </param>
+        /// <returns>
+        /// True when the buffer occurs in the string; otherwise, false.
+        /// </returns>
+        [[nodiscard]] bool Contains( const CharType* buffer, size_type bufferLength ) const
+        {
+            if ( !buffer )
+            {
+                return bufferLength == 0;
+            }
+            return IndexOf( buffer, bufferLength, 0 ) != npos;
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified null-terminated character sequence.
+        /// </summary>
+        /// <param name="buffer">
+        /// The null-terminated sequence to search for. A nullptr is treated as an empty sequence.
+        /// </param>
+        /// <returns>
+        /// True when the sequence occurs in the string; otherwise, false.
+        /// </returns>
+        [[nodiscard]] bool Contains( const CharType* buffer ) const
+        {
+            return IndexOf( buffer ) != npos;
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified BasicString sequence.
+        /// </summary>
+        /// <param name="value">
+        /// The BasicString sequence to search for.
+        /// </param>
+        /// <returns>
+        /// True when the sequence occurs in the string; otherwise, false.
+        /// </returns>
+        [[nodiscard]] bool Contains( const BasicString& value ) const
+        {
+            return Contains( value.c_str( ), value.size( ) );
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified standard string sequence.
+        /// </summary>
+        /// <typeparam name="Traits">
+        /// The character traits used by the standard string.
+        /// </typeparam>
+        /// <typeparam name="Allocator">
+        /// The allocator used by the standard string.
+        /// </typeparam>
+        /// <param name="value">
+        /// The standard string sequence to search for.
+        /// </param>
+        /// <returns>
+        /// True when the sequence occurs in the string; otherwise, false.
+        /// </returns>
+        template<typename Traits, typename Allocator>
+        [[nodiscard]] bool Contains( const std::basic_string<CharType, Traits, Allocator>& value ) const
+        {
+            return Contains( value.data( ), value.size( ) );
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified standard string-view sequence.
+        /// </summary>
+        /// <typeparam name="Traits">
+        /// The character traits used by the string view.
+        /// </typeparam>
+        /// <param name="value">
+        /// The string-view sequence to search for.
+        /// </param>
+        /// <returns>
+        /// True when the sequence occurs in the string; otherwise, false.
+        /// </returns>
+        template<typename Traits>
+        [[nodiscard]] bool Contains( std::basic_string_view<CharType, Traits> value ) const
+        {
+            return Contains( value.data( ), value.size( ) );
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified character.
+        /// </summary>
+        /// <param name="value">
+        /// The character to search for.
+        /// </param>
+        /// <returns>
+        /// True when the character occurs in the string; otherwise, false.
+        /// </returns>
+        [[nodiscard]] bool contains( CharType value ) const
+        {
+            return Contains( value );
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified character buffer.
+        /// </summary>
+        /// <param name="buffer">
+        /// The character buffer to search for. May be nullptr only when bufferLength is zero.
+        /// </param>
+        /// <param name="bufferLength">
+        /// The number of characters in the buffer.
+        /// </param>
+        /// <returns>
+        /// True when the buffer occurs in the string; otherwise, false.
+        /// </returns>
+        [[nodiscard]] bool contains( const CharType* buffer, size_type bufferLength ) const
+        {
+            return Contains( buffer, bufferLength );
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified null-terminated character sequence.
+        /// </summary>
+        /// <param name="buffer">
+        /// The null-terminated sequence to search for. A nullptr is treated as an empty sequence.
+        /// </param>
+        /// <returns>
+        /// True when the sequence occurs in the string; otherwise, false.
+        /// </returns>
+        [[nodiscard]] bool contains( const CharType* buffer ) const
+        {
+            return Contains( buffer );
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified BasicString sequence.
+        /// </summary>
+        /// <param name="value">
+        /// The BasicString sequence to search for.
+        /// </param>
+        /// <returns>
+        /// True when the sequence occurs in the string; otherwise, false.
+        /// </returns>
+        [[nodiscard]] bool contains( const BasicString& value ) const
+        {
+            return Contains( value );
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified standard string sequence.
+        /// </summary>
+        /// <typeparam name="Traits">
+        /// The character traits used by the standard string.
+        /// </typeparam>
+        /// <typeparam name="Allocator">
+        /// The allocator used by the standard string.
+        /// </typeparam>
+        /// <param name="value">
+        /// The standard string sequence to search for.
+        /// </param>
+        /// <returns>
+        /// True when the sequence occurs in the string; otherwise, false.
+        /// </returns>
+        template<typename Traits, typename Allocator>
+        [[nodiscard]] bool contains( const std::basic_string<CharType, Traits, Allocator>& value ) const
+        {
+            return Contains( value );
+        }
+
+        /// <summary>
+        /// Determines whether the string contains the specified standard string-view sequence.
+        /// </summary>
+        /// <typeparam name="Traits">
+        /// The character traits used by the string view.
+        /// </typeparam>
+        /// <param name="value">
+        /// The string-view sequence to search for.
+        /// </param>
+        /// <returns>
+        /// True when the sequence occurs in the string; otherwise, false.
+        /// </returns>
+        template<typename Traits>
+        [[nodiscard]] bool contains( std::basic_string_view<CharType, Traits> value ) const
+        {
+            return Contains( value );
+        }
+
+        /// <summary>
         /// Finds the first character in the string, starting at <paramref name="start"/>, that is NOT contained in the provided search set.
         /// </summary>
         /// <param name="searchChars">Pointer to an array of characters that form the search set. May be <c>nullptr</c> when <paramref name="numberOfSearchChars"/> is zero.</param>

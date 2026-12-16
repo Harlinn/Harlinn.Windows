@@ -18,6 +18,11 @@
 */
 
 #include "HWDCompAnimation.h"
+#include <limits>
+#include <span>
+#include <stdexcept>
+
+#pragma comment(lib, "Dcomp.lib")
 
 namespace Harlinn::Windows::Graphics::DirectComposition
 {
@@ -77,6 +82,23 @@ namespace Harlinn::Windows::Graphics::DirectComposition
     public:
         HCC_COM_STANDARD_METHODS_IMPL(Device, Unknown, IDCompositionDevice, IUnknown)
     public:
+        /// <summary>Creates a DirectComposition device.</summary>
+        /// <param name="dxgiDevice">The optional DXGI device associated with the composition device.</param>
+        /// <returns>The created DirectComposition device.</returns>
+        /// <exception cref="SystemException">The DirectComposition API fails to create the device.</exception>
+        static Device Create( IDXGIDevice* dxgiDevice = nullptr )
+        {
+            IDCompositionDevice* device = nullptr;
+            const auto hr = ::DCompositionCreateDevice( dxgiDevice, __uuidof( IDCompositionDevice ), reinterpret_cast<void**>( &device ) );
+            if ( FAILED( hr ) )
+            {
+                if ( device ) device->Release( );
+                CheckHRESULT( hr );
+            }
+            if ( !device ) CheckHRESULT( E_POINTER );
+            return Device( device, false );
+        }
+
         // Commits all DirectComposition commands pending on this device.
         void Commit() const
         {
@@ -99,6 +121,15 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             InterfaceType* pInterface = GetInterface();
             HRESULT hr = pInterface->GetFrameStatistics(statistics);
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
+        }
+
+        /// <summary>Retrieves composition-engine timing statistics.</summary>
+        /// <returns>The current frame statistics.</returns>
+        DCOMPOSITION_FRAME_STATISTICS GetFrameStatistics( ) const
+        {
+            DCOMPOSITION_FRAME_STATISTICS result{};
+            GetFrameStatistics( &result );
+            return result;
         }
 
         // Creates a composition target bound to a window represented by an HWND.
@@ -197,6 +228,16 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
         }
 
+        /// <summary>Creates a transform group from a bounded sequence of 2D transforms.</summary>
+        /// <param name="transforms">The transforms to include in the group.</param>
+        /// <param name="transformGroup">Receives the created transform group.</param>
+        /// <exception cref="std::length_error">The sequence exceeds the DirectComposition count limit.</exception>
+        void CreateTransformGroup( std::span<IDCompositionTransform*> transforms, IDCompositionTransform** transformGroup ) const
+        {
+            if ( transforms.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many DirectComposition transforms." );
+            CreateTransformGroup( transforms.data( ), static_cast<UINT>( transforms.size( ) ), transformGroup );
+        }
+
         // Creates a 3D translation transform object.
         void CreateTranslateTransform3D(IDCompositionTranslateTransform3D** translateTransform3D ) const
         {
@@ -230,11 +271,21 @@ namespace Harlinn::Windows::Graphics::DirectComposition
         }
 
         // Creates a 3D transform object that holds an array of 3D transform objects.
-        void CreateTransform3DGroup(IDCompositionTransform3D** transforms3D, UINT numberOftransforms3D, IDCompositionTransform3D** transform3DGroup ) const
+        void CreateTransform3DGroup(IDCompositionTransform3D** transforms3D, UINT numberOfTransforms3D, IDCompositionTransform3D** transform3DGroup ) const
         {
             InterfaceType* pInterface = GetInterface();
-            HRESULT hr = pInterface->CreateTransform3DGroup(transforms3D, numberOftransforms3D, transform3DGroup);
+            HRESULT hr = pInterface->CreateTransform3DGroup(transforms3D, numberOfTransforms3D, transform3DGroup);
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
+        }
+
+        /// <summary>Creates a transform group from a bounded sequence of 3D transforms.</summary>
+        /// <param name="transforms">The transforms to include in the group.</param>
+        /// <param name="transformGroup">Receives the created transform group.</param>
+        /// <exception cref="std::length_error">The sequence exceeds the DirectComposition count limit.</exception>
+        void CreateTransform3DGroup( std::span<IDCompositionTransform3D*> transforms, IDCompositionTransform3D** transformGroup ) const
+        {
+            if ( transforms.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many DirectComposition transforms." );
+            CreateTransform3DGroup( transforms.data( ), static_cast<UINT>( transforms.size( ) ), transformGroup );
         }
 
         // Creates an effect group
@@ -403,8 +454,11 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
         }
 
-        // Adds a visual to the children list of another visual.
-        void AddVisual(IDCompositionVisual* visual, BOOL insertAbove, IDCompositionVisual* referenceVisual ) const
+        /// <summary>Adds a visual to this visual's children.</summary>
+        /// <param name="visual">The visual to add.</param>
+        /// <param name="insertAbove">True to insert above the reference visual; otherwise insert below it.</param>
+        /// <param name="referenceVisual">The reference child, or null to insert at the top or bottom.</param>
+        void AddVisual( IDCompositionVisual* visual, BOOL insertAbove = TRUE, IDCompositionVisual* referenceVisual = nullptr ) const
         {
             InterfaceType* pInterface = GetInterface();
             HRESULT hr = pInterface->AddVisual(visual, insertAbove, referenceVisual);
@@ -1405,6 +1459,15 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             HRESULT hr = pInterface->Trim(rectangles, count);
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
         }
+
+        /// <summary>Trims a virtual surface to a bounded list of retained rectangles.</summary>
+        /// <param name="rectangles">The rectangles to retain.</param>
+        /// <exception cref="std::length_error">The list exceeds the DirectComposition count limit.</exception>
+        void Trim( std::span<const RECT> rectangles ) const
+        {
+            if ( rectangles.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many virtual surface trim rectangles." );
+            Trim( rectangles.data( ), static_cast<UINT>( rectangles.size( ) ) );
+        }
     };
 
     /// <summary>
@@ -1416,6 +1479,23 @@ namespace Harlinn::Windows::Graphics::DirectComposition
     public:
         HCC_COM_STANDARD_METHODS_IMPL(Device2, Unknown, IDCompositionDevice2, IUnknown)
     public:
+        /// <summary>Creates a version 2 DirectComposition device.</summary>
+        /// <param name="renderingDevice">The optional rendering device used to create surfaces.</param>
+        /// <returns>The created version 2 device.</returns>
+        /// <exception cref="SystemException">The DirectComposition API fails to create the device.</exception>
+        static Device2 Create( IUnknown* renderingDevice = nullptr )
+        {
+            IDCompositionDevice2* device = nullptr;
+            const auto hr = ::DCompositionCreateDevice2( renderingDevice, __uuidof( IDCompositionDevice2 ), reinterpret_cast<void**>( &device ) );
+            if ( FAILED( hr ) )
+            {
+                if ( device ) device->Release( );
+                CheckHRESULT( hr );
+            }
+            if ( !device ) CheckHRESULT( E_POINTER );
+            return Device2( device, false );
+        }
+
         // Commits all DirectComposition commands pending on this device.
         void Commit() const
         {
@@ -1438,6 +1518,15 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             InterfaceType* pInterface = GetInterface();
             HRESULT hr = pInterface->GetFrameStatistics(statistics);
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
+        }
+
+        /// <summary>Retrieves composition-engine timing statistics.</summary>
+        /// <returns>The current frame statistics.</returns>
+        DCOMPOSITION_FRAME_STATISTICS GetFrameStatistics( ) const
+        {
+            DCOMPOSITION_FRAME_STATISTICS result{};
+            GetFrameStatistics( &result );
+            return result;
         }
 
         // Creates a new visual object.
@@ -1520,6 +1609,16 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
         }
 
+        /// <summary>Creates a transform group from a bounded sequence of 2D transforms.</summary>
+        /// <param name="transforms">The transforms to include in the group.</param>
+        /// <param name="transformGroup">Receives the created transform group.</param>
+        /// <exception cref="std::length_error">The sequence exceeds the DirectComposition count limit.</exception>
+        void CreateTransformGroup( std::span<IDCompositionTransform*> transforms, IDCompositionTransform** transformGroup ) const
+        {
+            if ( transforms.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many DirectComposition transforms." );
+            CreateTransformGroup( transforms.data( ), static_cast<UINT>( transforms.size( ) ), transformGroup );
+        }
+
         // Creates a 3D translation transform object.
         void CreateTranslateTransform3D(IDCompositionTranslateTransform3D** translateTransform3D) const
         {
@@ -1560,6 +1659,16 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
         }
 
+        /// <summary>Creates a transform group from a bounded sequence of 3D transforms.</summary>
+        /// <param name="transforms">The transforms to include in the group.</param>
+        /// <param name="transformGroup">Receives the created transform group.</param>
+        /// <exception cref="std::length_error">The sequence exceeds the DirectComposition count limit.</exception>
+        void CreateTransform3DGroup( std::span<IDCompositionTransform3D*> transforms, IDCompositionTransform3D** transformGroup ) const
+        {
+            if ( transforms.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many DirectComposition transforms." );
+            CreateTransform3DGroup( transforms.data( ), static_cast<UINT>( transforms.size( ) ), transformGroup );
+        }
+
         // Creates an effect group
         void CreateEffectGroup(IDCompositionEffectGroup** effectGroup) const
         {
@@ -1595,6 +1704,23 @@ namespace Harlinn::Windows::Graphics::DirectComposition
     public:
         HCC_COM_STANDARD_METHODS_IMPL(DesktopDevice, Device2, IDCompositionDesktopDevice, IDCompositionDevice2)
     public:
+        /// <summary>Creates a desktop DirectComposition device.</summary>
+        /// <param name="renderingDevice">The optional rendering device used to create surfaces.</param>
+        /// <returns>The created desktop device.</returns>
+        /// <exception cref="SystemException">The DirectComposition API fails to create the device.</exception>
+        static DesktopDevice Create( IUnknown* renderingDevice = nullptr )
+        {
+            IDCompositionDesktopDevice* device = nullptr;
+            const auto hr = ::DCompositionCreateDevice2( renderingDevice, __uuidof( IDCompositionDesktopDevice ), reinterpret_cast<void**>( &device ) );
+            if ( FAILED( hr ) )
+            {
+                if ( device ) device->Release( );
+                CheckHRESULT( hr );
+            }
+            if ( !device ) CheckHRESULT( E_POINTER );
+            return DesktopDevice( device, false );
+        }
+
         void CreateTargetForHwnd(HWND hwnd, BOOL topmost, IDCompositionTarget** target) const
         {
             InterfaceType* pInterface = GetInterface();
@@ -1820,6 +1946,23 @@ namespace Harlinn::Windows::Graphics::DirectComposition
     public:
         HCC_COM_STANDARD_METHODS_IMPL(Device3, Device2, IDCompositionDevice3, IDCompositionDevice2)
     public:
+        /// <summary>Creates a version 3 DirectComposition device.</summary>
+        /// <param name="renderingDevice">The optional rendering device used to create surfaces.</param>
+        /// <returns>The created version 3 device.</returns>
+        /// <exception cref="SystemException">The DirectComposition API fails to create the device.</exception>
+        static Device3 Create( IUnknown* renderingDevice = nullptr )
+        {
+            IDCompositionDevice3* device = nullptr;
+            const auto hr = ::DCompositionCreateDevice3( renderingDevice, __uuidof( IDCompositionDevice3 ), reinterpret_cast<void**>( &device ) );
+            if ( FAILED( hr ) )
+            {
+                if ( device ) device->Release( );
+                CheckHRESULT( hr );
+            }
+            if ( !device ) CheckHRESULT( E_POINTER );
+            return Device3( device, false );
+        }
+
         // Effect creation calls, each creates an interface around a D2D1Effect
         void CreateGaussianBlurEffect(IDCompositionGaussianBlurEffect** gaussianBlurEffect) const
         {
@@ -2479,11 +2622,29 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
         }
 
+        /// <summary>Sets the red-channel table from a bounded range.</summary>
+        /// <param name="tableValues">The red-channel transfer values.</param>
+        /// <exception cref="std::length_error">The range exceeds the DirectComposition count limit.</exception>
+        void SetRedTable( std::span<const float> tableValues ) const
+        {
+            if ( tableValues.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many red transfer values." );
+            SetRedTable( tableValues.data( ), static_cast<UINT>( tableValues.size( ) ) );
+        }
+
         void SetGreenTable( const float* tableValues, UINT count ) const
         {
             InterfaceType* pInterface = GetInterface();
             HRESULT hr = pInterface->SetGreenTable(tableValues, count);
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
+        }
+
+        /// <summary>Sets the green-channel table from a bounded range.</summary>
+        /// <param name="tableValues">The green-channel transfer values.</param>
+        /// <exception cref="std::length_error">The range exceeds the DirectComposition count limit.</exception>
+        void SetGreenTable( std::span<const float> tableValues ) const
+        {
+            if ( tableValues.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many green transfer values." );
+            SetGreenTable( tableValues.data( ), static_cast<UINT>( tableValues.size( ) ) );
         }
 
         void SetBlueTable( const float* tableValues, UINT count ) const
@@ -2493,11 +2654,29 @@ namespace Harlinn::Windows::Graphics::DirectComposition
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
         }
 
+        /// <summary>Sets the blue-channel table from a bounded range.</summary>
+        /// <param name="tableValues">The blue-channel transfer values.</param>
+        /// <exception cref="std::length_error">The range exceeds the DirectComposition count limit.</exception>
+        void SetBlueTable( std::span<const float> tableValues ) const
+        {
+            if ( tableValues.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many blue transfer values." );
+            SetBlueTable( tableValues.data( ), static_cast<UINT>( tableValues.size( ) ) );
+        }
+
         void SetAlphaTable( const float* tableValues, UINT count ) const
         {
             InterfaceType* pInterface = GetInterface();
             HRESULT hr = pInterface->SetAlphaTable(tableValues, count);
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
+        }
+
+        /// <summary>Sets the alpha-channel table from a bounded range.</summary>
+        /// <param name="tableValues">The alpha-channel transfer values.</param>
+        /// <exception cref="std::length_error">The range exceeds the DirectComposition count limit.</exception>
+        void SetAlphaTable( std::span<const float> tableValues ) const
+        {
+            if ( tableValues.size( ) > ( std::numeric_limits<UINT>::max )( ) ) throw std::length_error( "Too many alpha transfer values." );
+            SetAlphaTable( tableValues.data( ), static_cast<UINT>( tableValues.size( ) ) );
         }
 
         void SetRedDisable( BOOL redDisable ) const

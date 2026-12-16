@@ -226,6 +226,45 @@ BOOST_AUTO_TEST_CASE( FirstNotOfSingleAndEmptySets )
     BOOST_TEST( result );
 }
 
+BOOST_AUTO_TEST_CASE( BasicStringContainsOverloads )
+{
+    AnsiString text( "alpha beta" );
+    bool result = text.Contains( 'b' ) && text.contains( 'a' ) && !text.Contains( 'z' );
+    BOOST_TEST( result );
+    result = text.Contains( "beta", size_t( 4 ) ) && text.contains( "alpha" ) && !text.contains( "gamma" );
+    BOOST_TEST( result );
+
+    AnsiString basicStringValue( "beta" );
+    result = text.Contains( basicStringValue ) && text.contains( basicStringValue );
+    BOOST_TEST( result );
+
+    std::string standardString( "alpha" );
+    std::string_view standardStringView( "beta" );
+    result = text.Contains( standardString ) && text.contains( standardString ) &&
+        text.Contains( standardStringView ) && text.contains( standardStringView );
+    BOOST_TEST( result );
+
+    const char embeddedNullBuffer[] = { 'a', '\0', 'b' };
+    AnsiString embeddedNullText( embeddedNullBuffer, sizeof( embeddedNullBuffer ) );
+    std::string embeddedNullString( embeddedNullBuffer, sizeof( embeddedNullBuffer ) );
+    std::string_view embeddedNullView( embeddedNullBuffer, sizeof( embeddedNullBuffer ) );
+    result = embeddedNullText.Contains( embeddedNullBuffer, sizeof( embeddedNullBuffer ) ) &&
+        embeddedNullText.Contains( embeddedNullString ) && embeddedNullText.contains( embeddedNullView );
+    BOOST_TEST( result );
+
+    AnsiString empty;
+    result = empty.Contains( "" ) && empty.contains( std::string_view( ) ) &&
+        text.Contains( static_cast<const char*>( nullptr ), size_t( 0 ) ) &&
+        !text.Contains( static_cast<const char*>( nullptr ), size_t( 1 ) );
+    BOOST_TEST( result );
+
+    WideString wideText( L"wide string" );
+    std::wstring wideString( L"string" );
+    std::wstring_view wideView( L"wide" );
+    result = wideText.Contains( L'w' ) && wideText.contains( wideString ) && wideText.Contains( wideView );
+    BOOST_TEST( result );
+}
+
 BOOST_AUTO_TEST_CASE( FixedStringPointerAssignmentAndOverlap )
 {
     FixedAnsiString<16> text;

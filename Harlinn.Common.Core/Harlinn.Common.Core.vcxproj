@@ -311,6 +311,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="Harlinn.Common.Core\HCCProcess.cpp" />
     <ClCompile Include="HCCApplication.cpp" />
     <ClCompile Include="HCCBinary.cpp" />
     <ClCompile Include="HCCBlocks.cpp" />
