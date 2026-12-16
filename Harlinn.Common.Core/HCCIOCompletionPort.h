@@ -21,11 +21,6 @@
 
 namespace Harlinn::Common::Core::IO
 {
-    namespace Sockets
-    {
-        class Socket;
-    }
-
     /// <summary>
     ///  
     /// </summary>
@@ -80,7 +75,6 @@ namespace Harlinn::Common::Core::IO
         }
 
         HCC_EXPORT void Bind( HANDLE iohandle, void* data = nullptr ) const;
-        HCC_EXPORT void Bind( const Sockets::Socket& socket, void* data = nullptr ) const;
 
 
         struct Message
@@ -113,8 +107,13 @@ namespace Harlinn::Common::Core::IO
             {
                 return numberOfBytesTransferred_;
             }
-            /// <summary>Returns the Win32 status of the dequeued completion.</summary>
-            /// <returns>ERROR_SUCCESS for a successful completion; otherwise the Win32 error code.</returns>
+            /// <summary>
+            /// Returns the Win32 status of the dequeued completion.
+            /// </summary>
+            /// <returns>
+            /// ERROR_SUCCESS for a successful completion; 
+            /// otherwise the Win32 error code.
+            /// </returns>
             DWORD ErrorCode( ) const noexcept
             {
                 return errorCode_;

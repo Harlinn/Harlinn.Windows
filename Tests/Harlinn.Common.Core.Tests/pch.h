@@ -38,6 +38,7 @@
 #include <HCCObj.h>
 #include <HCCProcess.h>
 #include <HCCSecurity.h>
+#include <HCCSockets.h>
 #include <HCCString.h>
 #include <HCCSync.h>
 #include <HCCThread.h>
