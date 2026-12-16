@@ -11995,5 +11995,81 @@ BOOST_AUTO_TEST_CASE( InsertTest6 )
     BOOST_TEST( equal );
 }
 
+// --run_test=StringTests/CharacterClassificationAcceptsEveryCharValue
+BOOST_AUTO_TEST_CASE( CharacterClassificationAcceptsEveryCharValue )
+{
+    // The C classification functions are only defined for the values of unsigned char.
+    // A char above 0x7F is negative, and must be converted before it reaches them.
+    namespace Internal = Harlinn::Common::Core::Internal;
+    bool matches = true;
+    for ( int value = 0; value <= 255; ++value )
+    {
+        const char c = static_cast<char>( value );
+        matches = matches
+            && Internal::IsSpace( c ) == ( isspace( value ) != 0 )
+            && Internal::IsWhiteSpace( c ) == ( isspace( value ) != 0 )
+            && Internal::IsControl( c ) == ( iscntrl( value ) != 0 )
+            && Internal::IsDigit( c ) == ( isdigit( value ) != 0 )
+            && Internal::IsLetter( c ) == ( isalpha( value ) != 0 )
+            && Internal::IsLetterOrDigit( c ) == ( isalnum( value ) != 0 )
+            && Internal::IsLower( c ) == ( islower( value ) != 0 )
+            && Internal::IsUpper( c ) == ( isupper( value ) != 0 )
+            && Internal::IsPunctuation( c ) == ( ispunct( value ) != 0 );
+    }
+    BOOST_TEST( matches );
+}
+
+// --run_test=StringTests/TrimKeepsNonAsciiCharactersAtTheEnds
+BOOST_AUTO_TEST_CASE( TrimKeepsNonAsciiCharactersAtTheEnds )
+{
+    // UTF-8 for U+00E5, U+65E5 and U+1F600. Every byte is above 0x7F.
+    const AnsiString text( "\xC3\xA5\xE6\x97\xA5\xF0\x9F\x98\x80" );
+    const AnsiString padded = AnsiString( " \t" ) + text + AnsiString( " \r\n" );
+
+    AnsiString trimmed = padded;
+    trimmed.Trim( );
+    bool equal = trimmed == text;
+    BOOST_TEST( equal );
+
+    AnsiString trimmedLeft = padded;
+    trimmedLeft.TrimLeft( );
+    equal = trimmedLeft == text + AnsiString( " \r\n" );
+    BOOST_TEST( equal );
+
+    AnsiString trimmedRight = padded;
+    trimmedRight.TrimRight( );
+    equal = trimmedRight == AnsiString( " \t" ) + text;
+    BOOST_TEST( equal );
+
+    equal = padded.Trimmed( ) == text && padded.TrimmedLeft( ) == text + AnsiString( " \r\n" ) && padded.TrimmedRight( ) == AnsiString( " \t" ) + text;
+    BOOST_TEST( equal );
+
+    // Text without surrounding white space is left as it is.
+    AnsiString unchanged = text;
+    unchanged.Trim( );
+    equal = unchanged == text;
+    BOOST_TEST( equal );
+
+    // The per-position queries accept the same bytes.
+    bool classified = true;
+    for ( size_t i = 0; i < text.size( ); ++i )
+    {
+        const auto value = static_cast<unsigned char>( text[ i ] );
+        classified = classified
+            && text.IsSpace( i ) == ( isspace( value ) != 0 )
+            && text.IsWhiteSpace( i ) == ( isspace( value ) != 0 )
+            && text.IsControl( i ) == ( iscntrl( value ) != 0 )
+            && text.IsDigit( i ) == ( isdigit( value ) != 0 )
+            && text.IsLetter( i ) == ( isalpha( value ) != 0 )
+            && text.IsLetterOrDigit( i ) == ( isalnum( value ) != 0 )
+            && text.IsLower( i ) == ( islower( value ) != 0 )
+            && text.IsUpper( i ) == ( isupper( value ) != 0 )
+            && text.IsPunctuation( i ) == ( ispunct( value ) != 0 );
+    }
+    BOOST_TEST( classified );
+    const bool notBlank = !text.IsEmptyOrWhiteSpace( );
+    BOOST_TEST( notBlank );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END( )

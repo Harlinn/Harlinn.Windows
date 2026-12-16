@@ -507,12 +507,12 @@ namespace Harlinn::Common::Core
             return npos;
         }
 
+        // The classification functions of the C library are only defined for the
+        // values of unsigned char and EOF. A char above 0x7F is negative, so the
+        // char overloads below convert their argument to unsigned char first.
         inline bool IsSpace( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return isspace( c );
-#pragma warning(pop)
+            return isspace( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsSpace( wchar_t c ) noexcept
         {
@@ -525,10 +525,7 @@ namespace Harlinn::Common::Core
 
         inline bool IsControl( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return iscntrl( c );
-#pragma warning(pop)
+            return iscntrl( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsControl( wchar_t c ) noexcept
         {
@@ -540,10 +537,7 @@ namespace Harlinn::Common::Core
 
         inline bool IsDigit( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return isdigit( c );
-#pragma warning(pop)
+            return isdigit( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsDigit( wchar_t c ) noexcept
         {
@@ -555,10 +549,7 @@ namespace Harlinn::Common::Core
 
         inline bool IsLetter( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return isalpha( c );
-#pragma warning(pop)
+            return isalpha( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsLetter( wchar_t c ) noexcept
         {
@@ -570,10 +561,7 @@ namespace Harlinn::Common::Core
 
         inline bool IsLetterOrDigit( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return isalnum( c );
-#pragma warning(pop)
+            return isalnum( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsLetterOrDigit( wchar_t c ) noexcept
         {
@@ -586,10 +574,7 @@ namespace Harlinn::Common::Core
 
         inline bool IsLower( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return islower( c );
-#pragma warning(pop)
+            return islower( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsLower( wchar_t c ) noexcept
         {
@@ -602,10 +587,7 @@ namespace Harlinn::Common::Core
 
         inline bool IsUpper( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return isupper( c );
-#pragma warning(pop)
+            return isupper( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsUpper( wchar_t c ) noexcept
         {
@@ -617,10 +599,7 @@ namespace Harlinn::Common::Core
 
         inline bool IsPunctuation( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return ispunct( c );
-#pragma warning(pop)
+            return ispunct( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsPunctuation( wchar_t c ) noexcept
         {
@@ -632,10 +611,7 @@ namespace Harlinn::Common::Core
 
         inline bool IsWhiteSpace( char c ) noexcept
         {
-#pragma warning(push)
-#pragma warning(disable:6330)
-            return isspace( c );
-#pragma warning(pop)
+            return isspace( static_cast<unsigned char>( c ) ) != 0;
         }
         inline bool IsWhiteSpace( wchar_t c ) noexcept
         {

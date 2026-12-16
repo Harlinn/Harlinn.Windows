@@ -127,21 +127,21 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetPrivateData( name, dataSize, data );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetPrivateDataInterface( REFGUID name, const IUnknown* pUnknown ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetPrivateDataInterface( name, pUnknown );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetPrivateData( REFGUID name, UINT* dataSize, void* data ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetPrivateData( name, dataSize, data );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         bool GetParent( REFIID riid, void** ppParent ) const
@@ -150,7 +150,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             auto hr = pInterface->GetParent( riid, ppParent );
             if ( FAILED( hr ) && hr != E_NOINTERFACE )
             {
-                CheckHRESULT( hr );
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
             }
             return hr != E_NOINTERFACE;
         }
@@ -206,7 +206,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             auto hr = pInterface->GetDevice( riid, ppDevice );
             if ( FAILED( hr ) && hr != E_NOINTERFACE )
             {
-                CheckHRESULT( hr );
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
             }
             return hr != E_NOINTERFACE;
         }
@@ -257,28 +257,28 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetSharedHandle( sharedHandle );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetUsage( DXGI_USAGE* usage ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetUsage( usage );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetEvictionPriority( UINT evictionPriority ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetEvictionPriority( evictionPriority );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetEvictionPriority( UINT* evictionPriority ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetEvictionPriority( evictionPriority );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -299,7 +299,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             auto hr = pInterface->AcquireSync( Key, dwMilliseconds );
             if ( hr != WAIT_TIMEOUT )
             {
-                CheckHRESULT( hr );
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
             }
             return hr != WAIT_TIMEOUT;
         }
@@ -308,7 +308,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->ReleaseSync( Key );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -327,21 +327,21 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDesc( pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void Map( DXGI_MAPPED_RECT* pLockedRect, UINT MapFlags ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->Map( pLockedRect, MapFlags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void Unmap( void ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->Unmap( );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -362,14 +362,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDC( Discard, phdc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void ReleaseDC(RECT* pDirtyRect ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->ReleaseDC( pDirtyRect );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -384,18 +384,44 @@ namespace Harlinn::Windows::Graphics::DXGI
         HCC_COM_STANDARD_METHODS_IMPL( Adapter, Base, IDXGIAdapter, IDXGIObject )
 
     public:
+        /// <summary>
+        /// Retrieves the output at the given index.
+        /// </summary>
+        /// <remarks>
+        /// When <c>Output</c> is one past the index of the last available output,
+        /// <c>IDXGIAdapter::EnumOutputs</c> returns <c>DXGI_ERROR_NOT_FOUND</c> to
+        /// signal the end of enumeration. This is treated as a normal, non-error
+        /// result: <c>*ppOutput</c> is set to <c>nullptr</c> and no exception is thrown.
+        /// </remarks>
         void EnumOutputs( UINT Output, IDXGIOutput** ppOutput ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->EnumOutputs( Output, ppOutput );
-            CheckHRESULT( hr );
+            if ( hr == DXGI_ERROR_NOT_FOUND )
+            {
+                if ( ppOutput )
+                {
+                    *ppOutput = nullptr;
+                }
+            }
+            else
+            {
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            }
         }
+
+        /// <summary>
+        /// Retrieves the output at the given index, returning an empty
+        /// <see cref="Output"/> when <paramref name="outputIndex"/> is beyond the
+        /// last available output.
+        /// </summary>
+        Output EnumOutputs( UINT outputIndex ) const;
 
         void GetDesc( DXGI_ADAPTER_DESC* pDesc ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDesc( pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         DXGI_ADAPTER_DESC GetDesc( ) const
@@ -409,7 +435,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CheckInterfaceSupport( InterfaceName, pUMDVersion );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -427,35 +453,35 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDesc( pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetDisplayModeList(DXGI_FORMAT EnumFormat, UINT Flags, UINT* pNumModes, DXGI_MODE_DESC* pDesc ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDisplayModeList( EnumFormat, Flags, pNumModes, pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void FindClosestMatchingMode( const DXGI_MODE_DESC* pModeToMatch, DXGI_MODE_DESC* pClosestMatch, IUnknown* pConcernedDevice ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->FindClosestMatchingMode( pModeToMatch, pClosestMatch, pConcernedDevice );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void WaitForVBlank( void ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->WaitForVBlank( );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void TakeOwnership( IUnknown* pDevice, BOOL Exclusive ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->TakeOwnership( pDevice, Exclusive );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void ReleaseOwnership( void ) const
@@ -468,44 +494,51 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetGammaControlCapabilities( pGammaCaps );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetGammaControl( const DXGI_GAMMA_CONTROL* pArray ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetGammaControl( pArray );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetGammaControl( DXGI_GAMMA_CONTROL* pArray ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetGammaControl( pArray );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetDisplaySurface( IDXGISurface* pScanoutSurface ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetDisplaySurface( pScanoutSurface );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetDisplaySurfaceData( IDXGISurface* pDestination ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDisplaySurfaceData( pDestination );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetFrameStatistics( DXGI_FRAME_STATISTICS* pStats ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetFrameStatistics( pStats );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
+
+    inline Output Adapter::EnumOutputs( UINT outputIndex ) const
+    {
+        IDXGIOutput* output = nullptr;
+        EnumOutputs( outputIndex, &output );
+        return Output( output );
+    }
 
     /// <summary>
     /// A SwapChain object implements one or more surfaces for storing 
@@ -588,14 +621,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->Present( SyncInterval, Flags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetBuffer( UINT Buffer, REFIID riid, void** ppSurface ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetBuffer( Buffer, riid, ppSurface );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
         template<typename T>
             requires std::is_base_of_v<IUnknown,T>
@@ -627,28 +660,28 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetFullscreenState( Fullscreen, pTarget );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetFullscreenState( BOOL* pFullscreen, IDXGIOutput** ppTarget ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetFullscreenState( pFullscreen, ppTarget );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetDesc( DXGI_SWAP_CHAIN_DESC* pDesc ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDesc( pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void ResizeBuffers( UINT BufferCount, UINT Width, UINT Height, DXGI_FORMAT NewFormat, UINT SwapChainFlags ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->ResizeBuffers( BufferCount, Width, Height, NewFormat, SwapChainFlags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
         void ResizeBuffers( UINT BufferCount, UINT Width, UINT Height, DXGI::Format NewFormat, UINT SwapChainFlags ) const
         {
@@ -659,7 +692,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->ResizeTarget( pNewTargetParameters );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         template<bool checkResult = true>
@@ -669,7 +702,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             auto hr = pInterface->GetContainingOutput( ppOutput );
             if constexpr ( checkResult )
             {
-                CheckHRESULT( hr );
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
             }
         }
 
@@ -699,14 +732,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetFrameStatistics( pStats );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetLastPresentCount( UINT* pLastPresentCount ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetLastPresentCount( pLastPresentCount );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -743,7 +776,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             }
             else
             {
-                CheckHRESULT( hr );
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
             }
         }
 
@@ -751,28 +784,28 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->MakeWindowAssociation( windowHandle, flags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetWindowAssociation( HWND* windowHandle ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetWindowAssociation( windowHandle );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void CreateSwapChain( IUnknown* pDevice, DXGI_SWAP_CHAIN_DESC* pDesc, IDXGISwapChain** ppSwapChain ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSwapChain( pDevice, pDesc, ppSwapChain );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void CreateSoftwareAdapter( HMODULE Module, IDXGIAdapter** ppAdapter ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSoftwareAdapter( Module, ppAdapter );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -790,9 +823,9 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetAdapter( pAdapter );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
-        Adapter GetAdapter( )
+        Adapter GetAdapter( ) const
         {
             IDXGIAdapter* adapter = nullptr;
             GetAdapter( &adapter );
@@ -805,28 +838,28 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSurface( pDesc, NumSurfaces, Usage, pSharedResource, ppSurface );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void QueryResourceResidency(IUnknown* const* ppResources, DXGI_RESIDENCY* pResidencyStatus, UINT NumResources ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->QueryResourceResidency( ppResources, pResidencyStatus, NumResources );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetGPUThreadPriority( INT Priority ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetGPUThreadPriority( Priority );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetGPUThreadPriority( INT* pPriority ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetGPUThreadPriority( pPriority );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -844,7 +877,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDesc1( pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         DXGI_ADAPTER_DESC1 GetDesc1( ) const
@@ -903,7 +936,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             }
             else
             {
-                CheckHRESULT( hr );
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
             }
         }
 
@@ -917,18 +950,19 @@ namespace Harlinn::Windows::Graphics::DXGI
 
         Adapter1 FindAdapter( const LUID& luid ) const
         {
-            auto* pInterface = GetInterface( );
             for ( UINT adapterIndex = 0; ; ++adapterIndex )
             {
                 auto adapter = EnumAdapters( adapterIndex );
-                if ( adapter )
+                if ( !adapter )
                 {
-                    DXGI_ADAPTER_DESC1 desc = adapter.GetDesc1( );
-                    if( (desc.AdapterLuid.HighPart == luid.HighPart) && 
-                        (desc.AdapterLuid.LowPart == luid.LowPart) )
-                    {
-                        return adapter;
-                    }
+                    // Enumeration exhausted without finding a matching adapter.
+                    break;
+                }
+                DXGI_ADAPTER_DESC1 desc = adapter.GetDesc1( );
+                if( (desc.AdapterLuid.HighPart == luid.HighPart) && 
+                    (desc.AdapterLuid.LowPart == luid.LowPart) )
+                {
+                    return adapter;
                 }
             }
             return Adapter1( );
@@ -936,16 +970,17 @@ namespace Harlinn::Windows::Graphics::DXGI
 
         Adapter1 FindAdapter( D3D_FEATURE_LEVEL minimumFeatureLevel = D3D_FEATURE_LEVEL_11_1 ) const
         {
-            auto* pInterface = GetInterface( );
             for ( UINT adapterIndex = 0; ; ++adapterIndex )
             {
                 auto adapter = EnumAdapters( adapterIndex );
-                if ( adapter )
+                if ( !adapter )
                 {
-                    if ( adapter.CanCreateD3D12Device( minimumFeatureLevel ) )
-                    {
-                        return adapter;
-                    }
+                    // Enumeration exhausted without finding a suitable adapter.
+                    break;
+                }
+                if ( adapter.CanCreateD3D12Device( minimumFeatureLevel ) )
+                {
+                    return adapter;
                 }
             }
             return Adapter1( );
@@ -973,14 +1008,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetMaximumFrameLatency( MaxLatency );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetMaximumFrameLatency( UINT* pMaxLatency ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetMaximumFrameLatency( pMaxLatency );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1029,49 +1064,49 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->AcquireNextFrame( TimeoutInMilliseconds, pFrameInfo, ppDesktopResource );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetFrameDirtyRects( UINT DirtyRectsBufferSize, RECT* pDirtyRectsBuffer, UINT* pDirtyRectsBufferSizeRequired ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetFrameDirtyRects( DirtyRectsBufferSize, pDirtyRectsBuffer, pDirtyRectsBufferSizeRequired );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetFrameMoveRects( UINT MoveRectsBufferSize, DXGI_OUTDUPL_MOVE_RECT* pMoveRectBuffer, UINT* pMoveRectsBufferSizeRequired ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetFrameMoveRects( MoveRectsBufferSize, pMoveRectBuffer, pMoveRectsBufferSizeRequired );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetFramePointerShape( UINT PointerShapeBufferSize, void* pPointerShapeBuffer, UINT* pPointerShapeBufferSizeRequired, DXGI_OUTDUPL_POINTER_SHAPE_INFO* pPointerShapeInfo ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetFramePointerShape( PointerShapeBufferSize, pPointerShapeBuffer, pPointerShapeBufferSizeRequired, pPointerShapeInfo );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void MapDesktopSurface(DXGI_MAPPED_RECT* pLockedRect ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->MapDesktopSurface( pLockedRect );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void UnMapDesktopSurface( void ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->UnMapDesktopSurface( );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void ReleaseFrame( void ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->ReleaseFrame( );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1091,7 +1126,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetResource( riid, ppParentResource, pSubresourceIndex );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1110,14 +1145,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSubresourceSurface( index, ppSurface );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void CreateSharedHandle( const SECURITY_ATTRIBUTES* pAttributes, DWORD dwAccess, LPCWSTR lpName, HANDLE* pHandle ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSharedHandle( pAttributes, dwAccess, lpName, pHandle );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1137,21 +1172,21 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->OfferResources( NumResources, ppResources, Priority );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void ReclaimResources( UINT NumResources, IDXGIResource* const* ppResources, BOOL* pDiscarded ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->ReclaimResources( NumResources, ppResources, pDiscarded );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void EnqueueSetEvent( HANDLE hEvent ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->EnqueueSetEvent( hEvent );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1216,14 +1251,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetCoreWindow( refiid, ppUnk );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void Present1( UINT SyncInterval, UINT PresentFlags, const DXGI_PRESENT_PARAMETERS* pPresentParameters ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->Present1( SyncInterval, PresentFlags, pPresentParameters );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         bool IsTemporaryMonoSupported( void ) const
@@ -1236,35 +1271,35 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetRestrictToOutput( ppRestrictToOutput );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetBackgroundColor( const DXGI_RGBA* pColor ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetBackgroundColor( pColor );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetBackgroundColor( DXGI_RGBA* pColor ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetBackgroundColor( pColor );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetRotation( DXGI_MODE_ROTATION Rotation ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetRotation( Rotation );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetRotation( DXGI_MODE_ROTATION* pRotation ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetRotation( pRotation );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1291,14 +1326,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         bool IsWindowedStereoEnabled( void ) const
         {
             auto* pInterface = GetInterface( );
-            auto hr = pInterface->IsWindowedStereoEnabled( );
+            return pInterface->IsWindowedStereoEnabled( ) != FALSE;
         }
 
         void CreateSwapChainForHwnd( IUnknown* pDevice, HWND hWnd, const DXGI_SWAP_CHAIN_DESC1* pDesc, const DXGI_SWAP_CHAIN_FULLSCREEN_DESC* pFullscreenDesc, IDXGIOutput* pRestrictToOutput, IDXGISwapChain1** ppSwapChain ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSwapChainForHwnd( pDevice, hWnd, pDesc, pFullscreenDesc, pRestrictToOutput, ppSwapChain );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         template<typename SwapChainT = SwapChain1,typename CommandQueueT = Unknown>
@@ -1309,7 +1344,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             auto* pInterface = GetInterface( );
             IUnknown* pDevice = commandQueue.GetInterfacePointer<IUnknown>();
             auto hr = pInterface->CreateSwapChainForHwnd( pDevice, hWnd, pDesc, fullscreenDesc, pRestrictToOutput, &pSwapChain );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
             SwapChain1 swapChain1( pSwapChain );
             if constexpr ( std::is_same_v< SwapChainT, SwapChain1> )
             {
@@ -1326,28 +1361,28 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSwapChainForCoreWindow( pDevice, pWindow, pDesc, pRestrictToOutput, ppSwapChain );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetSharedResourceAdapterLuid( HANDLE hResource, LUID* pLuid ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetSharedResourceAdapterLuid( hResource, pLuid );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void RegisterStereoStatusWindow( HWND WindowHandle, UINT wMsg, DWORD* pdwCookie ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->RegisterStereoStatusWindow( WindowHandle, wMsg, pdwCookie );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void RegisterStereoStatusEvent( HANDLE hEvent, DWORD* pdwCookie ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->RegisterStereoStatusEvent( hEvent, pdwCookie );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void UnregisterStereoStatus( DWORD dwCookie ) const
@@ -1360,14 +1395,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->RegisterOcclusionStatusWindow( WindowHandle, wMsg, pdwCookie );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void RegisterOcclusionStatusEvent( HANDLE hEvent, DWORD* pdwCookie ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->RegisterOcclusionStatusEvent( hEvent, pdwCookie );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void UnregisterOcclusionStatus( DWORD dwCookie ) const
@@ -1380,7 +1415,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSwapChainForComposition( pDevice, pDesc, pRestrictToOutput, ppSwapChain );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1399,7 +1434,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDesc2( pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         DXGI_ADAPTER_DESC2 GetDesc2( ) const
@@ -1424,28 +1459,28 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDisplayModeList1( EnumFormat, Flags, pNumModes, pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void FindClosestMatchingMode1( const DXGI_MODE_DESC1* pModeToMatch, DXGI_MODE_DESC1* pClosestMatch, IUnknown* pConcernedDevice ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->FindClosestMatchingMode1( pModeToMatch, pClosestMatch, pConcernedDevice );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetDisplaySurfaceData1( IDXGIResource* pDestination ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDisplaySurfaceData1( pDestination );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void DuplicateOutput( IUnknown* pDevice, IDXGIOutputDuplication** ppOutputDuplication ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->DuplicateOutput( pDevice, ppOutputDuplication );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1482,28 +1517,28 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetSourceSize( Width, Height );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetSourceSize( UINT* pWidth, UINT* pHeight ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetSourceSize( pWidth, pHeight );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetMaximumFrameLatency( UINT MaxLatency ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetMaximumFrameLatency( MaxLatency );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetMaximumFrameLatency( UINT* pMaxLatency ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetMaximumFrameLatency( pMaxLatency );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         HANDLE GetFrameLatencyWaitableObject( void ) const
@@ -1516,14 +1551,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetMatrixTransform( pMatrix );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetMatrixTransform( DXGI_MATRIX_3X2_F* pMatrix ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetMatrixTransform( pMatrix );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1585,56 +1620,56 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->PresentBuffer( BufferToPresent, SyncInterval, Flags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetSourceRect( const RECT* pRect ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetSourceRect( pRect );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetTargetRect( const RECT* pRect ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetTargetRect( pRect );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetDestSize( UINT Width, UINT Height ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetDestSize( Width, Height );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetSourceRect( RECT* pRect ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetSourceRect( pRect );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetTargetRect( RECT* pRect ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetTargetRect( pRect );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void GetDestSize( UINT* pWidth, UINT* pHeight ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDestSize( pWidth, pHeight );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetColorSpace( DXGI_MULTIPLANE_OVERLAY_YCbCr_FLAGS ColorSpace ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetColorSpace( ColorSpace );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         DXGI_MULTIPLANE_OVERLAY_YCbCr_FLAGS GetColorSpace( void ) const
@@ -1664,7 +1699,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateSwapChainForCompositionSurfaceHandle( pDevice, hSurface, pDesc, pRestrictToOutput, ppSwapChain );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void CreateDecodeSwapChainForCompositionSurfaceHandle(
@@ -1677,7 +1712,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CreateDecodeSwapChainForCompositionSurfaceHandle( pDevice, hSurface, pDesc, pYuvDecodeBuffers, pRestrictToOutput, ppSwapChain );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1696,21 +1731,21 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetFrameStatisticsMedia( pStats );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetPresentDuration( UINT Duration ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetPresentDuration( Duration );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void CheckPresentDurationSupport( UINT DesiredPresentDuration,  UINT* pClosestSmallerPresentDuration, UINT* pClosestLargerPresentDuration ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CheckPresentDurationSupport( DesiredPresentDuration, pClosestSmallerPresentDuration, pClosestLargerPresentDuration );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1729,7 +1764,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CheckOverlaySupport( EnumFormat, pConcernedDevice, pFlags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1757,7 +1792,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             return SUCCEEDED( hr );
         }
 
-        UINT CheckColorSpaceSupport( DXGI_COLOR_SPACE_TYPE colorSpace )
+        UINT CheckColorSpaceSupport( DXGI_COLOR_SPACE_TYPE colorSpace ) const
         {
             UINT result = 0;
             CheckColorSpaceSupport( colorSpace, &result );
@@ -1769,14 +1804,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetColorSpace1( ColorSpace );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void ResizeBuffers1( UINT BufferCount, UINT Width, UINT Height, DXGI_FORMAT Format, UINT SwapChainFlags, const UINT* pCreationNodeMask, IUnknown* const* ppPresentQueue ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->ResizeBuffers1( BufferCount, Width, Height, Format, SwapChainFlags, pCreationNodeMask, ppPresentQueue );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1795,7 +1830,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CheckOverlayColorSpaceSupport( Format, ColorSpace, pConcernedDevice, pFlags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1831,7 +1866,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->EnumAdapterByLuid( AdapterLuid, riid, ppvAdapter );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         template<typename T = Adapter>
@@ -1850,7 +1885,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->EnumWarpAdapter( riid, ppvAdapter );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         template<typename T = Adapter>
@@ -1880,7 +1915,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->RegisterHardwareContentProtectionTeardownStatusEvent( hEvent, pdwCookie );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void UnregisterHardwareContentProtectionTeardownStatus( DWORD dwCookie ) const
@@ -1893,21 +1928,21 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->QueryVideoMemoryInfo( NodeIndex, MemorySegmentGroup, pVideoMemoryInfo );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void SetVideoMemoryReservation( UINT NodeIndex, DXGI_MEMORY_SEGMENT_GROUP MemorySegmentGroup, UINT64 Reservation ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetVideoMemoryReservation( NodeIndex, MemorySegmentGroup, Reservation );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void RegisterVideoMemoryBudgetChangeNotificationEvent( HANDLE hEvent, DWORD* pdwCookie ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->RegisterVideoMemoryBudgetChangeNotificationEvent( hEvent, pdwCookie );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void UnregisterVideoMemoryBudgetChangeNotification( DWORD dwCookie ) const
@@ -1933,7 +1968,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->DuplicateOutput1( pDevice, Flags, SupportedFormatsCount, pSupportedFormats, ppOutputDuplication );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1951,7 +1986,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->SetHDRMetaData( Type, Size, pMetaData );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -1969,14 +2004,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->OfferResources1( NumResources, ppResources, Priority, Flags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void ReclaimResources1( UINT NumResources, IDXGIResource* const* ppResources, DXGI_RECLAIM_RESOURCE_RESULTS* pResults ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->ReclaimResources1( NumResources, ppResources, pResults );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 
@@ -2004,7 +2039,7 @@ namespace Harlinn::Windows::Graphics::DXGI
             auto hr = pInterface->CheckFeatureSupport( Feature, pFeatureSupportData, FeatureSupportDataSize );
             if ( hr != S_FALSE )
             {
-                CheckHRESULT( hr );
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
             }
             return hr != S_FALSE;
         }
@@ -2026,7 +2061,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDesc3( pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         DXGI_ADAPTER_DESC3 GetDesc3( ) const
@@ -2053,11 +2088,11 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->GetDesc1( pDesc );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
         DXGI_OUTPUT_DESC1 GetDesc1( ) const
         {
-            DXGI_OUTPUT_DESC1 desc;
+            DXGI_OUTPUT_DESC1 desc{};
             GetDesc1( &desc );
             return desc;
         }
@@ -2067,7 +2102,7 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->CheckHardwareCompositionSupport( pFlags );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
     };
@@ -2107,11 +2142,14 @@ namespace Harlinn::Windows::Graphics::DXGI
             auto hr = pInterface->EnumAdapterByGpuPreference( Adapter, GpuPreference, riid, ppvAdapter );
             if ( hr == DXGI_ERROR_NOT_FOUND )
             {
-                *ppvAdapter = nullptr;
+                if ( ppvAdapter )
+                {
+                    *ppvAdapter = nullptr;
+                }
             }
             else
             {
-                CheckHRESULT( hr );
+                HCC_COM_CHECK_HRESULT2( hr, pInterface );
             }
         }
 
@@ -2129,16 +2167,17 @@ namespace Harlinn::Windows::Graphics::DXGI
 
         Adapter4 FindAdapter( DXGI_GPU_PREFERENCE gpuPreference, D3D_FEATURE_LEVEL minimumFeatureLevel = D3D_FEATURE_LEVEL_11_1 ) const
         {
-            auto* pInterface = GetInterface( );
             for ( UINT adapterIndex = 0; ; ++adapterIndex )
             {
                 auto adapter = EnumAdapterByGpuPreference( adapterIndex, gpuPreference );
-                if ( adapter )
+                if ( !adapter )
                 {
-                    if ( adapter.CanCreateD3D12Device( minimumFeatureLevel ) )
-                    {
-                        return adapter;
-                    }
+                    // Enumeration exhausted without finding a suitable adapter.
+                    break;
+                }
+                if ( adapter.CanCreateD3D12Device( minimumFeatureLevel ) )
+                {
+                    return adapter;
                 }
             }
             return Adapter4( );
@@ -2171,14 +2210,14 @@ namespace Harlinn::Windows::Graphics::DXGI
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->RegisterAdaptersChangedEvent( hEvent, pdwCookie );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
 
         void UnregisterAdaptersChangedEvent( DWORD dwCookie ) const
         {
             auto* pInterface = GetInterface( );
             auto hr = pInterface->UnregisterAdaptersChangedEvent( dwCookie );
-            CheckHRESULT( hr );
+            HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }
     };
 

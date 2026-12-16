@@ -62,11 +62,15 @@ namespace Harlinn::Windows::Graphics::D3D12
     class LifetimeTracker;
     class StateObject;
     class StateObjectProperties;
+    class StateObjectProperties1;
+    class WorkGraphProperties;
     class Device5;
     class DeviceRemovedExtendedDataSettings;
     class DeviceRemovedExtendedDataSettings1;
+    class DeviceRemovedExtendedDataSettings2;
     class DeviceRemovedExtendedData;
     class DeviceRemovedExtendedData1;
+    class DeviceRemovedExtendedData2;
     class Device6;
     class ProtectedResourceSession1;
     class Device7;
@@ -77,9 +81,26 @@ namespace Harlinn::Windows::Graphics::D3D12
     class GraphicsCommandList3;
     class MetaCommand;
     class GraphicsCommandList4;
+    class ShaderCacheSession;
+    class VirtualizationGuestDevice;
     class Tools;
+    class SDKConfiguration;
+    class SDKConfiguration1;
     class GraphicsCommandList5;
     class GraphicsCommandList6;
+    class GraphicsCommandList7;
+    class GraphicsCommandList8;
+    class GraphicsCommandList9;
+    class GraphicsCommandList10;
+    class Device9;
+    class Device10;
+    class Device11;
+    class Device12;
+    class Device13;
+    class Device14;
+    class DeviceFactory;
+    class DeviceConfiguration;
+    class DeviceConfiguration1;
 }
 
 namespace Harlinn::Windows::Graphics
@@ -118,11 +139,15 @@ namespace Harlinn::Windows::Graphics
     using D3D12LifetimeTracker = D3D12::LifetimeTracker;
     using D3D12StateObject = D3D12::StateObject;
     using D3D12StateObjectProperties = D3D12::StateObjectProperties;
+    using D3D12StateObjectProperties1 = D3D12::StateObjectProperties1;
+    using D3D12WorkGraphProperties = D3D12::WorkGraphProperties;
     using D3D12Device5 = D3D12::Device5;
     using D3D12DeviceRemovedExtendedDataSettings = D3D12::DeviceRemovedExtendedDataSettings;
     using D3D12DeviceRemovedExtendedDataSettings1 = D3D12::DeviceRemovedExtendedDataSettings1;
+    using D3D12DeviceRemovedExtendedDataSettings2 = D3D12::DeviceRemovedExtendedDataSettings2;
     using D3D12DeviceRemovedExtendedData = D3D12::DeviceRemovedExtendedData;
     using D3D12DeviceRemovedExtendedData1 = D3D12::DeviceRemovedExtendedData1;
+    using D3D12DeviceRemovedExtendedData2 = D3D12::DeviceRemovedExtendedData2;
     using D3D12Device6 = D3D12::Device6;
     using D3D12ProtectedResourceSession1 = D3D12::ProtectedResourceSession1;
     using D3D12Device7 = D3D12::Device7;
@@ -133,9 +158,26 @@ namespace Harlinn::Windows::Graphics
     using D3D12GraphicsCommandList3 = D3D12::GraphicsCommandList3;
     using D3D12MetaCommand = D3D12::MetaCommand;
     using D3D12GraphicsCommandList4 = D3D12::GraphicsCommandList4;
+    using D3D12ShaderCacheSession = D3D12::ShaderCacheSession;
+    using D3D12VirtualizationGuestDevice = D3D12::VirtualizationGuestDevice;
     using D3D12Tools = D3D12::Tools;
+    using D3D12SDKConfiguration = D3D12::SDKConfiguration;
+    using D3D12SDKConfiguration1 = D3D12::SDKConfiguration1;
     using D3D12GraphicsCommandList5 = D3D12::GraphicsCommandList5;
     using D3D12GraphicsCommandList6 = D3D12::GraphicsCommandList6;
+    using D3D12GraphicsCommandList7 = D3D12::GraphicsCommandList7;
+    using D3D12GraphicsCommandList8 = D3D12::GraphicsCommandList8;
+    using D3D12GraphicsCommandList9 = D3D12::GraphicsCommandList9;
+    using D3D12GraphicsCommandList10 = D3D12::GraphicsCommandList10;
+    using D3D12Device9 = D3D12::Device9;
+    using D3D12Device10 = D3D12::Device10;
+    using D3D12Device11 = D3D12::Device11;
+    using D3D12Device12 = D3D12::Device12;
+    using D3D12Device13 = D3D12::Device13;
+    using D3D12Device14 = D3D12::Device14;
+    using D3D12DeviceFactory = D3D12::DeviceFactory;
+    using D3D12DeviceConfiguration = D3D12::DeviceConfiguration;
+    using D3D12DeviceConfiguration1 = D3D12::DeviceConfiguration1;
 }
 
 
@@ -4248,10 +4290,10 @@ namespace Harlinn::Windows::Graphics::D3D12
         }
         D3D12_NODE_ID GetEntrypointID( UINT workGraphIndex, UINT entrypointIndex ) const
         {
-            D3D12_NODE_ID retVal{}
+            D3D12_NODE_ID result{};
             InterfaceType* pInterface = GetInterface( );
-            pInterface->GetEntrypointID( &retVal, workGraphIndex, entrypointIndex );
-            return retVal;
+            pInterface->GetEntrypointID( &result, workGraphIndex, entrypointIndex );
+            return result;
         }
 #endif
 
@@ -4289,6 +4331,7 @@ namespace Harlinn::Windows::Graphics::D3D12
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->CreateLifetimeTracker( pOwner, riid, ppvTracker );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return hr;
         }
 
         void RemoveDevice( ) const
@@ -4302,6 +4345,7 @@ namespace Harlinn::Windows::Graphics::D3D12
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->EnumerateMetaCommands( pNumMetaCommands, pDescs );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return hr;
         }
 
         HRESULT EnumerateMetaCommandParameters( _In_  REFGUID CommandId, _In_  D3D12_META_COMMAND_PARAMETER_STAGE Stage, _Out_opt_  UINT* pTotalStructureSizeInBytes, _Inout_  UINT* pParameterCount, _Out_writes_opt_( *pParameterCount )  D3D12_META_COMMAND_PARAMETER_DESC* pParameterDescs ) const
@@ -4309,6 +4353,7 @@ namespace Harlinn::Windows::Graphics::D3D12
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->EnumerateMetaCommandParameters( CommandId, Stage, pTotalStructureSizeInBytes, pParameterCount, pParameterDescs );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return hr;
         }
 
         HRESULT CreateMetaCommand( _In_  REFGUID CommandId, _In_  UINT NodeMask, _In_reads_bytes_opt_( CreationParametersDataSizeInBytes )  const void* pCreationParametersData, _In_  SIZE_T CreationParametersDataSizeInBytes, REFIID riid, _COM_Outptr_  void** ppMetaCommand ) const
@@ -4316,6 +4361,7 @@ namespace Harlinn::Windows::Graphics::D3D12
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->CreateMetaCommand( CommandId, NodeMask, pCreationParametersData, CreationParametersDataSizeInBytes, riid, ppMetaCommand );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return hr;
         }
 
         HRESULT CreateStateObject( const D3D12_STATE_OBJECT_DESC* pDesc, REFIID riid, _COM_Outptr_  void** ppStateObject ) const
@@ -4323,6 +4369,7 @@ namespace Harlinn::Windows::Graphics::D3D12
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->CreateStateObject( pDesc, riid, ppStateObject );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return hr;
         }
 
         void GetRaytracingAccelerationStructurePrebuildInfo( _In_  const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS* pDesc, _Out_  D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO* pInfo ) const
@@ -4747,7 +4794,7 @@ namespace Harlinn::Windows::Graphics::D3D12
         /// <returns>
         /// <c>true</c> if the requested value was found, otherwise <c>false</c>.
         /// </returns>
-        bool FindValue( _In_reads_bytes_( leySize )  const void* key, UINT keySize, _Out_writes_bytes_( *valueSize )  void* value, _Inout_  UINT* valueSize ) const
+        bool FindValue( _In_reads_bytes_( keySize )  const void* key, UINT keySize, _Out_writes_bytes_( *valueSize )  void* value, _Inout_  UINT* valueSize ) const
         {
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->FindValue( key, keySize, value, valueSize );
@@ -4758,7 +4805,7 @@ namespace Harlinn::Windows::Graphics::D3D12
             return hr != DXGI_ERROR_NOT_FOUND;
         }
 
-        Binary FindValue( _In_reads_bytes_( leySize )  const void* key, UINT keySize )
+        Binary FindValue( _In_reads_bytes_( keySize )  const void* key, UINT keySize ) const
         {
             InterfaceType* pInterface = GetInterface( );
             UINT valueSize = 0;
@@ -4779,7 +4826,7 @@ namespace Harlinn::Windows::Graphics::D3D12
         }
 
         template<SimpleSpanLike T>
-        Binary FindValue( const T& key )
+        Binary FindValue( const T& key ) const
         {
             return FindValue( key.data( ), static_cast< UINT >( key.size( ) * sizeof( typename T::value_type ) ) );
         }
@@ -4801,13 +4848,15 @@ namespace Harlinn::Windows::Graphics::D3D12
         /// <param name="valueSize">
         /// The size of the entry to add, in bytes.
         /// </param>
-        /// <returns></returns>
+        /// <returns>
+        /// The successful HRESULT returned by <c>ID3D12ShaderCacheSession::StoreValue</c>.
+        /// </returns>
         HRESULT StoreValue( _In_reads_bytes_( keySize )  const void* key, UINT keySize, _In_reads_bytes_( valueSize )  const void* value, UINT valueSize ) const
         {
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->StoreValue( key, keySize, value, valueSize );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
-
+            return hr;
         }
 
         void SetDeleteOnDestroy( ) const
@@ -4829,12 +4878,12 @@ namespace Harlinn::Windows::Graphics::D3D12
             return pInterface->GetDesc( retVal );
         }
 
-        D3D12_SHADER_CACHE_SESSION_DESC GetDesc( * retVal ) const
+        D3D12_SHADER_CACHE_SESSION_DESC GetDesc( ) const
         {
-            D3D12_SHADER_CACHE_SESSION_DESC retVal{};
+            D3D12_SHADER_CACHE_SESSION_DESC result{};
             InterfaceType* pInterface = GetInterface( );
-            pInterface->GetDesc( &retVal );
-            return retVal;
+            pInterface->GetDesc( &result );
+            return result;
         }
 #endif
     };
@@ -5173,6 +5222,7 @@ namespace Harlinn::Windows::Graphics::D3D12
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->OpenExistingHeapFromAddress1( pAddress, size, riid, ppvHeap );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return hr;
         }
     };
 
@@ -5192,6 +5242,7 @@ namespace Harlinn::Windows::Graphics::D3D12
             InterfaceType* pInterface = GetInterface( );
             auto hr = pInterface->CreateRootSignatureFromSubobjectInLibrary( nodeMask, pLibraryBlob, blobLengthInBytes, subobjectName, riid, ppvRootSignature );
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
+            return hr;
         }
     };
 
