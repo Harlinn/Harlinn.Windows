@@ -19,6 +19,49 @@
 
 namespace Harlinn::OCI
 {
+    namespace
+    {
+        class OracleCategory final : public std::error_category
+        {
+        public:
+            const char* name( ) const noexcept override
+            {
+                return "oracle";
+            }
+
+            std::string message( int value ) const override
+            {
+                return "Oracle error " + std::to_string( value );
+            }
+        };
+    }
+
+    const std::error_category& OracleErrorCategory( ) noexcept
+    {
+        static OracleCategory category;
+        return category;
+    }
+
+    OracleException::OracleException( Int32 errorCode, const WideString& message )
+        : std::system_error( std::error_code( errorCode, OracleErrorCategory( ) ), ExceptionMessage( message ) )
+    {
+    }
+
+    OracleException::OracleException( const WideString& message )
+        : OracleException( -1, message )
+    {
+    }
+
+    void ThrowOracleException( Int32 errorCode, const WideString& message )
+    {
+        throw OracleException( errorCode, message );
+    }
+
+    void ThrowOracleException( const WideString& message )
+    {
+        throw OracleException( message );
+    }
+
     void DateTimeAssign( const OCI::HandleBase& handle, const ErrorHandle& error, const OCIDateTime* from, OCIDateTime* to )
     {
         auto errorHandle = (OCIError*)error.Handle( );

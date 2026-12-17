@@ -73,32 +73,32 @@ namespace Harlinn::Common::Core
             !IsMultiplicationSafe<long long>( static_cast<long long>( minutes ), 60LL * 1000LL ) ||
             !IsMultiplicationSafe<long long>( static_cast<long long>( seconds ), 1000LL ) )
         {
-            throw ArgumentOutOfRangeException( );
+            ThrowOutOfRange(  );
         }
 
         milliSeconds = static_cast<long long>( days ) * 24LL * 3600LL * 1000LL;
         if ( !IsAdditionSafe( milliSeconds, static_cast<long long>( hours ) * 3600LL * 1000LL ) ||
             !IsAdditionSafe( milliSeconds + static_cast<long long>( hours ) * 3600LL * 1000LL, static_cast<long long>( minutes ) * 60LL * 1000LL ) )
         {
-            throw ArgumentOutOfRangeException( );
+            ThrowOutOfRange(  );
         }
         milliSeconds += static_cast<long long>( hours ) * 3600LL * 1000LL;
         milliSeconds += static_cast<long long>( minutes ) * 60LL * 1000LL;
         if ( !IsAdditionSafe( milliSeconds, static_cast<long long>( seconds ) * 1000LL ) ||
             !IsAdditionSafe( milliSeconds + static_cast<long long>( seconds ) * 1000LL, static_cast<long long>( milliseconds ) ) )
         {
-            throw ArgumentOutOfRangeException( );
+            ThrowOutOfRange(  );
         }
         milliSeconds += static_cast<long long>( seconds ) * 1000LL;
         milliSeconds += milliseconds;
 
         if ( milliSeconds > MaxMilliSeconds || milliSeconds < MinMilliSeconds )
         {
-            throw ArgumentOutOfRangeException( );
+            ThrowOutOfRange(  );
         }
         if ( !IsMultiplicationSafe<long long>( milliSeconds, TicksPerMillisecond ) )
         {
-            throw ArgumentOutOfRangeException( );
+            ThrowOutOfRange(  );
         }
         return milliSeconds * TicksPerMillisecond;
     }
@@ -107,7 +107,7 @@ namespace Harlinn::Common::Core
     {
         if ( !std::isfinite( fraction ) )
         {
-            throw ArgumentException( );
+            ThrowInvalidArgument(  );
         }
 
         const long double wholeSeconds =
@@ -122,13 +122,13 @@ namespace Harlinn::Common::Core
             totalTicks < static_cast<long double>( MinTicks ) ||
             totalTicks > static_cast<long double>( MaxTicks ) )
         {
-            throw ArgumentOutOfRangeException( );
+            ThrowOutOfRange(  );
         }
 
         const long long ticks = static_cast<long long>( totalTicks );
         if ( ticks > MaxTicks || ticks < MinTicks )
         {
-            throw ArgumentOutOfRangeException( );
+            ThrowOutOfRange(  );
         }
         return ticks;
     }
@@ -138,7 +138,7 @@ namespace Harlinn::Common::Core
     {
         if ( !std::isfinite( value ) )
         {
-            throw ArgumentException( );
+            ThrowInvalidArgument(  );
         }
 
         const long double milliSeconds = static_cast<long double>( value ) * static_cast<long double>( scale );
@@ -146,13 +146,13 @@ namespace Harlinn::Common::Core
             milliSeconds < static_cast<long double>( MinMilliSeconds ) ||
             milliSeconds > static_cast<long double>( MaxMilliSeconds ) )
         {
-            throw OverflowException( );
+            ThrowOverflowError(  );
         }
 
         const long long roundedMilliseconds = static_cast<long long>( std::llround( milliSeconds ) );
         if ( !IsMultiplicationSafe<long long>( roundedMilliseconds, TicksPerMillisecond ) )
         {
-            throw OverflowException( );
+            ThrowOverflowError(  );
         }
         return TimeSpan( roundedMilliseconds * TicksPerMillisecond );
     }
@@ -885,13 +885,13 @@ namespace Harlinn::Common::Core
     {
         if ( millisecond < 0 || millisecond >= MillisPerSecond )
         {
-            throw ArgumentOutOfRangeException( "millisecond" );
+            ThrowOutOfRange( "millisecond" );
         }
         long long ticks = DateToTicks( year, month, day ) + TimeToTicks( hour, minute, second );
         ticks += millisecond * TicksPerMillisecond;
         if ( ticks < MinTicks || ticks > MaxTicks )
         {
-            throw ArgumentException( );
+            ThrowInvalidArgument(  );
         }
         return ticks;
     }
@@ -929,20 +929,20 @@ namespace Harlinn::Common::Core
             }
         }
         auto message = Format( L"Argument out of range. Year: {}, Month: {}, Day: {}", year, month, day );
-        throw ArgumentOutOfRangeException( static_cast<wchar_t*>( nullptr ), message );
+        ThrowOutOfRange( static_cast<wchar_t*>( nullptr ), message );
     }
 
     long long DateTime::SystemTimeToTicks( const SYSTEMTIME& systemTime )
     {
         if ( systemTime.wMilliseconds >= MillisPerSecond )
         {
-            throw ArgumentOutOfRangeException( L"systemTime.wMilliseconds");
+            ThrowOutOfRange( L"systemTime.wMilliseconds" );
         }
         auto ticks = DateToTicks( systemTime.wYear, systemTime.wMonth, systemTime.wDay ) + TimeToTicks( systemTime.wHour, systemTime.wMinute, systemTime.wSecond );
         ticks += systemTime.wMilliseconds * TicksPerMillisecond;
         if ( ticks < MinTicks || ticks > MaxTicks )
         {
-            throw new ArgumentException( );
+            ThrowOutOfRange( "systemTime" );
         }
         return ticks;
     }
@@ -953,7 +953,7 @@ namespace Harlinn::Common::Core
         {
             return TimeSpan::TimeToTicks( 0, hour, minute, second );
         }
-        throw ArgumentOutOfRangeException( );
+        ThrowOutOfRange(  );
     }
 
     DateTime::DateTime( int year, int month, int day, int hour, int minute, int second, int millisecond )
@@ -961,13 +961,13 @@ namespace Harlinn::Common::Core
     {
         if ( millisecond < 0 || millisecond >= MillisPerSecond )
         {
-            throw ArgumentOutOfRangeException( "millisecond" );
+            ThrowOutOfRange( "millisecond" );
         }
         long long ticks = DateToTicks( year, month, day ) + TimeToTicks( hour, minute, second );
         ticks += millisecond * TicksPerMillisecond;
         if ( ticks < MinTicks || ticks > MaxTicks )
         {
-            throw new ArgumentException( );
+            ThrowOutOfRange( "date and time components" );
         }
         ticks_ = ticks;
     }
@@ -985,7 +985,7 @@ namespace Harlinn::Common::Core
         long long millis = (long long)( value * scale + ( value >= 0 ? 0.5 : -0.5 ) );
         if ( millis <= -MaxMillis || millis >= MaxMillis )
         {
-            throw ArgumentOutOfRangeException( "value" );
+            ThrowOutOfRange( "value" );
         }
         return AddTicks( millis * TicksPerMillisecond );
     }
@@ -1014,7 +1014,7 @@ namespace Harlinn::Common::Core
     {
         if ( months < -120000 || months > 120000 )
         {
-            throw ArgumentOutOfRangeException( "months" );
+            ThrowOutOfRange( "months" );
         }
         int y, m, d;
 
@@ -1033,7 +1033,7 @@ namespace Harlinn::Common::Core
         }
         if ( y < 1 || y > 9999 )
         {
-            throw ArgumentOutOfRangeException( "months" );
+            ThrowOutOfRange( "months" );
         }
         int days = DaysInMonth( y, m );
         if ( d > days )
@@ -1052,7 +1052,7 @@ namespace Harlinn::Common::Core
     {
         if ( value > MaxTicks - ticks_ || value < MinTicks - ticks_ )
         {
-            throw ArgumentOutOfRangeException( L"value" );
+            ThrowOutOfRange( L"value" );
         }
         return DateTime( ticks_ + value );
     }
@@ -1061,7 +1061,7 @@ namespace Harlinn::Common::Core
     {
         if ( value < -10000 || value > 10000 )
         {
-            throw ArgumentOutOfRangeException( L"years" );
+            ThrowOutOfRange( L"years" );
         }
         return AddMonths( value * 12 );
     }
@@ -1188,7 +1188,7 @@ namespace Harlinn::Common::Core
     {
         if ( month < 1 || month > 12 )
         {
-            throw ArgumentOutOfRangeException( L"month" );
+            ThrowOutOfRange( L"month" );
         }
         const auto& days = IsLeapYear( year ) ? DaysToMonth366 : DaysToMonth365;
         return static_cast<int>(days[month] - days[month - 1]);
@@ -1198,7 +1198,7 @@ namespace Harlinn::Common::Core
     {
         if ( value >= OADateMaxAsDouble || value <= OADateMinAsDouble )
         {
-            throw new ArgumentException( L"value" );
+            ThrowOutOfRange( "value" );
         }
         long long millis = (long long)( value * MillisPerDay + ( value >= 0 ? 0.5 : -0.5 ) );
 
@@ -1212,7 +1212,7 @@ namespace Harlinn::Common::Core
 
         if ( millis < 0 || millis >= MaxMillis )
         {
-            throw new ArgumentException( L"value" );
+            ThrowOutOfRange( "value" );
         }
         return millis * TicksPerMillisecond;
     }
@@ -1230,7 +1230,7 @@ namespace Harlinn::Common::Core
     {
         if ( fileTime < 0 || fileTime > MaxTicks - FileTimeOffset )
         {
-            throw new ArgumentOutOfRangeException( "fileTime" );
+            throw std::out_of_range( "fileTime" );
         }
 
         return DateTime( fileTime + FileTimeOffset );
@@ -1369,7 +1369,7 @@ namespace Harlinn::Common::Core
     {
         if ( year < 1 || year > 9999 )
         {
-            throw ArgumentOutOfRangeException( "year" );
+            ThrowOutOfRange( "year" );
         }
         return year % 4 == 0 && ( year % 100 != 0 || year % 400 == 0 );
     }
@@ -1383,7 +1383,7 @@ namespace Harlinn::Common::Core
     {
         if ( ticks_ - MinTicks < value.ticks_ || ticks_ - MaxTicks > value.ticks_ )
         {
-            throw ArgumentOutOfRangeException( "value" );
+            ThrowOutOfRange( "value" );
         }
         return DateTime( ticks_ - value.ticks_ );
     }
@@ -1400,7 +1400,7 @@ namespace Harlinn::Common::Core
         }
         if ( value < OADateMinAsTicks )
         {
-            throw OverflowException( );
+            ThrowOverflowError(  );
         }
         long long millis = ( value - DoubleDateOffset ) / TicksPerMillisecond;
         if ( millis < 0 )
@@ -1419,7 +1419,7 @@ namespace Harlinn::Common::Core
         long long ticks = ticks_ - FileTimeOffset;
         if ( ticks < 0 )
         {
-            throw ArgumentOutOfRangeException( static_cast<wchar_t*>( nullptr ) );
+            ThrowOutOfRange( static_cast<wchar_t*>( nullptr ) );
         }
         return ticks;
     }
@@ -1551,7 +1551,7 @@ namespace Harlinn::Common::Core
         }
         else
         {
-            HCC_THROW( ArgumentException, L"Invalid datetime" );
+            ThrowInvalidArgument( L"Invalid datetime" );
         }
     }
 
@@ -1564,7 +1564,7 @@ namespace Harlinn::Common::Core
         }
         else
         {
-            HCC_THROW( ArgumentException, L"Invalid datetime" );
+            ThrowInvalidArgument( L"Invalid datetime" );
         }
     }
 

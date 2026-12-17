@@ -17,7 +17,7 @@
 #include "pch.h"
 #include <HCCMemory.h>
 #include <HCCSecurity.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCIO.h>
 #include <HCCLogging.h>
 
@@ -64,7 +64,7 @@ namespace Harlinn::Common::Core
         }
 
         // If we reached here, access was invalid.
-        HCC_THROW( ArgumentOutOfRangeException, L"access" );
+        ThrowOutOfRange( L"access" );
     }
 
     DWORD GetFileMapAccess( MemoryMappedFileAccess access )
@@ -96,7 +96,7 @@ namespace Harlinn::Common::Core
         }
 
         // If we reached here, access was invalid.
-        HCC_THROW( ArgumentOutOfRangeException, L"access" );
+        ThrowOutOfRange( L"access" );
     }
 
     IO::FileSystemRights GetFileSystemRights( MemoryMappedFileAccess access )
@@ -121,7 +121,7 @@ namespace Harlinn::Common::Core
 
             default:
                 // If we reached here, access was invalid.
-                HCC_THROW( ArgumentOutOfRangeException, L"access" );
+                ThrowOutOfRange( L"access" );
         }
     }
 
@@ -155,7 +155,7 @@ namespace Harlinn::Common::Core
         }
 
         // If we reached here, access was invalid.
-        HCC_THROW( ArgumentOutOfRangeException, L"access" );
+        ThrowOutOfRange( L"access" );
     }
 
 

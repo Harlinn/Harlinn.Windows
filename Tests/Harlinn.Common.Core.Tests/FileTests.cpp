@@ -213,7 +213,7 @@ BOOST_AUTO_TEST_CASE( BufferedWritesHandlePartialProgress )
     const Byte values[] = { 1, 2, 3, 4, 5, 6, 7 };
     auto count = buffer.Write( values, sizeof( values ) );
     stream.stalled = true;
-    BOOST_CHECK_THROW( buffer.Flush( ), InvalidOperationException );
+    BOOST_CHECK_THROW( buffer.Flush( ), std::logic_error );
     stream.stalled = false;
     buffer.Flush( );
     auto correct = count == sizeof( values ) && stream.bytes == std::vector<Byte>( std::begin( values ), std::end( values ) );

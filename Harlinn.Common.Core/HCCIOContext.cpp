@@ -30,10 +30,6 @@ namespace Harlinn::Common::Core::IO
             {
                 std::rethrow_exception( error );
             }
-            catch ( const Core::Exception& exception )
-            {
-                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
-            }
             catch ( const std::exception& exception )
             {
                 ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
@@ -54,10 +50,6 @@ namespace Harlinn::Common::Core::IO
         try
         {
             Stop( );
-        }
-        catch ( const Core::Exception& exception )
-        {
-            ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
         }
         catch ( const std::exception& exception )
         {

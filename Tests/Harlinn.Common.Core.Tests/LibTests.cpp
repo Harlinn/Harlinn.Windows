@@ -77,9 +77,9 @@ namespace
         BOOST_TEST( biasedOperators );
         typename FP::BiasedExponentType minimumBias( 0 );
         typename FP::BiasedExponentType maximumBias( FP::MaxExponentValue );
-        BOOST_CHECK_THROW( --minimumBias, ArgumentOutOfRangeException );
-        BOOST_CHECK_THROW( ++maximumBias, ArgumentOutOfRangeException );
-        BOOST_CHECK_THROW( static_cast<void>( typename FP::BiasedExponentType{ typename FP::ExponentType{ std::numeric_limits<Int32>::max( ) } } ), ArgumentOutOfRangeException );
+        BOOST_CHECK_THROW( --minimumBias, std::out_of_range );
+        BOOST_CHECK_THROW( ++maximumBias, std::out_of_range );
+        BOOST_CHECK_THROW( static_cast<void>( typename FP::BiasedExponentType{ typename FP::ExponentType{ std::numeric_limits<Int32>::max( ) } } ), std::out_of_range );
         const bool limitsUnchanged = minimumBias.Value( ) == 0 && maximumBias.Value( ) == FP::MaxExponentValue;
         BOOST_TEST( limitsUnchanged );
 
@@ -123,8 +123,8 @@ namespace
         BOOST_TEST( minMax );
         BOOST_TEST( signedZeros );
         BOOST_TEST( nanPayload );
-        BOOST_CHECK_THROW( static_cast<void>( Normalized{ infinity } ), ArgumentException );
-        BOOST_CHECK_THROW( static_cast<void>( Normalized{ std::numeric_limits<T>::quiet_NaN( ) } ), ArgumentException );
+        BOOST_CHECK_THROW( static_cast<void>( Normalized{ infinity } ), std::invalid_argument );
+        BOOST_CHECK_THROW( static_cast<void>( Normalized{ std::numeric_limits<T>::quiet_NaN( ) } ), std::invalid_argument );
         const bool normalizedOrder = Normalized( T( 2 ) ).Compare( Normalized( T( -8 ) ) ) > 0 &&
             Normalized( T( -2 ) ).Compare( Normalized( T( -8 ) ) ) > 0;
         BOOST_TEST( normalizedOrder );

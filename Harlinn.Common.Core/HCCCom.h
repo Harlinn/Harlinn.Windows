@@ -18,7 +18,7 @@
 */
 
 #include <HCCDef.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCGuid.h>
 #include <HCCString.h>
 #include <HCCComInterfaces.h>
@@ -508,7 +508,7 @@ namespace Harlinn::Common::Core
         {
             if ( !itf )
             {
-                throw ArgumentNullException( "itf" );
+                ThrowArgumentNull( "itf" );
             }
             if ( !unknown_ )
             {
@@ -1041,7 +1041,7 @@ public: \
 /// HRESULT hr = CoCreateInstance(...);
 /// HCC_COM_CHECK_HRESULT(hr); // throws on failure with source information
 /// </example>
-#define HCC_COM_CHECK_HRESULT( hr ) do { const auto hccComResult_ = ( hr ); if ( FAILED( hccComResult_ ) ) { CheckHRESULT( hccComResult_, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); } } while(false)
+#define HCC_COM_CHECK_HRESULT( hr ) do { const auto hccComResult_ = ( hr ); CheckHRESULT( hccComResult_ ); } while(false)
 
 /// <summary>
 /// Checks an HRESULT returned from a COM or Win32 call and invokes <c>CheckHRESULT</c> if it indicates failure.
@@ -1052,16 +1052,14 @@ public: \
 /// COM object that produced the HRESULT. May be <c>nullptr</c> if no interface context is available.
 /// </param>
 /// <remarks>
-/// If <c>FAILED(hr)</c> evaluates to true, this macro calls <c>CheckHRESULT(hr, itf, CURRENT_FUNCTION, CURRENT_FILE, __LINE__)</c>.
-/// The call is wrapped in a <c>do { ... } while(false)</c> to provide single-statement semantics so the macro can
-/// be used safely in conditional blocks. <c>CheckHRESULT</c> performs error translation and will throw an
-/// exception when the HRESULT indicates failure; callers should be prepared to handle exceptions.
+/// The call is wrapped in a <c>do { ... } while(false)</c> to provide single-statement semantics. The checking
+/// function captures the source location and preserves the exact HRESULT in a <c>std::system_error</c>.
 /// </remarks>
 /// <example>
 /// HRESULT hr = pSomeItf->SomeMethod();
 /// HCC_COM_CHECK_HRESULT2(hr, pSomeItf); // throws on failure and includes pSomeItf in error context
 /// </example>
-#define HCC_COM_CHECK_HRESULT2( hr, itf ) do { const auto hccComResult_ = ( hr ); if ( FAILED( hccComResult_ ) ) { CheckHRESULT( hccComResult_, itf, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); } } while(false)
+#define HCC_COM_CHECK_HRESULT2( hr, itf ) do { const auto hccComResult_ = ( hr ); CheckHRESULT( hccComResult_, itf ); } while(false)
 
 
     /// <summary>

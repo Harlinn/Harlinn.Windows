@@ -20,7 +20,7 @@
 #include <HCCDef.h>
 #include <HCCCom.h>
 #include <HCCComImpl.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCVariant.h>
 #include <HCCPropSys.h>
 #include <HCCPortableDeviceTypes.h>

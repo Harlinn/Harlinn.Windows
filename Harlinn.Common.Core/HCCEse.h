@@ -22,7 +22,7 @@
 #include <HCCCurrency.h>
 #include <HCCGuid.h>
 #include <HCCIO.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCLogging.h>
 #include <HCCFlags.h>
 #include <HCCEseResult.h>
@@ -41,18 +41,49 @@ namespace Harlinn::Common::Core::Ese
     class InstanceOptions;
     class DatabaseOptions;
 
-    class Exception : public Core::Exception
+    /// <summary>
+    /// Returns the process-wide error category used for ESENT result codes.
+    /// </summary>
+    /// <returns>The ESENT error category.</returns>
+    HCC_EXPORT const std::error_category& ErrorCategory( ) noexcept;
+
+    /// <summary>
+    /// Represents an ESENT failure while preserving its native result code.
+    /// </summary>
+    class Exception final : public std::system_error
     {
     public:
-        using Base = Core::Exception;
+        /// <summary>
+        /// Initializes an ESENT exception.
+        /// </summary>
+        /// <param name="rc">The native ESENT error code.</param>
+        HCC_EXPORT explicit Exception( JET_ERR rc );
 
-        HCC_EXPORT Exception( JET_ERR rc );
-        HCC_EXPORT Exception( Ese::Result rc );
+        /// <summary>
+        /// Initializes an ESENT exception.
+        /// </summary>
+        /// <param name="rc">The ESENT result value.</param>
+        HCC_EXPORT explicit Exception( Ese::Result rc );
+
+        /// <summary>
+        /// Returns the provider message for an ESENT error code.
+        /// </summary>
+        /// <param name="rc">The native ESENT error code.</param>
+        /// <returns>The provider message.</returns>
         HCC_EXPORT static WideString GetErrorMessage( JET_ERR rc );
-        HCC_EXPORT static WideString GetErrorMessage( Ese::Result rc );
 
-        HARLINN_COMMON_DECLARE_STANDARD_EXCEPTION_MEMBERS(Exception);
+        /// <summary>
+        /// Returns the provider message for an ESENT result.
+        /// </summary>
+        /// <param name="rc">The ESENT result value.</param>
+        /// <returns>The provider message.</returns>
+        HCC_EXPORT static WideString GetErrorMessage( Ese::Result rc );
     };
+
+    [[noreturn]] inline void ThrowError( Result rc )
+    {
+        throw Exception( rc );
+    }
 
     inline bool RequireSuccess( Result rc )
     {
@@ -62,7 +93,7 @@ namespace Harlinn::Common::Core::Ese
         }
         else
         {
-            HCC_THROW( Exception, rc );
+            ThrowError( rc );
         }
     }
     inline bool RequireNotError( Result rc )
@@ -73,7 +104,7 @@ namespace Harlinn::Common::Core::Ese
         }
         else
         {
-            HCC_THROW( Exception, rc );
+            ThrowError( rc );
         }
     }
 
@@ -2061,11 +2092,11 @@ namespace Harlinn::Common::Core::Ese
         {
             if ( sessionId_ == JET_sesidNil )
             {
-                throw ArgumentException( "Invalid session handle" );
+                ThrowInvalidArgument( "Invalid session handle" );
             }
             if ( tableId_ == JET_tableidNil )
             {
-                throw ArgumentException( "Invalid table handle" );
+                ThrowInvalidArgument( "Invalid table handle" );
             }
         }
         /// <summary>
@@ -2526,7 +2557,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Result>( JetRetrieveKey( sessionId_, tableId_, keyData, maxKeyDataLength, actualKeyDataLength, retrieveCopyOfSearchKey ? JET_bitRetrieveCopy : 0 ) );
             if ( rc != Result::Success && rc != Result::WarningBufferTruncated )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
         }
 
@@ -2687,7 +2718,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Result>( JetSetCurrentIndex2W( sessionId_, tableId_, indexName, static_cast<JET_GRBIT>( flags ) ) );
             if ( rc != Result::Success && rc != Result::ErrorNoCurrentRecord )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc != Result::ErrorNoCurrentRecord;
         }
@@ -2721,7 +2752,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Result>( JetSetCurrentIndex2A( sessionId_, tableId_, indexName, static_cast<JET_GRBIT>( flags ) ) );
             if ( rc != Result::Success && rc != Result::ErrorNoCurrentRecord )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc != Result::ErrorNoCurrentRecord;
         }
@@ -2808,7 +2839,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast< Result >( JetSetCurrentIndex3W( sessionId_, tableId_, indexName, static_cast< JET_GRBIT >( flags ), itagSequence ) );
             if ( rc != Result::Success && rc != Result::ErrorNoCurrentRecord )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc != Result::ErrorNoCurrentRecord;
         }
@@ -2853,7 +2884,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast< Result >( JetSetCurrentIndex3A( sessionId_, tableId_, indexName, static_cast< JET_GRBIT >( flags ), itagSequence ) );
             if ( rc != Result::Success && rc != Result::ErrorNoCurrentRecord )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc != Result::ErrorNoCurrentRecord;
         }
@@ -2968,7 +2999,7 @@ namespace Harlinn::Common::Core::Ese
                 rc != Result::WarningSeekNotEqual &&
                 rc != Result::ErrorRecordNotFound )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc;
         }
@@ -3119,7 +3150,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Result>( JetMove( sessionId_, tableId_, offset, moveKeyNE? JET_bitMoveKeyNE : 0 ) );
             if ( rc != Result::Success && rc != Result::ErrorNoCurrentRecord )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc == Result::Success;
         }
@@ -3345,7 +3376,7 @@ namespace Harlinn::Common::Core::Ese
                 rc != Result::WarningBufferTruncated &&
                 rc != Result::WarningColumnNull )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc;
         }
@@ -3478,7 +3509,7 @@ namespace Harlinn::Common::Core::Ese
             if ( rc != Result::Success &&
                 rc != Result::WarningBufferTruncated )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc;
         }
@@ -5683,7 +5714,7 @@ namespace Harlinn::Common::Core::Ese
             }
             else
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
         }
         
@@ -5863,7 +5894,7 @@ namespace Harlinn::Common::Core::Ese
                 rc = RetrieveColumn( columnId, value.data(), actualDataSize, &newDataSize, retrieveFlags, nullptr );
                 if ( rc == Result::WarningBufferTruncated )
                 {
-                    throw InvalidOperationException( "Buffer size changed" );
+                    ThrowLogicError( "Buffer size changed" );
                 }
                 return RequireSuccess( rc );
             }
@@ -5919,7 +5950,7 @@ namespace Harlinn::Common::Core::Ese
                 rc = RetrieveColumn( columnId, value.data( ), actualDataSize, &newDataSize, retrieveFlags, nullptr );
                 if ( rc == Result::WarningBufferTruncated )
                 {
-                    throw InvalidOperationException( "Buffer size changed" );
+                    ThrowLogicError( "Buffer size changed" );
                 }
                 return RequireSuccess( rc );
             }
@@ -6813,11 +6844,11 @@ namespace Harlinn::Common::Core::Ese
         {
             if ( sessionId_ == JET_sesidNil )
             {
-                throw ArgumentException( "Invalid session handle" );
+                ThrowInvalidArgument( "Invalid session handle" );
             }
             if ( databaseId == JET_dbidNil )
             {
-                throw ArgumentException( "Invalid database handle" );
+                ThrowInvalidArgument( "Invalid database handle" );
             }
         }
 
@@ -7030,7 +7061,7 @@ namespace Harlinn::Common::Core::Ese
                 {
                     return T( );
                 }
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             T result( sessionId_, tableId );
             result.OnTableOpened( );
@@ -7190,7 +7221,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Result>( JetCommitTransaction( sessionId_, (int)flags ) );
             if ( rc != Result::Success && rc != Result::ErrorNotInTransaction )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
         }
 
@@ -7257,7 +7288,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Ese::Result>( JetGetObjectInfoW( sessionId_, databaseId_, JET_objtypTable, nullptr, objectName, &result, sizeof( ObjectInfo ), JET_ObjInfoNoStats ) );
             if ( rc != Result::Success && rc != Result::ErrorInvalidName )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc != Result::ErrorInvalidName;
         }
@@ -7276,7 +7307,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Ese::Result>( JetGetObjectInfoA( sessionId_, databaseId_, JET_objtypTable, nullptr, objectName, &result, sizeof( ObjectInfo ), JET_ObjInfoNoStats ) );
             if ( rc != Result::Success && rc != Result::ErrorInvalidName )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
             return rc != Result::ErrorInvalidName;
         }
@@ -7603,7 +7634,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Result>( JetCommitTransaction( sessionId_, ( int )flags ) );
             if ( rc != Result::Success && rc != Result::ErrorNotInTransaction )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
         }
 
@@ -7612,7 +7643,7 @@ namespace Harlinn::Common::Core::Ese
             auto rc = static_cast<Result>( JetRollback( sessionId_, all ? JET_bitRollbackAll : 0 ));
             if (rc != Result::Success && rc != Result::ErrorNotInTransaction )
             {
-                HCC_THROW( Exception, rc );
+                ThrowError( rc );
             }
         }
 
@@ -7884,7 +7915,7 @@ namespace Harlinn::Common::Core::Ese
         {
             if ( instanceName.empty( ) )
             {
-                throw ArgumentException( "instanceName" );
+                ThrowInvalidArgument( "instanceName" );
             }
             JET_INSTANCE instance = 0;
             auto rc = static_cast<Result>( JetCreateInstance2W( &instance, instanceName.c_str( ), displayName.empty()? instanceName.c_str( ) :  displayName.c_str( ), 0 ));
@@ -7898,7 +7929,7 @@ namespace Harlinn::Common::Core::Ese
         {
             if ( instanceName.empty( ) )
             {
-                throw ArgumentException( "instanceName" );
+                ThrowInvalidArgument( "instanceName" );
             }
             JET_INSTANCE instance = 0;
             auto rc = static_cast< Result >( JetCreateInstance2A( &instance, instanceName.c_str( ), displayName.empty( ) ? instanceName.c_str( ) : displayName.c_str( ), 0 ) );
@@ -7911,7 +7942,7 @@ namespace Harlinn::Common::Core::Ese
         {
             if ( instanceName == nullptr || instanceName[0] == L'\0' )
             {
-                throw ArgumentException( "instanceName" );
+                ThrowInvalidArgument( "instanceName" );
             }
             JET_INSTANCE instance = 0;
             const wchar_t* effectiveDisplayName = displayName != nullptr && displayName[0] != L'\0' ? displayName : instanceName;
@@ -7924,7 +7955,7 @@ namespace Harlinn::Common::Core::Ese
         {
             if ( instanceName == nullptr || instanceName[0] == '\0' )
             {
-                throw ArgumentException( "instanceName" );
+                ThrowInvalidArgument( "instanceName" );
             }
             JET_INSTANCE instance = 0;
             const char* effectiveDisplayName = displayName != nullptr && displayName[0] != '\0' ? displayName : instanceName;

@@ -72,7 +72,7 @@ namespace Harlinn::AI::ONNX::DirectML
         }
         else
         {
-            HCC_THROW( ArgumentException, Format( L"The file `{}` does not exist.", modelPath ), L"modelPath" );
+            ThrowInvalidArgument( Format( L"The file `{}` does not exist.", modelPath ), L"modelPath" );
         }
     }
     HAI_EXPORT void ComputeNode::OnLoad( const WideString& modelPath )
@@ -168,7 +168,7 @@ namespace Harlinn::AI::ONNX::DirectML
         auto adapter = FindAdapter( );
         if ( !adapter )
         {
-            HCC_THROW( SystemException, L"The system could not find an appropriate AI enabled adapter." );
+            ThrowRuntimeError( L"The system could not find an appropriate AI enabled adapter." );
         }
         return AddComputeNode( computeNodeName, adapter, defaultSessionOptions_, D3D_FEATURE_LEVEL_12_1 );
     }
@@ -182,7 +182,7 @@ namespace Harlinn::AI::ONNX::DirectML
     {
         if ( computeNodes_.contains( computeNodeName ) )
         {
-            HCC_THROW( ArgumentException, Format( L"The node `{}` already exist.", computeNodeName ), L"computeNodeName" );
+            ThrowInvalidArgument( Format( L"The node `{}` already exist.", computeNodeName ), L"computeNodeName" );
         }
         auto newNode = std::make_shared<ComputeNode>( shared_from_this(), computeNodeName, adapter, sessionOptions, featureLevel );
         newNode->Initialize( );

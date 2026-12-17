@@ -16,7 +16,7 @@
 
 #include "pch.h"
 #include <HCCEnvironment.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCLogging.h>
 #include <HCCGuid.h>
 #include <HCCDateTime.h>
@@ -135,7 +135,7 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( environmentVariableName == nullptr || environmentVariableName[0] == L'\0' )
         {
-            throw ArgumentException( "environmentVariableName" );
+            ThrowInvalidArgument( "environmentVariableName" );
         }
         wchar_t buffer[MAX_PATH + 1];
         constexpr DWORD bufferLength = sizeof( buffer )/sizeof( wchar_t );
@@ -168,7 +168,7 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( environmentVariableName == nullptr || environmentVariableName[0] == '\0' )
         {
-            throw ArgumentException( "environmentVariableName" );
+            ThrowInvalidArgument( "environmentVariableName" );
         }
         char buffer[MAX_PATH + 1];
         constexpr DWORD bufferLength = sizeof( buffer );
@@ -202,7 +202,7 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( str == nullptr )
         {
-            throw ArgumentException( "str" );
+            ThrowInvalidArgument( "str" );
         }
         constexpr size_t bufferSize = 512;
         wchar_t buffer[ bufferSize ];
@@ -234,7 +234,7 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( fileName == nullptr || fileName[0] == L'\0' )
         {
-            throw ArgumentException( "fileName" );
+            ThrowInvalidArgument( "fileName" );
         }
         wchar_t buffer[2048] = { 0, };
         constexpr DWORD bufferSize = sizeof( buffer ) / sizeof( wchar_t );
@@ -257,7 +257,7 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( fileName == nullptr || fileName[0] == '\0' )
         {
-            throw ArgumentException( "fileName" );
+            ThrowInvalidArgument( "fileName" );
         }
         char buffer[2048] = { 0, };
         constexpr DWORD bufferSize = sizeof( buffer );
@@ -279,7 +279,7 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( fileName == nullptr || fileName[0] == L'\0' )
         {
-            throw ArgumentException( "fileName" );
+            ThrowInvalidArgument( "fileName" );
         }
         if ( path != nullptr && path[0] == L'\0' )
         {
@@ -305,7 +305,7 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( fileName == nullptr || fileName[0] == '\0' )
         {
-            throw ArgumentException( "fileName" );
+            ThrowInvalidArgument( "fileName" );
         }
         if ( path != nullptr && path[0] == '\0' )
         {
@@ -415,12 +415,12 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( !childProcessId )
         {
-            HCC_THROW( ArgumentException, L"childProcessId" );
+            ThrowInvalidArgument( L"childProcessId" );
         }
         auto it = find( childProcessId );
         if ( it == end( ) )
         {
-            HCC_THROW( ArgumentException, L"childProcessId" );
+            ThrowInvalidArgument( L"childProcessId" );
         }
         std::unordered_set<DWORD> visited;
         while ( it != end( ) )
@@ -443,17 +443,17 @@ namespace Harlinn::Common::Core::Environment
     {
         if ( !childProcessId )
         {
-            HCC_THROW( ArgumentException, L"childProcessId" );
+            ThrowInvalidArgument( L"childProcessId" );
         }
         if ( !parentExecutable || !parentExecutable[0] )
         {
-            HCC_THROW( ArgumentException, L"parentExecutable" );
+            ThrowInvalidArgument( L"parentExecutable" );
         }
 
         auto it = find( childProcessId );
         if ( it == end( ) )
         {
-            HCC_THROW( ArgumentException, L"childProcessId" );
+            ThrowInvalidArgument( L"childProcessId" );
         }
         it = find( it->second.ParentProcessId( ) );
         std::unordered_set<DWORD> visited;

@@ -670,10 +670,10 @@ BOOST_AUTO_TEST_CASE( EnumStringEndAndPartialResults )
     const bool multipleBatches = many.size( ) == 35 && many.front( ) == L"first" && many.back( ) == L"third";
     BOOST_TEST( multipleBatches );
     source.failure = E_FAIL;
-    BOOST_CHECK_THROW( enumerator.Next( value ), Exception );
-    BOOST_CHECK_THROW( enumerator.Next( 1, values ), Exception );
-    BOOST_CHECK_THROW( enumerator.Next( 1, raw, &fetched ), Exception );
-    BOOST_CHECK_THROW( enumerator.All( all ), Exception );
+    BOOST_CHECK_THROW( enumerator.Next( value ), std::exception );
+    BOOST_CHECK_THROW( enumerator.Next( 1, values ), std::exception );
+    BOOST_CHECK_THROW( enumerator.Next( 1, raw, &fetched ), std::exception );
+    BOOST_CHECK_THROW( enumerator.All( all ), std::exception );
 }
 
 BOOST_AUTO_TEST_CASE( ComOwnershipAndFactoryRegression )
@@ -702,17 +702,17 @@ BOOST_AUTO_TEST_CASE( ComOwnershipAndFactoryRegression )
     const bool unsupported = !owning.As<IEnumString>( );
     BOOST_TEST( unsupported );
     source.queryFailure = E_FAIL;
-    BOOST_CHECK_THROW( owning.As<IEnumString>( ), Exception );
+    BOOST_CHECK_THROW( owning.As<IEnumString>( ), std::exception );
     source.queryFailure = S_OK;
     Harlinn::Common::Core::Unknown empty;
     IUnknown* queried = reinterpret_cast<IUnknown*>( 1 );
-    BOOST_CHECK_THROW( empty.QueryInterface( &queried ), Exception );
+    BOOST_CHECK_THROW( empty.QueryInterface( &queried ), std::exception );
     const bool cleared = queried == nullptr;
     BOOST_TEST( cleared );
-    BOOST_CHECK_THROW( empty.QueryInterface( __uuidof( IUnknown ), nullptr ), ArgumentNullException );
-    BOOST_CHECK_THROW( Harlinn::Common::Core::Unknown::CoCreateInstanceFromClassId<EnumString>( WideString( L"invalid clsid" ) ), Exception );
+    BOOST_CHECK_THROW( empty.QueryInterface( __uuidof( IUnknown ), nullptr ), std::invalid_argument );
+    BOOST_CHECK_THROW( Harlinn::Common::Core::Unknown::CoCreateInstanceFromClassId<EnumString>( WideString( L"invalid clsid" ) ), std::exception );
     ModuleHandle module;
-    BOOST_CHECK_THROW( Harlinn::Common::Core::Unknown::CoCreateInstanceFromDll<EnumString>( module, CLSID_NULL ), Exception );
+    BOOST_CHECK_THROW( Harlinn::Common::Core::Unknown::CoCreateInstanceFromDll<EnumString>( module, CLSID_NULL ), std::exception );
 }
 
 BOOST_AUTO_TEST_CASE( ComMemoryAndMacroRegression )

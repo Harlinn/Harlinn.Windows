@@ -23,7 +23,7 @@ namespace Harlinn::AI::Tensors
     {
         if ( typeInfo == nullptr )
         {
-            HCC_THROW( ArgumentNullException, L"typeInfo", L"typeInfo cannot be nullptr." );
+            ThrowArgumentNull( L"typeInfo", L"typeInfo cannot be nullptr." );
         }
         auto type = typeInfo->Type( );
         switch ( type )
@@ -36,7 +36,7 @@ namespace Harlinn::AI::Tensors
             break;
             default:
             {
-                HCC_THROW( NotImplementedException );
+                ThrowLogicError(  );
             }
             break;
         }

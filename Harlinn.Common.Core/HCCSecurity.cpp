@@ -17,7 +17,7 @@
 #include "pch.h"
 #include <HCCSecurity.h>
 #include <HCCLogging.h>
-#include <HCCException.h>
+#include <HCCError.h>
 
 namespace Harlinn::Common::Core::Security
 {
@@ -26,16 +26,12 @@ namespace Harlinn::Common::Core::Security
     {
         void ThrowOwnershipRequiredException( const wchar_t* message, const wchar_t* function, const wchar_t* file, int lineNumber )
         {
-            ExceptionLocation location( function, file, lineNumber );
-            Exception exception( location, message );
-            throw exception;
+            ThrowRuntimeError( Format( L"{} at {} ({}:{})", message, function, file, lineNumber ) );
         }
 
         void ThrowInvalidOperationException( const wchar_t* message, const wchar_t* function, const wchar_t* file, int lineNumber )
         {
-            ExceptionLocation location( function, file, lineNumber );
-            InvalidOperationException exception( location, message );
-            throw exception;
+            ThrowLogicError( Format( L"{} at {} ({}:{})", message, function, file, lineNumber ) );
         }
 
     }

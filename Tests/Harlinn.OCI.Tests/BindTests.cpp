@@ -45,8 +45,8 @@ BOOST_AUTO_TEST_CASE( CStringReplacementAndCapacity )
     bind.Assign( L"" );
     BOOST_CHECK( bind.AsString( ).empty( ) );
     BOOST_CHECK_EQUAL( bind.Indicator( ), 0 );
-    BOOST_CHECK_THROW( bind.Assign( static_cast<const wchar_t*>( nullptr ) ), ArgumentNullException );
-    BOOST_CHECK_THROW( bind.Reserve( std::numeric_limits<size_t>::max( ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( bind.Assign( static_cast<const wchar_t*>( nullptr ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( bind.Reserve( std::numeric_limits<size_t>::max( ) ), std::out_of_range );
 }
 
 BOOST_AUTO_TEST_CASE( CStringArrayValidationAndContents )
@@ -59,17 +59,17 @@ BOOST_AUTO_TEST_CASE( CStringArrayValidationAndContents )
     BOOST_CHECK( bind.AsString( 1 ) == L"xyz" );
     bind.Assign( 0, L"a" );
     BOOST_CHECK( bind.AsString( 0 ) == L"a" );
-    BOOST_CHECK_THROW( bind.Assign( 0, L"123456" ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( bind.AsString( 2 ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( bind.Assign( 0, static_cast<const wchar_t*>( nullptr ) ), ArgumentNullException );
-    BOOST_CHECK_THROW( bind.Resize( 3, 2, 5 ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( bind.Resize( 1, 1, std::numeric_limits<size_t>::max( ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( bind.Assign( 0, L"123456" ), std::out_of_range );
+    BOOST_CHECK_THROW( bind.AsString( 2 ), std::out_of_range );
+    BOOST_CHECK_THROW( bind.Assign( 0, static_cast<const wchar_t*>( nullptr ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( bind.Resize( 3, 2, 5 ), std::out_of_range );
+    BOOST_CHECK_THROW( bind.Resize( 1, 1, std::numeric_limits<size_t>::max( ) ), std::out_of_range );
     BOOST_CHECK( bind.AsString( 0 ) == L"a" );
     bind.Resize( 1, 1, 0 );
     bind.Assign( 0, L"" );
     BOOST_CHECK( bind.AsString( 0 ).empty( ) );
     bind.Resize( 0, 0, 0 );
-    BOOST_CHECK_THROW( bind.Data( 0 ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( bind.Data( 0 ), std::out_of_range );
     bind.Resize( 1, 1, 40000 );
     const WideString large( 40000, L'x' );
     bind.Assign( 0, large );
@@ -139,8 +139,8 @@ BOOST_AUTO_TEST_CASE( BinaryWriteAndResizeValidation )
     BOOST_CHECK_EQUAL( result[0], 2 );
     BOOST_CHECK_EQUAL( result[1], 3 );
     BOOST_CHECK_EQUAL( result[2], 4 );
-    BOOST_CHECK_THROW( bind.Write( static_cast<const void*>( nullptr ), 1 ), ArgumentNullException );
-    BOOST_CHECK_THROW( bind.Resize( std::numeric_limits<size_t>::max( ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( bind.Write( static_cast<const void*>( nullptr ), 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( bind.Resize( std::numeric_limits<size_t>::max( ) ), std::out_of_range );
     BOOST_CHECK_EQUAL( bind.Size( ), 3 );
     bind.Write( nullptr, 0 );
     BOOST_CHECK_EQUAL( bind.Size( ), 0 );

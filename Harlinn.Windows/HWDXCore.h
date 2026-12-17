@@ -228,7 +228,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"InstanceLuid not supported" );
+                ThrowLogicError( L"InstanceLuid not supported" );
             }
         }
 
@@ -242,7 +242,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"DriverVersion not supported" );
+                ThrowLogicError( L"DriverVersion not supported" );
             }
         }
 
@@ -261,7 +261,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"DriverDescription not supported" );
+                ThrowLogicError( L"DriverDescription not supported" );
             }
         }
 
@@ -275,7 +275,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"HardwareID not supported" );
+                ThrowLogicError( L"HardwareID not supported" );
             }
         }
 
@@ -289,7 +289,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"KmdModelVersion not supported" );
+                ThrowLogicError( L"KmdModelVersion not supported" );
             }
         }
 
@@ -303,7 +303,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"ComputePreemptionGranularity not supported" );
+                ThrowLogicError( L"ComputePreemptionGranularity not supported" );
             }
         }
 
@@ -317,7 +317,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"GraphicsPreemptionGranularity not supported" );
+                ThrowLogicError( L"GraphicsPreemptionGranularity not supported" );
             }
         }
 
@@ -331,7 +331,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"DedicatedAdapterMemory not supported" );
+                ThrowLogicError( L"DedicatedAdapterMemory not supported" );
             }
         }
 
@@ -345,7 +345,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"DedicatedSystemMemory not supported" );
+                ThrowLogicError( L"DedicatedSystemMemory not supported" );
             }
         }
 
@@ -359,7 +359,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"SharedSystemMemory not supported" );
+                ThrowLogicError( L"SharedSystemMemory not supported" );
             }
         }
 
@@ -373,7 +373,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"AcgCompatible not supported" );
+                ThrowLogicError( L"AcgCompatible not supported" );
             }
         }
 
@@ -387,7 +387,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"IsHardware not supported" );
+                ThrowLogicError( L"IsHardware not supported" );
             }
         }
 
@@ -401,7 +401,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"IsIntegrated not supported" );
+                ThrowLogicError( L"IsIntegrated not supported" );
             }
         }
 
@@ -415,7 +415,7 @@ namespace Harlinn::Windows::Graphics::DXCore
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"IsDetachable not supported" );
+                ThrowLogicError( L"IsDetachable not supported" );
             }
         }
 

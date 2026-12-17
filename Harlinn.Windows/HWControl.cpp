@@ -224,7 +224,7 @@ namespace Harlinn::Windows
     {
         if ( controls_.items_.size( ) )
         {
-            throw InvalidOperationException( L"RecreateHandle called for a control with children" );
+            ThrowLogicError( L"RecreateHandle called for a control with children" );
         }
         if ( ( IsSubClassed( ) == false ) && ( IsValid( ) ) )
         {
@@ -481,12 +481,12 @@ namespace Harlinn::Windows
 
         if ( IsSubClassed( ) )
         {
-            throw InvalidOperationException( L"Window is already subclassed" );
+            ThrowLogicError( L"Window is already subclassed" );
         }
         Message::Result res = ::SendMessageW( hWnd, WM_GET_CONTROL, 0, 0 );
         if ( res )
         {
-            throw InvalidOperationException( L"Window should not be subclassed, it's already a Control" );
+            ThrowLogicError( L"Window should not be subclassed, it's already a Control" );
         }
 
         originalWindowsProcedure_ = ( WNDPROC ) ::GetWindowLongPtrW( handle_, GWLP_WNDPROC );
@@ -596,7 +596,7 @@ namespace Harlinn::Windows
             {
                 if ( parentControl->IsChildOf( *this ) )
                 {
-                    throw InvalidOperationException( L"Attempted to create a cyclic parent/child control relationship." );
+                    ThrowLogicError( L"Attempted to create a cyclic parent/child control relationship." );
                 }
                 if ( currentParent )
                 {
@@ -807,7 +807,7 @@ namespace Harlinn::Windows
     {
         if ( IsValid( ) == false )
         {
-            throw InvalidOperationException( L"Valid window handle required" );
+            ThrowLogicError( L"Valid window handle required" );
         }
         SetLastError( 0 );
 
@@ -823,7 +823,7 @@ namespace Harlinn::Windows
     {
         if ( IsValid( ) == false )
         {
-            throw InvalidOperationException( L"Valid window handle required" );
+            ThrowLogicError( L"Valid window handle required" );
         }
         SetLastError( 0 );
 

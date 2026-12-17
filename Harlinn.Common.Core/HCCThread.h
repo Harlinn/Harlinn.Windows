@@ -391,7 +391,7 @@ namespace Harlinn::Common::Core
 
 
     /// <summary>Owns a native thread handle and provides thread operations.</summary>
-    /// <remarks>Closing or destroying the handle does not stop or wait for the thread. Uncaught callable exceptions terminate the process, except ThreadAbortException.</remarks>
+    /// <remarks>Closing or destroying the handle does not stop or wait for the thread. Uncaught callable exceptions terminate the process, except ThreadExitException.</remarks>
     class Thread : public WaitableHandle
     {
         UInt32 threadId_;
@@ -417,9 +417,9 @@ namespace Harlinn::Common::Core
                     std::invoke( std::move( std::get<indices>( tuple ) )... );
                 }
             }
-            catch ( ThreadAbortException& abortException )
+            catch ( const ThreadExitException& exitException )
             {
-                result = abortException.ExitCode( );
+                result = exitException.ExitCode( );
             }
             _Cnd_do_broadcast_at_thread_exit( );
             return result;
@@ -553,7 +553,7 @@ namespace Harlinn::Common::Core
 
         [[noreturn]] void Exit( DWORD exitcode )
         {
-            throw ThreadAbortException( exitcode );
+            throw ThreadExitException( exitcode );
         }
 
         /// <summary>

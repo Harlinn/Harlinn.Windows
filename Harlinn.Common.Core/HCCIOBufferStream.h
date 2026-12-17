@@ -91,7 +91,7 @@ namespace Harlinn::Common::Core::IO
         {
             if ( size != Size( ) )
             {
-                //HCC_THROW( InvalidOperationException, L"Cannot change the size of a buffer stream." );
+                //ThrowLogicError( L"Cannot change the size of a buffer stream." );
             }
         }
 

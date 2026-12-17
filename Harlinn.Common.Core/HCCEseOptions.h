@@ -994,7 +994,7 @@ namespace Harlinn::Common::Core::Ese
             auto documentElement = parser.Document( ).DocumentElement( );
             if ( !documentElement )
             {
-                HCC_THROW( ArgumentException, L"ESE configuration XML has no document element" );
+                ThrowInvalidArgument( L"ESE configuration XML has no document element" );
             }
             auto element = documentElement.FindElement( std::wstring_view( elementTagName.c_str( ) ) );
             if ( element )

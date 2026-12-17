@@ -57,8 +57,8 @@ BOOST_AUTO_TEST_CASE( StateAndEmbeddedNulls )
     builder.AppendRange( static_cast<const char*>( nullptr ), 0 );
     builder.AppendRange( static_cast<const wchar_t*>( nullptr ), 0 );
     builder.Append( static_cast<const char*>( nullptr ) );
-    BOOST_CHECK_THROW( builder.AppendRange( static_cast<const char*>( nullptr ), 1 ), ArgumentNullException );
-    BOOST_CHECK_THROW( builder.AppendRange( static_cast<const wchar_t*>( nullptr ), 1 ), ArgumentNullException );
+    BOOST_CHECK_THROW( builder.AppendRange( static_cast<const char*>( nullptr ), 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( builder.AppendRange( static_cast<const wchar_t*>( nullptr ), 1 ), std::invalid_argument );
     result = builder.Size( ) == 6;
     BOOST_TEST( result );
     builder.Clear( );
@@ -113,13 +113,13 @@ BOOST_AUTO_TEST_CASE( RepetitionAndOversizedInput )
     BOOST_TEST( result );
     narrow.Append( 'x', 0 );
     wide.Append( L'x', 0 );
-    BOOST_CHECK_THROW( narrow.Append( 'x', ( std::numeric_limits<size_t>::max )( ) ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( wide.Append( L'x', ( std::numeric_limits<size_t>::max )( ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( narrow.Append( 'x', ( std::numeric_limits<size_t>::max )( ) ), std::out_of_range );
+    BOOST_CHECK_THROW( wide.Append( L'x', ( std::numeric_limits<size_t>::max )( ) ), std::out_of_range );
     const wchar_t one = L'a';
-    BOOST_CHECK_THROW( wide.AppendRange( &one, ( std::numeric_limits<size_t>::max )( ) / sizeof( wchar_t ) + 1 ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( narrow.AppendRange( &one, static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) + 1 ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( wide.AppendRange( &one, ( std::numeric_limits<size_t>::max )( ) / sizeof( wchar_t ) + 1 ), std::out_of_range );
+    BOOST_CHECK_THROW( narrow.AppendRange( &one, static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) + 1 ), std::out_of_range );
     const char oneByte = 'a';
-    BOOST_CHECK_THROW( wide.AppendRange( &oneByte, static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) + 1 ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( wide.AppendRange( &oneByte, static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) + 1 ), std::out_of_range );
     result = narrow.ToString<std::string>( ) == actual && wide.ToString<std::wstring>( ) == wideActual;
     BOOST_TEST( result );
 }
@@ -181,13 +181,13 @@ BOOST_AUTO_TEST_CASE( OversizedLengthsAreRejected )
 {
     const auto tooLarge = AnsiString::npos;
     AnsiString text( "abc" );
-    BOOST_CHECK_THROW( text.Append( tooLarge, 'x' ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( text.SetLength( tooLarge ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( text.Insert( tooLarge, size_t( 1 ), 'x' ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( text.Insert( tooLarge, "x", size_t( 1 ), '.' ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( text.Replace( 1, 1, "x", tooLarge ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( AnsiString( "x", tooLarge, "y", size_t( 1 ) ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( WideString( L"x", tooLarge ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( text.Append( tooLarge, 'x' ), std::out_of_range );
+    BOOST_CHECK_THROW( text.SetLength( tooLarge ), std::out_of_range );
+    BOOST_CHECK_THROW( text.Insert( tooLarge, size_t( 1 ), 'x' ), std::out_of_range );
+    BOOST_CHECK_THROW( text.Insert( tooLarge, "x", size_t( 1 ), '.' ), std::out_of_range );
+    BOOST_CHECK_THROW( text.Replace( 1, 1, "x", tooLarge ), std::out_of_range );
+    BOOST_CHECK_THROW( AnsiString( "x", tooLarge, "y", size_t( 1 ) ), std::out_of_range );
+    BOOST_CHECK_THROW( WideString( L"x", tooLarge ), std::out_of_range );
     bool result = text == "abc";
     BOOST_TEST( result );
 }

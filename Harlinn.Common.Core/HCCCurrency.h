@@ -19,7 +19,7 @@
 
 #include <HCCLib.h>
 #include <HCCExport.h>
-#include <HCCException.h>
+#include <HCCError.h>
 
 namespace Harlinn::Common::Core
 {
@@ -48,7 +48,7 @@ namespace Harlinn::Common::Core
             constexpr auto upper = -lower;
             if ( !( value >= lower && value < upper ) )
             {
-                throw OverflowException( "value" );
+                ThrowOverflowError( "value" );
             }
             return static_cast<value_type>( value );
         }
@@ -64,7 +64,7 @@ namespace Harlinn::Common::Core
                 if ( std::cmp_less( comparable, std::numeric_limits<value_type>::lowest( ) / Scale ) ||
                     std::cmp_greater( comparable, std::numeric_limits<value_type>::max( ) / Scale ) )
                 {
-                    throw OverflowException( "value" );
+                    ThrowOverflowError( "value" );
                 }
                 return static_cast<value_type>( value ) * Scale;
             }
@@ -79,7 +79,7 @@ namespace Harlinn::Common::Core
             if ( ( second > 0 && first > std::numeric_limits<value_type>::max( ) - second ) ||
                 ( second < 0 && first < std::numeric_limits<value_type>::lowest( ) - second ) )
             {
-                throw OverflowException( "value" );
+                ThrowOverflowError( "value" );
             }
             return first + second;
         }
@@ -89,7 +89,7 @@ namespace Harlinn::Common::Core
             if ( ( second > 0 && first < std::numeric_limits<value_type>::lowest( ) + second ) ||
                 ( second < 0 && first > std::numeric_limits<value_type>::max( ) + second ) )
             {
-                throw OverflowException( "value" );
+                ThrowOverflowError( "value" );
             }
             return first - second;
         }
@@ -133,7 +133,7 @@ namespace Harlinn::Common::Core
                 const auto limit = unsigned_value_type( std::numeric_limits<value_type>::max( ) ) + ( negative ? 1 : 0 );
                 if ( right && left > limit / right )
                 {
-                    throw OverflowException( "value" );
+                    ThrowOverflowError( "value" );
                 }
                 return FromMagnitude( left * right, negative );
             }
@@ -149,7 +149,7 @@ namespace Harlinn::Common::Core
         {
             if ( second == 0 )
             {
-                throw DivideByZeroException( "value" );
+                ThrowDomainError( "value" );
             }
             if constexpr ( std::is_integral_v<T> )
             {
@@ -158,7 +158,7 @@ namespace Harlinn::Common::Core
                 const auto limit = unsigned_value_type( std::numeric_limits<value_type>::max( ) ) + ( negative ? 1 : 0 );
                 if ( magnitude > limit )
                 {
-                    throw OverflowException( "value" );
+                    ThrowOverflowError( "value" );
                 }
                 return FromMagnitude( magnitude, negative );
             }

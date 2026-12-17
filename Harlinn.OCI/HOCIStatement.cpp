@@ -54,7 +54,7 @@ namespace Harlinn::OCI
         auto& serviceContext = ServiceContext( );
         if ( serviceContext.IsValid( ) == false )
         {
-            HCC_THROW( Data::OracleClient::OracleException, L"Missing service context" );
+            ThrowOracleException( L"Missing service context" );
         }
         auto& environment = serviceContext.Environment( );
         if ( environment.IsValid( ) )

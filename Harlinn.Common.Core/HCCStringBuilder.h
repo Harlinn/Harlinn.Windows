@@ -42,7 +42,7 @@ namespace Harlinn::Common::Core
                 static_cast<unsigned long long>( ( std::numeric_limits<long long>::max )( ) ) );
             if ( characterCount > ( maxBytes - stream_.size( ) ) / sizeof( T ) )
             {
-                throw ArgumentOutOfRangeException( "characterCount" );
+                ThrowOutOfRange( "characterCount" );
             }
         }
 
@@ -61,7 +61,7 @@ namespace Harlinn::Common::Core
             constexpr size_t maxCharacters = static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) / sizeof( T );
             if ( count > maxCharacters / length )
             {
-                throw ArgumentOutOfRangeException( "count" );
+                ThrowOutOfRange( "count" );
             }
             CheckAppendSize( count * length );
             std::array<T, 256> buffer;
@@ -216,13 +216,13 @@ namespace Harlinn::Common::Core
         /// <summary>Appends a specified number of narrow characters, including embedded nulls.</summary>
         /// <param name="data">Source characters, or null when count is zero.</param>
         /// <param name="count">Number of source characters.</param>
-        /// <exception cref="ArgumentNullException">The source is null and count is nonzero.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">The length exceeds the stream or conversion limit.</exception>
+        /// <exception cref="std::invalid_argument">The source is null and count is nonzero.</exception>
+        /// <exception cref="std::out_of_range">The length exceeds the stream or conversion limit.</exception>
         void AppendRange( const char* data, size_t count )
         {
             if ( !data && count )
             {
-                throw ArgumentNullException( "data" );
+                ThrowArgumentNull( "data" );
             }
             if ( !count )
             {
@@ -232,7 +232,7 @@ namespace Harlinn::Common::Core
             {
                 if ( count > static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) )
                 {
-                    throw ArgumentOutOfRangeException( "count" );
+                    ThrowOutOfRange( "count" );
                 }
                 auto converted = WideString::From( std::string_view( data, count ) );
                 WriteCharacters( converted.data( ), converted.size( ) );
@@ -246,13 +246,13 @@ namespace Harlinn::Common::Core
         /// <summary>Appends a specified number of wide characters, including embedded nulls.</summary>
         /// <param name="data">Source characters, or null when count is zero.</param>
         /// <param name="count">Number of source characters.</param>
-        /// <exception cref="ArgumentNullException">The source is null and count is nonzero.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">The length exceeds the stream or conversion limit.</exception>
+        /// <exception cref="std::invalid_argument">The source is null and count is nonzero.</exception>
+        /// <exception cref="std::out_of_range">The length exceeds the stream or conversion limit.</exception>
         void AppendRange( const wchar_t* data, size_t count )
         {
             if ( !data && count )
             {
-                throw ArgumentNullException( "data" );
+                ThrowArgumentNull( "data" );
             }
             if ( !count )
             {
@@ -266,7 +266,7 @@ namespace Harlinn::Common::Core
             {
                 if ( count > static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) )
                 {
-                    throw ArgumentOutOfRangeException( "count" );
+                    ThrowOutOfRange( "count" );
                 }
                 auto converted = AnsiString::From( std::wstring_view( data, count ) );
                 WriteCharacters( converted.data( ), converted.size( ) );

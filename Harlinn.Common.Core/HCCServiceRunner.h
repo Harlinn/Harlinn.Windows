@@ -328,15 +328,6 @@ namespace Harlinn::Common::Core::Services
                     StopService( options );
                 }
             }
-            catch ( const Exception& exception )
-            {
-                auto typeName = ToWideString( typeid( exception ).name( ) );
-                auto exceptionMessage = exception.Message( );
-
-                auto message = std::format( L"{}:{}", typeName, exceptionMessage );
-                _putws( message.c_str( ) );
-                result = 1;
-            }
             catch ( const std::exception& exception )
             {
                 auto typeName = typeid( exception ).name( );
@@ -381,12 +372,6 @@ namespace Harlinn::Common::Core::Services
             {
                 result = Run( options );
             }
-            }
-            catch ( const Exception& exception )
-            {
-                auto message = exception.Message( );
-                std::wcerr << L"Service runner error: " << message.c_str( ) << L"\n";
-                result = 1;
             }
             catch ( const boost::program_options::error& exception )
             {

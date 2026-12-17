@@ -21,6 +21,57 @@
 
 namespace Harlinn::ODBC
 {
+    /// <summary>
+    /// Returns the process-wide error category used for ODBC native error codes.
+    /// </summary>
+    /// <returns>The ODBC error category.</returns>
+    HODBC_EXPORT const std::error_category& OdbcErrorCategory( ) noexcept;
+
+    /// <summary>
+    /// Stores one ODBC diagnostic record.
+    /// </summary>
+    struct OdbcDiagnosticRecord
+    {
+        WideString sqlState;
+        Int32 nativeError = 0;
+        WideString message;
+    };
+
+    /// <summary>
+    /// Represents an ODBC failure and owns the provider diagnostic records associated with it.
+    /// </summary>
+    /// <remarks>A distinct type is required so database callers can inspect SQL states and ordered provider diagnostics.</remarks>
+    class OdbcException final : public std::system_error
+    {
+        SQLRETURN returnCode_;
+        std::vector<OdbcDiagnosticRecord> diagnostics_;
+    public:
+        /// <summary>
+        /// Initializes an ODBC exception.
+        /// </summary>
+        /// <param name="returnCode">The ODBC return code.</param>
+        /// <param name="diagnostics">The ordered provider diagnostic records.</param>
+        HODBC_EXPORT OdbcException( SQLRETURN returnCode, std::vector<OdbcDiagnosticRecord> diagnostics );
+
+        /// <summary>
+        /// Returns the ODBC operation return code.
+        /// </summary>
+        /// <returns>The original ODBC return code.</returns>
+        SQLRETURN ReturnCode( ) const noexcept
+        {
+            return returnCode_;
+        }
+
+        /// <summary>
+        /// Returns the ordered provider diagnostic records.
+        /// </summary>
+        /// <returns>The diagnostic records owned by this exception.</returns>
+        const std::vector<OdbcDiagnosticRecord>& Diagnostics( ) const noexcept
+        {
+            return diagnostics_;
+        }
+    };
+
     class Environment;
     class Connection;
     class Statement;
@@ -2706,7 +2757,7 @@ namespace Harlinn::ODBC
         /// Use the indicator parameter to observe NULL semantics or to get the actual byte length of variable-length columns.
         /// On failure the underlying ODBC error is reported via the library's exception helpers.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindString( SQLUSMALLINT columnNumber, char* targetAddress, SQLLEN targetAddressMaxLength, SQLLEN* nullIndicatorOrActualByteLength ) const
         {
             return BindColumn( columnNumber, NativeType::Char, targetAddress, targetAddressMaxLength, nullIndicatorOrActualByteLength );
@@ -2734,7 +2785,7 @@ namespace Harlinn::ODBC
         /// Use the indicator parameter to observe NULL semantics or to get the actual byte length of variable-length columns.
         /// On failure the underlying ODBC error is reported via the library's exception helpers.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindString( SQLUSMALLINT columnNumber, wchar_t* targetAddress, SQLLEN targetAddressMaxLength, SQLLEN* nullIndicatorOrActualByteLength ) const
         {
             return BindColumn( columnNumber, NativeType::WideChar, targetAddress, targetAddressMaxLength * sizeof( wchar_t ), nullIndicatorOrActualByteLength );
@@ -2789,7 +2840,7 @@ namespace Harlinn::ODBC
         /// The `targetAddress` object and its internal buffer MUST remain valid for the lifetime
         /// of the statement or until it is unbound.
         /// </remarks>
-        /// <exception cref="SystemException">When the underlying ODBC call fails and diagnostics are raised.</exception>
+        /// <exception cref="std::system_error">When the underlying ODBC call fails and diagnostics are raised.</exception>
         /// <example>
         /// <code language="cpp">
         /// ODBC::FixedDBBinary<4096> buffer;
@@ -2826,7 +2877,7 @@ namespace Harlinn::ODBC
         /// `FixedDBWideString` receives this value or `SQL_NULL_DATA` when the column is NULL.
         /// The `targetAddress` and its buffer must remain valid while the statement is active and bound.
         /// </remarks>
-        /// <exception cref="SystemException">When the underlying ODBC call fails and diagnostics are raised.</exception>
+        /// <exception cref="std::system_error">When the underlying ODBC call fails and diagnostics are raised.</exception>
         /// <example>
         /// <code language="cpp">
         /// ODBC::FixedDBWideString<1024> nameBuffer;
@@ -2862,7 +2913,7 @@ namespace Harlinn::ODBC
         /// `FixedDBAnsiString` receives the byte length or `SQL_NULL_DATA` for NULL values.
         /// Ensure the `targetAddress` object remains alive and unchanged while the binding is active.
         /// </remarks>
-        /// <exception cref="SystemException">When the underlying ODBC call fails and diagnostics are raised.</exception>
+        /// <exception cref="std::system_error">When the underlying ODBC call fails and diagnostics are raised.</exception>
         /// <example>
         /// <code language="cpp">
         /// ODBC::FixedDBAnsiString<256> tagBuffer;
@@ -3390,7 +3441,7 @@ namespace Harlinn::ODBC
         /// indicator pointed to by <paramref name="nullIndicatorOrLength"/> remain valid for the
         /// lifetime of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindColumn( SQLUSMALLINT columnNumber, NativeType targetType, SQLPOINTER targetValue, SQLLEN targetValueMaxLength, SQLLEN* nullIndicatorOrLength ) const
         {
             auto rc = SQLBindCol( Handle( ), columnNumber, static_cast<SQLSMALLINT>(targetType), targetValue, targetValueMaxLength, nullIndicatorOrLength );
@@ -3423,7 +3474,7 @@ namespace Harlinn::ODBC
         /// indicator pointed to by <paramref name="nullIndicatorOrActualLength"/> remain valid for the lifetime
         /// of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindBooleanColumn( SQLUSMALLINT columnNumber, bool* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Boolean, targetAddress, sizeof( Byte ), nullIndicatorOrActualLength );
@@ -3446,7 +3497,7 @@ namespace Harlinn::ODBC
         /// The <paramref name="dbValue"/> object and its internal storage MUST remain valid for the lifetime of the statement
         /// or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindBooleanColumn( SQLUSMALLINT columnNumber, DBBoolean& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Boolean, dbValue.data( ), sizeof( Byte ), dbValue.Indicator( ) );
@@ -3466,7 +3517,7 @@ namespace Harlinn::ODBC
         /// Convenience wrapper around <c>BindColumn</c> that binds using <see cref="NativeType::SByte"/>.
         /// The bound buffer size is <c>sizeof(SByte)</c>. Ensure bound memory remains valid while the statement is active.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindSByteColumn( SQLUSMALLINT columnNumber, SByte* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::SByte, targetAddress, sizeof( SByte ), nullIndicatorOrActualLength );
@@ -3485,7 +3536,7 @@ namespace Harlinn::ODBC
         /// Convenience wrapper around <c>BindColumn</c> that binds using <see cref="NativeType::SByte"/>.
         /// The <paramref name="dbValue"/> object and its internal storage MUST remain valid for the lifetime of the statement.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindSByteColumn( SQLUSMALLINT columnNumber, DBSByte& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::SByte, dbValue.data( ), sizeof( SByte ), dbValue.Indicator( ) );
@@ -3505,7 +3556,7 @@ namespace Harlinn::ODBC
         /// Convenience wrapper around <c>BindColumn</c> that binds using <see cref="NativeType::Byte"/>.
         /// The bound buffer size is <c>sizeof(Byte)</c>. Ensure bound memory remains valid while the statement is active.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindByteColumn( SQLUSMALLINT columnNumber, Byte* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Byte, targetAddress, sizeof( Byte ), nullIndicatorOrActualLength );
@@ -3524,7 +3575,7 @@ namespace Harlinn::ODBC
         /// Convenience wrapper around <c>BindColumn</c> that binds using <see cref="NativeType::Byte"/>.
         /// The <paramref name="dbValue"/> object and its internal storage MUST remain valid for the lifetime of the statement.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindByteColumn( SQLUSMALLINT columnNumber, DBByte& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Byte, dbValue.data( ), sizeof( Byte ), dbValue.Indicator( ) );
@@ -3545,7 +3596,7 @@ namespace Harlinn::ODBC
         /// <paramref name="nullIndicatorOrActualLength"/> remain valid for the lifetime of the statement or until the binding is
         /// explicitly changed/unbound. This is a thin wrapper around <c>SQLBindCol</c>.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt16Column( SQLUSMALLINT columnNumber, Int16* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Int16, targetAddress, sizeof( Int16 ), nullIndicatorOrActualLength );
@@ -3565,7 +3616,7 @@ namespace Harlinn::ODBC
         /// or until the binding is explicitly changed/unbound. The indicator returned by <c>dbValue.Indicator()</c> receives
         /// ODBC NULL/length information (for example <c>SQL_NULL_DATA</c> or actual length).
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt16Column( SQLUSMALLINT columnNumber, DBInt16& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Int16, dbValue.data( ), sizeof( Int16 ), dbValue.Indicator( ) );
@@ -3587,7 +3638,7 @@ namespace Harlinn::ODBC
         /// <paramref name="nullIndicatorOrActualLength"/> remain valid for the lifetime of the statement or until the binding is
         /// explicitly changed/unbound. This is a thin wrapper around <c>SQLBindCol</c>.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt16Column( SQLUSMALLINT columnNumber, UInt16* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::UInt16, targetAddress, sizeof( UInt16 ), nullIndicatorOrActualLength );
@@ -3607,7 +3658,7 @@ namespace Harlinn::ODBC
         /// or until the binding is explicitly changed/unbound. The indicator returned by <c>dbValue.Indicator()</c> receives
         /// ODBC NULL/length information (for example <c>SQL_NULL_DATA</c> or actual length).
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt16Column( SQLUSMALLINT columnNumber, DBUInt16& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::UInt16, dbValue.data( ), sizeof( UInt16 ), dbValue.Indicator( ) );
@@ -3629,7 +3680,7 @@ namespace Harlinn::ODBC
         /// and the indicator pointed to by <paramref name="nullIndicatorOrActualLength"/> must remain valid
         /// for the lifetime of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt32Column( SQLUSMALLINT columnNumber, Int32* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Int32, targetAddress, sizeof( Int32 ), nullIndicatorOrActualLength );
@@ -3649,7 +3700,7 @@ namespace Harlinn::ODBC
         /// The <paramref name="dbValue"/> object and its internal storage MUST remain valid for the lifetime
         /// of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt32Column( SQLUSMALLINT columnNumber, DBInt32& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Int32, dbValue.data( ), sizeof( Int32 ), dbValue.Indicator( ) );
@@ -3672,7 +3723,7 @@ namespace Harlinn::ODBC
         /// and the indicator pointed to by <paramref name="nullIndicatorOrActualLength"/> must remain valid
         /// for the lifetime of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt32Column( SQLUSMALLINT columnNumber, UInt32* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::UInt32, targetAddress, sizeof( UInt32 ), nullIndicatorOrActualLength );
@@ -3692,7 +3743,7 @@ namespace Harlinn::ODBC
         /// The <paramref name="dbValue"/> object and its internal storage MUST remain valid for the lifetime
         /// of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt32Column( SQLUSMALLINT columnNumber, DBUInt32& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::UInt32, dbValue.data( ), sizeof( UInt32 ), dbValue.Indicator( ) );
@@ -3714,7 +3765,7 @@ namespace Harlinn::ODBC
         /// and the indicator pointed to by <paramref name="nullIndicatorOrActualLength"/> must remain valid
         /// for the lifetime of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt64Column( SQLUSMALLINT columnNumber, Int64* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Int64, targetAddress, sizeof( Int64 ), nullIndicatorOrActualLength );
@@ -3735,7 +3786,7 @@ namespace Harlinn::ODBC
         /// of the statement or until the binding is explicitly changed/unbound. The indicator returned by
         /// <c>dbValue.Indicator()</c> receives ODBC NULL/length information (for example <c>SQL_NULL_DATA</c>).
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt64Column( SQLUSMALLINT columnNumber, DBInt64& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Int64, dbValue.data( ), sizeof( Int64 ), dbValue.Indicator( ) );
@@ -3757,7 +3808,7 @@ namespace Harlinn::ODBC
         /// and the indicator pointed to by <paramref name="nullIndicatorOrActualLength"/> must remain valid
         /// for the lifetime of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt64Column( SQLUSMALLINT columnNumber, UInt64* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::UInt64, targetAddress, sizeof( UInt64 ), nullIndicatorOrActualLength );
@@ -3778,7 +3829,7 @@ namespace Harlinn::ODBC
         /// of the statement or until the binding is explicitly changed/unbound. The indicator returned by
         /// <c>dbValue.Indicator()</c> receives ODBC NULL/length information (for example <c>SQL_NULL_DATA</c>).
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt64Column( SQLUSMALLINT columnNumber, DBUInt64& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::UInt64, dbValue.data( ), sizeof( UInt64 ), dbValue.Indicator( ) );
@@ -3798,7 +3849,7 @@ namespace Harlinn::ODBC
         /// <paramref name="nullIndicatorOrActualLength"/> must remain valid for the lifetime of the statement
         /// or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindSingleColumn( SQLUSMALLINT columnNumber, float* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Single, targetAddress, sizeof( float ), nullIndicatorOrActualLength );
@@ -3816,7 +3867,7 @@ namespace Harlinn::ODBC
         /// The <paramref name="dbValue"/> object and its internal storage MUST remain valid for the lifetime
         /// of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindSingleColumn( SQLUSMALLINT columnNumber, DBSingle& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Single, dbValue.data( ), sizeof( float ), dbValue.Indicator( ) );
@@ -3836,7 +3887,7 @@ namespace Harlinn::ODBC
         /// <paramref name="nullIndicatorOrActualLength"/> must remain valid for the lifetime of the statement
         /// or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindDoubleColumn( SQLUSMALLINT columnNumber, double* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Double, targetAddress, sizeof( double ), nullIndicatorOrActualLength );
@@ -3854,7 +3905,7 @@ namespace Harlinn::ODBC
         /// The <paramref name="dbValue"/> object and its internal storage MUST remain valid for the lifetime
         /// of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindDoubleColumn( SQLUSMALLINT columnNumber, DBDouble& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Double, dbValue.data( ), sizeof( double ), dbValue.Indicator( ) );
@@ -3878,7 +3929,7 @@ namespace Harlinn::ODBC
         /// <paramref name="nullIndicatorOrActualLength"/> remain valid for the lifetime of the statement or until the
         /// binding is changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindDateTimeColumn( SQLUSMALLINT columnNumber, DateTime* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Int64, targetAddress, sizeof( Int64 ), nullIndicatorOrActualLength );
@@ -3899,7 +3950,7 @@ namespace Harlinn::ODBC
         /// or until the binding is explicitly changed/unbound. The indicator returned by <c>dbValue.Indicator()</c> receives
         /// ODBC NULL/length information (for example <c>SQL_NULL_DATA</c>).
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindDateTimeColumn( SQLUSMALLINT columnNumber, DBDateTime& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Int64, dbValue.data( ), sizeof( Int64 ), dbValue.Indicator( ) );
@@ -3923,7 +3974,7 @@ namespace Harlinn::ODBC
         /// <paramref name="nullIndicatorOrActualLength"/> remain valid for the lifetime of the statement or until the
         /// binding is changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindTimeSpanColumn( SQLUSMALLINT columnNumber, TimeSpan* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Int64, targetAddress, sizeof( Int64 ), nullIndicatorOrActualLength );
@@ -3944,7 +3995,7 @@ namespace Harlinn::ODBC
         /// or until the binding is explicitly changed/unbound. The indicator returned by <c>dbValue.Indicator()</c> receives
         /// ODBC NULL/length information (for example <c>SQL_NULL_DATA</c>).
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindTimeSpanColumn( SQLUSMALLINT columnNumber, DBTimeSpan& dbValue ) const
         {
             return BindColumn( columnNumber, NativeType::Int64, dbValue.data( ), sizeof( Int64 ), dbValue.Indicator( ) );
@@ -4068,7 +4119,7 @@ namespace Harlinn::ODBC
         /// pointed to by <paramref name="nullIndicatorOrActualByteLength"/> remain valid for the lifetime of the statement
         /// or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindCharColumn( SQLUSMALLINT columnNumber, char* targetAddress, SQLLEN targetAddressMaxLength, SQLLEN* nullIndicatorOrActualByteLength ) const
         {
             return BindColumn( columnNumber, NativeType::Char, targetAddress, targetAddressMaxLength, nullIndicatorOrActualByteLength );
@@ -4098,7 +4149,7 @@ namespace Harlinn::ODBC
         /// Ensure the <paramref name="targetAddress"/> buffer and the indicator remain valid while the statement is active.
         /// Prefer using wide-character-specific binding helpers if the driver expects UTF-16 wide-character binds.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown by the library's diagnostic helpers when the underlying ODBC call fails.
         /// </exception>
         Result BindCharColumn( SQLUSMALLINT columnNumber, wchar_t* targetAddress, SQLLEN targetAddressMaxLength, SQLLEN* nullIndicatorOrActualByteLength ) const
@@ -4119,7 +4170,7 @@ namespace Harlinn::ODBC
         /// and the indicator pointed to by <paramref name="nullIndicatorOrActualLength"/> must remain valid
         /// for the lifetime of the statement or until the binding is explicitly changed/unbound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindLongColumn( SQLUSMALLINT columnNumber, Int32* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Long, targetAddress, sizeof( Int32 ), nullIndicatorOrActualLength );
@@ -4136,7 +4187,7 @@ namespace Harlinn::ODBC
         /// Convenience wrapper around <c>BindColumn</c> that binds using <see cref="NativeType::Short"/>.
         /// The bound buffer size is <c>sizeof(Int16)</c>. Ensure bound memory remains valid while the statement is active.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindShortColumn( SQLUSMALLINT columnNumber, Int16* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Short, targetAddress, sizeof( Int16 ), nullIndicatorOrActualLength );
@@ -4154,7 +4205,7 @@ namespace Harlinn::ODBC
         /// The bound buffer size is <c>sizeof(ODBC::Time)</c>. The caller must ensure that the memory referenced
         /// by <paramref name="targetAddress"/> and any indicator remain valid for the statement's lifetime.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindTimeColumn( SQLUSMALLINT columnNumber, ODBC::Time* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::TypeTime, targetAddress, sizeof( ODBC::Time ), nullIndicatorOrActualLength );
@@ -4171,7 +4222,7 @@ namespace Harlinn::ODBC
         /// Time2 uses a binary representation specific to the driver (MS SQL Server); this wrapper binds using <see cref="NativeType::Binary"/>.
         /// The bound buffer size is <c>sizeof(ODBC::Time2)</c>. Ensure the buffer and indicator remain valid while bound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindTime2Column( SQLUSMALLINT columnNumber, ODBC::Time2* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Binary, targetAddress, sizeof( ODBC::Time2 ), nullIndicatorOrActualLength );
@@ -4188,7 +4239,7 @@ namespace Harlinn::ODBC
         /// Convenience wrapper around <c>BindColumn</c> that binds using <see cref="NativeType::IntervalDayToSecond"/>.
         /// The bound buffer size is <c>sizeof(ODBC::Interval)</c>. The reported indicator will reflect NULL or actual interval data length.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindIntervalColumn( SQLUSMALLINT columnNumber, ODBC::Interval* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::IntervalDayToSecond, targetAddress, sizeof( ODBC::Interval ), nullIndicatorOrActualLength );
@@ -4206,7 +4257,7 @@ namespace Harlinn::ODBC
         /// Convenience wrapper around <c>BindColumn</c> that binds using <see cref="NativeType::TypeTimeStamp"/>.
         /// The bound buffer size is <c>sizeof(ODBC::TimeStamp)</c>. The caller must ensure the target buffer and indicator remain valid.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindTimeStampColumn( SQLUSMALLINT columnNumber, ODBC::TimeStamp* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::TypeTimeStamp, targetAddress, sizeof( ODBC::TimeStamp ), nullIndicatorOrActualLength );
@@ -4223,7 +4274,7 @@ namespace Harlinn::ODBC
         /// This wrapper binds the structure as binary data (<see cref="NativeType::Binary"/>). The bound buffer size is <c>sizeof(ODBC::TimeStampOffset)</c>.
         /// Ensure the buffer and indicator remain valid while the statement is active.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindTimeStampOffsetColumn( SQLUSMALLINT columnNumber, ODBC::TimeStampOffset* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Binary, targetAddress, sizeof( ODBC::TimeStampOffset ), nullIndicatorOrActualLength );
@@ -4240,7 +4291,7 @@ namespace Harlinn::ODBC
         /// Convenience wrapper around <c>BindColumn</c> that binds using <see cref="NativeType::Numeric"/>.
         /// The bound buffer size is <c>sizeof(ODBC::Numeric)</c>. The numeric precision/scale is described by column metadata.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindNumericColumn( SQLUSMALLINT columnNumber, ODBC::Numeric* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Numeric, targetAddress, sizeof( ODBC::Numeric ), nullIndicatorOrActualLength );
@@ -4257,7 +4308,7 @@ namespace Harlinn::ODBC
         /// Money values are bound as binary data (<see cref="NativeType::Binary"/>). The bound buffer size is <c>sizeof(ODBC::Money)</c>.
         /// The interpretation of the returned bytes is data source dependent (see GetDBCurrency helpers for conversion).
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindMoneyColumn( SQLUSMALLINT columnNumber, ODBC::Money* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Binary, targetAddress, sizeof( ODBC::Money ), nullIndicatorOrActualLength );
@@ -4274,7 +4325,7 @@ namespace Harlinn::ODBC
         /// Row version values are driver-specific binary blobs and are bound as <see cref="NativeType::Binary"/>.
         /// The bound buffer size is <c>sizeof(ODBC::RowVersion)</c>. Ensure the buffer and indicator remain valid while bound.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
+        /// <exception cref="std::system_error">Thrown by the library's diagnostic helpers when the underlying ODBC call fails.</exception>
         Result BindRowVersionColumn( SQLUSMALLINT columnNumber, ODBC::RowVersion* targetAddress, SQLLEN* nullIndicatorOrActualLength ) const
         {
             return BindColumn( columnNumber, NativeType::Binary, targetAddress, sizeof( ODBC::RowVersion ), nullIndicatorOrActualLength );
@@ -4300,7 +4351,7 @@ namespace Harlinn::ODBC
         /// (bytes). Use the `Indicator()` on the provided object to observe `SQL_NULL_DATA` or the actual byte length
         /// when rows are fetched.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         template<size_t maxSize>
         Result BindBinaryColumn( SQLUSMALLINT columnNumber, FixedDBBinary<maxSize>* targetAddress ) const
         {
@@ -4325,7 +4376,7 @@ namespace Harlinn::ODBC
         /// Forwards to `BindColumn` with `NativeType::WideChar`. The buffer length passed to ODBC is
         /// `(maxSize + 1) * sizeof(wchar_t)` to account for the terminating null wchar. Drivers return lengths in bytes.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         template<size_t maxSize>
         Result BindStringColumn( SQLUSMALLINT columnNumber, FixedDBWideString<maxSize>* targetAddress ) const
         {
@@ -4349,7 +4400,7 @@ namespace Harlinn::ODBC
         /// Forwards to `BindColumn` with `NativeType::Char`. The buffer length passed to the driver is `maxSize + 1`
         /// bytes to accommodate the terminating null. Use the `Indicator()` to observe `SQL_NULL_DATA` or actual byte length.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         template<size_t maxSize>
         Result BindStringColumn( SQLUSMALLINT columnNumber, FixedDBAnsiString<maxSize>* targetAddress ) const
         {
@@ -4403,7 +4454,7 @@ namespace Harlinn::ODBC
         /// On failure the library's diagnostic helpers are invoked and an exception is thrown (see <see cref="Internal::ThrowException"/>).
         /// Use the returned <see cref="ODBC::Result"/> only when the call succeeds (this method will throw on error).
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindParameter( SQLUSMALLINT parameterNumber, ODBC::ParameterDirection parameterDirection, NativeType valueType, SqlType parameterType, SQLULEN columnSize, SQLSMALLINT decimalDigits, SQLPOINTER parameterValue, SQLLEN parameterValueBufferLength, SQLLEN* lengthOrIndicator ) const
         {
             auto rc = SQLBindParameter( Handle( ), parameterNumber, static_cast<SQLSMALLINT>( parameterDirection ), static_cast< SQLSMALLINT >(valueType), static_cast< SQLSMALLINT >( parameterType ), columnSize, decimalDigits, parameterValue, parameterValueBufferLength, lengthOrIndicator );
@@ -4436,7 +4487,7 @@ namespace Harlinn::ODBC
         /// <paramref name="parameterValue"/> and the indicator pointed to by <paramref name="nullIndicator"/> remain valid
         /// for the lifetime of the statement or until the binding is changed or reset.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindBooleanParameter( SQLUSMALLINT parameterNumber, bool* parameterValue, SQLLEN* nullIndicator, ODBC::ParameterDirection parameterDirection ) const
         {
             return BindParameter( parameterNumber, parameterDirection, NativeType::Boolean, SqlType::Bit, 0, 0, parameterValue, 0, nullIndicator );
@@ -4452,7 +4503,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and drops const by const_cast.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindBooleanParameter( SQLUSMALLINT parameterNumber, const bool* parameterValue, SQLLEN* nullIndicator ) const
         {
             return BindBooleanParameter( parameterNumber, const_cast< bool* >( parameterValue ), nullIndicator, ODBC::ParameterDirection::Input );
@@ -4468,7 +4519,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the full overload using a <c>nullptr</c> indicator pointer.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindBooleanParameter( SQLUSMALLINT parameterNumber, bool* parameterValue, ODBC::ParameterDirection parameterDirection ) const
         {
             return BindBooleanParameter( parameterNumber, parameterValue, nullptr, parameterDirection );
@@ -4483,7 +4534,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and a <c>nullptr</c> indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindBooleanParameter( SQLUSMALLINT parameterNumber, const bool* parameterValue ) const
         {
             return BindBooleanParameter( parameterNumber, const_cast< bool* >( parameterValue ), nullptr, ODBC::ParameterDirection::Input );
@@ -4503,7 +4554,7 @@ namespace Harlinn::ODBC
         /// as the indicator pointer so that SQL NULL semantics are preserved. The <paramref name="parameterValue"/>
         /// object and its internal storage MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindBooleanParameter( SQLUSMALLINT parameterNumber, DBBoolean& parameterValue, ODBC::ParameterDirection parameterDirection = ODBC::ParameterDirection::InputOutput ) const
         {
             return BindBooleanParameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ), parameterDirection );
@@ -4518,7 +4569,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the primary overload using the container's internal buffer and indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindBooleanParameter( SQLUSMALLINT parameterNumber, const DBBoolean& parameterValue ) const
         {
             return BindBooleanParameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ) );
@@ -4548,7 +4599,7 @@ namespace Harlinn::ODBC
         /// The memory pointed to by <paramref name="parameterValue"/> and the indicator pointed to by
         /// <paramref name="nullIndicator"/> MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindSByteParameter( SQLUSMALLINT parameterNumber, SByte* parameterValue, SQLLEN* nullIndicator, ODBC::ParameterDirection parameterDirection ) const
         {
             auto rc = BindParameter( parameterNumber, parameterDirection, NativeType::SByte, SqlType::TinyInt, 0, 0, parameterValue, 0, nullIndicator );
@@ -4565,7 +4616,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and drops const by <c>const_cast</c>.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindSByteParameter( SQLUSMALLINT parameterNumber, const SByte* parameterValue, SQLLEN* nullIndicator ) const
         {
             return BindSByteParameter( parameterNumber, const_cast< SByte* >( parameterValue ), nullIndicator, ODBC::ParameterDirection::Input );
@@ -4581,7 +4632,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the full overload using a <c>nullptr</c> indicator pointer.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindSByteParameter( SQLUSMALLINT parameterNumber, SByte* parameterValue, ODBC::ParameterDirection parameterDirection ) const
         {
             return BindSByteParameter( parameterNumber, parameterValue, nullptr, parameterDirection );
@@ -4596,7 +4647,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and a <c>nullptr</c> indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindSByteParameter( SQLUSMALLINT parameterNumber, const SByte* parameterValue ) const
         {
             return BindSByteParameter( parameterNumber, const_cast< SByte* >( parameterValue ), nullptr, ODBC::ParameterDirection::Input );
@@ -4616,7 +4667,7 @@ namespace Harlinn::ODBC
         /// as the indicator pointer so that SQL NULL semantics are preserved. The <paramref name="parameterValue"/>
         /// object and its internal storage MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindSByteParameter( SQLUSMALLINT parameterNumber, DBSByte& parameterValue, ODBC::ParameterDirection parameterDirection = ODBC::ParameterDirection::InputOutput ) const
         {
             return BindSByteParameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ), parameterDirection );
@@ -4631,7 +4682,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the primary overload using the container's internal buffer and indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindSByteParameter( SQLUSMALLINT parameterNumber, const DBSByte& parameterValue ) const
         {
             return BindSByteParameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ) );
@@ -4660,7 +4711,7 @@ namespace Harlinn::ODBC
         /// and the indicator pointed to by <paramref name="nullIndicator"/> MUST remain valid for the lifetime
         /// of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindByteParameter( SQLUSMALLINT parameterNumber, Byte* parameterValue, SQLLEN* nullIndicator, ODBC::ParameterDirection parameterDirection ) const
         {
             auto rc = BindParameter( parameterNumber, parameterDirection, NativeType::Byte, SqlType::TinyInt, 0, 0, parameterValue, 0, nullIndicator );
@@ -4678,7 +4729,7 @@ namespace Harlinn::ODBC
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/>
         /// and drops const by <c>const_cast</c>.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindByteParameter( SQLUSMALLINT parameterNumber, const Byte* parameterValue, SQLLEN* nullIndicator ) const
         {
             return BindByteParameter( parameterNumber, const_cast< Byte* >( parameterValue ), nullIndicator, ODBC::ParameterDirection::Input );
@@ -4694,7 +4745,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the full overload using a <c>nullptr</c> indicator pointer.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindByteParameter( SQLUSMALLINT parameterNumber, Byte* parameterValue, ODBC::ParameterDirection parameterDirection ) const
         {
             return BindByteParameter( parameterNumber, parameterValue, nullptr, parameterDirection );
@@ -4709,7 +4760,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and a <c>nullptr</c> indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindByteParameter( SQLUSMALLINT parameterNumber, const Byte* parameterValue ) const
         {
             return BindByteParameter( parameterNumber, const_cast< Byte* >( parameterValue ), nullptr, ODBC::ParameterDirection::Input );
@@ -4729,7 +4780,7 @@ namespace Harlinn::ODBC
         /// as the indicator pointer so that SQL NULL semantics are preserved. The <paramref name="parameterValue"/>
         /// object and its internal storage MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindByteParameter( SQLUSMALLINT parameterNumber, DBByte& parameterValue, ODBC::ParameterDirection parameterDirection = ODBC::ParameterDirection::InputOutput ) const
         {
             return BindByteParameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ), parameterDirection );
@@ -4744,7 +4795,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the primary overload using the container's internal buffer and indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindByteParameter( SQLUSMALLINT parameterNumber, const DBByte& parameterValue ) const
         {
             return BindByteParameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ) );
@@ -4766,7 +4817,7 @@ namespace Harlinn::ODBC
         /// The memory pointed to by <paramref name="parameterValue"/> and the indicator pointed to by <paramref name="nullIndicator"/>
         /// MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt16Parameter( SQLUSMALLINT parameterNumber, Int16* parameterValue, SQLLEN* nullIndicator, ODBC::ParameterDirection parameterDirection ) const
         {
             auto rc = BindParameter( parameterNumber, parameterDirection, NativeType::Int16, SqlType::SmallInt, 0, 0, parameterValue, 0, nullIndicator );
@@ -4783,7 +4834,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and drops const by <c>const_cast</c>.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt16Parameter( SQLUSMALLINT parameterNumber, const Int16* parameterValue, SQLLEN* nullIndicator ) const
         {
             return BindInt16Parameter( parameterNumber, const_cast< Int16* >( parameterValue ), nullIndicator, ODBC::ParameterDirection::Input );
@@ -4799,7 +4850,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the full overload using a <c>nullptr</c> indicator pointer.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt16Parameter( SQLUSMALLINT parameterNumber, Int16* parameterValue, ODBC::ParameterDirection parameterDirection ) const
         {
             return BindInt16Parameter( parameterNumber, parameterValue, nullptr, parameterDirection );
@@ -4814,7 +4865,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and a <c>nullptr</c> indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt16Parameter( SQLUSMALLINT parameterNumber, const Int16* parameterValue ) const
         {
             return BindInt16Parameter( parameterNumber, const_cast< Int16* >( parameterValue ), nullptr, ODBC::ParameterDirection::Input );
@@ -4835,7 +4886,7 @@ namespace Harlinn::ODBC
         /// as the indicator pointer so that SQL NULL semantics are preserved. The <paramref name="parameterValue"/>
         /// object and its internal storage MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt16Parameter( SQLUSMALLINT parameterNumber, DBInt16& parameterValue, ODBC::ParameterDirection parameterDirection = ODBC::ParameterDirection::InputOutput ) const
         {
             return BindInt16Parameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ), parameterDirection );
@@ -4850,7 +4901,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the primary overload using the container's internal buffer and indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt16Parameter( SQLUSMALLINT parameterNumber, const DBInt16& parameterValue ) const
         {
             return BindInt16Parameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ) );
@@ -4874,7 +4925,7 @@ namespace Harlinn::ODBC
         /// The memory pointed to by <paramref name="parameterValue"/> and the indicator pointed to by <paramref name="nullIndicator"/>
         /// MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt16Parameter( SQLUSMALLINT parameterNumber, UInt16* parameterValue, SQLLEN* nullIndicator, ODBC::ParameterDirection parameterDirection ) const
         {
             auto rc = BindParameter( parameterNumber, parameterDirection, NativeType::UInt16, SqlType::SmallInt, 0, 0, parameterValue, 0, nullIndicator );
@@ -4893,7 +4944,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and drops const by <c>const_cast</c>.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt16Parameter( SQLUSMALLINT parameterNumber, const UInt16* parameterValue, SQLLEN* nullIndicator ) const
         {
             return BindUInt16Parameter( parameterNumber, const_cast< UInt16* >( parameterValue ), nullIndicator, ODBC::ParameterDirection::Input );
@@ -4909,7 +4960,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the full overload using a <c>nullptr</c> indicator pointer.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt16Parameter( SQLUSMALLINT parameterNumber, UInt16* parameterValue, ODBC::ParameterDirection parameterDirection ) const
         {
             return BindUInt16Parameter( parameterNumber, parameterValue, nullptr, parameterDirection );
@@ -4924,7 +4975,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and a <c>nullptr</c> indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt16Parameter( SQLUSMALLINT parameterNumber, const UInt16* parameterValue ) const
         {
             return BindUInt16Parameter( parameterNumber, const_cast< UInt16* >( parameterValue ), nullptr, ODBC::ParameterDirection::Input );
@@ -4945,7 +4996,7 @@ namespace Harlinn::ODBC
         /// as the indicator pointer so that SQL NULL semantics are preserved. The <paramref name="parameterValue"/>
         /// object and its internal storage MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt16Parameter( SQLUSMALLINT parameterNumber, DBUInt16& parameterValue, ODBC::ParameterDirection parameterDirection = ODBC::ParameterDirection::InputOutput ) const
         {
             return BindUInt16Parameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ), parameterDirection );
@@ -4960,7 +5011,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the primary overload using the container's internal buffer and indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindUInt16Parameter( SQLUSMALLINT parameterNumber, const DBUInt16& parameterValue ) const
         {
             return BindUInt16Parameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ) );
@@ -4986,7 +5037,7 @@ namespace Harlinn::ODBC
         /// The memory pointed to by <paramref name="parameterValue"/> and the indicator pointed to by <paramref name="nullIndicator"/>
         /// MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt32Parameter( SQLUSMALLINT parameterNumber, Int32* parameterValue, SQLLEN* nullIndicator, ODBC::ParameterDirection parameterDirection ) const
         {
             auto rc = BindParameter( parameterNumber, parameterDirection, NativeType::Int32, SqlType::Integer, 0, 0, parameterValue, 0, nullIndicator );
@@ -5003,7 +5054,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and removes const with <c>const_cast</c>.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt32Parameter( SQLUSMALLINT parameterNumber, const Int32* parameterValue, SQLLEN* nullIndicator ) const
         {
             return BindInt32Parameter( parameterNumber, const_cast< Int32* >( parameterValue ), nullIndicator, ODBC::ParameterDirection::Input );
@@ -5019,7 +5070,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the full overload using a <c>nullptr</c> indicator pointer.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt32Parameter( SQLUSMALLINT parameterNumber, Int32* parameterValue, ODBC::ParameterDirection parameterDirection ) const
         {
             return BindInt32Parameter( parameterNumber, parameterValue, nullptr, parameterDirection );
@@ -5034,7 +5085,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// Forwards to the mutable overload with <see cref="ODBC::ParameterDirection::Input"/> and a <c>nullptr</c> indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt32Parameter( SQLUSMALLINT parameterNumber, const Int32* parameterValue ) const
         {
             return BindInt32Parameter( parameterNumber, const_cast< Int32* >( parameterValue ), nullptr, ODBC::ParameterDirection::Input );
@@ -5055,7 +5106,7 @@ namespace Harlinn::ODBC
         /// as the indicator pointer so that SQL NULL semantics are preserved. The <paramref name="parameterValue"/>
         /// object and its internal storage MUST remain valid for the lifetime of the statement or until the binding is changed.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt32Parameter( SQLUSMALLINT parameterNumber, DBInt32& parameterValue, ODBC::ParameterDirection parameterDirection = ODBC::ParameterDirection::InputOutput ) const
         {
             return BindInt32Parameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ), parameterDirection );
@@ -5070,7 +5121,7 @@ namespace Harlinn::ODBC
         /// <remarks>
         /// This overload forwards to the primary overload using the container's internal buffer and indicator.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying ODBC call fails and diagnostics are reported.</exception>
         Result BindInt32Parameter( SQLUSMALLINT parameterNumber, const DBInt32& parameterValue ) const
         {
             return BindInt32Parameter( parameterNumber, parameterValue.data( ), parameterValue.Indicator( ) );

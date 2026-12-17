@@ -47,7 +47,71 @@ BOOST_AUTO_TEST_CASE( FormatHRESULTTest )
 BOOST_AUTO_TEST_CASE( ThrowOSErrorTest )
 {
     BOOST_CHECK_NO_THROW( ThrowOSError( ERROR_SUCCESS ) );
-    BOOST_CHECK_THROW( ThrowOSError( ERROR_FILE_NOT_FOUND ), SystemException );
+    BOOST_CHECK_THROW( ThrowOSError( ERROR_FILE_NOT_FOUND ), std::system_error );
+}
+
+BOOST_AUTO_TEST_CASE( NativeErrorCategoryTest )
+{
+    const auto hresultCode = MakeHResultErrorCode( E_ACCESSDENIED );
+    const bool hresultValuePreserved = static_cast<HRESULT>( hresultCode.value( ) ) == E_ACCESSDENIED;
+    const bool hresultCategoryPreserved = &hresultCode.category( ) == &HResultErrorCategory( );
+    BOOST_TEST( hresultValuePreserved );
+    BOOST_TEST( hresultCategoryPreserved );
+
+    const auto win32Code = MakeWin32ErrorCode( ERROR_ACCESS_DENIED );
+    const bool win32ValuePreserved = win32Code.value( ) == ERROR_ACCESS_DENIED;
+    const bool win32CategoryPreserved = std::string_view( win32Code.category( ).name( ) ) == std::system_category( ).name( );
+    BOOST_TEST( win32ValuePreserved );
+    BOOST_TEST( win32CategoryPreserved );
+
+    const auto winsockCode = MakeWinsockErrorCode( WSAECONNRESET );
+    const bool winsockValuePreserved = winsockCode.value( ) == WSAECONNRESET;
+    const bool winsockCategoryPreserved = &winsockCode.category( ) == &WinsockErrorCategory( );
+    BOOST_TEST( winsockValuePreserved );
+    BOOST_TEST( winsockCategoryPreserved );
+}
+
+BOOST_AUTO_TEST_CASE( HRESULTBoundaryConversionTest )
+{
+    bool threwSystemError = false;
+    bool preservedHRESULT = false;
+    try
+    {
+        CheckHRESULT( E_ACCESSDENIED );
+    }
+    catch ( const std::system_error& exception )
+    {
+        threwSystemError = true;
+        preservedHRESULT = HRESULTFromException( exception ) == E_ACCESSDENIED;
+    }
+    BOOST_TEST( threwSystemError );
+    BOOST_TEST( preservedHRESULT );
+
+    HRESULT boundaryResult = S_OK;
+    try
+    {
+        throw std::system_error( MakeHResultErrorCode( E_NOINTERFACE ) );
+    }
+    catch ( ... )
+    {
+        boundaryResult = CurrentExceptionToHRESULT( );
+    }
+    const bool boundaryPreservedHRESULT = boundaryResult == E_NOINTERFACE;
+    BOOST_TEST( boundaryPreservedHRESULT );
+
+    const std::system_error callerWin32Error( ERROR_ACCESS_DENIED, std::system_category( ) );
+    const bool callerWin32ErrorConverted = HRESULTFromException( callerWin32Error ) == HRESULT_FROM_WIN32( ERROR_ACCESS_DENIED );
+    BOOST_TEST( callerWin32ErrorConverted );
+}
+
+BOOST_AUTO_TEST_CASE( ThreadExitExceptionTest )
+{
+    constexpr DWORD expectedExitCode = 42;
+    const ThreadExitException exception( expectedExitCode );
+    const bool exitCodePreserved = exception.ExitCode( ) == expectedExitCode;
+    const bool hasDiagnosticMessage = std::string_view( exception.what( ) ) == "thread exit requested";
+    BOOST_TEST( exitCodePreserved );
+    BOOST_TEST( hasDiagnosticMessage );
 }
 
 BOOST_AUTO_TEST_SUITE_END( )
@@ -124,13 +188,13 @@ BOOST_AUTO_TEST_CASE( SixteenBitAndMalformedString )
     const char invalid[] = { 'x' };
     key.SetValue( L"Invalid", REG_BINARY, invalid, sizeof( invalid ) );
     WideString text;
-    BOOST_CHECK_THROW( key.ReadString( L"Invalid", text ), SystemException );
+    BOOST_CHECK_THROW( key.ReadString( L"Invalid", text ), std::system_error );
     const char malformed[] = { 1, 2, 3 };
     key.SetValue( L"Malformed", REG_BINARY, malformed, sizeof( malformed ) );
     int number = 0;
-    BOOST_CHECK_THROW( key.ReadInt32( L"Malformed", number ), SystemException );
+    BOOST_CHECK_THROW( key.ReadInt32( L"Malformed", number ), std::system_error );
     key.SetValue( L"Unsupported", REG_NONE, nullptr, 0 );
-    BOOST_CHECK_THROW( key.ReadInt32( L"Unsupported", number ), SystemException );
+    BOOST_CHECK_THROW( key.ReadInt32( L"Unsupported", number ), std::system_error );
     BOOST_REQUIRE( key.ReadString( L"Number", text ) );
     BOOST_CHECK( text == L"4660" );
 }
@@ -171,7 +235,7 @@ BOOST_AUTO_TEST_CASE( KeyOperations )
     key.DeleteTree( L"Child" );
     BOOST_CHECK( !key.KeyExists( WideString( L"Child" ) ) );
     RegistryHandle invalid;
-    BOOST_CHECK_THROW( invalid.KeyExists( WideString( L"Child" ) ), SystemException );
+    BOOST_CHECK_THROW( invalid.KeyExists( WideString( L"Child" ) ), std::system_error );
 }
 
 BOOST_AUTO_TEST_CASE( LoadMUIString )
@@ -224,11 +288,11 @@ BOOST_AUTO_TEST_CASE( LoadMUIString )
     const std::wstring relative = L"@shell32.dll,-" + std::to_wstring( resourceId );
     key.SetValue( L"Relative", REG_SZ, relative.c_str( ), static_cast<DWORD>( ( relative.size( ) + 1 ) * sizeof( wchar_t ) ) );
     BOOST_CHECK( std::wstring( key.LoadMUIString( L"Relative", systemDirectory ).c_str( ) ) == expected );
-    BOOST_CHECK_THROW( key.LoadMUIString( L"Missing" ), SystemException );
+    BOOST_CHECK_THROW( key.LoadMUIString( L"Missing" ), std::system_error );
     key.SetValue( WideString( L"Plain" ), WideString( L"Not a resource reference" ) );
-    BOOST_CHECK_THROW( key.LoadMUIString( L"Plain" ), SystemException );
+    BOOST_CHECK_THROW( key.LoadMUIString( L"Plain" ), std::system_error );
     key.WriteUInt32( 42, L"Number" );
-    BOOST_CHECK_THROW( key.LoadMUIString( L"Number" ), SystemException );
+    BOOST_CHECK_THROW( key.LoadMUIString( L"Number" ), std::system_error );
 }
 
 BOOST_AUTO_TEST_CASE( SystemRegistryQuota )

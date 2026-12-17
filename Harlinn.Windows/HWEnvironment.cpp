@@ -17,7 +17,7 @@
 #include "pch.h"
 #include <HWEnvironment.h>
 
-#include <HCCException.h>
+#include <HCCError.h>
 
 #include <Knownfolders.h>
 #include <Shlobj.h>

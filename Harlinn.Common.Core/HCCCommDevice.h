@@ -18,7 +18,7 @@
 */
 
 #include <HCCIOContext.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCString.h>
 
 namespace Harlinn::Common::Core::IO

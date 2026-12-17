@@ -28,16 +28,16 @@ namespace Harlinn::OCI
     {
         if ( arraySize > arrayMaxSize || arrayMaxSize > std::numeric_limits<UInt32>::max( ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException, L"arraySize", L"Invalid array size or capacity" );
+            ThrowOutOfRange( L"arraySize", L"Invalid array size or capacity" );
         }
         if ( elementSize > static_cast<size_t>( std::numeric_limits<Int32>::max( ) ) / sizeof( wchar_t ) - 1 )
         {
-            HCC_THROW( ArgumentOutOfRangeException, L"elementSize", L"Invalid string element size" );
+            ThrowOutOfRange( L"elementSize", L"Invalid string element size" );
         }
         ++elementSize;
         if ( arrayMaxSize > std::numeric_limits<size_t>::max( ) / sizeof( wchar_t ) / elementSize )
         {
-            HCC_THROW( ArgumentOutOfRangeException, L"arrayMaxSize", L"String bind array allocation is too large" );
+            ThrowOutOfRange( L"arrayMaxSize", L"String bind array allocation is too large" );
         }
 
         std::vector<Int16> indicators( arrayMaxSize, -1 );
@@ -46,7 +46,7 @@ namespace Harlinn::OCI
         auto newData = static_cast<wchar_t*>( allocationSize ? calloc( 1, allocationSize ) : nullptr );
         if ( allocationSize && !newData )
         {
-            HCC_THROW( OutOfMemoryException, L"Cannot reserve the requested amount of memory" );
+            ThrowOutOfMemory( L"Cannot reserve the requested amount of memory" );
         }
 
         free( data_ );
@@ -85,7 +85,7 @@ namespace Harlinn::OCI
     {
         if ( index >= arrayMaxSize_ )
         {
-            HCC_THROW( ArgumentOutOfRangeException, L"index", L"String bind array index is out of range" );
+            ThrowOutOfRange( L"index", L"String bind array index is out of range" );
         }
         return &data_[index * maxColumnDataSize_];
     }
@@ -231,7 +231,7 @@ namespace Harlinn::OCI
         auto dataSize = dataSizes_[index];
         if ( dataSize > maxColumnDataSize_ * sizeof( wchar_t ) || dataSize % sizeof( wchar_t ) != 0 )
         {
-            HCC_THROW( InvalidOperationException, L"Invalid string bind element size" );
+            ThrowLogicError( L"Invalid string bind element size" );
         }
         auto length = dataSize ? dataSize / sizeof( wchar_t ) - 1 : 0;
 
@@ -245,7 +245,7 @@ namespace Harlinn::OCI
         auto copyLength = static_cast<size_t>( newValue.length( ) );
         if ( copyLength >= maxColumnDataSize_ )
         {
-            HCC_THROW( ArgumentOutOfRangeException, L"newValue", L"String does not fit in the bind element" );
+            ThrowOutOfRange( L"newValue", L"String does not fit in the bind element" );
         }
         if ( copyLength )
         {
@@ -260,7 +260,7 @@ namespace Harlinn::OCI
     {
         if ( !newValue )
         {
-            HCC_THROW( ArgumentNullException, L"newValue" );
+            ThrowArgumentNull( L"newValue" );
         }
         Assign( index, WideString( newValue ) );
     }

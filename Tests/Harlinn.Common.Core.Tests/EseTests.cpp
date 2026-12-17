@@ -67,6 +67,16 @@ namespace
 
 BOOST_FIXTURE_TEST_SUITE( EseTests, LocalFixture )
 
+BOOST_AUTO_TEST_CASE( ExceptionPreservesNativeErrorTest )
+{
+    constexpr auto expectedResult = Ese::Result::ErrorInvalidPath;
+    const Ese::Exception exception( expectedResult );
+    const bool valuePreserved = exception.code( ).value( ) == static_cast<int>( expectedResult );
+    const bool categoryPreserved = &exception.code( ).category( ) == &Ese::ErrorCategory( );
+    BOOST_TEST( valuePreserved );
+    BOOST_TEST( categoryPreserved );
+}
+
 // --run_test=EseTests/StaticAssertsTest
 BOOST_AUTO_TEST_CASE( StaticAssertsTest )
 {
@@ -110,8 +120,8 @@ BOOST_AUTO_TEST_CASE( InstanceConstructorTest )
 
 BOOST_AUTO_TEST_CASE( InstanceNullNameTest )
 {
-    BOOST_CHECK_THROW( Ese::Instance( static_cast<const wchar_t*>( nullptr ) ), ArgumentException );
-    BOOST_CHECK_THROW( Ese::Instance( L"" ), ArgumentException );
+    BOOST_CHECK_THROW( Ese::Instance( static_cast<const wchar_t*>( nullptr ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( Ese::Instance( L"" ), std::invalid_argument );
 }
 
 BOOST_AUTO_TEST_CASE( InstanceDisplayNameTest )

@@ -2104,10 +2104,6 @@ namespace Harlinn::Common::Core
             {
                 std::invoke( std::move( std::get<indices>( tuple ) )... );
             }
-            catch ( const Exception& exception )
-            {
-                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
-            }
             catch ( const std::exception& exception )
             {
                 ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );

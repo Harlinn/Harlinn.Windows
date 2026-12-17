@@ -211,9 +211,9 @@ namespace Harlinn::AI::Meta
                 case TensorElementType::Int4:
                     return elementCount_ & 1 ? ( elementCount_ + 1 ) / 2 : elementCount_ / 2;
                 case TensorElementType::String:
-                    throw NotImplementedException( "Strings don't have a fixed size" );
+                    ThrowLogicError( "Strings don't have a fixed size" );
                 default:
-                    throw NotImplementedException( "Undefined" );
+                    ThrowLogicError( "Undefined" );
             }
         }
 

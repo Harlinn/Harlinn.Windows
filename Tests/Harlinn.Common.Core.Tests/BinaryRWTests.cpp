@@ -303,7 +303,7 @@ BOOST_AUTO_TEST_CASE( FixedBinaryReaderRejectsOversizedInput )
     const std::array<Byte, 2> truncated{ 2, 1 };
     ChunkedStream truncatedStream( truncated, 1 );
     IO::BinaryReader truncatedReader( truncatedStream );
-    BOOST_CHECK_THROW( truncatedReader.Read( destination ), IO::EndOfStreamException );
+    BOOST_CHECK_THROW( truncatedReader.Read( destination ), std::ios_base::failure );
     result = destination.size( ) == 1 && destination[0] == 9;
     BOOST_TEST( result );
 
@@ -328,11 +328,11 @@ BOOST_AUTO_TEST_CASE( WriterHandlesShortWritesAndInvalidResults )
     writer.Write( nullptr, size_t( 0 ) );
     BOOST_CHECK_THROW( writer.Write( nullptr, size_t( 1 ) ), std::invalid_argument );
     output.limit = output.bytes.size( );
-    BOOST_CHECK_THROW( writer.Write( Byte( 1 ) ), IO::IOException );
+    BOOST_CHECK_THROW( writer.Write( Byte( 1 ) ), std::ios_base::failure );
     output.errorResult = -1;
-    BOOST_CHECK_THROW( writer.Write( Byte( 1 ) ), IO::IOException );
+    BOOST_CHECK_THROW( writer.Write( Byte( 1 ) ), std::ios_base::failure );
     output.errorResult = 2;
-    BOOST_CHECK_THROW( writer.Write( Byte( 1 ) ), IO::IOException );
+    BOOST_CHECK_THROW( writer.Write( Byte( 1 ) ), std::ios_base::failure );
 }
 
 BOOST_AUTO_TEST_CASE( NetworkWriterPreservesFormatAcrossChunkBoundaries )
@@ -390,8 +390,8 @@ BOOST_AUTO_TEST_CASE( BufferedWriterRetriesOnlyUnwrittenBytes )
     IO::BufferedBinaryWriter<ChunkedOutput, 4> writer( output );
     const std::array<Byte, 4> payload{ 1, 2, 3, 4 };
     writer.Write( payload.data( ), payload.size( ) );
-    BOOST_CHECK_THROW( writer.Flush( ), IO::IOException );
-    BOOST_CHECK_THROW( writer.Write( Byte( 8 ) ), IO::IOException );
+    BOOST_CHECK_THROW( writer.Flush( ), std::ios_base::failure );
+    BOOST_CHECK_THROW( writer.Write( Byte( 8 ) ), std::ios_base::failure );
     bool result = output.bytes == std::vector<Byte>( { 1, 2 } );
     BOOST_TEST( result );
     output.limit = 100;
@@ -415,7 +415,7 @@ BOOST_AUTO_TEST_CASE( BufferedWriterDoesNotRetryFailedFlushOnDestruction )
         IO::BufferedBinaryWriter<ChunkedOutput, 4> writer( output );
         const std::array<Byte, 3> payload{ 1, 2, 3 };
         writer.Write( payload.data( ), payload.size( ) );
-        BOOST_CHECK_THROW( writer.Flush( ), IO::IOException );
+        BOOST_CHECK_THROW( writer.Flush( ), std::ios_base::failure );
         output.limit = 100;
     }
     bool result = output.bytes == std::vector<Byte>( { 1 } );
@@ -432,7 +432,7 @@ BOOST_AUTO_TEST_CASE( BufferedWriterDestructorReportsFailure )
         IO::BufferedBinaryWriter<ChunkedOutput, 4> writer( output );
         writer.Write( Byte( 1 ) );
     }
-    catch ( const IO::IOException& )
+    catch ( const std::ios_base::failure& )
     {
         threw = true;
     }
@@ -461,28 +461,28 @@ BOOST_AUTO_TEST_CASE( ReaderHandlesShortReadsAndTruncation )
     reader.Read( actualNumbers );
     bool result = actual == expected && actualText == text && actualNumbers == numbers;
     BOOST_TEST( result );
-    BOOST_CHECK_THROW( reader.Read7BitEncoded( ), IO::EndOfStreamException );
+    BOOST_CHECK_THROW( reader.Read7BitEncoded( ), std::ios_base::failure );
 
     const std::array<Byte, 1> partialPrefix{ 0x80 };
     ChunkedStream truncated( partialPrefix, 1 );
     IO::BinaryReader truncatedReader( truncated );
-    BOOST_CHECK_THROW( truncatedReader.ReadSize( ), IO::EndOfStreamException );
+    BOOST_CHECK_THROW( truncatedReader.ReadSize( ), std::ios_base::failure );
     InvalidReadStream invalid;
     IO::BinaryReader invalidReader( invalid );
-    BOOST_CHECK_THROW( invalidReader.Read<Byte>( ), IO::IOException );
+    BOOST_CHECK_THROW( invalidReader.Read<Byte>( ), std::ios_base::failure );
 
     const std::array<Byte, 2> partialValue{ 1, 2 };
     ChunkedStream scalarStream( partialValue, 1 );
     IO::BinaryReader scalarReader( scalarStream );
     UInt32 unchanged = 99;
-    BOOST_CHECK_THROW( scalarReader.Read( unchanged ), IO::EndOfStreamException );
+    BOOST_CHECK_THROW( scalarReader.Read( unchanged ), std::ios_base::failure );
     result = unchanged == 99;
     BOOST_TEST( result );
     const std::array<Byte, 3> partialString{ 4, 'a', 0 };
     ChunkedStream stringStream( partialString, 1 );
     IO::BinaryReader stringReader( stringStream );
     std::wstring unchangedText = L"original";
-    BOOST_CHECK_THROW( stringReader.Read( unchangedText ), IO::EndOfStreamException );
+    BOOST_CHECK_THROW( stringReader.Read( unchangedText ), std::ios_base::failure );
     result = unchangedText == L"original";
     BOOST_TEST( result );
 }
@@ -497,16 +497,16 @@ BOOST_AUTO_TEST_CASE( StreamSevenBitDecodersPropagateEof )
     const auto character = Read7BitEncodedChar( reader );
     bool result = signed16 == -32767 && signed8 == -127 && character == -127;
     BOOST_TEST( result );
-    BOOST_CHECK_THROW( Read7BitEncodedUInt64( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedInt64( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedUInt32( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedInt32( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedUInt16( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedInt16( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedWChar( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedByte( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedSByte( reader ), IO::EndOfStreamException );
-    BOOST_CHECK_THROW( Read7BitEncodedChar( reader ), IO::EndOfStreamException );
+    BOOST_CHECK_THROW( Read7BitEncodedUInt64( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedInt64( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedUInt32( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedInt32( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedUInt16( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedInt16( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedWChar( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedByte( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedSByte( reader ), std::ios_base::failure );
+    BOOST_CHECK_THROW( Read7BitEncodedChar( reader ), std::ios_base::failure );
 }
 
 BOOST_AUTO_TEST_CASE( ReaderRejectsInvalidLengthsAndReadsBooleans )
@@ -515,12 +515,12 @@ BOOST_AUTO_TEST_CASE( ReaderRejectsInvalidLengthsAndReadsBooleans )
     ChunkedStream wideStream( malformedWide, 1 );
     IO::BinaryReader wideReader( wideStream );
     std::wstring text = L"unchanged";
-    BOOST_CHECK_THROW( wideReader.Read( text ), IO::IOException );
+    BOOST_CHECK_THROW( wideReader.Read( text ), std::ios_base::failure );
     bool result = text == L"unchanged";
     BOOST_TEST( result );
     ChunkedStream wideStream2( malformedWide, 1 );
     IO::BinaryReader wideReader2( wideStream2 );
-    BOOST_CHECK_THROW( wideReader2.Read<std::wstring>( ), IO::IOException );
+    BOOST_CHECK_THROW( wideReader2.Read<std::wstring>( ), std::ios_base::failure );
 
     const std::array<Byte, 9> huge{ 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
     ChunkedStream hugeStream( huge, 2 );
@@ -561,10 +561,10 @@ BOOST_AUTO_TEST_CASE( BufferedReaderHandlesBoundariesAndEof )
     BOOST_TEST( result );
     result = reader.Read( nullptr, 0 ) == 0 && reader.Read( actual.data( ), 1 ) == 0;
     BOOST_TEST( result );
-    BOOST_CHECK_THROW( reader.Read<UInt16>( ), IO::EndOfStreamException );
+    BOOST_CHECK_THROW( reader.Read<UInt16>( ), std::ios_base::failure );
     InvalidReadStream invalid;
     IO::BufferedBinaryReader<InvalidReadStream, 4> invalidReader( invalid );
-    BOOST_CHECK_THROW( invalidReader.Read<Byte>( ), IO::IOException );
+    BOOST_CHECK_THROW( invalidReader.Read<Byte>( ), std::ios_base::failure );
 
     ChunkedStream smallChunks( bytes, 1 );
     IO::BufferedBinaryReader<ChunkedStream, 4> shortReader( smallChunks );
@@ -575,7 +575,7 @@ BOOST_AUTO_TEST_CASE( BufferedReaderHandlesBoundariesAndEof )
     auto received = shortReader.Read( tail.data( ), tail.size( ) );
     result = received == 1 && tail[ 0 ] == 5;
     BOOST_TEST( result );
-    BOOST_CHECK_THROW( shortReader.Read<UInt32>( ), IO::EndOfStreamException );
+    BOOST_CHECK_THROW( shortReader.Read<UInt32>( ), std::ios_base::failure );
 }
 
 BOOST_AUTO_TEST_CASE( ReaderNetworkByteOrderRoundTrip )

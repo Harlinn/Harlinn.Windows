@@ -18,7 +18,7 @@
 #include <HCCIO.h>
 #include <HCCIOCompletionPort.h>
 #include <HCCLogging.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCString.h>
 #include <HCCMemory.h>
 
@@ -39,7 +39,7 @@ namespace Harlinn::Common::Core::IO
             {
                 if ( c == '\"' || c == '<' || c == '>' || c == '|' || c < 32 )
                 {
-                    throw ArgumentException( "Invalid path character" );
+                    ThrowInvalidArgument( "Invalid path character" );
                 }
             }
         }

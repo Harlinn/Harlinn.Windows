@@ -18,7 +18,7 @@
 */
 
 #include "HCCInteger.h"
-#include "HCCException.h"
+#include "HCCError.h"
 
 namespace Harlinn::Common::Core::Math
 {
@@ -252,14 +252,14 @@ namespace Harlinn::Common::Core::Math
         /// Converts an unbiased exponent to its IEEE exponent field.
         /// </summary>
         /// <param name="exp">An exponent from SubNormal through Inf.</param>
-        /// <exception cref="ArgumentOutOfRangeException">The exponent is outside the encoded range.</exception>
+        /// <exception cref="std::out_of_range">The exponent is outside the encoded range.</exception>
         constexpr BiasedExponent( Exponent<FloatType> exp )
             : Base( 0 )
         {
             const Int64 biased = static_cast<Int64>( exp.Value( ) ) + Bias;
             if ( biased < 0 || biased > 2 * Bias + 1 )
             {
-                throw ArgumentOutOfRangeException( "exp", "Exponent is outside the encoded range." );
+                ThrowOutOfRange( "exp", "Exponent is outside the encoded range." );
             }
             Base::value_ = static_cast<Int32>( biased );
         }
@@ -268,7 +268,7 @@ namespace Harlinn::Common::Core::Math
         {
             if ( Base::value_ < 0 || Base::value_ > 2 * Bias + 1 )
             {
-                throw ArgumentOutOfRangeException( "value", "Biased exponent is outside the encoded range." );
+                ThrowOutOfRange( "value", "Biased exponent is outside the encoded range." );
             }
             return Exponent<FloatType>( Base::value_ - Bias );
         }
@@ -277,7 +277,7 @@ namespace Harlinn::Common::Core::Math
         {
             if ( Base::value_ < 0 || Base::value_ >= 2 * Bias + 1 )
             {
-                throw ArgumentOutOfRangeException( "value", "Biased exponent cannot be incremented." );
+                ThrowOutOfRange( "value", "Biased exponent cannot be incremented." );
             }
             ++Base::value_;
             return *this;
@@ -294,7 +294,7 @@ namespace Harlinn::Common::Core::Math
         {
             if ( Base::value_ <= 0 || Base::value_ > 2 * Bias + 1 )
             {
-                throw ArgumentOutOfRangeException( "value", "Biased exponent cannot be decremented." );
+                ThrowOutOfRange( "value", "Biased exponent cannot be decremented." );
             }
             --Base::value_;
             return *this;
@@ -1162,13 +1162,13 @@ namespace Harlinn::Common::Core::Math
         /// Normalizes a finite floating-point value.
         /// </summary>
         /// <param name="floatingPoint">The finite value to normalize.</param>
-        /// <exception cref="ArgumentException">The value is infinity or NaN.</exception>
+        /// <exception cref="std::invalid_argument">The value is infinity or NaN.</exception>
         constexpr explicit NormalizedFloat( FloatingPoint floatingPoint )
             : exponent_( 0 ), fraction_( 0 ), sign_( floatingPoint.Signed( ) )
         {
             if ( floatingPoint.IsInfOrNaN( ) )
             {
-                throw ArgumentException( "floatingPoint" );
+                ThrowInvalidArgument( "floatingPoint" );
             }
             if ( !floatingPoint.IsZero( ) )
             {
@@ -1190,7 +1190,7 @@ namespace Harlinn::Common::Core::Math
         /// Normalizes a finite floating-point value.
         /// </summary>
         /// <param name="val">The finite value to normalize.</param>
-        /// <exception cref="ArgumentException">The value is infinity or NaN.</exception>
+        /// <exception cref="std::invalid_argument">The value is infinity or NaN.</exception>
         constexpr explicit NormalizedFloat( ValueType val )
             : NormalizedFloat( FloatingPoint( val ) )
         {

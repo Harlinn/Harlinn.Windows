@@ -199,12 +199,12 @@ namespace Harlinn::Common::Core
             if ( !vertices_.contains( from ) )
             {
                 
-                throw InvalidOperationException( L"The graph does not contain the 'from' vertex." );
+                ThrowLogicError( L"The graph does not contain the 'from' vertex." );
             }
 
             if ( !vertices_.contains( to ) )
             {
-                throw InvalidOperationException( L"The graph does not contain the 'to' vertex." );
+                ThrowLogicError( L"The graph does not contain the 'to' vertex." );
             }
 #endif
 
@@ -357,7 +357,7 @@ namespace Harlinn::Common::Core
                     }
                 }
             }
-            throw InvalidOperationException( );
+            ThrowLogicError(  );
         }
 
 
@@ -411,7 +411,7 @@ namespace Harlinn::Common::Core
 
             //var message = formatException == null ? CoreStrings.CircularDependency(cycleString) : formatException(cycleString);
             var message = $"Circular Dependency: {cycleString}";
-            throw new InvalidOperationException( message );
+            throw std::logic_error( message );
         }
         */
 

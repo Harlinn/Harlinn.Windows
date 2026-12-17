@@ -19,6 +19,28 @@
 
 namespace Harlinn::Common::Core::LMDB
 {
+    namespace
+    {
+        class LmdbErrorCategory final : public std::error_category
+        {
+        public:
+            const char* name( ) const noexcept override
+            {
+                return "lmdb";
+            }
 
+            std::string message( int value ) const override
+            {
+                const char* message = mdb_strerror( value );
+                return message ? std::string( message ) : std::string( "Unknown LMDB error" );
+            }
+        };
+    }
+
+    const std::error_category& ErrorCategory( ) noexcept
+    {
+        static LmdbErrorCategory category;
+        return category;
+    }
 }
 

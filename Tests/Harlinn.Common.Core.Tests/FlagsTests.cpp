@@ -104,7 +104,7 @@ BOOST_AUTO_TEST_CASE( CompositeMasksAndUnknownBitsTest )
     BOOST_TEST( !found );
     BOOST_TEST( unchanged );
     BOOST_TEST( fallback );
-    BOOST_CHECK_THROW( flags.ToString( 9 ), ArgumentException );
+    BOOST_CHECK_THROW( flags.ToString( 9 ), std::invalid_argument );
     unsigned int parsed = 0;
     const bool parsedOk = flags.TryParse( flags.ToString( 7 ), parsed );
     const bool roundTrip = parsed == 7;
@@ -165,7 +165,7 @@ BOOST_AUTO_TEST_CASE( EmptyAndSignedMasksTest )
     const bool unchanged = result == L"unchanged";
     BOOST_TEST( !empty );
     BOOST_TEST( unchanged );
-    BOOST_CHECK_THROW( flags.ToString( 0 ), InvalidOperationException );
+    BOOST_CHECK_THROW( flags.ToString( 0 ), std::logic_error );
     flags.Add( WideString( L"High" ), std::numeric_limits<int>::min( ) );
     flags.Add( WideString( L"Low" ), 1 );
     const int mask = std::numeric_limits<int>::min( ) | 1;

@@ -114,7 +114,7 @@ namespace Harlinn::Common::Core
         /// <param name="data">The bytes to copy, or null when size is zero.</param>
         /// <param name="size">The number of bytes to copy.</param>
         /// <returns>An independently owned byte-vector property variant.</returns>
-        /// <exception cref="SystemException">The buffer is invalid or allocation fails.</exception>
+        /// <exception cref="std::system_error">The buffer is invalid or allocation fails.</exception>
         static PropertyVariant FromBuffer( const void* data, UINT size )
         {
             if ( !data && size )
@@ -131,7 +131,7 @@ namespace Harlinn::Common::Core
         /// <summary>Creates a property variant containing a copy of a GUID.</summary>
         /// <param name="value">The GUID to copy.</param>
         /// <returns>An independently owned VT_CLSID value.</returns>
-        /// <exception cref="SystemException">Allocation fails.</exception>
+        /// <exception cref="std::system_error">Allocation fails.</exception>
         static PropertyVariant FromGuid( const GUID& value )
         {
             PropertyVariant result;
@@ -142,7 +142,7 @@ namespace Harlinn::Common::Core
 
         /// <summary>Clears the current value and returns its address for a native output parameter.</summary>
         /// <returns>An initialized empty PROPVARIANT ready to receive a value.</returns>
-        /// <exception cref="SystemException">The existing value could not be cleared.</exception>
+        /// <exception cref="std::system_error">The existing value could not be cleared.</exception>
         PROPVARIANT* ReleaseAndGetAddressOf( )
         {
             Clear( );
@@ -448,7 +448,7 @@ namespace Harlinn::Common::Core
 
         /// <summary>Creates a deep copy of a native property variant.</summary>
         /// <param name="other">The initialized native value to copy.</param>
-        /// <exception cref="SystemException">The value cannot be copied.</exception>
+        /// <exception cref="std::system_error">The value cannot be copied.</exception>
         explicit PropertyVariant( const PROPVARIANT& other )
             : Base( )
         {

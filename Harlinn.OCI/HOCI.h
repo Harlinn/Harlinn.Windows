@@ -26,6 +26,46 @@
 namespace Harlinn::OCI
 {
     /// <summary>
+    /// Returns the process-wide error category used for Oracle native error codes.
+    /// </summary>
+    /// <returns>The Oracle error category.</returns>
+    HO_EXPORT const std::error_category& OracleErrorCategory( ) noexcept;
+
+    /// <summary>
+    /// Represents an Oracle failure while preserving its native error code.
+    /// </summary>
+    /// <remarks>A distinct type is required because callers need to distinguish Oracle diagnostics from other system errors.</remarks>
+    class OracleException final : public std::system_error
+    {
+    public:
+        /// <summary>
+        /// Initializes an Oracle exception.
+        /// </summary>
+        /// <param name="errorCode">The Oracle native error code.</param>
+        /// <param name="message">The provider diagnostic message.</param>
+        HO_EXPORT OracleException( Int32 errorCode, const WideString& message );
+
+        /// <summary>
+        /// Initializes an Oracle exception without a provider error code.
+        /// </summary>
+        /// <param name="message">The diagnostic message.</param>
+        HO_EXPORT explicit OracleException( const WideString& message );
+    };
+
+    /// <summary>
+    /// Throws an Oracle exception with a native code and provider message.
+    /// </summary>
+    /// <param name="errorCode">The Oracle native error code.</param>
+    /// <param name="message">The provider diagnostic message.</param>
+    [[noreturn]] HO_EXPORT void ThrowOracleException( Int32 errorCode, const WideString& message );
+
+    /// <summary>
+    /// Throws an Oracle exception without a provider error code.
+    /// </summary>
+    /// <param name="message">The diagnostic message.</param>
+    [[noreturn]] HO_EXPORT void ThrowOracleException( const WideString& message );
+
+    /// <summary>
     /// Base class for OCI handle wrappers 
     /// </summary>
     class HandleBase 
@@ -232,7 +272,7 @@ namespace Harlinn::OCI
         {
             if ( handle_ )
             {
-                HCC_THROW( Data::OracleClient::OracleException, L"Handle already initialized" );
+                ThrowOracleException( L"Handle already initialized" );
             }
             handle_ = handle;
             ownsHandle_ = ownsHandle;
@@ -3112,7 +3152,7 @@ namespace Harlinn::OCI
         {
             if ( !statement )
             {
-                HCC_THROW( ArgumentException, L"Statement handle is not valid", L"statement" );
+                ThrowInvalidArgument( L"Statement handle is not valid", L"statement" );
             }
         }
     public:
@@ -3456,136 +3496,136 @@ namespace Harlinn::OCI
 
         virtual void* Data( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
 
         virtual bool AsBoolean( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( bool newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Byte AsByte( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( Byte newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual SByte AsSByte( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( SByte newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual std::vector<Byte> AsBytes( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( const std::vector<Byte>& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Int16 AsInt16( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( Int16 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual UInt16 AsUInt16( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( UInt16 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Int32 AsInt32( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( Int32 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual UInt32 AsUInt32( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( UInt32 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Int64 AsInt64( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( Int64 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual UInt64 AsUInt64( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( UInt64 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual float AsSingle( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( float newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual double AsDouble( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( double newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual DateTime AsDateTime( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( const DateTime& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual TimeSpan AsTimeSpan( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( const TimeSpan& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual WideString AsString( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( const WideString& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Guid AsGuid( ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( const Guid& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
 
         template<typename T>
@@ -3737,136 +3777,136 @@ namespace Harlinn::OCI
 
         virtual void* Data( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
 
         virtual bool AsBoolean( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, bool newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Byte AsByte( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, Byte newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual SByte AsSByte( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, SByte newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual std::vector<Byte> AsBytes( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, const std::vector<Byte>& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Int16 AsInt16( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, Int16 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual UInt16 AsUInt16( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, UInt16 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Int32 AsInt32( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, Int32 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual UInt32 AsUInt32( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, UInt32 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Int64 AsInt64( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, Int64 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual UInt64 AsUInt64( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, UInt64 newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual float AsSingle( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, float newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual double AsDouble( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, double newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual DateTime AsDateTime( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, const DateTime& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual TimeSpan AsTimeSpan( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, const TimeSpan& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual WideString AsString( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, const WideString& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual Guid AsGuid( size_t index ) const
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
         virtual void Assign( size_t index, const Guid& newValue )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
     };
 
@@ -4501,7 +4541,7 @@ namespace Harlinn::OCI
         {
             if ( !newValue )
             {
-                HCC_THROW( ArgumentNullException, L"newValue" );
+                ThrowArgumentNull( L"newValue" );
             }
             Assign( WideString( newValue ) );
         }
@@ -6375,7 +6415,7 @@ namespace Harlinn::OCI
     public:
         virtual void Initialize( UInt32 positon )
         {
-            HCC_THROW( NotImplementedException );
+            ThrowLogicError(  );
         }
 
         constexpr Int16 Indicator( ) const noexcept

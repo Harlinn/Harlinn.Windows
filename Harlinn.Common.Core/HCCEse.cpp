@@ -37,16 +37,37 @@ namespace Harlinn::Common::Core::Ese
         }
     }
 
-    Exception::Exception( JET_ERR rc )
-        : Base( GetEseError( rc ) )
+    namespace
     {
+        class EseErrorCategory final : public std::error_category
+        {
+        public:
+            const char* name( ) const noexcept override
+            {
+                return "esent";
+            }
 
+            std::string message( int value ) const override
+            {
+                return ExceptionMessage( GetEseError( static_cast<JET_ERR>( value ) ) );
+            }
+        };
+    }
+
+    const std::error_category& ErrorCategory( ) noexcept
+    {
+        static EseErrorCategory category;
+        return category;
+    }
+
+    Exception::Exception( JET_ERR rc )
+        : std::system_error( std::error_code( static_cast<int>( rc ), ErrorCategory( ) ) )
+    {
     }
 
     Exception::Exception( Result rc )
-        : Base( GetEseError( static_cast< JET_ERR >( rc ) ) )
+        : Exception( static_cast<JET_ERR>( rc ) )
     {
-
     }
 
     WideString Exception::GetErrorMessage( JET_ERR rc )
@@ -59,8 +80,6 @@ namespace Harlinn::Common::Core::Ese
         return GetEseError( static_cast< JET_ERR >( rc ) );
     }
 
-    HARLINN_COMMON_IMPLEMENT_STANDARD_EXCEPTION_MEMBERS( Exception )
-    
 }
 
 namespace Harlinn::Common::Core

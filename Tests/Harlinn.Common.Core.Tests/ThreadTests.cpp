@@ -457,10 +457,10 @@ BOOST_AUTO_TEST_CASE( RunThreadTest9 )
 BOOST_AUTO_TEST_CASE( ThreadErrorsAndProperties )
 {
     Thread invalid;
-    BOOST_CHECK_THROW( invalid.QueryCycleTime( ), SystemException );
-    BOOST_CHECK_THROW( (void)invalid.Priority( ), SystemException );
-    BOOST_CHECK_THROW( (void)invalid.Description( ), Exception );
-    BOOST_CHECK_THROW( invalid.SetDescription( L"invalid" ), Exception );
+    BOOST_CHECK_THROW( invalid.QueryCycleTime( ), std::system_error );
+    BOOST_CHECK_THROW( (void)invalid.Priority( ), std::system_error );
+    BOOST_CHECK_THROW( (void)invalid.Description( ), std::exception );
+    BOOST_CHECK_THROW( invalid.SetDescription( L"invalid" ), std::exception );
     BOOST_CHECK_THROW( CurrentThread::Sleep( TimeSpan( -1 ) ), std::out_of_range );
     BOOST_CHECK_THROW( CurrentThread::sleep( TimeSpan( static_cast<long long>( INFINITE ) * TimeSpan::TicksPerMillisecond ) ), std::out_of_range );
     CurrentThread::Sleep( TimeSpan( 0 ) );
@@ -484,7 +484,7 @@ BOOST_AUTO_TEST_CASE( ThreadErrorsAndProperties )
     worker.join( );
     const bool exitCodeCorrect = worker.ExitCode( ) == 42 && worker.joinable( );
     BOOST_TEST( exitCodeCorrect );
-    Thread aborted( [] { throw ThreadAbortException( 123 ); } );
+    Thread aborted( [] { throw ThreadExitException( 123 ); } );
     aborted.join( );
     const bool abortCodeCorrect = aborted.ExitCode( ) == 123;
     BOOST_TEST( abortCodeCorrect );

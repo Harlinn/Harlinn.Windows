@@ -438,7 +438,7 @@ namespace Harlinn::Common::Core::RapidXml
             T result;
             if ( !TimeSpan::TryParse( value.data( ), value.size( ), result ) )
             {
-                HCC_THROW( ArgumentException, L"Invalid time span attribute" );
+                ThrowInvalidArgument( L"Invalid time span attribute" );
             }
             return result;
         }
@@ -1270,7 +1270,7 @@ namespace Harlinn::Common::Core::RapidXml
         {
             if ( text.find( Ch( ) ) != std::basic_string_view<Ch>::npos )
             {
-                HCC_THROW( ArgumentException, L"XML text contains an embedded null character" );
+                ThrowInvalidArgument( L"XML text contains an embedded null character" );
             }
             std::vector<Ch> buffer;
             if ( !text.empty( ) )
@@ -1313,7 +1313,7 @@ namespace Harlinn::Common::Core::RapidXml
             const std::basic_string_view<PathChar> pathView( path.data( ), path.size( ) );
             if ( pathView.find( PathChar( ) ) != pathView.npos )
             {
-                HCC_THROW( ArgumentException, L"File path contains an embedded null character" );
+                ThrowInvalidArgument( L"File path contains an embedded null character" );
             }
             std::basic_string<PathChar> filePath;
             if ( !pathView.empty( ) )
@@ -1331,7 +1331,7 @@ namespace Harlinn::Common::Core::RapidXml
                 static_assert( std::is_same_v<Ch, wchar_t>, "Only char and wchar_t parsers are supported" );
                 if ( bytes.size( ) > static_cast<size_t>( ( std::numeric_limits<int>::max )( ) ) )
                 {
-                    HCC_THROW( ArgumentException, L"XML file is too large to decode as UTF-8" );
+                    ThrowInvalidArgument( L"XML file is too large to decode as UTF-8" );
                 }
                 std::wstring text;
                 ToWideString( bytes.data( ), bytes.size( ), CP_UTF8, MB_ERR_INVALID_CHARS, text );

@@ -17,7 +17,6 @@
 
 using namespace Harlinn::Common;
 using namespace Harlinn::Common::Core;
-using namespace Harlinn::Common::Core::IO::Sockets;
 namespace
 {
     class LocalFixture
@@ -763,7 +762,7 @@ BOOST_AUTO_TEST_CASE( OverlappedHandleReadsAndWritesWithCallbacks )
         BOOST_REQUIRE( cancelDelivered );
         const bool cancelled = cancelResult.Cancelled( );
         BOOST_TEST( cancelled );
-        BOOST_CHECK_THROW( cancelResult.ThrowIfFailed( ), SystemException );
+        BOOST_CHECK_THROW( cancelResult.ThrowIfFailed( ), std::system_error );
     }
     context.Stop( );
     BOOST_CHECK_THROW( IO::OverlappedHandle( context, INVALID_HANDLE_VALUE ), std::invalid_argument );

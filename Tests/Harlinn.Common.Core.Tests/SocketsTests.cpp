@@ -249,7 +249,7 @@ BOOST_AUTO_TEST_CASE( AddressParsingAndFormatting )
     const bool onlyV4 = !resolvedV4.empty( ) && resolvedV4.front( ) == Address::Loopback( AddressFamily::InterNetwork, 80 );
     BOOST_TEST( onlyV4 );
 
-    BOOST_CHECK_THROW( Address( L"not-an-address", 1 ), SocketException );
+    BOOST_CHECK_THROW( Address( L"not-an-address", 1 ), std::system_error );
     BOOST_CHECK_THROW( Address( static_cast<const wchar_t*>( nullptr ), 1 ), std::invalid_argument );
     BOOST_CHECK_THROW( Address( static_cast<const sockaddr*>( nullptr ), 16 ), std::invalid_argument );
     BOOST_CHECK_THROW( Address::Any( AddressFamily::Unspecified ), std::invalid_argument );
@@ -293,7 +293,7 @@ BOOST_AUTO_TEST_CASE( SynchronousTcpEcho )
     client.Close( );
     const bool closed = !client.IsOpen( ) && !client;
     BOOST_TEST( closed );
-    BOOST_CHECK_THROW( client.Send( message.data( ), message.size( ) ), SocketException );
+    BOOST_CHECK_THROW( client.Send( message.data( ), message.size( ) ), std::system_error );
 }
 
 // --run_test=SocketsTests/SynchronousErrorsThrow
@@ -303,17 +303,17 @@ BOOST_AUTO_TEST_CASE( SynchronousErrorsThrow )
     Socket listener = MakeListener( nullptr, address );
     Socket second( IPv4, SocketType::Stream, ProtocolType::Tcp );
     // The listener asked for exclusive use of its address.
-    BOOST_CHECK_THROW( second.Bind( address ), SocketException );
+    BOOST_CHECK_THROW( second.Bind( address ), std::system_error );
 
     Socket unconnected( IPv4, SocketType::Stream, ProtocolType::Tcp );
     char buffer[ 8 ];
-    BOOST_CHECK_THROW( unconnected.Receive( buffer, sizeof( buffer ) ), SocketException );
-    BOOST_CHECK_THROW( unconnected.RemoteAddress( ), SocketException );
-    BOOST_CHECK_THROW( unconnected.Shutdown( ), SocketException );
+    BOOST_CHECK_THROW( unconnected.Receive( buffer, sizeof( buffer ) ), std::system_error );
+    BOOST_CHECK_THROW( unconnected.RemoteAddress( ), std::system_error );
+    BOOST_CHECK_THROW( unconnected.Shutdown( ), std::system_error );
     BOOST_CHECK_THROW( unconnected.SetReceiveTimeout( TimeSpan::FromSeconds( -1 ) ), std::out_of_range );
 
     Socket closed;
-    BOOST_CHECK_THROW( closed.Bind( address ), SocketException );
+    BOOST_CHECK_THROW( closed.Bind( address ), std::system_error );
     BOOST_CHECK_THROW( closed.Assign( INVALID_SOCKET ), std::invalid_argument );
 
     // The asynchronous functions need a context.

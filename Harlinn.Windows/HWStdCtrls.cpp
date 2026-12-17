@@ -1371,12 +1371,12 @@ namespace Harlinn::Windows
     {
         if ( theItem == nullptr )
         {
-            throw ArgumentNullException( L"theItem" );
+            ThrowArgumentNull( L"theItem" );
         }
         auto index = items_->IndexOf( theItem );
         if ( index == HeaderControlItems::npos )
         {
-            throw ArgumentNullException( L"theItem is not an HeaderControlItem belonging to this HeaderControl" );
+            ThrowArgumentNull( L"theItem is not an HeaderControlItem belonging to this HeaderControl" );
         }
         return GetItemRectangle( index );
     }
@@ -1385,7 +1385,7 @@ namespace Harlinn::Windows
         auto index = items_->IndexOf( theItem );
         if ( index == HeaderControlItems::npos )
         {
-            throw ArgumentNullException( L"theItem is not an HeaderControlItem belonging to this HeaderControl" );
+            ThrowArgumentNull( L"theItem is not an HeaderControlItem belonging to this HeaderControl" );
         }
         return GetItemRectangle( index );
     }

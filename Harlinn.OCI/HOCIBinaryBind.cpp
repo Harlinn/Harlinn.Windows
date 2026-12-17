@@ -49,7 +49,7 @@ namespace Harlinn::OCI
     {
         if ( newSize > static_cast<size_t>( std::numeric_limits<Int32>::max( ) ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException, L"newSize", L"Binary bind size exceeds the OCI limit" );
+            ThrowOutOfRange( L"newSize", L"Binary bind size exceeds the OCI limit" );
         }
         if ( newSize != size_ )
         {
@@ -63,7 +63,7 @@ namespace Harlinn::OCI
                 auto newData = static_cast<Byte*>( realloc( data_, newSize ) );
                 if ( !newData )
                 {
-                    HCC_THROW( OutOfMemoryException, L"Cannot reserve the requested amount of memory" );
+                    ThrowOutOfMemory( L"Cannot reserve the requested amount of memory" );
                 }
                 data_ = newData;
             }
@@ -82,18 +82,18 @@ namespace Harlinn::OCI
     {
         if ( dataSize > static_cast<size_t>( std::numeric_limits<Int32>::max( ) ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException, L"dataSize", L"Binary bind size exceeds the OCI limit" );
+            ThrowOutOfRange( L"dataSize", L"Binary bind size exceeds the OCI limit" );
         }
         if ( dataSize && !data )
         {
-            HCC_THROW( ArgumentNullException, L"data" );
+            ThrowArgumentNull( L"data" );
         }
         if ( dataSize != size_ && dataSize )
         {
             auto newData = static_cast<Byte*>( malloc( dataSize ) );
             if ( !newData )
             {
-                HCC_THROW( OutOfMemoryException, L"Cannot reserve the requested amount of memory" );
+                ThrowOutOfMemory( L"Cannot reserve the requested amount of memory" );
             }
             MemCopy( reinterpret_cast<char*>( newData ), static_cast<const char*>( data ), dataSize );
             free( data_ );

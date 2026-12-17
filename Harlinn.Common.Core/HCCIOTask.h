@@ -366,7 +366,7 @@ namespace Harlinn::Common::Core::IO
                 }
                 void unhandled_exception( ) const
                 {
-                    // ThreadAbortException is rethrown by the macro and reaches the resumer.
+                    // ThreadExitException is rethrown by the macro and reaches the resumer.
                     try
                     {
                         throw;

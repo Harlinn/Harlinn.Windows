@@ -95,7 +95,7 @@ namespace Harlinn::Common::Core::IO
         /// <summary>
         /// Throws when the operation failed.
         /// </summary>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// The operation completed with an error.
         /// </exception>
         void ThrowIfFailed( ) const
@@ -920,7 +920,7 @@ namespace Harlinn::Common::Core::IO
         /// <remarks>
         /// A handle can be associated with one completion port only, and cannot be dissociated.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// The handle could not be associated with the port.
         /// </exception>
         HCC_EXPORT bool Associate( HANDLE handle, bool skipCompletionPortOnSuccess = true );
@@ -1552,7 +1552,7 @@ namespace Harlinn::Common::Core::IO
         /// True to let operations that complete synchronously continue without going through the completion port.
         /// </param>
         /// <exception cref="std::invalid_argument">The handle is null or invalid.</exception>
-        /// <exception cref="SystemException">The handle could not be associated with the completion port.</exception>
+        /// <exception cref="std::system_error">The handle could not be associated with the completion port.</exception>
         OverlappedHandle( Context& context, HANDLE handle, bool skipCompletionPortOnSuccess = true )
             : handle_( handle )
         {
@@ -1771,7 +1771,7 @@ namespace Harlinn::Common::Core::IO
     public:
         /// <summary>Creates a timer that delivers its expiry through the specified context.</summary>
         /// <param name="context">The context whose worker threads will run the handlers.</param>
-        /// <exception cref="SystemException">The thread pool timer could not be created.</exception>
+        /// <exception cref="std::system_error">The thread pool timer could not be created.</exception>
         HCC_EXPORT explicit Timer( Context& context );
 
         /// <summary>Cancels a pending wait and releases the timer.</summary>
@@ -1916,7 +1916,7 @@ namespace Harlinn::Common::Core::IO
         /// <param name="handle">A handle with the SYNCHRONIZE access right. It is borrowed, not owned.</param>
         /// <param name="kind">WaitableKind::Mutex when the handle is a mutex, which also requires the MUTEX_MODIFY_STATE access right.</param>
         /// <exception cref="std::invalid_argument">The handle is null or invalid.</exception>
-        /// <exception cref="SystemException">The thread pool wait object could not be created.</exception>
+        /// <exception cref="std::system_error">The thread pool wait object could not be created.</exception>
         HCC_EXPORT HandleWaiter( Context& context, HANDLE handle, WaitableKind kind = WaitableKind::Regular );
 
         /// <summary>Creates a waiter for a mutex.</summary>

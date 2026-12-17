@@ -41,7 +41,7 @@ namespace Harlinn::Common::Core
         /// Obtain the standard input handle.
         /// </summary>
         /// <returns>The Win32 HANDLE for STD_INPUT_HANDLE.</returns>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static HANDLE GetStdInputHandle( )
         {
             HANDLE h = ::GetStdHandle( STD_INPUT_HANDLE );
@@ -56,7 +56,7 @@ namespace Harlinn::Common::Core
         /// Obtain the standard output handle.
         /// </summary>
         /// <returns>The Win32 HANDLE for STD_OUTPUT_HANDLE.</returns>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static HANDLE GetStdOutputHandle( )
         {
             HANDLE h = ::GetStdHandle( STD_OUTPUT_HANDLE );
@@ -71,7 +71,7 @@ namespace Harlinn::Common::Core
         /// Obtain the standard error handle.
         /// </summary>
         /// <returns>The Win32 HANDLE for STD_ERROR_HANDLE.</returns>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static HANDLE GetStdErrorHandle( )
         {
             HANDLE h = ::GetStdHandle( STD_ERROR_HANDLE );
@@ -87,7 +87,7 @@ namespace Harlinn::Common::Core
         /// </summary>
         /// <param name="outputHandle">Handle to query. If nullptr, the standard output handle is used.</param>
         /// <returns>Current text attribute WORD.</returns>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static WORD GetTextAttribute( HANDLE outputHandle = nullptr )
         {
             HANDLE h = outputHandle ? outputHandle : GetStdOutputHandle( );
@@ -104,7 +104,7 @@ namespace Harlinn::Common::Core
         /// </summary>
         /// <param name="attributes">Attributes to set (foreground/background color flags).</param>
         /// <param name="outputHandle">Handle to set. If nullptr, the standard output handle is used.</param>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static void SetTextAttribute( WORD attributes, HANDLE outputHandle = nullptr )
         {
             HANDLE h = outputHandle ? outputHandle : GetStdOutputHandle( );
@@ -121,7 +121,7 @@ namespace Harlinn::Common::Core
         /// <param name="numberOfBytes">Number of bytes to write.</param>
         /// <param name="outputHandle">Handle to write to. If nullptr, the standard output handle is used.</param>
         /// <returns>Number of bytes actually written.</returns>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static DWORD Write( const void* buffer, DWORD numberOfBytes, HANDLE outputHandle = nullptr )
         {
             if ( buffer == nullptr || numberOfBytes == 0 )
@@ -144,7 +144,7 @@ namespace Harlinn::Common::Core
         /// <param name="text">UTF-16 string to write.</param>
         /// <param name="outputHandle">Handle to write to. If nullptr, the standard output handle is used.</param>
         /// <returns>Number of characters written.</returns>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static DWORD Write( const std::wstring& text, HANDLE outputHandle = nullptr )
         {
             if ( text.empty( ) )
@@ -190,7 +190,7 @@ namespace Harlinn::Common::Core
         /// <param name="numberOfBytesToRead">Maximum number of bytes to read.</param>
         /// <param name="inputHandle">Handle to read from. If nullptr, the standard input handle is used.</param>
         /// <returns>Number of bytes actually read.</returns>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static DWORD Read( void* buffer, DWORD numberOfBytesToRead, HANDLE inputHandle = nullptr )
         {
             if ( buffer == nullptr || numberOfBytesToRead == 0 )
@@ -210,7 +210,7 @@ namespace Harlinn::Common::Core
         /// Clear the entire console screen and reset the cursor to (0,0).
         /// </summary>
         /// <param name="outputHandle">Handle to the console screen buffer. If nullptr, the standard output handle is used.</param>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static void ClearScreen( HANDLE outputHandle = nullptr )
         {
             HANDLE h = outputHandle ? outputHandle : GetStdOutputHandle( );
@@ -244,7 +244,7 @@ namespace Harlinn::Common::Core
         /// </summary>
         /// <param name="outputHandle">Handle to query. If nullptr, the standard output handle is used.</param>
         /// <returns>Pair of (x, y) cursor coordinates.</returns>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static std::pair<SHORT, SHORT> GetCursorPosition( HANDLE outputHandle = nullptr )
         {
             HANDLE h = outputHandle ? outputHandle : GetStdOutputHandle( );
@@ -262,7 +262,7 @@ namespace Harlinn::Common::Core
         /// <param name="x">X coordinate (column)</param>
         /// <param name="y">Y coordinate (row)</param>
         /// <param name="outputHandle">Handle to set. If nullptr, the standard output handle is used.</param>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static void SetCursorPosition( SHORT x, SHORT y, HANDLE outputHandle = nullptr )
         {
             HANDLE h = outputHandle ? outputHandle : GetStdOutputHandle( );
@@ -278,7 +278,7 @@ namespace Harlinn::Common::Core
         /// </summary>
         /// <param name="enable">True to enable, false to disable.</param>
         /// <param name="outputHandle">Handle to modify. If nullptr, the standard output handle is used.</param>
-        /// <exception cref="SystemException">When the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">When the underlying Win32 call fails.</exception>
         static void EnableVirtualTerminalProcessing( bool enable, HANDLE outputHandle = nullptr )
         {
             HANDLE h = outputHandle ? outputHandle : GetStdOutputHandle( );

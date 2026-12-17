@@ -18,7 +18,7 @@
 */
 
 #include <HCCDef.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCLogging.h>
 
 #include <HCCIO.h>
@@ -75,7 +75,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// Caller is responsible for linking the block into a BlockManager and
         /// eventually calling <see cref="Free"/> to release it.
         /// </remarks>
-        /// <exception cref="SystemException">When allocation or OS error occurs.</exception>
+        /// <exception cref="std::system_error">When allocation or OS error occurs.</exception>
         HCC_EXPORT static Block* Allocate( );
         /// <summary>
         /// Allocate a new block and set its previous pointer.
@@ -86,7 +86,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// The returned block's previous pointer will be set to <paramref name="previous"/>.
         /// This helper is useful when appending a block to an existing list.
         /// </remarks>
-        /// <exception cref="SystemException">When allocation or OS error occurs.</exception>
+        /// <exception cref="std::system_error">When allocation or OS error occurs.</exception>
         HCC_EXPORT static Block* Allocate( Block* previous );
         /// <summary>
         /// Allocate a new block and set both its next and previous pointers.
@@ -98,7 +98,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// The returned block's linkage pointers will be initialized as provided.
         /// Use this overload when inserting a block between existing blocks.
         /// </remarks>
-        /// <exception cref="SystemException">When allocation or OS error occurs.</exception>
+        /// <exception cref="std::system_error">When allocation or OS error occurs.</exception>
         HCC_EXPORT static Block* Allocate( Block* next, Block* previous );
         /// <summary>
         /// Free a previously allocated block.
@@ -108,7 +108,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// This function releases resources associated with <paramref name="block"/>.
         /// After calling <see cref="Free"/>, the pointer must not be accessed.
         /// </remarks>
-        /// <exception cref="SystemException">When deallocation or OS error occurs.</exception>
+        /// <exception cref="std::system_error">When deallocation or OS error occurs.</exception>
         HCC_EXPORT static void Free( Block* block );
 
         /// <summary>
@@ -547,7 +547,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         {
             if ( !block )
             {
-                throw ArgumentNullException( "block" );
+                ThrowArgumentNull( "block" );
             }
             block->SetNext( nullptr );
             block->SetPrevious( nullptr );
@@ -628,7 +628,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// Allocate a new block, append it to the manager and return it.
         /// </summary>
         /// <returns>Pointer to the newly allocated block. Ownership is transferred to the caller and the manager.</returns>
-        /// <exception cref="SystemException">When block allocation or OS error occurs.</exception>
+        /// <exception cref="std::system_error">When block allocation or OS error occurs.</exception>
         /// <remarks>
         /// This calls `Block::Allocate()` to create the block and then appends it to this manager.
         /// </remarks>
@@ -795,7 +795,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// synchronization if the stream is concurrently modified. The function uses `std::memcpy` to copy bytes
         /// into the destination storage; it does not perform encoding conversions — use the typed conversion helpers
         /// for string types.</remarks>
-        /// <exception cref="SystemException">When allocation or OS error occurs during container resizing or operations.</exception>
+        /// <exception cref="std::system_error">When allocation or OS error occurs during container resizing or operations.</exception>
 
         template<typename T>
         T ConvertTo( ) const
@@ -944,7 +944,7 @@ namespace Harlinn::Common::Core::IO::Blocks
 
             if ( static_cast<unsigned long long>( position ) > std::numeric_limits<size_t>::max( ) )
             {
-                throw ArgumentOutOfRangeException( "position" );
+                ThrowOutOfRange( "position" );
             }
             const size_t newPosition = static_cast<size_t>( position );
             const size_t sz = size( );
@@ -1105,7 +1105,7 @@ namespace Harlinn::Common::Core::IO::Blocks
             const unsigned long long maxSizeT = static_cast<unsigned long long>( std::numeric_limits<size_t>::max( ) );
             if ( static_cast<unsigned long long>( newSize ) > maxSizeT )
             {
-                throw ArgumentOutOfRangeException( "newSize" );
+                ThrowOutOfRange( "newSize" );
             }
 
             const size_t requestedSize = static_cast<size_t>( newSize );
@@ -1296,7 +1296,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// <param name="buffer">Destination buffer, or null for a zero-length read.</param>
         /// <param name="numberOfBytesToRead">Maximum number of bytes to read.</param>
         /// <returns>The number of bytes read; zero at end of stream.</returns>
-        /// <exception cref="ArgumentNullException">The buffer is null for a nonzero read.</exception>
+        /// <exception cref="std::invalid_argument">The buffer is null for a nonzero read.</exception>
         long long Read( void* buffer, size_t numberOfBytesToRead )
         {
             if ( numberOfBytesToRead == 0 )
@@ -1305,7 +1305,7 @@ namespace Harlinn::Common::Core::IO::Blocks
             }
             if ( !buffer )
             {
-                throw ArgumentNullException( "buffer" );
+                ThrowArgumentNull( "buffer" );
             }
             if ( currentBlock_ == nullptr )
             {
@@ -1393,8 +1393,8 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// <param name="buffer">Source buffer, or null for a zero-length write.</param>
         /// <param name="numberOfBytesToWrite">Number of bytes to write.</param>
         /// <returns>The number of bytes written.</returns>
-        /// <exception cref="ArgumentNullException">The buffer is null for a nonzero write.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">The resulting position cannot be represented.</exception>
+        /// <exception cref="std::invalid_argument">The buffer is null for a nonzero write.</exception>
+        /// <exception cref="std::out_of_range">The resulting position cannot be represented.</exception>
         long long Write( const void* buffer, size_t numberOfBytesToWrite )
         {
             // Fast no-op
@@ -1405,13 +1405,13 @@ namespace Harlinn::Common::Core::IO::Blocks
 
             if ( !buffer )
             {
-                throw ArgumentNullException( "buffer" );
+                ThrowArgumentNull( "buffer" );
             }
             const auto maxPosition = ( std::min )( static_cast<unsigned long long>( LLONG_MAX ),
                 static_cast<unsigned long long>( std::numeric_limits<size_t>::max( ) ) );
             if ( numberOfBytesToWrite > maxPosition - position( ) )
             {
-                throw ArgumentOutOfRangeException( "numberOfBytesToWrite" );
+                ThrowOutOfRange( "numberOfBytesToWrite" );
             }
 
             const Byte* src = reinterpret_cast<const Byte*>( buffer );
@@ -1523,7 +1523,7 @@ namespace Harlinn::Common::Core::IO::Blocks
                     break;
                 }
                 default:
-                    throw ArgumentOutOfRangeException( "seekOrigin" );
+                    ThrowOutOfRange( "seekOrigin" );
             }
 
             // Normalize negatives to zero (seek before begin => begin).
@@ -1676,7 +1676,7 @@ namespace Harlinn::Common::Core::IO::Blocks
 #ifdef _DEBUG
             if ( currentOffset_ > blockSize )
             {
-                HCC_THROW( Core::InvalidOperationException, "currentOffset_ > blockSize" );
+                ThrowLogicError( "currentOffset_ > blockSize" );
             }
 #endif
             return blockSize - currentOffset_;
@@ -1756,7 +1756,7 @@ namespace Harlinn::Common::Core::IO::Blocks
         /// </param>
         /// <returns>The total number of bytes loaded.</returns>
         /// <remarks>Short reads do not indicate EOF. The destination is cleared first and left at its end.</remarks>
-		/// <exception cref="IOException">The source returns an invalid byte count.</exception>
+		/// <exception cref="std::ios_base::failure">The source returns an invalid byte count.</exception>
 		template<StreamReader T>
 		long long LoadFrom( T& stream )
 		{
@@ -1764,7 +1764,7 @@ namespace Harlinn::Common::Core::IO::Blocks
 			{
 				if ( &stream == this )
 				{
-					throw ArgumentException( "Cannot load a stream from itself" );
+					ThrowInvalidArgument( "Cannot load a stream from itself" );
 				}
 			}
 			Clear( );
@@ -1774,7 +1774,7 @@ namespace Harlinn::Common::Core::IO::Blocks
 				const long long readResult = stream.Read( block->data( ), block->Size( ) );
 				if ( readResult < 0 || static_cast<unsigned long long>( readResult ) > block->Size( ) )
 				{
-					throw IO::IOException( "Source stream returned an invalid read count" );
+					ThrowIOError( "Source stream returned an invalid read count" );
 				}
 				if ( readResult == 0 )
 				{

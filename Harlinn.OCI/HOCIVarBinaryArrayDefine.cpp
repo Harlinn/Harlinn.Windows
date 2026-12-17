@@ -77,7 +77,7 @@ namespace Harlinn::OCI
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"Unable to perform the requested conversion" );
+                ThrowLogicError( L"Unable to perform the requested conversion" );
             }
         }
     }

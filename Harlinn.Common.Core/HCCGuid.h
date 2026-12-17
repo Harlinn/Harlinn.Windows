@@ -404,19 +404,19 @@ namespace Harlinn::Common::Core
         /// <summary>Parses a bounded ASCII GUID string, with or without braces.</summary>
         /// <param name="uuid">The complete input.</param>
         /// <returns>The parsed GUID.</returns>
-        /// <exception cref="ArgumentException">The input is not a valid GUID.</exception>
+        /// <exception cref="std::invalid_argument">The input is not a valid GUID.</exception>
         HCC_EXPORT static Guid Parse( std::string_view uuid );
         /// <summary>Parses a bounded wide GUID string, with or without braces.</summary>
         /// <param name="uuid">The complete input.</param>
         /// <returns>The parsed GUID.</returns>
-        /// <exception cref="ArgumentException">The input is not a valid GUID.</exception>
+        /// <exception cref="std::invalid_argument">The input is not a valid GUID.</exception>
         HCC_EXPORT static Guid Parse( std::wstring_view uuid );
 
         /// <summary>Parses an entire string-like GUID value, with or without braces.</summary>
         /// <typeparam name="StringT">A string-like type containing char or wchar_t characters.</typeparam>
         /// <param name="uuid">The complete input.</param>
         /// <returns>The parsed GUID.</returns>
-        /// <exception cref="ArgumentException">The input is not a valid GUID.</exception>
+        /// <exception cref="std::invalid_argument">The input is not a valid GUID.</exception>
         template<SimpleStringLike StringT>
             requires ( std::is_same_v<StringT,AnsiString> == false && std::is_same_v<StringT, WideString> == false )
         static Guid Parse( const StringT& uuid )

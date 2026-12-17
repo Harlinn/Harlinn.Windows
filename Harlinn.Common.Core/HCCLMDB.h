@@ -18,12 +18,18 @@
 */
 
 #include <HCCDef.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCString.h>
 #include <lmdb.h>
 
 namespace Harlinn::Common::Core::LMDB
 {
+    /// <summary>
+    /// Returns the process-wide error category used for LMDB result codes.
+    /// </summary>
+    /// <returns>The LMDB error category.</returns>
+    HCC_EXPORT const std::error_category& ErrorCategory( ) noexcept;
+
     template<typename T>
     concept ValueType = (std::is_arithmetic_v<T> ||
         std::is_standard_layout_v<T>) && std::is_base_of_v<MDB_val,T> == false;
@@ -179,9 +185,9 @@ namespace Harlinn::Common::Core::LMDB
     {
         [[noreturn]] inline void ThrowException( const char* function, int result )
         {
-            auto error = mdb_strerror( static_cast<int>( result ) );
+            auto error = mdb_strerror( result );
             auto message = Format( "{}: {}", function, error );
-            throw Exception( static_cast<int>( result ), message );
+            throw std::system_error( std::error_code( result, ErrorCategory( ) ), message.c_str( ) );
         }
     }
 
@@ -388,28 +394,28 @@ namespace Harlinn::Common::Core::LMDB
         {
             if ( IsOpen( ) == false )
             {
-                throw Exception( "Cursor is not open" );
+                ThrowLogicError( "Cursor is not open" );
             }
         }
         void RequireValidKey( ) const
         {
             if ( key_.mv_size == 0 || key_.mv_data == nullptr )
             {
-                throw Exception( "Invalid key" );
+                ThrowLogicError( "Invalid key" );
             }
         }
         void RequireValidValue( ) const
         {
             if ( value_.mv_size == 0 || value_.mv_data == nullptr )
             {
-                throw Exception( "Invalid value" );
+                ThrowLogicError( "Invalid value" );
             }
         }
         void RequirePositioned( ) const
         {
             if ( IsPositioned() == false )
             {
-                throw Exception( "Not positioned" );
+                ThrowLogicError( "Not positioned" );
             }
         }
 
@@ -417,7 +423,7 @@ namespace Harlinn::Common::Core::LMDB
         {
             if ( IsLoaded( ) == false )
             {
-                throw Exception( "Not loaded" );
+                ThrowLogicError( "Not loaded" );
             }
         }
 
@@ -520,7 +526,7 @@ namespace Harlinn::Common::Core::LMDB
             {
                 return *( (const T*)key_.mv_data );
             }
-            throw Exception( "Key not valid" );
+            ThrowLogicError( "Key not valid" );
 #else
             return *( (const T*)key_.mv_data );
 #endif
@@ -576,7 +582,7 @@ namespace Harlinn::Common::Core::LMDB
                 {
                     return *( (const T*)value_.mv_data );
                 }
-                throw Exception( "Value not valid" );
+                ThrowLogicError( "Value not valid" );
 #else
                 return *( (const T*)value_.mv_data );
 #endif
@@ -589,7 +595,7 @@ namespace Harlinn::Common::Core::LMDB
                 {
                     return *( (const T*)value_.mv_data );
                 }
-                throw Exception( "Value not valid" );
+                ThrowLogicError( "Value not valid" );
 #else
                 return *( (const T*)value_.mv_data );
 #endif

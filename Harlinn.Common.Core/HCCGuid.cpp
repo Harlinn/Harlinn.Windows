@@ -98,7 +98,7 @@ namespace Harlinn::Common::Core
         }
         else
         {
-            HCC_THROW( ArgumentException, L"Invalid GUID" );
+            ThrowInvalidArgument( L"Invalid GUID" );
         }
     }
     Guid Guid::Parse( const wchar_t* uuid )
@@ -110,7 +110,7 @@ namespace Harlinn::Common::Core
         }
         else
         {
-            HCC_THROW( ArgumentException, L"Invalid GUID" );
+            ThrowInvalidArgument( L"Invalid GUID" );
         }
     }
     Guid Guid::Parse( const AnsiString& uuid )
@@ -122,7 +122,7 @@ namespace Harlinn::Common::Core
         }
         else
         {
-            HCC_THROW( ArgumentException, L"Invalid GUID" );
+            ThrowInvalidArgument( L"Invalid GUID" );
         }
     }
     Guid Guid::Parse( const WideString& uuid )
@@ -134,20 +134,20 @@ namespace Harlinn::Common::Core
         }
         else
         {
-            HCC_THROW( ArgumentException, L"Invalid GUID" );
+            ThrowInvalidArgument( L"Invalid GUID" );
         }
     }
     Guid Guid::Parse( std::string_view uuid )
     {
         Guid guid;
         if ( TryParse( uuid, guid ) ) return guid;
-        HCC_THROW( ArgumentException, L"Invalid GUID" );
+        ThrowInvalidArgument( L"Invalid GUID" );
     }
     Guid Guid::Parse( std::wstring_view uuid )
     {
         Guid guid;
         if ( TryParse( uuid, guid ) ) return guid;
-        HCC_THROW( ArgumentException, L"Invalid GUID" );
+        ThrowInvalidArgument( L"Invalid GUID" );
     }
 
     WideString Guid::ToWideString( ) const
@@ -155,7 +155,7 @@ namespace Harlinn::Common::Core
         wchar_t buffer[39];
         if ( StringFromGUID2( data_, buffer, static_cast<int>( std::size( buffer ) ) ) == 0 )
         {
-            HCC_THROW( InvalidOperationException, L"Failed to format GUID" );
+            ThrowLogicError( L"Failed to format GUID" );
         }
         return WideString( buffer, 38 );
     }

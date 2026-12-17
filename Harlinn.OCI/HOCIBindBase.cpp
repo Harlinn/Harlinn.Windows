@@ -63,12 +63,12 @@ namespace Harlinn::OCI
     }
     void BindBase::Bind( UInt32 positon, UInt32 iters )
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     void BindBase::Bind( const WideString& name, UInt32 iters )
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
 

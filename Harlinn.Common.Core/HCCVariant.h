@@ -1437,7 +1437,7 @@ namespace Harlinn::Common::Core
 
         /// <summary>Destroys the current array and obtains an address for a native output parameter.</summary>
         /// <returns>A pointer to the empty SAFEARRAY handle.</returns>
-        /// <exception cref="SystemException">The existing array is locked or cannot be destroyed.</exception>
+        /// <exception cref="std::system_error">The existing array is locked or cannot be destroyed.</exception>
         SAFEARRAY** ReleaseAndGetAddressOf( )
         {
             if ( ptr_ )
@@ -1641,17 +1641,17 @@ namespace Harlinn::Common::Core
                     }
                     else
                     {
-                        HCC_THROW( ArgumentException, L"Unexpected variant type, does not match value type of container." );
+                        ThrowInvalidArgument( L"Unexpected variant type, does not match value type of container." );
                     }
                 }
                 else
                 {
-                    HCC_THROW( InvalidOperationException, L"Variant type is required." );
+                    ThrowLogicError( L"Variant type is required." );
                 }
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"SAFEARRAY is not a vector." );
+                ThrowLogicError( L"SAFEARRAY is not a vector." );
             }
         }
 
@@ -1749,17 +1749,17 @@ namespace Harlinn::Common::Core
                     }
                     else
                     {
-                        HCC_THROW( ArgumentException, L"Unexpected variant type, does not match value type of container." );
+                        ThrowInvalidArgument( L"Unexpected variant type, does not match value type of container." );
                     }
                 }
                 else
                 {
-                    HCC_THROW( InvalidOperationException, L"Variant type is required." );
+                    ThrowLogicError( L"Variant type is required." );
                 }
             }
             else
             {
-                HCC_THROW( InvalidOperationException, L"SAFEARRAY is not a vector." );
+                ThrowLogicError( L"SAFEARRAY is not a vector." );
             }
         }
 
@@ -1931,7 +1931,7 @@ namespace Harlinn::Common::Core
 
         /// <summary>Clears the value and prepares it for a native output parameter.</summary>
         /// <returns>A pointer to an initialized empty VARIANT.</returns>
-        /// <exception cref="SystemException">The existing value could not be cleared.</exception>
+        /// <exception cref="std::system_error">The existing value could not be cleared.</exception>
         VARIANT* ReleaseAndGetAddressOf( )
         {
             Clear( );
@@ -2248,7 +2248,7 @@ namespace Harlinn::Common::Core
 
         /// <summary>Creates a deep copy of a native VARIANT.</summary>
         /// <param name="other">The initialized VARIANT to copy.</param>
-        /// <exception cref="SystemException">The value could not be copied.</exception>
+        /// <exception cref="std::system_error">The value could not be copied.</exception>
         explicit Variant( const VARIANT& other )
             : Base( )
         {

@@ -17,7 +17,7 @@
 #include "pch.h"
 #include <HWImaging.h>
 #include <HWHandles.h>
-#include <HCCException.h>
+#include <HCCError.h>
 
 namespace Harlinn::Windows::Graphics
 {
@@ -188,7 +188,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
 
             Palette thePalette = factory->CreatePalette( );
@@ -218,7 +218,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             FormatConverter result = factory->CreateFormatConverter( );
             result.Initialize( *this, dstFormat, dither, thePalette, alphaThresholdPercent, paletteTranslate );
@@ -230,7 +230,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             FormatConverter result = factory->CreateFormatConverter( );
             result.Initialize( *this, dstFormat, 0.0, BitmapPaletteType::Custom );
@@ -241,7 +241,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             FormatConverter result = factory->CreateFormatConverter( );
             result.Initialize( *this, GUID_WICPixelFormat32bppBGR, 0.0, BitmapPaletteType::Custom );
@@ -252,7 +252,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             BitmapScaler result = factory->CreateBitmapScaler( );
             result.Initialize( *this, uiWidth, uiHeight, mode );
@@ -263,7 +263,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             BitmapScaler result = factory->CreateBitmapScaler( );
             result.Initialize( *this, size.Width( ), size.Height( ), mode );
@@ -274,7 +274,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             BitmapClipper result = factory->CreateBitmapClipper( );
             result.Initialize( *this, reactangle );
@@ -285,7 +285,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             BitmapFlipRotator result = factory->CreateBitmapFlipRotator( );
             result.Initialize( *this, options );
@@ -298,7 +298,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             auto result = factory->CreateBitmapFromSource( *this, BitmapCreateCacheOption::CacheOnDemand );
             return result;
@@ -494,7 +494,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapLock* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -667,7 +667,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             InterfaceType* pClone = 0;
             InterfaceType* pInterface = GetInterface( );
@@ -784,7 +784,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapEncoderInfo* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -833,7 +833,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapFrameEncode* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -855,7 +855,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapFrameEncode* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -875,7 +875,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICMetadataQueryWriter* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1014,7 +1014,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICMetadataQueryWriter* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1091,7 +1091,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapDecoderInfo* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1113,7 +1113,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
 
             Palette thePalette = factory->CreatePalette( );
@@ -1128,7 +1128,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICMetadataQueryReader* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1142,7 +1142,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapSource* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1156,7 +1156,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             auto result = std::make_shared< std::vector<ColorContext> >( );
 
@@ -1179,7 +1179,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapSource* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1202,7 +1202,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapFrameDecode* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1253,7 +1253,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICMetadataQueryReader* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1267,7 +1267,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             auto result = std::make_shared< std::vector<ColorContext> >( );
 
@@ -1290,7 +1290,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapSource* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1427,7 +1427,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICFormatConverter* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1576,7 +1576,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapEncoder* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1618,7 +1618,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICBitmapDecoder* result = nullptr;
             InterfaceType* pInterface = GetInterface( );
@@ -1643,7 +1643,7 @@ namespace Harlinn::Windows::Graphics
             ImagingFactory* factory = Factory( );
             if ( !factory )
             {
-                throw InvalidOperationException( L"ImagingFactory is not assigned" );
+                ThrowLogicError( L"ImagingFactory is not assigned" );
             }
             IWICColorContext* result = nullptr;
             InterfaceType* pInterface = GetInterface( );

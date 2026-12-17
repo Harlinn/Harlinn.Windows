@@ -42,7 +42,7 @@ public:
         auto element = documentElement.FindElement( L"Oracle" );
         if ( !element || !element.HasAttribute( L"Username" ) || !element.HasAttribute( L"Password" ) || !element.HasAttribute( L"Alias" ) )
         {
-            HCC_THROW( ArgumentException, L"OCI test configuration requires an Oracle element with Username, Password, and Alias attributes" );
+            ThrowInvalidArgument( L"OCI test configuration requires an Oracle element with Username, Password, and Alias attributes" );
         }
         Username = element.Read<WideString>( L"Username" );
         Password = element.Read<WideString>( L"Password" );
@@ -57,7 +57,7 @@ private:
         const auto separator = path.find_last_of( L"\\/" );
         if ( separator == std::wstring::npos )
         {
-            HCC_THROW( Harlinn::Common::Core::ArgumentException, L"Executable path has no parent directory" );
+            Harlinn::Common::Core::ThrowInvalidArgument( L"Executable path has no parent directory" );
         }
         path.resize( separator + 1 );
         path += L"Harlinn.OCI.Tests.xml";

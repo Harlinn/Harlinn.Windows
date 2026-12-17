@@ -2594,17 +2594,17 @@ BOOST_AUTO_TEST_CASE( NumericConversions )
     PropertyVariant unsignedValue( static_cast<UInt64>( 12345678901234ULL ) );
     BOOST_CHECK( signedValue.AsWideString( ) == L"-1234567890123" );
     BOOST_CHECK( unsignedValue.AsWideString( ) == L"12345678901234" );
-    BOOST_CHECK_THROW( signedValue.AsUInt32( ), SystemException );
-    BOOST_CHECK_THROW( unsignedValue.AsInt32( ), SystemException );
+    BOOST_CHECK_THROW( signedValue.AsUInt32( ), std::system_error );
+    BOOST_CHECK_THROW( unsignedValue.AsInt32( ), std::system_error );
     PropertyVariant negative( -1.5 );
     BOOST_CHECK_EQUAL( negative.AsInt32( ), -1 );
-    BOOST_CHECK_THROW( negative.AsUInt32( ), SystemException );
+    BOOST_CHECK_THROW( negative.AsUInt32( ), std::system_error );
     PropertyVariant infinity( ( std::numeric_limits<double>::infinity )( ) );
-    BOOST_CHECK_THROW( infinity.AsInt64( ), SystemException );
+    BOOST_CHECK_THROW( infinity.AsInt64( ), std::system_error );
     PropertyVariant nan( ( std::numeric_limits<double>::quiet_NaN )( ) );
-    BOOST_CHECK_THROW( nan.AsInt32( ), SystemException );
+    BOOST_CHECK_THROW( nan.AsInt32( ), std::system_error );
     PropertyVariant tooLarge( ( std::numeric_limits<double>::max )( ) );
-    BOOST_CHECK_THROW( tooLarge.AsSingle( ), SystemException );
+    BOOST_CHECK_THROW( tooLarge.AsSingle( ), std::system_error );
     PropertyVariant number;
     number = Int32( -42 );
     BOOST_CHECK_EQUAL( number.AsInt32( ), -42 );
@@ -2640,7 +2640,7 @@ BOOST_AUTO_TEST_CASE( NativeOwnershipAndVector )
     auto guid = PropertyVariant::FromGuid( id );
     BOOST_REQUIRE( guid.puuid != nullptr );
     BOOST_CHECK( InlineIsEqualGUID( *guid.puuid, id ) );
-    BOOST_CHECK_THROW( PropertyVariant::FromBuffer( nullptr, 1 ), SystemException );
+    BOOST_CHECK_THROW( PropertyVariant::FromBuffer( nullptr, 1 ), std::system_error );
     auto zero = PropertyVariant::FromBuffer( nullptr, 0 );
     BOOST_CHECK( zero.IsVector( ) );
     BOOST_CHECK_EQUAL( zero.caub.cElems, 0U );
@@ -2663,7 +2663,7 @@ BOOST_AUTO_TEST_CASE( AliasedSafeArrayAssignment )
     PropertyVariant replacement( Int32( 10 ) );
     BOOST_CHECK_EQUAL( replacement.AssignTo( value ), DISP_E_ARRAYISLOCKED );
     BOOST_CHECK( value.IsArray( ) );
-    BOOST_CHECK_THROW( value = std::move( replacement ), SystemException );
+    BOOST_CHECK_THROW( value = std::move( replacement ), std::system_error );
     BOOST_CHECK( value.IsArray( ) );
     BOOST_CHECK_EQUAL( replacement.AsInt32( ), 10 );
     BOOST_REQUIRE_EQUAL( ::SafeArrayUnlock( value.parray ), S_OK );
@@ -2736,7 +2736,7 @@ BOOST_AUTO_TEST_CASE( SysStringOwnershipAndComparison )
     text.resize( 2 );
     BOOST_CHECK_EQUAL( text.size( ), 2U );
     BOOST_CHECK( text[ 0 ] == L'a' && text[ 1 ] == 0 );
-    BOOST_CHECK_THROW( text.resize( ( std::numeric_limits<UINT>::max )( ) ), SystemException );
+    BOOST_CHECK_THROW( text.resize( ( std::numeric_limits<UINT>::max )( ) ), std::system_error );
 }
 
 BOOST_AUTO_TEST_CASE( SafeArrayDimensionsAndComparison )
@@ -2765,7 +2765,7 @@ BOOST_AUTO_TEST_CASE( SafeArrayDimensionsAndComparison )
     SAFEARRAY* rawCopy = nullptr;
     BOOST_REQUIRE_EQUAL( ::SafeArrayCopy( stringArray.AsSAFEARRAY( ), &rawCopy ), S_OK );
     BOOST_REQUIRE( rawCopy != nullptr );
-    BOOST_CHECK_THROW( ( SafeArrayT<int>{ rawCopy } ), SystemException );
+    BOOST_CHECK_THROW( ( SafeArrayT<int>{ rawCopy } ), std::system_error );
     SafeArrayT<WideString> typedCopy( rawCopy );
     BOOST_CHECK( typedCopy.GetVariantType( ) == VariantType::BStr );
     std::vector<WideString> copied;
@@ -2823,11 +2823,11 @@ BOOST_AUTO_TEST_CASE( VariantOwnershipAndConversions )
     BOOST_CHECK( emptyText.Type( ) == VariantType::BStr );
     Variant number( -1.5 );
     BOOST_CHECK_EQUAL( number.AsInt32( ), -1 );
-    BOOST_CHECK_THROW( number.AsUInt32( ), SystemException );
+    BOOST_CHECK_THROW( number.AsUInt32( ), std::system_error );
     Variant nan( ( std::numeric_limits<double>::quiet_NaN )( ) );
-    BOOST_CHECK_THROW( nan.AsInt64( ), SystemException );
+    BOOST_CHECK_THROW( nan.AsInt64( ), std::system_error );
     Variant large( ( std::numeric_limits<double>::max )( ) );
-    BOOST_CHECK_THROW( large.AsSingle( ), SystemException );
+    BOOST_CHECK_THROW( large.AsSingle( ), std::system_error );
     number = Int32( 42 );
     auto native = number.Detach( );
     BOOST_CHECK( number.IsEmpty( ) );
@@ -2856,7 +2856,7 @@ BOOST_AUTO_TEST_CASE( LockedVariantAssignment )
     Variant value( std::move( array ) );
     BOOST_REQUIRE_EQUAL( ::SafeArrayLock( value.parray ), S_OK );
     Variant replacement( Int32( 7 ) );
-    BOOST_CHECK_THROW( value = std::move( replacement ), SystemException );
+    BOOST_CHECK_THROW( value = std::move( replacement ), std::system_error );
     BOOST_CHECK( value.IsArray( ) );
     BOOST_CHECK_EQUAL( replacement.AsInt32( ), 7 );
     BOOST_REQUIRE_EQUAL( ::SafeArrayUnlock( value.parray ), S_OK );

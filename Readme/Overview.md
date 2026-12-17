@@ -232,7 +232,7 @@ The code in *HCCPersistent.h*, which is used by the code in *HCCLogger.h*, relie
   - ``class Stopwatch``
 - **HCCEnvironment.h:** provides easy access to system information
 - **HCCEse.h:** provides C++ classes for working with the [Extensible Storage Engine](https://docs.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine)
-- **HCCException.h:** provides a wide range of exception classes.
+- **HCCError.h:** provides a wide range of exception classes.
 - **HCCGuid.h:** functionality for working with UUIDs/GUIDs, declares ``class Guid``.
 - **HCCHandle.h:** declares ``template<typename DerivedT, typename HandleT> class Handle``
 - **HCCHTTP.h:** provides C++ classes for working with the [HTTP Server API](https://docs.microsoft.com/en-us/windows/win32/http/http-api-start-page).

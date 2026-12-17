@@ -767,10 +767,10 @@ BOOST_AUTO_TEST_CASE( HexFormattingAndRangeTests )
     BOOST_TEST( emptyInput );
     BOOST_TEST( emptyEnd );
     BOOST_TEST( emptySuffix );
-    BOOST_CHECK_THROW( BitConverter::ToString( empty, 0, 1 ), ArgumentException );
-    BOOST_CHECK_THROW( BitConverter::ToString( bytes, 1, std::numeric_limits<size_t>::max( ) ), ArgumentException );
-    BOOST_CHECK_THROW( BitConverter::ToString( bytes, bytes.size( ) + 1, 0 ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( BitConverter::ToString( bytes, std::numeric_limits<size_t>::max( ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( BitConverter::ToString( empty, 0, 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( BitConverter::ToString( bytes, 1, std::numeric_limits<size_t>::max( ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( BitConverter::ToString( bytes, bytes.size( ) + 1, 0 ), std::out_of_range );
+    BOOST_CHECK_THROW( BitConverter::ToString( bytes, std::numeric_limits<size_t>::max( ) ), std::out_of_range );
 }
 
 BOOST_AUTO_TEST_CASE( UnalignedReadsAndBoundsTests )
@@ -823,10 +823,10 @@ BOOST_AUTO_TEST_CASE( UnalignedReadsAndBoundsTests )
     BOOST_TEST( guidOk );
 
     const std::vector<Byte> bytes{ 0, 1, 2, 3 };
-    BOOST_CHECK_THROW( BitConverter::ToInt32( bytes, 1 ), ArgumentException );
-    BOOST_CHECK_THROW( BitConverter::ToByte( bytes, bytes.size( ) ), ArgumentException );
-    BOOST_CHECK_THROW( BitConverter::ToInt64( bytes, std::numeric_limits<size_t>::max( ) ), ArgumentException );
-    BOOST_CHECK_THROW( BitConverter::ToGuid( bytes ), ArgumentException );
+    BOOST_CHECK_THROW( BitConverter::ToInt32( bytes, 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( BitConverter::ToByte( bytes, bytes.size( ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( BitConverter::ToInt64( bytes, std::numeric_limits<size_t>::max( ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( BitConverter::ToGuid( bytes ), std::invalid_argument );
     const std::vector<Byte> nonzero{ 0x80 };
     const bool truth = BitConverter::ToBoolean( nonzero );
     BOOST_TEST( truth );

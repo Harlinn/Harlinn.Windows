@@ -18,7 +18,7 @@
 */
 
 #include <HCCDef.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCThread.h>
 #include <HCCPipe.h>
 #include <HCCIO.h>
@@ -502,7 +502,7 @@ namespace Harlinn::Common::Core
         void SetStandardInput( const StreamT& stream )
         {
             auto handle = stream.Handle( );
-            if ( !handle || handle == INVALID_HANDLE_VALUE ) throw InvalidOperationException( L"The supplied standard-input stream is not open." );
+            if ( !handle || handle == INVALID_HANDLE_VALUE ) ThrowLogicError( L"The supplied standard-input stream is not open." );
             standardInputHandle_ = handle;
             redirectStandardInput_ = true;
         }
@@ -528,7 +528,7 @@ namespace Harlinn::Common::Core
         void SetStandardOutput( const StreamT& stream )
         {
             auto handle = stream.Handle( );
-            if ( !handle || handle == INVALID_HANDLE_VALUE ) throw InvalidOperationException( L"The supplied standard-output stream is not open." );
+            if ( !handle || handle == INVALID_HANDLE_VALUE ) ThrowLogicError( L"The supplied standard-output stream is not open." );
             standardOutputHandle_ = handle;
             redirectStandardOutput_ = true;
         }
@@ -553,7 +553,7 @@ namespace Harlinn::Common::Core
         void SetStandardError( const StreamT& stream )
         {
             auto handle = stream.Handle( );
-            if ( !handle || handle == INVALID_HANDLE_VALUE ) throw InvalidOperationException( L"The supplied standard-error stream is not open." );
+            if ( !handle || handle == INVALID_HANDLE_VALUE ) ThrowLogicError( L"The supplied standard-error stream is not open." );
             standardErrorHandle_ = handle;
             redirectStandardError_ = true;
         }
@@ -605,7 +605,7 @@ namespace Harlinn::Common::Core
         {
             if ( name.empty( ) || name.find( L'=' ) != WideString::npos || name.find( L'\0' ) != WideString::npos || value.find( L'\0' ) != WideString::npos )
             {
-                throw ArgumentException( L"Invalid process environment variable.", L"name" );
+                ThrowInvalidArgument( L"Invalid process environment variable.", L"name" );
             }
             for ( auto& entry : environmentVariables_ )
             {
@@ -1174,7 +1174,7 @@ namespace Harlinn::Common::Core
         {
             if ( !stream )
             {
-                throw InvalidOperationException( L"The requested standard stream was not redirected." );
+                ThrowLogicError( L"The requested standard stream was not redirected." );
             }
             return StreamView<StreamT>( stream.Handle( ), false );
         }

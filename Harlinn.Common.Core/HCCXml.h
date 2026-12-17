@@ -19,7 +19,7 @@
 
 #include <HCCDef.h>
 #include <HCCCOM.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCVariant.h>
 #include <HCCObj.h>
 
@@ -1618,7 +1618,7 @@ namespace Harlinn::Common::Core::Xml
                         return value;
                     }
                 }
-                throw ArgumentException( L"attributeName" );
+                ThrowInvalidArgument( L"attributeName" );
             }
             
 
@@ -1640,7 +1640,7 @@ namespace Harlinn::Common::Core::Xml
                         return value;
                     }
                 }
-                throw ArgumentException( L"attributeName" );
+                ThrowInvalidArgument( L"attributeName" );
             }
 
 

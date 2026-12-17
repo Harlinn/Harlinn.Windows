@@ -103,7 +103,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString( typeid(ValueType).name() );
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast<Int32>(dataType), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -148,7 +148,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -182,7 +182,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -218,7 +218,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(OptionalType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -260,7 +260,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -306,7 +306,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -357,7 +357,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -413,7 +413,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -463,7 +463,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast<Int32>(dataType), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -519,7 +519,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast<Int32>(dataType), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -587,7 +587,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -658,7 +658,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -686,7 +686,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -720,7 +720,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(OptionalType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -748,7 +748,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(ValueType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -776,7 +776,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString( typeid( ValueType ).name( ) );
                     auto message = Format( L"Invalid data type: {} while reading {}.", static_cast<Int32>( dataType ), typeName );
-                    HCC_THROW( Exception, message );
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -887,7 +887,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(VectorType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -962,7 +962,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(VectorType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -998,7 +998,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                     {
                         auto typeName = ToWideString(typeid(result).name());
                         auto message = Format(L"Invalid argument size: {}, expected: 0, while reading {}.", N, typeName);
-                        HCC_THROW(ArgumentException, message);
+                        ThrowInvalidArgument( message );
                     }
                     return;
                 }
@@ -1022,7 +1022,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(result).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -1030,7 +1030,7 @@ namespace Harlinn::Common::Core::IO::Serialization
             {
                 auto typeName = ToWideString(typeid(result).name());
                 auto message = Format(L"Invalid argument size: {}, expected: {}, while reading {}.", N, count ,typeName);
-                HCC_THROW(ArgumentException, message);
+                ThrowInvalidArgument( message );
             }
             reader_.Read(result, count * sizeof(ValueType));
         }
@@ -1053,7 +1053,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                     {
                         auto typeName = ToWideString(typeid(result).name());
                         auto message = Format(L"Invalid argument size: {}, expected: 0, while reading {}.", N, typeName);
-                        HCC_THROW(ArgumentException, message);
+                        ThrowInvalidArgument( message );
                     }
                     return;
                 }
@@ -1077,7 +1077,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(result).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -1085,7 +1085,7 @@ namespace Harlinn::Common::Core::IO::Serialization
             {
                 auto typeName = ToWideString(typeid(result).name());
                 auto message = Format(L"Invalid argument size: {}, expected: {}, while reading {}.", N, count, typeName);
-                HCC_THROW(ArgumentException, message);
+                ThrowInvalidArgument( message );
             }
             reader_.Read(result.data(), count * sizeof(ValueType));
         }
@@ -1128,7 +1128,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(VectorType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }
@@ -1176,7 +1176,7 @@ namespace Harlinn::Common::Core::IO::Serialization
                 {
                     auto typeName = ToWideString(typeid(VectorType).name());
                     auto message = Format(L"Invalid data type: {} while reading {}.", static_cast< Int32 >( dataType ), typeName);
-                    HCC_THROW(Exception, message);
+                    ThrowRuntimeError( message );
                 }
                 break;
             }

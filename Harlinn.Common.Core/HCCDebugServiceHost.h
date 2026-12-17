@@ -82,10 +82,6 @@ namespace Harlinn::Common::Core::Services
                             }
                             mainFunction( argc, argv );
                         }
-                        catch ( const Exception& exception )
-                        {
-                            ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
-                        }
                         catch ( const std::exception& exception )
                         {
                             ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );

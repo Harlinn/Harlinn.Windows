@@ -30,7 +30,7 @@
     <ClInclude Include="HCCString.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="HCCException.h">
+    <ClInclude Include="HCCError.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="HCCLinkedList.h">
@@ -327,9 +327,6 @@
     <ClInclude Include="HCCExport.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="HCCError.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="HCCGraph.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -368,7 +365,7 @@
     <ClCompile Include="HCCString.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="HCCException.cpp">
+    <ClCompile Include="HCCError.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="HCCMemory.cpp">
@@ -462,9 +459,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="HCCGraph.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Harlinn.Common.Core\HCCProcess.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="HCCSockets.cpp">

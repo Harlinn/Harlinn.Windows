@@ -36,12 +36,12 @@ BOOST_AUTO_TEST_CASE( SByteMinMaxTest1 )
     constexpr Type minValue = std::numeric_limits<Type>::lowest( );
     constexpr Type maxValue = std::numeric_limits<Type>::max( );
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Byte>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Byte>( minValue ); }, std::out_of_range
     );
     BOOST_CHECK_THROW(
         { 
             auto result = ConvertTo<UInt16>( minValue ); 
-        }, ArgumentOutOfRangeException
+        }, std::out_of_range
     );
 
     auto byteValue = ConvertTo<Byte>( maxValue );
@@ -67,7 +67,7 @@ BOOST_AUTO_TEST_CASE( ByteMinMaxTest1 )
     constexpr Type minValue = std::numeric_limits<Type>::lowest( );
     constexpr Type maxValue = std::numeric_limits<Type>::max( );
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<SByte>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<SByte>( maxValue ); }, std::out_of_range
     );
 
     auto byteValue = ConvertTo<SByte>( minValue );
@@ -87,29 +87,29 @@ BOOST_AUTO_TEST_CASE( Int16MinMaxTest1 )
     constexpr Type minValue = std::numeric_limits<Type>::lowest( );
     constexpr Type maxValue = std::numeric_limits<Type>::max( );
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<SByte>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<SByte>( minValue ); }, std::out_of_range
     );
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<SByte>( maxValue ); }, ArgumentOutOfRangeException
-    );
-
-    BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Byte>( minValue ); }, ArgumentOutOfRangeException
-    );
-    BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Byte>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<SByte>( maxValue ); }, std::out_of_range
     );
 
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<Byte>( minValue ); }, std::out_of_range
+    );
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<Byte>( maxValue ); }, std::out_of_range
+    );
+
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt16>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<UInt16>( minValue ); }, std::out_of_range
     );
 
     auto uint16Value = ConvertTo<UInt16>( maxValue );
     BOOST_CHECK( uint16Value == static_cast<UInt16>( maxValue ) );
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt32>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<UInt32>( minValue ); }, std::out_of_range
     );
 
     auto uint32Value = ConvertTo<UInt32>( maxValue );
@@ -141,19 +141,19 @@ BOOST_AUTO_TEST_CASE( UInt16MinMaxTest1 )
 
     
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<SByte>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<SByte>( maxValue ); }, std::out_of_range
     );
 
     auto byteValue = ConvertTo<Byte>( minValue );
     BOOST_CHECK( byteValue == static_cast<Byte>( minValue ) );
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Byte>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Byte>( maxValue ); }, std::out_of_range
     );
 
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int16>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int16>( maxValue ); }, std::out_of_range
     );
 
     auto uint32Value = ConvertTo<UInt32>( minValue );
@@ -183,29 +183,29 @@ BOOST_AUTO_TEST_CASE( Int32MinMaxTest1 )
     constexpr Type minValue = std::numeric_limits<Type>::lowest( );
     constexpr Type maxValue = std::numeric_limits<Type>::max( );
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int16>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int16>( minValue ); }, std::out_of_range
     );
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int16>( maxValue ); }, ArgumentOutOfRangeException
-    );
-
-    BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt16>( minValue ); }, ArgumentOutOfRangeException
-    );
-    BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt16>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int16>( maxValue ); }, std::out_of_range
     );
 
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<UInt16>( minValue ); }, std::out_of_range
+    );
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<UInt16>( maxValue ); }, std::out_of_range
+    );
+
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt32>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<UInt32>( minValue ); }, std::out_of_range
     );
 
     auto uint32Value = ConvertTo<UInt32>( maxValue );
     BOOST_CHECK( uint32Value == static_cast<UInt32>( maxValue ) );
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt64>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<UInt64>( minValue ); }, std::out_of_range
     );
 
     auto uint64Value = ConvertTo<UInt64>( maxValue );
@@ -237,19 +237,19 @@ BOOST_AUTO_TEST_CASE( UInt32MinMaxTest1 )
 
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int16>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int16>( maxValue ); }, std::out_of_range
     );
 
     auto uint16Value = ConvertTo<UInt16>( minValue );
     BOOST_CHECK( uint16Value == static_cast<UInt16>( minValue ) );
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt16>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<UInt16>( maxValue ); }, std::out_of_range
     );
 
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int32>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int32>( maxValue ); }, std::out_of_range
     );
 
     auto uint64Value = ConvertTo<UInt64>( minValue );
@@ -279,22 +279,22 @@ BOOST_AUTO_TEST_CASE( Int64MinMaxTest1 )
     constexpr Type minValue = std::numeric_limits<Type>::lowest( );
     constexpr Type maxValue = std::numeric_limits<Type>::max( );
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int32>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int32>( minValue ); }, std::out_of_range
     );
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int32>( maxValue ); }, ArgumentOutOfRangeException
-    );
-
-    BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt32>( minValue ); }, ArgumentOutOfRangeException
-    );
-    BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt32>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int32>( maxValue ); }, std::out_of_range
     );
 
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<UInt32>( minValue ); }, std::out_of_range
+    );
+    BOOST_CHECK_THROW(
+        { auto result = ConvertTo<UInt32>( maxValue ); }, std::out_of_range
+    );
+
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt64>( minValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<UInt64>( minValue ); }, std::out_of_range
     );
 
     auto uint64Value = ConvertTo<UInt64>( maxValue );
@@ -320,19 +320,19 @@ BOOST_AUTO_TEST_CASE( UInt64MinMaxTest1 )
 
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int32>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int32>( maxValue ); }, std::out_of_range
     );
 
     auto uint32Value = ConvertTo<UInt32>( minValue );
     BOOST_CHECK( uint32Value == static_cast<UInt32>( minValue ) );
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<UInt32>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<UInt32>( maxValue ); }, std::out_of_range
     );
 
 
     BOOST_CHECK_THROW(
-        { auto result = ConvertTo<Int64>( maxValue ); }, ArgumentOutOfRangeException
+        { auto result = ConvertTo<Int64>( maxValue ); }, std::out_of_range
     );
 
 
@@ -1229,7 +1229,7 @@ BOOST_AUTO_TEST_CASE( ToSByteTest12 )
     using Type = DateTime;
     Type value( 2020, 1, 1 );
     SByte expectedResult = 1;
-    BOOST_CHECK_THROW( { auto result = ConvertTo<SByte>( value ); }, ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( { auto result = ConvertTo<SByte>( value ); }, std::out_of_range );
 }
 
 // --run_test=ConvertersTests/ToSByteTest13
@@ -1238,7 +1238,7 @@ BOOST_AUTO_TEST_CASE( ToSByteTest13 )
     using Type = TimeSpan;
     Type value = Type::FromDays( 1 );
     SByte expectedResult = 1;
-    BOOST_CHECK_THROW( { auto result = ConvertTo<SByte>( value ); }, ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( { auto result = ConvertTo<SByte>( value ); }, std::out_of_range );
 }
 
 // --run_test=ConvertersTests/ToSByteTest13a
@@ -1297,16 +1297,16 @@ BOOST_AUTO_TEST_CASE( FloatingToIntegerRangeTest )
 {
     BOOST_CHECK_THROW(
         { auto result = ConvertTo<Int32>( std::numeric_limits<float>::quiet_NaN( ) ); },
-        ArgumentOutOfRangeException );
+        std::out_of_range );
     BOOST_CHECK_THROW(
         { auto result = ConvertTo<Int32>( std::numeric_limits<double>::infinity( ) ); },
-        ArgumentOutOfRangeException );
+        std::out_of_range );
     BOOST_CHECK_THROW(
         { auto result = ConvertTo<Int32>( 2147483648.0 ); },
-        ArgumentOutOfRangeException );
+        std::out_of_range );
     BOOST_CHECK_THROW(
         { auto result = ConvertTo<Int32>( -2147483649.0 ); },
-        ArgumentOutOfRangeException );
+        std::out_of_range );
 
     const bool int32MinimumIsAccepted = ConvertTo<Int32>( -2147483648.0 ) == std::numeric_limits<Int32>::lowest( );
     BOOST_CHECK( int32MinimumIsAccepted );
@@ -1319,13 +1319,13 @@ BOOST_AUTO_TEST_CASE( DoubleToFloatRangeTest )
 {
     BOOST_CHECK_THROW(
         { auto result = ConvertTo<float>( std::numeric_limits<double>::quiet_NaN( ) ); },
-        ArgumentOutOfRangeException );
+        std::out_of_range );
     BOOST_CHECK_THROW(
         { auto result = ConvertTo<float>( std::numeric_limits<double>::infinity( ) ); },
-        ArgumentOutOfRangeException );
+        std::out_of_range );
     BOOST_CHECK_THROW(
         { auto result = ConvertTo<float>( static_cast<double>( std::numeric_limits<float>::max( ) ) * 2.0 ); },
-        ArgumentOutOfRangeException );
+        std::out_of_range );
 }
 
 

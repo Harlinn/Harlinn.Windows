@@ -2049,7 +2049,7 @@ namespace Harlinn::Common::Core
             auto hr = pInterface->WaitForWriteAccess( dwTimeout );
             if ( hr == STG_E_INUSE )
             {
-                throw TimeoutException( L"Timeout in WaitForWriteAccess" );
+                ThrowTimeout( L"Timeout in WaitForWriteAccess" );
             }
             HCC_COM_CHECK_HRESULT2( hr, pInterface );
         }

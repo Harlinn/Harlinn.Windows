@@ -18,7 +18,7 @@
 */
 
 #include <HCCDef.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCDateTime.h>
 #include <HCCSync.h>
 #include <HCCIO.h>

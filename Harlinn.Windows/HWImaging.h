@@ -18,7 +18,7 @@
 */
 
 #include <HWDef.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCString.h>
 #include <HCCComImpl.h>
 

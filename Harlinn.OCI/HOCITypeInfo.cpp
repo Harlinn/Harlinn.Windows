@@ -24,7 +24,7 @@ namespace Harlinn::OCI
     {
         if ( !type )
         {
-            HCC_THROW( ArgumentNullException, L"type" );
+            ThrowArgumentNull( L"type" );
         }
         auto attributes = type->Attributes( );
         reserve( attributes.size( ) );

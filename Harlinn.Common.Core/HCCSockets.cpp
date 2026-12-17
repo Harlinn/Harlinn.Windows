@@ -143,7 +143,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         if ( error != WinError::None )
         {
             auto message = FormatError( static_cast<DWORD>( error ) );
-            throw SocketException( static_cast<long long>( error ), message );
+            ThrowSocketError( static_cast<long long>( error ), message );
         }
     }
 

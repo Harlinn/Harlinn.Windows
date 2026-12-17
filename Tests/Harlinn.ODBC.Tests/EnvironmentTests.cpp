@@ -28,6 +28,28 @@ using namespace Harlinn;
 
 BOOST_FIXTURE_TEST_SUITE( EnvironmentTests, LocalFixture )
 
+BOOST_AUTO_TEST_CASE( OdbcExceptionPreservesDiagnostics )
+{
+    OdbcDiagnosticRecord diagnostic;
+    diagnostic.sqlState = L"42S02";
+    diagnostic.nativeError = 208;
+    diagnostic.message = L"Invalid object name";
+    const OdbcException exception( SQL_ERROR, { diagnostic } );
+    const bool returnCodePreserved = exception.ReturnCode( ) == SQL_ERROR;
+    const bool nativeErrorPreserved = exception.code( ).value( ) == diagnostic.nativeError;
+    const bool categoryPreserved = &exception.code( ).category( ) == &OdbcErrorCategory( );
+    const bool diagnosticCountPreserved = exception.Diagnostics( ).size( ) == 1;
+    const bool diagnosticPreserved = diagnosticCountPreserved &&
+        exception.Diagnostics( ).front( ).sqlState == diagnostic.sqlState &&
+        exception.Diagnostics( ).front( ).nativeError == diagnostic.nativeError &&
+        exception.Diagnostics( ).front( ).message == diagnostic.message;
+    BOOST_TEST( returnCodePreserved );
+    BOOST_TEST( nativeErrorPreserved );
+    BOOST_TEST( categoryPreserved );
+    BOOST_TEST( diagnosticCountPreserved );
+    BOOST_TEST( diagnosticPreserved );
+}
+
 // --run_test=EnvironmentTests/ConstructorTest1
 BOOST_AUTO_TEST_CASE( ConstructorTest1 )
 {

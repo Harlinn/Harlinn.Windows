@@ -19,7 +19,7 @@
 
 #include <HWDef.h>
 #include <HCCCOM.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HWCommon.h>
 #include <HWControl.h>
 #include <HCCIterator.h>

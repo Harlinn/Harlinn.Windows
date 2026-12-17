@@ -335,7 +335,7 @@ namespace Harlinn::Common::Core::Ranges
                 {
                     return *it;
                 }
-                throw InvalidOperationException( );
+                ThrowLogicError(  );
             }
 
             template<typename FuncT>
@@ -350,7 +350,7 @@ namespace Harlinn::Common::Core::Ranges
                 {
                     return *it;
                 }
-                throw InvalidOperationException( );
+                ThrowLogicError(  );
             }
 
             reference First( )
@@ -363,7 +363,7 @@ namespace Harlinn::Common::Core::Ranges
                 {
                     return *beginIt;
                 }
-                throw InvalidOperationException( );
+                ThrowLogicError(  );
             }
 
             const_reference First( ) const
@@ -377,7 +377,7 @@ namespace Harlinn::Common::Core::Ranges
                 {
                     return *beginIt;
                 }
-                throw InvalidOperationException( );
+                ThrowLogicError(  );
             }
 
             reference Single()
@@ -395,7 +395,7 @@ namespace Harlinn::Common::Core::Ranges
                         return *beginIt;
                     }
                 }
-                throw InvalidOperationException( );
+                ThrowLogicError(  );
             }
 
             const_reference Single( ) const
@@ -414,7 +414,7 @@ namespace Harlinn::Common::Core::Ranges
                         return *beginIt;
                     }
                 }
-                throw InvalidOperationException( );
+                ThrowLogicError(  );
             }
 
 
@@ -592,7 +592,7 @@ namespace Harlinn::Common::Core::Ranges
                 {
                     return *it;
                 }
-                throw InvalidOperationException( );
+                ThrowLogicError(  );
             }
 
             const_reference Last( ) const
@@ -601,7 +601,7 @@ namespace Harlinn::Common::Core::Ranges
                 {
                     return *rbegin( );
                 }
-                throw InvalidOperationException( );
+                ThrowLogicError(  );
             }
 
             template<typename FuncT>
@@ -629,7 +629,7 @@ namespace Harlinn::Common::Core::Ranges
                 auto sz = size( );
                 if ( index >= sz )
                 {
-                    throw ArgumentOutOfRangeException( L"index", Format( L"index({}) >= size({})", index, sz ) );
+                    ThrowOutOfRange( L"index", Format( L"index({}) >= size({})", index, sz ) );
                 }
                 erase( begin() + sz );
             }

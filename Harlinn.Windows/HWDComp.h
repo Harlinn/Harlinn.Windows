@@ -85,7 +85,7 @@ namespace Harlinn::Windows::Graphics::DirectComposition
         /// <summary>Creates a DirectComposition device.</summary>
         /// <param name="dxgiDevice">The optional DXGI device associated with the composition device.</param>
         /// <returns>The created DirectComposition device.</returns>
-        /// <exception cref="SystemException">The DirectComposition API fails to create the device.</exception>
+        /// <exception cref="std::system_error">The DirectComposition API fails to create the device.</exception>
         static Device Create( IDXGIDevice* dxgiDevice = nullptr )
         {
             IDCompositionDevice* device = nullptr;
@@ -1482,7 +1482,7 @@ namespace Harlinn::Windows::Graphics::DirectComposition
         /// <summary>Creates a version 2 DirectComposition device.</summary>
         /// <param name="renderingDevice">The optional rendering device used to create surfaces.</param>
         /// <returns>The created version 2 device.</returns>
-        /// <exception cref="SystemException">The DirectComposition API fails to create the device.</exception>
+        /// <exception cref="std::system_error">The DirectComposition API fails to create the device.</exception>
         static Device2 Create( IUnknown* renderingDevice = nullptr )
         {
             IDCompositionDevice2* device = nullptr;
@@ -1707,7 +1707,7 @@ namespace Harlinn::Windows::Graphics::DirectComposition
         /// <summary>Creates a desktop DirectComposition device.</summary>
         /// <param name="renderingDevice">The optional rendering device used to create surfaces.</param>
         /// <returns>The created desktop device.</returns>
-        /// <exception cref="SystemException">The DirectComposition API fails to create the device.</exception>
+        /// <exception cref="std::system_error">The DirectComposition API fails to create the device.</exception>
         static DesktopDevice Create( IUnknown* renderingDevice = nullptr )
         {
             IDCompositionDesktopDevice* device = nullptr;
@@ -1949,7 +1949,7 @@ namespace Harlinn::Windows::Graphics::DirectComposition
         /// <summary>Creates a version 3 DirectComposition device.</summary>
         /// <param name="renderingDevice">The optional rendering device used to create surfaces.</param>
         /// <returns>The created version 3 device.</returns>
-        /// <exception cref="SystemException">The DirectComposition API fails to create the device.</exception>
+        /// <exception cref="std::system_error">The DirectComposition API fails to create the device.</exception>
         static Device3 Create( IUnknown* renderingDevice = nullptr )
         {
             IDCompositionDevice3* device = nullptr;

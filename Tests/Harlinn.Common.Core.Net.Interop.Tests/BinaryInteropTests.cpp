@@ -394,7 +394,7 @@ BOOST_AUTO_TEST_CASE( DotNetReaderRejectsTruncatedCppPayloadTest )
     auto payload = WriteStandardPayload( );
     payload.resize( payload.size( ) - 1 );
     const auto error = InteropTests::VerifyStandardPayloadWithDotNet( payload );
-    bool result = error.find( "EndOfStreamException" ) != std::string::npos;
+    bool result = error.find( "std::ios_base::failure" ) != std::string::npos;
     BOOST_TEST( result, error );
 }
 

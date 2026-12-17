@@ -44,7 +44,7 @@ BOOST_AUTO_TEST_CASE( Crc32EmptyAndChainingTest )
 
 BOOST_AUTO_TEST_CASE( Crc32NullBufferTest )
 {
-    BOOST_CHECK_THROW( crc32( nullptr, 1 ), ArgumentNullException );
+    BOOST_CHECK_THROW( crc32( nullptr, 1 ), std::invalid_argument );
 }
 
 BOOST_AUTO_TEST_CASE( Crc32CStandardVectorTest )
@@ -71,16 +71,16 @@ BOOST_AUTO_TEST_CASE( Crc32CEmptyAndChainingTest )
 
 BOOST_AUTO_TEST_CASE( Crc32CNullBufferTest )
 {
-    BOOST_CHECK_THROW( crc32c( nullptr, 1 ), ArgumentNullException );
-    BOOST_CHECK_THROW( crc32c_sw( nullptr, 1 ), ArgumentNullException );
-    BOOST_CHECK_THROW( crc32c_hw( nullptr, 1 ), ArgumentNullException );
+    BOOST_CHECK_THROW( crc32c( nullptr, 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( crc32c_sw( nullptr, 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( crc32c_hw( nullptr, 1 ), std::invalid_argument );
 }
 
 BOOST_AUTO_TEST_CASE( Crc24QEmptyAndNullTest )
 {
     const uint32_t emptyResult = crc24q( nullptr, 0 );
     BOOST_TEST( emptyResult == 0u );
-    BOOST_CHECK_THROW( crc24q( nullptr, 1 ), ArgumentNullException );
+    BOOST_CHECK_THROW( crc24q( nullptr, 1 ), std::invalid_argument );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

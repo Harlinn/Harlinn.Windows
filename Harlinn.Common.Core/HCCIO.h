@@ -638,7 +638,7 @@ namespace Harlinn::Common::Core::IO
             {
                 if ( !data_ )
                 {
-                    throw OutOfMemoryException( );
+                    ThrowOutOfMemory(  );
                 }
             }
             Data( Byte* buffer, size_t bufferSize )
@@ -683,7 +683,7 @@ namespace Harlinn::Common::Core::IO
             {
                 if ( ownsData_ == false )
                 {
-                    throw Exception( "The buffer is not owned by the MemoryStream." );
+                    ThrowLogicError( "The buffer is not owned by the MemoryStream." );
                 }
                 Byte* result = data_;
                 capacity_ = 0;
@@ -705,7 +705,7 @@ namespace Harlinn::Common::Core::IO
             {
                 if ( size < 0 )
                 {
-                    throw ArgumentOutOfRangeException( L"size" );
+                    ThrowOutOfRange( L"size" );
                 }
                 size_t newCapacity = static_cast<size_t>( size );
                 if ( ( newCapacity == capacity_ ) || ( newCapacity < size_ ) )
@@ -714,7 +714,7 @@ namespace Harlinn::Common::Core::IO
                 }
                 if ( !ownsData_ )
                 {
-                    throw InvalidOperationException( "Buffer is read only" );
+                    ThrowLogicError( "Buffer is read only" );
                 }
                 if ( newCapacity == 0 )
                 {
@@ -726,7 +726,7 @@ namespace Harlinn::Common::Core::IO
                 Byte* ptr = (Byte*)CoTaskMemRealloc( data_, newCapacity );
                 if ( ptr == nullptr )
                 {
-                    throw OutOfMemoryException( );
+                    ThrowOutOfMemory(  );
                 }
                 data_ = ptr;
                 capacity_ = newCapacity;
@@ -739,7 +739,7 @@ namespace Harlinn::Common::Core::IO
             {
                 if ( size < 0 )
                 {
-                    throw ArgumentOutOfRangeException( L"size" );
+                    ThrowOutOfRange( L"size" );
                 }
                 size_t newSize = static_cast<size_t>( size );
                 if ( newSize == size_ )
@@ -782,13 +782,13 @@ namespace Harlinn::Common::Core::IO
                 }
                 if ( !ownsData_ )
                 {
-                    throw InvalidOperationException( "Buffer is read only" );
+                    ThrowLogicError( "Buffer is read only" );
                 }
                 size_t currentPosition = static_cast<size_t>( position );
                 const auto maxSize = static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) );
                 if ( numberOfBytesToWrite > maxSize - currentPosition )
                 {
-                    throw ArgumentOutOfRangeException( L"numberOfBytesToWrite" );
+                    ThrowOutOfRange( L"numberOfBytesToWrite" );
                 }
                 size_t sizeRequired = currentPosition + numberOfBytesToWrite;
                 if ( sizeRequired > size_ )
@@ -814,11 +814,11 @@ namespace Harlinn::Common::Core::IO
                         basePosition = static_cast<long long>( size_ );
                         break;
                     default:
-                        throw ArgumentOutOfRangeException( L"seekOrigin" );
+                        ThrowOutOfRange( L"seekOrigin" );
                 }
                 if ( offset > 0 && basePosition > ( std::numeric_limits<long long>::max )( ) - offset )
                 {
-                    throw ArgumentOutOfRangeException( L"offset" );
+                    ThrowOutOfRange( L"offset" );
                 }
                 long long newPosition = offset < -basePosition ? 0 : basePosition + offset;
                 if ( static_cast<size_t>( newPosition ) > size_ )
@@ -1181,7 +1181,7 @@ namespace Harlinn::Common::Core::IO
         {
             if ( size < 0 )
             {
-                throw ArgumentOutOfRangeException( L"size" );
+                ThrowOutOfRange( L"size" );
             }
             ULARGE_INTEGER usize;
             usize.QuadPart = static_cast<unsigned long long>( size );
@@ -2529,7 +2529,7 @@ namespace Harlinn::Common::Core::IO
                         c == static_cast< CharT >( '>' ) || 
                         c == static_cast< CharT >( '|' ) || c < 32 )
                     {
-                        throw ArgumentException( "Invalid path character" );
+                        ThrowInvalidArgument( "Invalid path character" );
                     }
                 }
             }
@@ -3668,7 +3668,7 @@ namespace Harlinn::Common::Core::IO
                 }
                 if ( buffer.size( ) >= 32768 )
                 {
-                    throw InvalidOperationException( "The executable path exceeds the supported length." );
+                    ThrowLogicError( "The executable path exceeds the supported length." );
                 }
                 buffer.resize( ( std::min )( buffer.size( ) * 2, size_t( 32768 ) ) );
             }
@@ -4532,7 +4532,7 @@ namespace Harlinn::Common::Core::IO
                 auto written = stream_.Write( data_.data( ), position_ );
                 if ( written <= 0 || static_cast<size_t>( written ) > position_ )
                 {
-                    throw InvalidOperationException( "The stream did not make valid write progress." );
+                    ThrowLogicError( "The stream did not make valid write progress." );
                 }
                 position_ -= static_cast<size_t>( written );
                 if ( position_ )
@@ -4551,7 +4551,7 @@ namespace Harlinn::Common::Core::IO
         {
             if ( numberOfBytesToWrite > static_cast<size_t>( ( std::numeric_limits<long long>::max )( ) ) )
             {
-                throw ArgumentOutOfRangeException( L"numberOfBytesToWrite" );
+                ThrowOutOfRange( L"numberOfBytesToWrite" );
             }
             auto remaining = numberOfBytesToWrite;
             auto ptr = static_cast<const Byte*>( buffer );
@@ -4566,7 +4566,7 @@ namespace Harlinn::Common::Core::IO
                     auto written = stream_.Write( ptr, remaining );
                     if ( written <= 0 || static_cast<size_t>( written ) > remaining )
                     {
-                        throw InvalidOperationException( "The stream did not make valid write progress." );
+                        ThrowLogicError( "The stream did not make valid write progress." );
                     }
                     ptr += written;
                     remaining -= static_cast<size_t>( written );

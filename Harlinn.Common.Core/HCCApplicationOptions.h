@@ -31,7 +31,7 @@ namespace Harlinn::Common::Core
             auto root = parser.Document( ).DocumentElement( );
             if ( !root )
             {
-                HCC_THROW( ArgumentException, L"Configuration XML has no document element" );
+                ThrowInvalidArgument( L"Configuration XML has no document element" );
             }
             return root;
         }

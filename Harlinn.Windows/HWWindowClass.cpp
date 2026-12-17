@@ -16,7 +16,7 @@
 
 #include "pch.h"
 #include <HWWindowClass.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HWHandles.h>
 
 namespace Harlinn::Windows

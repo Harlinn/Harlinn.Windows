@@ -18,7 +18,7 @@
 */
 
 #include <HWDef.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCString.h>
 #include <HCCHandle.h>
 #include <HWCommon.h>
@@ -1868,7 +1868,7 @@ namespace Harlinn::Windows
             {
                 if ( polygon.size( ) < 2 )
                 {
-                    throw ArgumentException( L"Not enough points in the polygon" );
+                    ThrowInvalidArgument( L"Not enough points in the polygon" );
                 }
                 int numberOfPoints = INT( polygon.size( ) );
                 polyCounts.push_back( numberOfPoints );

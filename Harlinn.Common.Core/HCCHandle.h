@@ -268,7 +268,7 @@ namespace Harlinn::Common::Core
                     }
                     if ( buffer.size( ) >= 32768 )
                     {
-                        throw InvalidOperationException( "The module path exceeds the supported length." );
+                        ThrowLogicError( "The module path exceeds the supported length." );
                     }
                     buffer.resize( ( std::min )( buffer.size( ) * 2, size_t( 32768 ) ) );
                 }

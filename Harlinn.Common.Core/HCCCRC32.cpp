@@ -846,7 +846,7 @@ namespace Harlinn::Common::Core
     {
         if ( input == nullptr && length != 0 )
         {
-            throw ArgumentNullException( "input" );
+            ThrowArgumentNull( "input" );
         }
 
         const uint8_t* next = input;
@@ -935,7 +935,7 @@ namespace Harlinn::Common::Core
     {
         if ( buf == nullptr && len != 0 )
         {
-            throw ArgumentNullException( "input" );
+            ThrowArgumentNull( "input" );
         }
 
         const uint8_t* next = buf;
@@ -1106,7 +1106,7 @@ namespace Harlinn::Common::Core
     {
         if ( input == nullptr && length != 0 )
         {
-            throw ArgumentNullException( "input" );
+            ThrowArgumentNull( "input" );
         }
         return crc32cImpl( input, length, crc );
     }
@@ -1115,7 +1115,7 @@ namespace Harlinn::Common::Core
     {
         if ( buffer == nullptr && bufferSize != 0 )
         {
-            throw ArgumentNullException( "buffer" );
+            ThrowArgumentNull( "buffer" );
         }
 
         uint32_t result = crc ^ 0xffffffffu;

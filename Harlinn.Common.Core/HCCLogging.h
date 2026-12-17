@@ -19,7 +19,7 @@
 
 #define HCC_COMMON_CORE_NLOGGING 1
 
-#include <HCCException.h>
+#include <HCCError.h>
 
 #if defined (HCC_COMMON_CORE_NLOGGING)
 
@@ -86,10 +86,6 @@
 #endif
 
 
-
-#if !defined (HCC_INTERNAL_THROW)
-#define HCC_INTERNAL_THROW( ExceptionType, ...  ) do { throw ExceptionType ( __VA_ARGS__ );  } while(0)
-#endif
 
 #else
 
@@ -227,10 +223,6 @@
   do {} while (0) \
   __pragma( warning(pop) )
 #endif
-#endif
-
-#ifndef HCC_THROW
-#define HCC_THROW( ExceptionType, ... ) HCC_INTERNAL_THROW( ExceptionType, __VA_ARGS__ )
 #endif
 
 #endif

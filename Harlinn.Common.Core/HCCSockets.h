@@ -18,7 +18,7 @@
 */
 
 #include <HCCDef.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCString.h>
 #include <HCCDateTime.h>
 #include <HCCIOContext.h>
@@ -30,9 +30,6 @@
 
 namespace Harlinn::Common::Core::IO::Net::Sockets
 {
-    /// <summary>The exception thrown by the synchronous socket functions.</summary>
-    using SocketException = IO::Sockets::SocketException;
-
     class Socket;
 
     /// <summary>
@@ -44,16 +41,16 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
     /// thread-safe and performs the initialization once. WSACleanup is left to process
     /// termination, because calling it while the library unloads is not safe.
     /// </remarks>
-    /// <exception cref="SocketException">Windows Sockets could not be initialized.</exception>
+    /// <exception cref="std::system_error">Windows Sockets could not be initialized.</exception>
     HCC_EXPORT void InitializeWinSock( );
 
-    /// <summary>Throws a SocketException for a Winsock error code.</summary>
+    /// <summary>Throws a std::system_error for a Winsock error code.</summary>
     /// <param name="error">The error code. Nothing is thrown for WinError::None.</param>
-    /// <exception cref="SocketException">The error code is not WinError::None.</exception>
+    /// <exception cref="std::system_error">The error code is not WinError::None.</exception>
     HCC_EXPORT void ThrowSocketError( WinError error );
 
-    /// <summary>Throws a SocketException for the calling thread's last Winsock error.</summary>
-    /// <exception cref="SocketException">Always, unless the last error is zero.</exception>
+    /// <summary>Throws a std::system_error for the calling thread's last Winsock error.</summary>
+    /// <exception cref="std::system_error">Always, unless the last error is zero.</exception>
     HCC_EXPORT void ThrowLastSocketError( );
 
     /// <summary>The address family of a socket or address.</summary>
@@ -162,13 +159,13 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <summary>Creates an address from a numeric IPv4 or IPv6 address string.</summary>
         /// <param name="address">A literal such as "192.168.1.10", "::1" or "fe80::1%12". Names are not resolved, see Resolve.</param>
         /// <param name="port">The port number in host byte order.</param>
-        /// <exception cref="SocketException">The string is not a valid numeric address.</exception>
+        /// <exception cref="std::system_error">The string is not a valid numeric address.</exception>
         HCC_EXPORT Address( const wchar_t* address, UInt16 port );
 
         /// <summary>Creates an address from a numeric IPv4 or IPv6 address string.</summary>
         /// <param name="address">A literal such as "192.168.1.10" or "::1".</param>
         /// <param name="port">The port number in host byte order.</param>
-        /// <exception cref="SocketException">The string is not a valid numeric address.</exception>
+        /// <exception cref="std::system_error">The string is not a valid numeric address.</exception>
         Address( const WideString& address, UInt16 port )
             : Address( address.c_str( ), port )
         {
@@ -229,7 +226,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="socketType">The socket type the addresses will be used with.</param>
         /// <returns>The resolved addresses in the order returned by the system. Never empty.</returns>
         /// <remarks>This call blocks while the name is resolved. Do not call it on a worker thread that must stay responsive.</remarks>
-        /// <exception cref="SocketException">The name could not be resolved.</exception>
+        /// <exception cref="std::system_error">The name could not be resolved.</exception>
         [[nodiscard]] HCC_EXPORT static std::vector<Address> Resolve( const wchar_t* host, UInt16 port, AddressFamily family = AddressFamily::Unspecified, SocketType socketType = SocketType::Stream );
 
         /// <summary>Gets the address family.</summary>
@@ -291,7 +288,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
 
         /// <summary>Formats the address as text.</summary>
         /// <returns>For example "127.0.0.1:8080" or "[::1]:8080". The port is omitted when it is zero.</returns>
-        /// <exception cref="SocketException">The address cannot be formatted.</exception>
+        /// <exception cref="std::system_error">The address cannot be formatted.</exception>
         [[nodiscard]] HCC_EXPORT WideString ToString( ) const;
 
         /// <summary>Compares two addresses byte for byte.</summary>
@@ -323,7 +320,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
     /// <list type="bullet">
     /// <item><description>
     /// Synchronous functions, such as Connect, Send and Receive, block the calling thread
-    /// and throw SocketException on failure.
+    /// and throw std::system_error on failure.
     /// </description></item>
     /// <item><description>
     /// Awaitable functions, such as ConnectAsync, SendAsync and ReceiveAsync, are for
@@ -429,7 +426,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="family">The address family.</param>
         /// <param name="type">The socket type.</param>
         /// <param name="protocol">The protocol.</param>
-        /// <exception cref="SocketException">The socket could not be created.</exception>
+        /// <exception cref="std::system_error">The socket could not be created.</exception>
         Socket( AddressFamily family, SocketType type, ProtocolType protocol = ProtocolType::Unspecified )
         {
             Open( family, type, protocol );
@@ -440,7 +437,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="family">The address family.</param>
         /// <param name="type">The socket type.</param>
         /// <param name="protocol">The protocol.</param>
-        /// <exception cref="SocketException">The socket could not be created.</exception>
+        /// <exception cref="std::system_error">The socket could not be created.</exception>
         Socket( Context& context, AddressFamily family, SocketType type, ProtocolType protocol = ProtocolType::Unspecified )
         {
             Open( context, family, type, protocol );
@@ -465,7 +462,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="family">The address family.</param>
         /// <param name="type">The socket type.</param>
         /// <param name="protocol">The protocol.</param>
-        /// <exception cref="SocketException">The socket could not be created.</exception>
+        /// <exception cref="std::system_error">The socket could not be created.</exception>
         HCC_EXPORT void Open( AddressFamily family, SocketType type, ProtocolType protocol = ProtocolType::Unspecified );
 
         /// <summary>Opens a socket for synchronous and asynchronous use, closing any socket currently held.</summary>
@@ -473,7 +470,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="family">The address family.</param>
         /// <param name="type">The socket type.</param>
         /// <param name="protocol">The protocol.</param>
-        /// <exception cref="SocketException">The socket could not be created.</exception>
+        /// <exception cref="std::system_error">The socket could not be created.</exception>
         void Open( Context& context, AddressFamily family, SocketType type, ProtocolType protocol = ProtocolType::Unspecified )
         {
             Open( family, type, protocol );
@@ -497,7 +494,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="context">The context that delivers the completions. It must outlive the socket.</param>
         /// <remarks>A socket can be associated once, with one context. Sockets returned by Accept and AcceptAsync on an associated listener are already associated.</remarks>
         /// <exception cref="std::logic_error">The socket is closed, or is already associated with a context.</exception>
-        /// <exception cref="SystemException">The socket could not be associated with the completion port.</exception>
+        /// <exception cref="std::system_error">The socket could not be associated with the completion port.</exception>
         HCC_EXPORT void AssociateWith( Context& context );
 
         /// <summary>Closes the socket. Does nothing when the socket is not open.</summary>
@@ -556,22 +553,22 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
 
         /// <summary>Assigns a local address to the socket.</summary>
         /// <param name="address">The local address. Use Address::Any with port zero to let the system choose.</param>
-        /// <exception cref="SocketException">The address could not be assigned, for example because it is in use.</exception>
+        /// <exception cref="std::system_error">The address could not be assigned, for example because it is in use.</exception>
         HCC_EXPORT void Bind( const Address& address ) const;
 
         /// <summary>Starts listening for incoming connections.</summary>
         /// <param name="backlog">The maximum length of the queue of pending connections.</param>
-        /// <exception cref="SocketException">The socket could not be placed in the listening state.</exception>
+        /// <exception cref="std::system_error">The socket could not be placed in the listening state.</exception>
         HCC_EXPORT void Listen( int backlog = SOMAXCONN ) const;
 
         /// <summary>Blocks until a connection arrives, and accepts it.</summary>
         /// <returns>The connected socket, associated with the same context as this socket, if any.</returns>
-        /// <exception cref="SocketException">The accept failed, for example because the listener was closed.</exception>
+        /// <exception cref="std::system_error">The accept failed, for example because the listener was closed.</exception>
         [[nodiscard]] HCC_EXPORT Socket Accept( ) const;
 
         /// <summary>Blocks until the connection to a remote address is established.</summary>
         /// <param name="address">The remote address.</param>
-        /// <exception cref="SocketException">The connection could not be established.</exception>
+        /// <exception cref="std::system_error">The connection could not be established.</exception>
         HCC_EXPORT void Connect( const Address& address ) const;
 
         /// <summary>Sends data.</summary>
@@ -579,13 +576,13 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="size">The number of bytes to send.</param>
         /// <param name="flags">Flags that modify the call.</param>
         /// <returns>The number of bytes sent, which can be less than size on a non-blocking socket.</returns>
-        /// <exception cref="SocketException">The send failed.</exception>
+        /// <exception cref="std::system_error">The send failed.</exception>
         HCC_EXPORT size_t Send( const void* buffer, size_t size, MessageFlags flags = MessageFlags::None ) const;
 
         /// <summary>Sends an entire buffer on a stream socket, calling Send until everything has been sent.</summary>
         /// <param name="buffer">The data to send.</param>
         /// <param name="size">The number of bytes to send.</param>
-        /// <exception cref="SocketException">A send failed before all data was sent.</exception>
+        /// <exception cref="std::system_error">A send failed before all data was sent.</exception>
         HCC_EXPORT void SendAll( const void* buffer, size_t size ) const;
 
         /// <summary>Receives data.</summary>
@@ -593,7 +590,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="size">The size of the buffer in bytes.</param>
         /// <param name="flags">Flags that modify the call.</param>
         /// <returns>The number of bytes received. Zero on a stream socket means that the peer closed the connection.</returns>
-        /// <exception cref="SocketException">The receive failed.</exception>
+        /// <exception cref="std::system_error">The receive failed.</exception>
         HCC_EXPORT size_t Receive( void* buffer, size_t size, MessageFlags flags = MessageFlags::None ) const;
 
         /// <summary>Sends a datagram to an address.</summary>
@@ -602,7 +599,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="to">The destination address.</param>
         /// <param name="flags">Flags that modify the call.</param>
         /// <returns>The number of bytes sent.</returns>
-        /// <exception cref="SocketException">The send failed.</exception>
+        /// <exception cref="std::system_error">The send failed.</exception>
         HCC_EXPORT size_t SendTo( const void* buffer, size_t size, const Address& to, MessageFlags flags = MessageFlags::None ) const;
 
         /// <summary>Receives a datagram and the address it was sent from.</summary>
@@ -611,27 +608,27 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="from">Receives the address of the sender.</param>
         /// <param name="flags">Flags that modify the call.</param>
         /// <returns>The number of bytes received.</returns>
-        /// <exception cref="SocketException">The receive failed, or the datagram was larger than the buffer.</exception>
+        /// <exception cref="std::system_error">The receive failed, or the datagram was larger than the buffer.</exception>
         HCC_EXPORT size_t ReceiveFrom( void* buffer, size_t size, Address& from, MessageFlags flags = MessageFlags::None ) const;
 
         /// <summary>Disables sends, receives, or both.</summary>
         /// <param name="how">The direction to disable.</param>
-        /// <exception cref="SocketException">The shutdown failed, for example because the socket is not connected.</exception>
+        /// <exception cref="std::system_error">The shutdown failed, for example because the socket is not connected.</exception>
         HCC_EXPORT void Shutdown( ShutdownFlag how = ShutdownFlag::Both ) const;
 
         /// <summary>Gets the local address of the socket.</summary>
         /// <returns>The address the socket is bound to.</returns>
-        /// <exception cref="SocketException">The socket is not bound.</exception>
+        /// <exception cref="std::system_error">The socket is not bound.</exception>
         [[nodiscard]] HCC_EXPORT Address LocalAddress( ) const;
 
         /// <summary>Gets the address of the peer the socket is connected to.</summary>
         /// <returns>The remote address.</returns>
-        /// <exception cref="SocketException">The socket is not connected.</exception>
+        /// <exception cref="std::system_error">The socket is not connected.</exception>
         [[nodiscard]] HCC_EXPORT Address RemoteAddress( ) const;
 
         /// <summary>Gets the number of bytes that can be read without blocking.</summary>
         /// <returns>The amount of data pending. For a datagram socket, the size of the first queued datagram.</returns>
-        /// <exception cref="SocketException">The query failed.</exception>
+        /// <exception cref="std::system_error">The query failed.</exception>
         [[nodiscard]] HCC_EXPORT UInt32 BytesAvailable( ) const;
 
         /// <summary>Sets a socket option from raw bytes.</summary>
@@ -639,7 +636,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="name">The option name.</param>
         /// <param name="value">The option value.</param>
         /// <param name="size">The size of the option value in bytes.</param>
-        /// <exception cref="SocketException">The option could not be set.</exception>
+        /// <exception cref="std::system_error">The option could not be set.</exception>
         HCC_EXPORT void SetOption( int level, int name, const void* value, int size ) const;
 
         /// <summary>Gets a socket option as raw bytes.</summary>
@@ -648,7 +645,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="value">Receives the option value.</param>
         /// <param name="size">The size of the value buffer in bytes.</param>
         /// <returns>The number of bytes written to value.</returns>
-        /// <exception cref="SocketException">The option could not be retrieved.</exception>
+        /// <exception cref="std::system_error">The option could not be retrieved.</exception>
         HCC_EXPORT int GetOption( int level, int name, void* value, int size ) const;
 
         /// <summary>Sets a socket option.</summary>
@@ -656,7 +653,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="level">The level at which the option is defined.</param>
         /// <param name="name">The option name.</param>
         /// <param name="value">The option value.</param>
-        /// <exception cref="SocketException">The option could not be set.</exception>
+        /// <exception cref="std::system_error">The option could not be set.</exception>
         template<typename T>
             requires std::is_trivially_copyable_v<T>
         void SetOption( int level, int name, const T& value ) const
@@ -669,7 +666,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <param name="level">The level at which the option is defined.</param>
         /// <param name="name">The option name.</param>
         /// <returns>The option value.</returns>
-        /// <exception cref="SocketException">The option could not be retrieved.</exception>
+        /// <exception cref="std::system_error">The option could not be retrieved.</exception>
         template<typename T>
             requires std::is_trivially_copyable_v<T>
         [[nodiscard]] T GetOption( int level, int name ) const
@@ -764,7 +761,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
 
         /// <summary>Selects blocking or non-blocking mode for the synchronous functions.</summary>
         /// <param name="value">True for blocking mode, which is the default.</param>
-        /// <exception cref="SocketException">The mode could not be changed.</exception>
+        /// <exception cref="std::system_error">The mode could not be changed.</exception>
         HCC_EXPORT void SetBlocking( bool value ) const;
 
         // ---------------------------------------------------------------
@@ -828,7 +825,7 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         /// <typeparam name="Handler">A callable taking (IoResult, Socket). The socket is closed when the accept failed.</typeparam>
         /// <param name="handler">Called once on a worker thread.</param>
         /// <exception cref="std::logic_error">The socket is not associated with a context, or the context is not running.</exception>
-        /// <exception cref="SocketException">The socket for the incoming connection could not be created.</exception>
+        /// <exception cref="std::system_error">The socket for the incoming connection could not be created.</exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult, Socket>
         void BeginAccept( Handler&& handler ) const;

@@ -19,7 +19,7 @@
 
 #include <HCCDef.h>
 #include <HCCCOM.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCVariant.h>
 #include <HCCObj.h>
 #include <HCCPropSys.h>

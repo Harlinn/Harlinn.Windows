@@ -89,12 +89,12 @@ BOOST_AUTO_TEST_CASE( Base64AnsiStringRoundTripTest )
 BOOST_AUTO_TEST_CASE( BinaryStringNullAndEmptyInputTest )
 {
     WideString encoded;
-    BOOST_CHECK_THROW( BinaryToString( nullptr, 0, CryptStringFlags::Base64, encoded ), SystemException );
-    BOOST_CHECK_THROW( BinaryToString( nullptr, 1, CryptStringFlags::Base64, encoded ), ArgumentNullException );
+    BOOST_CHECK_THROW( BinaryToString( nullptr, 0, CryptStringFlags::Base64, encoded ), std::system_error );
+    BOOST_CHECK_THROW( BinaryToString( nullptr, 1, CryptStringFlags::Base64, encoded ), std::invalid_argument );
 
     std::vector<unsigned char> decoded;
-    BOOST_CHECK_THROW( StringToBinary( static_cast<const wchar_t*>( nullptr ), 0, CryptStringFlags::Base64, decoded ), SystemException );
-    BOOST_CHECK_THROW( StringToBinary( static_cast<const wchar_t*>( nullptr ), 1, CryptStringFlags::Base64, decoded ), ArgumentNullException );
+    BOOST_CHECK_THROW( StringToBinary( static_cast<const wchar_t*>( nullptr ), 0, CryptStringFlags::Base64, decoded ), std::system_error );
+    BOOST_CHECK_THROW( StringToBinary( static_cast<const wchar_t*>( nullptr ), 1, CryptStringFlags::Base64, decoded ), std::invalid_argument );
 }
 
 

@@ -25,9 +25,7 @@ namespace Harlinn::Common::Core
 
         void ThrowFixedBinaryArgumentToLong( size_t size, size_t maxSize )
         {
-            auto message = Format( L"Argument buffer is to long:{}, maximum length is {}.", size, maxSize );
-            Exception exc( message );
-            throw exc;
+            ThrowInvalidArgument( Format( L"Argument buffer is too long: {}, maximum length is {}.", size, maxSize ) );
         }
     }
 }

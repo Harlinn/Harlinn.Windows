@@ -754,7 +754,7 @@ namespace Harlinn::Common::Core
         /// <p>
         /// If the variant type specified in value does not match the CIM type of the property, WMI attempts to change 
         /// the variant to the appropriate variant type, using the normal variant coercion rules. If the variant cannot 
-        /// be coerced, a COMException for WBEM_E_TYPE_MISMATCH is thrown.
+        /// be coerced, a std::system_error for WBEM_E_TYPE_MISMATCH is thrown.
         /// </p>
         /// <p>
         /// The __CLASS system property is only writable during class creation, when it may not be left blank. All other 
@@ -2798,9 +2798,9 @@ namespace Harlinn::Common::Core
     /// is called, and it returns to clients when IWbemConfigureRefresher::AddEnum is called.
     /// </p>
     /// <p>
-    /// Client applications can call only the GetObjects method of this interface. Attempts by 
-    /// client applications to call the other WbemHiPerfEnum methods throws a COMException with hResult 
-    /// set to WBEM_E_ACCESS_DENIED. Providers call these other methods to update the enumerators whenever 
+    /// Client applications can call only the GetObjects method of this interface. Attempts by
+    /// client applications to call the other WbemHiPerfEnum methods throws a std::system_error with hResult
+    /// set to WBEM_E_ACCESS_DENIED. Providers call these other methods to update the enumerators whenever
     /// a client calls Refresh.
     /// </p>
     /// <p>

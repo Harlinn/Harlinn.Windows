@@ -379,7 +379,7 @@ namespace Harlinn::Windows
             if ( IO::File::Exist( path ) == false )
             {
                 auto message = Format( L"The asset {} cannot be found in {}.", assetName, assetsDirectory );
-                HCC_THROW( IO::FileNotFoundException, message );
+                ThrowFileNotFound( message );
             }
         }
         return path;

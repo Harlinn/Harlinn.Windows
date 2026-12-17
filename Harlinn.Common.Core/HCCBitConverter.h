@@ -17,7 +17,7 @@
    limitations under the License.
 */
 
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCString.h>
 #include <HCCDateTime.h>
 #include <HCCCurrency.h>
@@ -290,12 +290,12 @@ namespace Harlinn::Common::Core::BitConverter
         {
             if ( startIndex >= value.size( ) )
             {
-                throw ArgumentException( L"startIndex" );
+                ThrowInvalidArgument( L"startIndex" );
             }
 
             if ( sizeof( T ) > value.size( ) - startIndex )
             {
-                throw ArgumentException( L"Remaining buffer is too small" );
+                ThrowInvalidArgument( L"Remaining buffer is too small" );
             }
         }
 
@@ -472,12 +472,12 @@ namespace Harlinn::Common::Core::BitConverter
     {
         if ( startIndex > value.size( ) )
         {
-            throw ArgumentOutOfRangeException( L"startIndex" );
+            ThrowOutOfRange( L"startIndex" );
         }
 
         if ( length > value.size( ) - startIndex )
         {
-            throw ArgumentException( L"Remaining buffer is too small" );
+            ThrowInvalidArgument( L"Remaining buffer is too small" );
         }
 
         if ( length == 0 )
@@ -488,7 +488,7 @@ namespace Harlinn::Common::Core::BitConverter
         if ( length > ( MaxInt32 / 3 ) )
         {
             // (MaxInt32 / 3) == 715,827,882 Bytes == 699 MB
-            throw ArgumentOutOfRangeException( L"length" );
+            ThrowOutOfRange( L"length" );
         }
 
         size_t stringLength = size_t( length ) * 3 - 1;
@@ -522,7 +522,7 @@ namespace Harlinn::Common::Core::BitConverter
     {
         if ( startIndex > value.size( ) )
         {
-            throw ArgumentOutOfRangeException( L"startIndex" );
+            ThrowOutOfRange( L"startIndex" );
         }
         return ToString( value, startIndex, value.size( ) - startIndex );
     }

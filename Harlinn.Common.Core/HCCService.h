@@ -1437,12 +1437,6 @@ namespace Harlinn::Common::Core::Services
                     serviceStopCompletedEventWaitHandle_.Signal( );
                 }
             }
-            catch ( const Exception& exception )
-            {
-                ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
-                SetServiceStatus( Services::ServiceState::Stopped, ERROR_SERVICE_SPECIFIC_ERROR );
-                serviceStopCompletedEventWaitHandle_.Signal( );
-            }
             catch ( const std::exception& exception )
             {
                 ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ );
@@ -1695,16 +1689,12 @@ namespace Harlinn::Common::Core::Services
                 {
                     result = static_cast< DWORD >( serviceBase->HandleControl( static_cast< ServiceControl >( control ), eventType, eventData ) );
                 }
-                catch ( const ThreadAbortException& /*exception*/ )
+                catch ( const ThreadExitException& )
                 { 
-                    // This thread cannot be aborted
+                    // This thread cannot be exited through service control dispatch
                     //throw; 
                 } 
-                catch ( const Exception& exception ) 
-                { 
-                    ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); 
-                } 
-                catch ( const std::exception& exception ) 
+                catch ( const std::exception& exception )
                 { 
                     ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); 
                 } 

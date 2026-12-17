@@ -255,7 +255,6 @@
     <ClInclude Include="HCCEnvironment.h" />
     <ClInclude Include="HCCEse.h" />
     <ClInclude Include="HCCEseResult.h" />
-    <ClInclude Include="HCCException.h" />
     <ClInclude Include="HCCGuid.h" />
     <ClInclude Include="HCCHandle.h" />
     <ClInclude Include="HCCHTTP.h" />
@@ -314,7 +313,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
-    <ClCompile Include="Harlinn.Common.Core\HCCProcess.cpp" />
     <ClCompile Include="HCCApplication.cpp" />
     <ClCompile Include="HCCBinary.cpp" />
     <ClCompile Include="HCCBlocks.cpp" />
@@ -327,7 +325,7 @@
     <ClCompile Include="HCCDoxygenStructure.cpp" />
     <ClCompile Include="HCCEnvironment.cpp" />
     <ClCompile Include="HCCEse.cpp" />
-    <ClCompile Include="HCCException.cpp" />
+    <ClCompile Include="HCCError.cpp" />
     <ClCompile Include="HCCGraph.cpp" />
     <ClCompile Include="HCCGuid.cpp" />
     <ClCompile Include="HCCHtmlNamedCharacters.cpp" />

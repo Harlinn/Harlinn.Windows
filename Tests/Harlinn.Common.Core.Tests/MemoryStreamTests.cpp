@@ -268,12 +268,12 @@ BOOST_AUTO_TEST_CASE( ReadTest1 )
 BOOST_AUTO_TEST_CASE( BoundsAndGrowthAreSafe )
 {
     IO::MemoryStream stream;
-    BOOST_CHECK_THROW( stream.SetSize( -1 ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( stream.SetCapacity( -1 ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( stream.SetSize( -1 ), std::out_of_range );
+    BOOST_CHECK_THROW( stream.SetCapacity( -1 ), std::out_of_range );
     const Byte value = 42;
     stream.Write( &value, 1 );
-    BOOST_CHECK_THROW( stream.Write( &value, ( std::numeric_limits<size_t>::max )( ) ), ArgumentOutOfRangeException );
-    BOOST_CHECK_THROW( stream.Seek( ( std::numeric_limits<long long>::max )( ), IO::SeekOrigin::CurrentPosition ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( stream.Write( &value, ( std::numeric_limits<size_t>::max )( ) ), std::out_of_range );
+    BOOST_CHECK_THROW( stream.Seek( ( std::numeric_limits<long long>::max )( ), IO::SeekOrigin::CurrentPosition ), std::out_of_range );
     auto unchanged = stream.Size( ) == 1 && stream.Position( ) == 1 && stream.Buffer( )[0] == value;
     BOOST_CHECK( unchanged );
     stream.SetPosition( 0 );

@@ -42,6 +42,17 @@ namespace
 
 BOOST_FIXTURE_TEST_SUITE( LMDBTests, LocalFixture )
 
+BOOST_AUTO_TEST_CASE( ErrorCategoryPreservesNativeErrorTest )
+{
+    const std::error_code errorCode( MDB_NOTFOUND, LMDB::ErrorCategory( ) );
+    const bool valuePreserved = errorCode.value( ) == MDB_NOTFOUND;
+    const bool categoryPreserved = &errorCode.category( ) == &LMDB::ErrorCategory( );
+    const bool hasProviderMessage = errorCode.message( ).empty( ) == false;
+    BOOST_TEST( valuePreserved );
+    BOOST_TEST( categoryPreserved );
+    BOOST_TEST( hasProviderMessage );
+}
+
 // --run_test=LMDBTests/EnvironmentConstructorTest1
 BOOST_AUTO_TEST_CASE( EnvironmentConstructorTest1 )
 {

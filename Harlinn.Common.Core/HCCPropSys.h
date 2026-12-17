@@ -18,7 +18,7 @@
 */
 
 #include <HCCCOM.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCPropertyVariant.h>
 #include <HCCObj.h>
 #include <utility>

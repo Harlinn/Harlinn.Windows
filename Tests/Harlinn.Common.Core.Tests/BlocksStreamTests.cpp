@@ -448,7 +448,7 @@ BOOST_AUTO_TEST_CASE( ReadOnEmptyStreamReturnsZero )
     bool ok = ( read == 0 );
     BOOST_TEST( ok );
 
-    BOOST_CHECK_THROW( s.Read( nullptr, 10 ), ArgumentNullException );
+    BOOST_CHECK_THROW( s.Read( nullptr, 10 ), std::invalid_argument );
     const bool emptyRead = s.Read( nullptr, 0 ) == 0;
     BOOST_TEST( emptyRead );
 }
@@ -1770,7 +1770,7 @@ BOOST_AUTO_TEST_CASE( ShortReadLoadingRegression )
     stream.Write( &extra, 1 );
     const bool appendOk = stream.Size( ) == read + 1 && stream.ToBytes( ).back( ) == extra;
     BOOST_TEST( appendOk );
-    BOOST_CHECK_THROW( stream.LoadFrom( stream ), ArgumentException );
+    BOOST_CHECK_THROW( stream.LoadFrom( stream ), std::invalid_argument );
     const bool preserved = stream.Size( ) == read + 1;
     BOOST_TEST( preserved );
 }
@@ -1785,8 +1785,8 @@ BOOST_AUTO_TEST_CASE( InvalidSourceCountsRegression )
     BlocksStream stream;
     InvalidReader negative{ -1 };
     InvalidReader tooLarge{ static_cast<long long>( BlocksStream::BlockDataSize + 1 ) };
-    BOOST_CHECK_THROW( stream.LoadFrom( negative ), IO::IOException );
-    BOOST_CHECK_THROW( stream.LoadFrom( tooLarge ), IO::IOException );
+    BOOST_CHECK_THROW( stream.LoadFrom( negative ), std::ios_base::failure );
+    BOOST_CHECK_THROW( stream.LoadFrom( tooLarge ), std::ios_base::failure );
     const bool empty = stream.Size( ) == 0 && stream.Position( ) == 0;
     BOOST_TEST( empty );
 }
@@ -1828,8 +1828,8 @@ BOOST_AUTO_TEST_CASE( GrowthZeroesExposedBytesRegression )
     const auto count = empty.Read( buffer.data( ), buffer.size( ) );
     const bool readable = count == 5 && std::all_of( buffer.begin( ), buffer.end( ), []( Byte b ) { return b == 0; } );
     BOOST_TEST( readable );
-    BOOST_CHECK_THROW( stream.Write( nullptr, 1 ), ArgumentNullException );
-    BOOST_CHECK_THROW( stream.Seek( 0, static_cast<BlocksStream::SeekOrigin>( -1 ) ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( stream.Write( nullptr, 1 ), std::invalid_argument );
+    BOOST_CHECK_THROW( stream.Seek( 0, static_cast<BlocksStream::SeekOrigin>( -1 ) ), std::out_of_range );
     const std::array<Byte, 3> oddBytes{ 0x41, 0x00, 0x42 };
     BlocksStream wideStream;
     wideStream.Write( oddBytes.data( ), oddBytes.size( ) );
@@ -1860,7 +1860,7 @@ BOOST_AUTO_TEST_CASE( BlockAllocationAndLinkRegression )
     --iterator;
     const bool iteratorOk = iterator.operator->( ) == manager.Tail( );
     BOOST_TEST( iteratorOk );
-    BOOST_CHECK_THROW( manager.Append( nullptr ), ArgumentNullException );
+    BOOST_CHECK_THROW( manager.Append( nullptr ), std::invalid_argument );
     manager.Truncate( 1 );
     const bool truncated = manager.size( ) == 1 && manager.Tail( ) == manager.Head( ) && manager.Tail( )->Next( ) == nullptr;
     BOOST_TEST( truncated );

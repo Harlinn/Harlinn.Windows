@@ -183,13 +183,13 @@ BOOST_AUTO_TEST_CASE( GroupsTest )
 // --run_test=EnvironmentTests/EnvironmentVariableEdgeTest
 BOOST_AUTO_TEST_CASE( EnvironmentVariableEdgeTest )
 {
-    BOOST_CHECK_THROW( Environment::EnvironmentVariable( static_cast<const wchar_t*>( nullptr ) ), ArgumentException );
-    BOOST_CHECK_THROW( Environment::EnvironmentVariable( L"" ), ArgumentException );
+    BOOST_CHECK_THROW( Environment::EnvironmentVariable( static_cast<const wchar_t*>( nullptr ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( Environment::EnvironmentVariable( L"" ), std::invalid_argument );
 
     const WideString missing = Environment::EnvironmentVariable( L"HCC_ENVIRONMENT_VARIABLE_THAT_DOES_NOT_EXIST_7F3A" );
     BOOST_CHECK( missing.empty( ) );
 
-    BOOST_CHECK_THROW( Environment::Expand( static_cast<const wchar_t*>( nullptr ) ), ArgumentException );
+    BOOST_CHECK_THROW( Environment::Expand( static_cast<const wchar_t*>( nullptr ) ), std::invalid_argument );
     const bool systemRootExpanded = Environment::Expand( L"%SystemRoot%" ).size( ) > 0;
     BOOST_CHECK( systemRootExpanded );
 }
@@ -197,8 +197,8 @@ BOOST_AUTO_TEST_CASE( EnvironmentVariableEdgeTest )
 // --run_test=EnvironmentTests/WhereNullTest
 BOOST_AUTO_TEST_CASE( WhereNullTest )
 {
-    BOOST_CHECK_THROW( Environment::Where( static_cast<const wchar_t*>( nullptr ) ), ArgumentException );
-    BOOST_CHECK_THROW( Environment::Where( static_cast<const char*>( nullptr ) ), ArgumentException );
+    BOOST_CHECK_THROW( Environment::Where( static_cast<const wchar_t*>( nullptr ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( Environment::Where( static_cast<const char*>( nullptr ) ), std::invalid_argument );
     const bool emptyPathUsesDefault = Environment::Where( L"", L"cmd.exe" ) == Environment::Where( L"cmd.exe" );
     BOOST_CHECK( emptyPathUsesDefault );
 }

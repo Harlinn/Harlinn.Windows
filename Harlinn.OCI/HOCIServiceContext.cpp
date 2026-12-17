@@ -146,11 +146,11 @@ namespace Harlinn::OCI
                 default:
                     if ( rc2 == OCI_SUCCESS )
                     {
-                        HCC_THROW( Data::OracleClient::OracleException, errorCode, messageBuffer );
+                        ThrowOracleException( errorCode, messageBuffer );
                     }
                     else
                     {
-                        HCC_THROW( Data::OracleClient::OracleException, errorCode, HCC_TEXT( "Unknown Oracle RDBMS error" ) );
+                        ThrowOracleException( errorCode, HCC_TEXT( "Unknown Oracle RDBMS error" ) );
                     }
             }
         }
@@ -303,7 +303,7 @@ namespace Harlinn::OCI
             auto& session = Session( );
             if ( !session && credidentialType == CredidentialType::DatabaseServer )
             {
-                HCC_THROW( Data::OracleClient::OracleException, L"Authentication not set" );
+                ThrowOracleException( L"Authentication not set" );
             }
             auto& error = Error( );
             auto errorHandle = (OCIError*)error.Handle( );

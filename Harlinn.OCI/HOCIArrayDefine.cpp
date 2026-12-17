@@ -201,108 +201,108 @@ namespace Harlinn::OCI
 
     //void ArrayDefine::WriteTo( size_t index, IO::BinaryWriter& writer ) const
     //{
-    //    HCC_THROW( NotImplementedException );
+    //    ThrowLogicError(  );
     //}
 
     //void ArrayDefine::WriteNullableTo( size_t index, IO::BinaryWriter& writer ) const
     //{
-    //    HCC_THROW( NotImplementedException );
+    //    ThrowLogicError(  );
     //}
 
 
     bool ArrayDefine::AsBoolean( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     Byte ArrayDefine::AsByte( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     SByte ArrayDefine::AsSByte( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     std::vector<Byte> ArrayDefine::AsBytes( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     short ArrayDefine::AsInt16( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     UInt16 ArrayDefine::AsUInt16( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     Int32 ArrayDefine::AsInt32( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     UInt32 ArrayDefine::AsUInt32( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     long long ArrayDefine::AsInt64( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     UInt64 ArrayDefine::AsUInt64( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     float ArrayDefine::AsSingle( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     double ArrayDefine::AsDouble( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     DateTime ArrayDefine::AsDateTime( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     TimeSpan ArrayDefine::AsTimeSpan( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     WideString ArrayDefine::AsString( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     Guid ArrayDefine::AsGuid( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     OCI::Object* ArrayDefine::AsObject( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     OCI::Collection* ArrayDefine::AsCollection( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     LobStream ArrayDefine::AsStream( size_t index ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
 

@@ -69,7 +69,7 @@ namespace Harlinn::Common::Core
     {
         if ( text == nullptr )
         {
-            throw ArgumentNullException( "text" );
+            ThrowArgumentNull( "text" );
         }
         CY cy{};
         auto hr = VarCyFromStr( text, GetSystemDefaultLCID( ), LOCALE_NOUSEROVERRIDE, &cy );
@@ -87,7 +87,7 @@ namespace Harlinn::Common::Core
     {
         if ( text == nullptr )
         {
-            throw ArgumentNullException( "text" );
+            ThrowArgumentNull( "text" );
         }
         auto s = Core::ToWideString( text );
         return TryParse( s.c_str( ), result );
@@ -96,7 +96,7 @@ namespace Harlinn::Common::Core
     {
         if ( text == nullptr )
         {
-            throw ArgumentNullException( "text" );
+            ThrowArgumentNull( "text" );
         }
         Currency currency;
         if ( TryParse( text, currency ) )
@@ -105,14 +105,14 @@ namespace Harlinn::Common::Core
         }
         else
         {
-            HCC_THROW( ArgumentException, L"Invalid currency" );
+            ThrowInvalidArgument( L"Invalid currency" );
         }
     }
     Currency Currency::Parse( const char* text )
     {
         if ( text == nullptr )
         {
-            throw ArgumentNullException( "text" );
+            ThrowArgumentNull( "text" );
         }
         Currency currency;
         if ( TryParse( text, currency ) )
@@ -121,7 +121,7 @@ namespace Harlinn::Common::Core
         }
         else
         {
-            HCC_THROW( ArgumentException, L"Invalid currency" );
+            ThrowInvalidArgument( L"Invalid currency" );
         }
     }
 

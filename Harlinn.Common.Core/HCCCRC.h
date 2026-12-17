@@ -19,7 +19,7 @@
 
 #include <HCCDef.h>
 #include <HCCExport.h>
-#include <HCCException.h>
+#include <HCCError.h>
 
 namespace Harlinn::Common::Core
 {
@@ -30,7 +30,7 @@ namespace Harlinn::Common::Core
     /// <param name="bufferSize">The number of bytes in buffer.</param>
     /// <param name="crc">The initial checksum, or the result of a preceding update.</param>
     /// <returns>The updated CRC-32 checksum.</returns>
-    /// <exception cref="ArgumentNullException">buffer is null and bufferSize is nonzero.</exception>
+    /// <exception cref="std::invalid_argument">buffer is null and bufferSize is nonzero.</exception>
     HCC_EXPORT uint32_t crc32( const void* buffer, size_t bufferSize, uint32_t crc = 0 );
 
     /// <summary>
@@ -40,7 +40,7 @@ namespace Harlinn::Common::Core
     /// <param name="length">The number of bytes in input.</param>
     /// <param name="crc">The initial checksum, or the result of a preceding update.</param>
     /// <returns>The updated CRC-32C checksum.</returns>
-    /// <exception cref="ArgumentNullException">input is null and length is nonzero.</exception>
+    /// <exception cref="std::invalid_argument">input is null and length is nonzero.</exception>
     HCC_EXPORT uint32_t crc32c( const uint8_t* input, size_t length, uint32_t crc = 0 );
 
     /// <summary>
@@ -50,7 +50,7 @@ namespace Harlinn::Common::Core
     /// <param name="length">The number of bytes in input.</param>
     /// <param name="crc">The initial checksum, or the result of a preceding update.</param>
     /// <returns>The updated CRC-32C checksum.</returns>
-    /// <exception cref="ArgumentNullException">input is null and length is nonzero.</exception>
+    /// <exception cref="std::invalid_argument">input is null and length is nonzero.</exception>
     HCC_EXPORT uint32_t crc32c_sw( const uint8_t* input, size_t length, uint32_t crc = 0 );
 
     /// <summary>
@@ -61,7 +61,7 @@ namespace Harlinn::Common::Core
     /// <param name="crc">The initial checksum, or the result of a preceding update.</param>
     /// <returns>The updated CRC-32C checksum.</returns>
     /// <remarks>Call crc32c_hw_available before using this function.</remarks>
-    /// <exception cref="ArgumentNullException">input is null and length is nonzero.</exception>
+    /// <exception cref="std::invalid_argument">input is null and length is nonzero.</exception>
     HCC_EXPORT uint32_t crc32c_hw( const uint8_t* input, size_t length, uint32_t crc = 0 );
 
     /// <summary>
@@ -150,12 +150,12 @@ namespace Harlinn::Common::Core
     /// <param name="length">The number of bytes in input.</param>
     /// <param name="crc">The initial 24-bit checksum, or the result of a preceding update.</param>
     /// <returns>The updated 24-bit CRC-24Q checksum.</returns>
-    /// <exception cref="ArgumentNullException">input is null and length is nonzero.</exception>
+    /// <exception cref="std::invalid_argument">input is null and length is nonzero.</exception>
     inline UInt32 crc24q( const uint8_t* input, size_t length, UInt32 crc = 0 )
     {
         if ( input == nullptr && length != 0 )
         {
-            throw ArgumentNullException( "input" );
+            ThrowArgumentNull( "input" );
         }
 
         for ( size_t i = 0; i < length; i++ )

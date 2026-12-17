@@ -432,11 +432,11 @@ namespace Harlinn::AI::ONNX
         inputDataType_ = static_cast< TensorElementType >(inputTensorInfo.GetElementType( ));
         if ( inputDataType_ != TensorElementType::Float && inputDataType_ != TensorElementType::Float16 )
         {
-            HCC_THROW( ArgumentException, L"Model input must be of type float32 or float16", L"session" );
+            ThrowInvalidArgument( L"Model input must be of type float32 or float16", L"session" );
         }
         if ( inputShape_.size( ) < 3 )
         {
-            HCC_THROW( ArgumentException, L"Model input must be an image with 3 or 4 dimensions", L"session" );
+            ThrowInvalidArgument( L"Model input must be an image with 3 or 4 dimensions", L"session" );
         }
 
         inputChannels_ = inputShape_[ inputShape_.size( ) - 3 ];
@@ -456,11 +456,11 @@ namespace Harlinn::AI::ONNX
         if ( outputDataType != TensorElementType::Float && outputDataType != TensorElementType::Float16
             && outputDataType != TensorElementType::UInt8 )
         {
-            HCC_THROW( ArgumentException, L"Model output must be of type float32 or float16 or int8", L"session" );
+            ThrowInvalidArgument( L"Model output must be of type float32 or float16 or int8", L"session" );
         }
         if ( outputShape_.size( ) < 3 )
         {
-            HCC_THROW( ArgumentException, L"Model output must be an image with 3 or 4 dimensions", L"session" );
+            ThrowInvalidArgument( L"Model output must be an image with 3 or 4 dimensions", L"session" );
         }
         inputSize_ = inputChannels_ * inputHeight_ * inputWidth_ * inputElementSize;
     }
@@ -481,7 +481,7 @@ namespace Harlinn::AI::ONNX
                 break;
 
             default:
-                HCC_THROW( InvalidOperationException, L"Unsupported data type" );
+                ThrowLogicError( L"Unsupported data type" );
         }
         return result;
     }

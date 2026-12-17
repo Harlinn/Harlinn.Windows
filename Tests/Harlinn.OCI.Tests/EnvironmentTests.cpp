@@ -27,6 +27,19 @@ using namespace Harlinn;
 
 BOOST_AUTO_TEST_SUITE( FixtureConfigurationTests )
 
+BOOST_AUTO_TEST_CASE( OracleExceptionPreservesDiagnostics )
+{
+    constexpr Int32 expectedErrorCode = 942;
+    const Core::WideString expectedMessage( L"table or view does not exist" );
+    const OracleException exception( expectedErrorCode, expectedMessage );
+    const bool errorCodePreserved = exception.code( ).value( ) == expectedErrorCode;
+    const bool categoryPreserved = &exception.code( ).category( ) == &OracleErrorCategory( );
+    const bool messagePreserved = std::string_view( exception.what( ) ).find( "table or view does not exist" ) != std::string_view::npos;
+    BOOST_TEST( errorCodePreserved );
+    BOOST_TEST( categoryPreserved );
+    BOOST_TEST( messagePreserved );
+}
+
 BOOST_AUTO_TEST_CASE( LoadsAndValidatesOracleConfiguration )
 {
     wchar_t temporaryDirectory[MAX_PATH + 1] = {};
@@ -46,14 +59,14 @@ BOOST_AUTO_TEST_CASE( LoadsAndValidatesOracleConfiguration )
     BOOST_CHECK( fixture.Password == L"p&q" );
     BOOST_CHECK( fixture.Alias == L"local" );
     Core::IO::File::WriteAllText( path, Core::AnsiString( "<settings><Oracle Username=\"u\" Password=\"p\"/></settings>" ) );
-    BOOST_CHECK_THROW( LocalFixture{ path }, Core::ArgumentException );
+    BOOST_CHECK_THROW( LocalFixture{ path }, std::invalid_argument );
     Core::IO::File::WriteAllText( path, Core::AnsiString( "<settings/>" ) );
-    BOOST_CHECK_THROW( LocalFixture{ path }, Core::ArgumentException );
+    BOOST_CHECK_THROW( LocalFixture{ path }, std::invalid_argument );
     Core::IO::File::WriteAllText( path, Core::AnsiString( "<settings></bad>" ) );
     BOOST_CHECK_THROW( LocalFixture{ path }, Core::RapidXml::rapidxml::parse_error );
     const std::wstring missingPath = standardPath + L".missing";
     const Core::WideString missing( missingPath.data( ), missingPath.size( ) );
-    BOOST_CHECK_THROW( LocalFixture{ missing }, Core::SystemException );
+    BOOST_CHECK_THROW( LocalFixture{ missing }, std::system_error );
 }
 
 BOOST_AUTO_TEST_SUITE_END( )

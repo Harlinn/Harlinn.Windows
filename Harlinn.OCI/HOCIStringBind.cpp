@@ -234,7 +234,7 @@ namespace Harlinn::OCI
         {
             if ( newLength > std::numeric_limits<UInt32>::max( ) / sizeof( wchar_t ) )
             {
-                HCC_THROW( ArgumentOutOfRangeException, L"newValue", L"String exceeds the OCI size limit" );
+                ThrowOutOfRange( L"newValue", L"String exceeds the OCI size limit" );
             }
             auto newByteLength = static_cast<UInt32>( newLength * sizeof( wchar_t ) );
             auto rc = OCIStringAssignText( environmentHandle, errorHandle,

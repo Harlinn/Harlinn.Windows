@@ -23,7 +23,7 @@
 #include <HCCCurrency.h>
 #include <HCCString.h>
 #include <HCCBinary.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCArray.h>
 #include <HCCVector.h>
 #include <HCCLogging.h>
@@ -89,8 +89,8 @@ namespace Harlinn::Common::Core::IO
     /// The template can also read length prefixed data from the underlying stream 
     /// into std::vector, std::array and c-style arrays, where the value type
     /// is any of the above.
-    /// Typed reads accumulate partial reads and throw EndOfStreamException if the stream ends early.
-    /// Invalid byte counts and misaligned string lengths cause an IOException. Excessive lengths
+    /// Typed reads accumulate partial reads and throw std::ios_base::failure if the stream ends early.
+    /// Invalid byte counts and misaligned string lengths cause an std::ios_base::failure. Excessive lengths
     /// cause a length_error. Collection destinations other than strings can be partially modified
     /// if reading fails. String destinations are replaced only after a complete read.
     /// Read values in the order written with matching networkByteOrder and use7BitEncodedSize
@@ -109,11 +109,11 @@ namespace Harlinn::Common::Core::IO
                 const auto bytesRead = static_cast<Derived&>( *this ).Read( destination, request );
                 if ( bytesRead < 0 || static_cast<unsigned long long>( bytesRead ) > request )
                 {
-                    HCC_THROW( IO::IOException, L"Invalid stream read result" );
+                    ThrowIOError( L"Invalid stream read result" );
                 }
                 if ( bytesRead == 0 )
                 {
-                    HCC_THROW( IO::EndOfStreamException );
+                    ThrowIOError(  );
                 }
                 destination += static_cast<size_t>( bytesRead );
                 size -= static_cast<size_t>( bytesRead );
@@ -357,7 +357,7 @@ namespace Harlinn::Common::Core::IO
             const auto byteLength = Read7BitEncoded( );
             if ( byteLength % sizeof( ValueType ) != 0 )
             {
-                HCC_THROW( IO::IOException, L"Invalid string byte length" );
+                ThrowIOError( L"Invalid string byte length" );
             }
             if ( byteLength > ( std::numeric_limits<size_t>::max )( ) )
             {
@@ -521,7 +521,7 @@ namespace Harlinn::Common::Core::IO
             auto count = ReadSize( );
             if ( count != result.size( ) )
             {
-                HCC_THROW(ArgumentException, L"Unexpected array size", L"result" );
+                ThrowInvalidArgument( L"Unexpected array size", L"result" );
             }
 
             if ( count != 0 )
@@ -567,7 +567,7 @@ namespace Harlinn::Common::Core::IO
             auto count = ReadSize( );
             if ( count != arraySize )
             {
-                HCC_THROW(ArgumentException, L"Unexpected array size", L"result" );
+                ThrowInvalidArgument( L"Unexpected array size", L"result" );
             }
 
             if ( arraySize != 0 )
@@ -669,7 +669,7 @@ namespace Harlinn::Common::Core::IO
             const auto received = static_cast<long long>( inStream_.Read( direct ? destination : buffer_, request ) );
             if ( received < 0 || static_cast<unsigned long long>( received ) > request )
             {
-                HCC_THROW( IO::IOException, L"Invalid stream read result" );
+                ThrowIOError( L"Invalid stream read result" );
             }
             const auto count = static_cast<size_t>( received );
             if ( direct )

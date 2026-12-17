@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #ifndef __HCCDATETIME_H__
 #define __HCCDATETIME_H__
 /*
@@ -190,7 +190,7 @@ namespace Harlinn::Common::Core
         {
             if ( !IsAdditionSafe( first, second ) )
             {
-                throw OverflowException( );
+                ThrowOverflowError(  );
             }
             return first + second;
         }
@@ -199,7 +199,7 @@ namespace Harlinn::Common::Core
         {
             if ( !IsSubtractionSafe( first, second ) )
             {
-                throw OverflowException( );
+                ThrowOverflowError(  );
             }
             return first - second;
         }
@@ -229,14 +229,14 @@ namespace Harlinn::Common::Core
         /// Range considerations:
         /// - The function checks that the computed millisecond value fits in the library's allowed range
         ///   (see <c>TimeBase::MaxMilliSeconds</c> / <c>TimeBase::MinMilliSeconds</c>). If the millisecond value would
-        ///   overflow 64-bit ticks it throws <see cref="OverflowException"/>.
+        ///   overflow 64-bit ticks it throws <see cref="std::overflow_error"/>.
         /// </para>
         /// <para>
         /// Thread-safety: function is pure (no side effects) and safe to call concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="ArgumentException">Thrown when <paramref name="theValue"/> is NaN.</exception>
-        /// <exception cref="OverflowException">Thrown when the computed millisecond value is outside the representable range and would overflow ticks.</exception>
+        /// <exception cref="std::invalid_argument">Thrown when <paramref name="theValue"/> is NaN.</exception>
+        /// <exception cref="std::overflow_error">Thrown when the computed millisecond value is outside the representable range and would overflow ticks.</exception>
         /// <example>
         /// <code language="cpp">
         /// // 1.5 seconds -> milliseconds = 1.5 * TimeSpan::MillisPerSecond (1500), rounded -> TimeSpan of 1500 ms
@@ -284,7 +284,7 @@ namespace Harlinn::Common::Core
         ///   totalMillis = ((days * 24 + hours) * 3600 + minutes * 60 + seconds) * 1000 + milliseconds.
         ///   The final result is totalMillis * `TicksPerMillisecond` (where `TicksPerMillisecond` == 10,000).
         /// - The function performs a range check on the total millisecond value and throws
-        ///   `ArgumentOutOfRangeException` if the total milliseconds fall outside the representable range
+        ///   `std::out_of_range` if the total milliseconds fall outside the representable range
         ///   (see `TimeBase::MaxMilliSeconds` and `TimeBase::MinMilliSeconds`).
         /// - Typical callers pass small, non-negative values for hours/minutes/seconds/milliseconds and
         ///   use `days` for multi-day intervals. If callers supply component values outside the usual
@@ -297,7 +297,7 @@ namespace Harlinn::Common::Core
         ///   before calling such APIs.
         /// - The function is thread-safe and has no side-effects; it uses only integer arithmetic.
         /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
+        /// <exception cref="std::out_of_range">
         /// Thrown when the computed total interval in milliseconds is outside the allowed range.
         /// </exception>
         HCC_EXPORT static long long TimeToTicks( int days, int hours, int minutes, int seconds = 0, int milliseconds = 0 );
@@ -328,7 +328,7 @@ namespace Harlinn::Common::Core
         ///     (no rounding). Sub-tick fractions are discarded.
         /// - Precision & rounding: fractional seconds are converted to whole ticks by truncation. Callers that require a different rounding
         ///   policy should perform rounding before calling this function.
-        /// - Range & overflow: the function performs range checks and will throw <see cref="ArgumentOutOfRangeException"/> when the computed
+        /// - Range & overflow: the function performs range checks and will throw <see cref="std::out_of_range"/> when the computed
         ///   tick count would fall outside the representable range of <c>long long</c> (or the library limits). All intermediate multiplications
         ///   and additions are checked for overflow to avoid undefined behavior.
         /// - Semantics for out-of-range component values: this routine does not normalize per-field ranges (for example hours &gt;= 24).
@@ -337,8 +337,8 @@ namespace Harlinn::Common::Core
         /// - Complexity: O(1).
         /// </para>
         /// </remarks>
-        /// <exception cref="ArgumentException">Thrown when <paramref name="fraction"/> is NaN.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when the computed tick count would overflow the representable range.</exception>
+        /// <exception cref="std::invalid_argument">Thrown when <paramref name="fraction"/> is NaN.</exception>
+        /// <exception cref="std::out_of_range">Thrown when the computed tick count would overflow the representable range.</exception>
         /// <example>
         /// <code language="cpp">
         /// // 1 day, 2 hours, 3 minutes, 4.5 seconds -> ticks
@@ -386,7 +386,7 @@ namespace Harlinn::Common::Core
             if ( !std::isfinite( tickCount ) || tickCount < static_cast<long double>( MinInt64 ) ||
                 tickCount > static_cast<long double>( MaxInt64 ) )
             {
-                throw OverflowException( );
+                ThrowOverflowError(  );
             }
             return ticks.count( );
         }
@@ -441,7 +441,7 @@ namespace Harlinn::Common::Core
                     ( count < static_cast<long double>( std::numeric_limits<typename DurationT::rep>::lowest( ) ) ||
                     count > static_cast<long double>( std::numeric_limits<typename DurationT::rep>::max( ) ) ) ) )
             {
-                throw OverflowException( );
+                ThrowOverflowError(  );
             }
             return result;
         }
@@ -542,11 +542,11 @@ namespace Harlinn::Common::Core
         /// - The unit used is ticks where 1 tick = 100 nanoseconds. The combination of components is converted to
         ///   total milliseconds and then to ticks.
         /// - If the resulting total milliseconds falls outside the representable range (see <c>TimeBase::MaxMilliSeconds</c>
-        ///   / <c>TimeBase::MinMilliSeconds</c>), an <see cref="ArgumentOutOfRangeException"/> is thrown.
+        ///   / <c>TimeBase::MinMilliSeconds</c>), an <see cref="std::out_of_range"/> is thrown.
         /// - This constructor does not perform per-field range normalization (for example hours >= 24); callers that need
         ///   normalized component semantics should normalize before calling.
         /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when the computed total interval is outside the allowed range.</exception>
+        /// <exception cref="std::out_of_range">Thrown when the computed total interval is outside the allowed range.</exception>
         /// <example>
         /// <code language="cpp">
         /// // 1 hour 30 minutes:
@@ -588,7 +588,7 @@ namespace Harlinn::Common::Core
         /// - The constructor is not constexpr and may throw when the computed total interval is out of range.
         /// - Thread-safety: the constructor is pure (no global state) and safe to call concurrently.
         /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when the computed total interval in milliseconds is outside the allowed range.</exception>
+        /// <exception cref="std::out_of_range">Thrown when the computed total interval in milliseconds is outside the allowed range.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Two days, 3 hours, 15 minutes and 30 seconds:
@@ -636,7 +636,7 @@ namespace Harlinn::Common::Core
         /// - This constructor may throw when the computed total interval is out of the representable range.
         /// - Thread-safety: the constructor performs only local computations and is safe to call concurrently.
         /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when the computed total interval in milliseconds is outside the allowed range.</exception>
+        /// <exception cref="std::out_of_range">Thrown when the computed total interval in milliseconds is outside the allowed range.</exception>
         /// <example>
         /// <code language="cpp">
         /// // 1 day, 2 hours, 3 minutes, 4 seconds, 500 milliseconds
@@ -680,12 +680,12 @@ namespace Harlinn::Common::Core
         /// - Fractional seconds are truncated to whole ticks (no rounding). Callers that require a specific rounding policy
         ///   should convert/round prior to construction or construct from ticks directly.
         /// - Range &amp; overflow: if the computed tick count is outside the representable range
-        ///   (<see cref="TimeBase::MinTicks"/> .. <see cref="TimeBase::MaxTicks"/>), an <see cref="ArgumentOutOfRangeException"/>
+        ///   (<see cref="TimeBase::MinTicks"/> .. <see cref="TimeBase::MaxTicks"/>), an <see cref="std::out_of_range"/>
         ///   is thrown by <see cref="TimeToTicks(int,int,int,int,double)"/>.
         /// - Thread-safety: constructor performs only local computations and is safe to call concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when the computed total interval in ticks is outside the allowed range.</exception>
+        /// <exception cref="std::out_of_range">Thrown when the computed total interval in ticks is outside the allowed range.</exception>
         /// <example>
         /// <code language="cpp">
         /// // 1 day, 2 hours, 3 minutes, 4.5 seconds
@@ -1796,8 +1796,8 @@ namespace Harlinn::Common::Core
         ///   should perform the rounding themselves and use <see cref="TimeSpan::FromMilliseconds(double)"/> or
         ///   construct from ticks directly.
         /// - Exceptions:
-        ///   - <see cref="ArgumentException"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
-        ///   - <see cref="OverflowException"/> is thrown when the computed millisecond value is outside the representable range
+        ///   - <see cref="std::invalid_argument"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
+        ///   - <see cref="std::overflow_error"/> is thrown when the computed millisecond value is outside the representable range
         ///     (see <c>TimeBase::MaxMilliSeconds</c> / <c>TimeBase::MinMilliSeconds</c>).
         /// - Complexity: O(1). The function is thread-safe and has no side-effects other than constructing the result.
         /// </remarks>
@@ -1828,8 +1828,8 @@ namespace Harlinn::Common::Core
         ///   should perform the rounding themselves and use <see cref="TimeSpan::FromMilliseconds(double)"/> or
         ///   construct from ticks directly.
         /// - Exceptions:
-        ///   - <see cref="ArgumentException"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
-        ///   - <see cref="OverflowException"/> is thrown when the computed millisecond value is outside the representable range
+        ///   - <see cref="std::invalid_argument"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
+        ///   - <see cref="std::overflow_error"/> is thrown when the computed millisecond value is outside the representable range
         ///     (see <c>TimeBase::MaxMilliSeconds</c> / <c>TimeBase::MinMilliSeconds</c>).
         /// - Complexity: O(1). The function is thread-safe and has no side-effects other than constructing the result.
         /// </remarks>
@@ -1860,8 +1860,8 @@ namespace Harlinn::Common::Core
         ///   should perform the rounding themselves and use <see cref="TimeSpan::FromMilliseconds(double)"/> or
         ///   construct from ticks directly.
         /// - Exceptions:
-        ///   - <see cref="ArgumentException"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
-        ///   - <see cref="OverflowException"/> is thrown when the computed millisecond value is outside the representable range
+        ///   - <see cref="std::invalid_argument"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
+        ///   - <see cref="std::overflow_error"/> is thrown when the computed millisecond value is outside the representable range
         ///     (see <c>TimeBase::MaxMilliSeconds</c> / <c>TimeBase::MinMilliSeconds</c>).
         /// - Complexity: O(1). The function is thread-safe and has no side-effects other than constructing the result.
         /// </remarks>
@@ -1892,8 +1892,8 @@ namespace Harlinn::Common::Core
         ///   should perform the rounding themselves and use <see cref="TimeSpan::FromMilliseconds(double)"/> or
         ///   construct from ticks directly.
         /// - Exceptions:
-        ///   - <see cref="ArgumentException"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
-        ///   - <see cref="OverflowException"/> is thrown when the computed millisecond value is outside the representable range
+        ///   - <see cref="std::invalid_argument"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
+        ///   - <see cref="std::overflow_error"/> is thrown when the computed millisecond value is outside the representable range
         ///     (see <c>TimeBase::MaxMilliSeconds</c> / <c>TimeBase::MinMilliSeconds</c>).
         /// - Complexity: O(1). The function is thread-safe and has no side-effects other than constructing the result.
         /// </remarks>
@@ -1920,8 +1920,8 @@ namespace Harlinn::Common::Core
         /// - Implementation delegates to <see cref="Interval(double,int)"/> using a scale factor of <c>1</c> (milliseconds).
         /// - Rounding behavior: fractional milliseconds are rounded to the nearest whole millisecond by <see cref="Interval(double,int)"/>.
         /// - Exceptions:
-        ///   - <see cref="ArgumentException"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
-        ///   - <see cref="OverflowException"/> is thrown when the computed millisecond value is outside the representable range
+        ///   - <see cref="std::invalid_argument"/> is thrown by <see cref="Interval(double,int)"/> when <paramref name="value"/> is NaN.
+        ///   - <see cref="std::overflow_error"/> is thrown when the computed millisecond value is outside the representable range
         ///     (see <c>TimeBase::MaxMilliSeconds</c> / <c>TimeBase::MinMilliSeconds</c>).
         /// - Complexity: O(1). The function is thread-safe and has no side-effects other than constructing the result.
         /// </remarks>

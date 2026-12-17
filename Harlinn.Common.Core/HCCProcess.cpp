@@ -122,7 +122,7 @@ namespace Harlinn::Common::Core
             {
                 if ( ContainsNul( argument ) )
                 {
-                    throw ArgumentException( L"An argument contains an embedded NUL.", L"arguments" );
+                    ThrowInvalidArgument( L"An argument contains an embedded NUL.", L"arguments" );
                 }
                 if ( !result.empty( ) )
                 {
@@ -132,7 +132,7 @@ namespace Harlinn::Common::Core
             }
             if ( result.empty( ) )
             {
-                throw ArgumentException( L"A command line or executable name is required.", L"options" );
+                ThrowInvalidArgument( L"A command line or executable name is required.", L"options" );
             }
             return result;
         }
@@ -149,7 +149,7 @@ namespace Harlinn::Common::Core
                 auto last = raw.size( );
                 if ( last < 2 || raw[ last - 1 ] != L'\0' || raw[ last - 2 ] != L'\0' )
                 {
-                    throw ArgumentException( L"A raw Unicode environment block must end with two NUL characters.", L"environment" );
+                    ThrowInvalidArgument( L"A raw Unicode environment block must end with two NUL characters.", L"environment" );
                 }
                 return std::vector<wchar_t>( raw.begin( ), raw.end( ) );
             }
@@ -181,7 +181,7 @@ namespace Harlinn::Common::Core
                 const auto& raw = options.Environment( );
                 if ( raw.size( ) < 2 || raw[ raw.size( ) - 1 ] != L'\0' || raw[ raw.size( ) - 2 ] != L'\0' )
                 {
-                    throw ArgumentException( L"A raw Unicode environment block must end with two NUL characters.", L"environment" );
+                    ThrowInvalidArgument( L"A raw Unicode environment block must end with two NUL characters.", L"environment" );
                 }
                 for ( size_t offset = 0; offset + 1 < raw.size( ) && raw[offset]; )
                 {
@@ -218,7 +218,7 @@ namespace Harlinn::Common::Core
             }
             if ( result.size( ) > 32767 ) 
             {
-                throw ArgumentException( L"The Unicode environment block exceeds the Windows process limit.", L"environment" );
+                ThrowInvalidArgument( L"The Unicode environment block exceeds the Windows process limit.", L"environment" );
             }
             return result;
         }
@@ -270,17 +270,17 @@ namespace Harlinn::Common::Core
     {
         if ( ( options.RedirectStandardInput( ) || options.RedirectStandardOutput( ) || options.RedirectStandardError( ) ) && options.InheritHandles( ) )
         {
-            throw ArgumentException( L"Handle inheritance cannot be combined with isolated standard-stream redirection.", L"options" );
+            ThrowInvalidArgument( L"Handle inheritance cannot be combined with isolated standard-stream redirection.", L"options" );
         }
 
         WideString commandLineText = MakeCommandLine( options );
         if ( ContainsNul( commandLineText ) ) 
         {
-            throw ArgumentException( L"The command line contains an embedded NUL.", L"commandLine" );
+            ThrowInvalidArgument( L"The command line contains an embedded NUL.", L"commandLine" );
         }
         if ( commandLineText.size( ) >= 32767 )
         {
-            throw ArgumentException( L"The command line exceeds the Windows process limit.", L"commandLine" );
+            ThrowInvalidArgument( L"The command line exceeds the Windows process limit.", L"commandLine" );
         }
         std::vector<wchar_t> commandLine( commandLineText.begin( ), commandLineText.end( ) );
         commandLine.push_back( L'\0' );
@@ -421,7 +421,7 @@ namespace Harlinn::Common::Core
     {
         if ( processId == 0 )
         {
-            throw ArgumentException( L"Process identifier must be nonzero.", L"processId" );
+            ThrowInvalidArgument( L"Process identifier must be nonzero.", L"processId" );
         }
         SetHandle( OpenProcessForId( processId, desiredAccess ) );
     }
@@ -451,7 +451,7 @@ namespace Harlinn::Common::Core
     {
         if ( !GetHandle( ) || !processId_ )
         {
-            throw InvalidOperationException( L"The Process object is not associated with an open process." );
+            ThrowLogicError( L"The Process object is not associated with an open process." );
         }
     }
 
@@ -551,7 +551,7 @@ namespace Harlinn::Common::Core
         }
         if ( result == STILL_ACTIVE && !HasExited( ) )
         {
-            throw InvalidOperationException( L"The process has not exited." );
+            ThrowLogicError( L"The process has not exited." );
         }
         return result;
     }
@@ -747,7 +747,7 @@ namespace Harlinn::Common::Core
         }
         if ( !exit.dwLowDateTime && !exit.dwHighDateTime )
         {
-            throw InvalidOperationException( L"The process has not exited." );
+            ThrowLogicError( L"The process has not exited." );
         }
         return ToDateTime( exit );
     }
@@ -806,7 +806,7 @@ namespace Harlinn::Common::Core
         EnsureProcessHandle( );
         if ( !affinity )
         {
-            throw ArgumentException( L"Processor affinity cannot be zero.", L"affinity" );
+            ThrowInvalidArgument( L"Processor affinity cannot be zero.", L"affinity" );
         }
         DWORD_PTR processMask = 0, systemMask = 0;
         if ( !GetProcessAffinityMask( GetHandle( ), &processMask, &systemMask ) )
@@ -815,7 +815,7 @@ namespace Harlinn::Common::Core
         }
         if ( ( affinity & systemMask ) != affinity )
         {
-            throw ArgumentException( L"Processor affinity includes unavailable processors.", L"affinity" );
+            ThrowInvalidArgument( L"Processor affinity includes unavailable processors.", L"affinity" );
         }
         if ( !SetProcessAffinityMask( GetHandle( ), affinity ) )
         {
@@ -896,7 +896,7 @@ namespace Harlinn::Common::Core
         }
         if ( !stream ) 
         {
-            throw InvalidOperationException( L"The requested standard stream was not redirected." );
+            ThrowLogicError( L"The requested standard stream was not redirected." );
         }
 
         HANDLE duplicatedHandle = nullptr;
@@ -934,7 +934,7 @@ namespace Harlinn::Common::Core
     {
         if ( !standardInput_ ) 
         {
-            throw InvalidOperationException( L"Standard input was not redirected." );
+            ThrowLogicError( L"Standard input was not redirected." );
         }
         return standardInput_;
     }
@@ -943,7 +943,7 @@ namespace Harlinn::Common::Core
     {
         if ( !standardOutput_ ) 
         {
-            throw InvalidOperationException( L"Standard output was not redirected." );
+            ThrowLogicError( L"Standard output was not redirected." );
         }
         return standardOutput_;
     }
@@ -952,7 +952,7 @@ namespace Harlinn::Common::Core
     {
         if ( !standardError_ )
         {
-            throw InvalidOperationException( L"Standard error was not redirected." );
+            ThrowLogicError( L"Standard error was not redirected." );
         }
         return standardError_;
     }

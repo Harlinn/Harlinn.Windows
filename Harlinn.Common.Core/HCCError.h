@@ -24,14 +24,46 @@
 namespace Harlinn::Common::Core
 {
     /// <summary>
-    /// Checks an HRESULT value and throws a COM exception if the result indicates failure.
+    /// Returns the process-wide error category used for HRESULT values.
+    /// </summary>
+    /// <returns>The HRESULT error category.</returns>
+    HCC_EXPORT const std::error_category& HResultErrorCategory( ) noexcept;
+
+    /// <summary>
+    /// Returns the process-wide error category used for Winsock values.
+    /// </summary>
+    /// <returns>The Winsock error category.</returns>
+    HCC_EXPORT const std::error_category& WinsockErrorCategory( ) noexcept;
+
+    /// <summary>
+    /// Creates an error code that preserves an HRESULT without changing its facility bits.
+    /// </summary>
+    /// <param name="hresult">The HRESULT value.</param>
+    /// <returns>An error code in the HRESULT category.</returns>
+    HCC_EXPORT std::error_code MakeHResultErrorCode( HRESULT hresult ) noexcept;
+
+    /// <summary>
+    /// Creates an error code for a Win32 error value.
+    /// </summary>
+    /// <param name="errorId">The Win32 error value.</param>
+    /// <returns>An error code using the standard system category.</returns>
+    HCC_EXPORT std::error_code MakeWin32ErrorCode( DWORD errorId ) noexcept;
+
+    /// <summary>
+    /// Creates an error code for a Winsock error value.
+    /// </summary>
+    /// <param name="errorId">The Winsock error value.</param>
+    /// <returns>An error code in the Winsock category.</returns>
+    HCC_EXPORT std::error_code MakeWinsockErrorCode( int errorId ) noexcept;
+
+    /// <summary>
+    /// Checks an HRESULT value and throws std::system_error when it indicates failure.
     /// </summary>
     /// <param name="hresult">The HRESULT to check.</param>
-    /// <remarks>
-    /// This is a convenience helper that throws a COMException when FAILED(hresult) is true.
-    /// It delegates the actual exception construction to <see cref="ThrowHRESULT" />.
-    /// </remarks>
-    HCC_EXPORT void CheckHRESULT( HRESULT hresult );
+    /// <param name="interfacePointer">Optional COM interface that may provide richer error information.</param>
+    /// <param name="location">The source location of the check.</param>
+    HCC_EXPORT void CheckHRESULT( HRESULT hresult, IUnknown* interfacePointer = nullptr,
+        std::source_location location = std::source_location::current( ) );
 
     /// <summary>
     /// Formats an HRESULT into a readable wide string message.
@@ -51,106 +83,13 @@ namespace Harlinn::Common::Core
     /// </summary>
     /// <param name="hresult">The HRESULT value describing the error.</param>
     /// <remarks>
-    /// This function attempts to format a human-readable message for the HRESULT using
-    /// <see cref="FormatMessageW" /> into a thread-local buffer. If a message is available,
-    /// it constructs and throws a <see cref="Runtime::InteropServices::COMException" /> using that message.
-    /// If no message can be found, a generic "Unknown error" message is used instead.
+    /// This function preserves the HRESULT value and facility in a <c>std::system_error</c>.
+    /// The associated error category formats a human-readable message when Windows provides one.
     /// This function is marked [[noreturn]] and will always throw an exception.
     /// </remarks>
     [[noreturn]] HCC_EXPORT void ThrowHRESULT( HRESULT hresult );
 
-    /// <summary>
-    /// Checks a COM HRESULT and throws a rich COMException if it indicates failure.
-    /// </summary>
-    /// <param name="hresult">
-    /// The HRESULT value to validate. If it indicates failure (FAILED(hresult)), the function 
-    /// will attempt to obtain rich error information and throw.
-    /// </param>
-    /// <param name="itf">
-    /// Optional pointer to the COM object (IUnknown) that produced the HRESULT. When provided, 
-    /// this function will QueryInterface for ISupportErrorInfo and prefer component-provided 
-    /// error information from IErrorInfo associated with the current thread. May be nullptr.
-    /// </param>
-    /// <exception cref="Runtime::InteropServices::COMException">
-    /// Thrown when <paramref name="hresult"/> indicates failure. The thrown exception message will 
-    /// prefer the component-provided IErrorInfo description when available, otherwise the thread 
-    /// IErrorInfo description, and as a last resort the system message for the HRESULT.
-    /// </exception>
-    /// <remarks>
-    /// - Prefer passing the COM object that generated the HRESULT so richer, component-specific error descriptions can be retrieved.
-    /// - The function attempts ISupportErrorInfo -> GetErrorInfo -> IErrorInfo::GetDescription, releasing all COM pointers it obtains.
-    /// - If no richer information is available, the function falls back to using the system message via ThrowHRESULT.
-    /// - This function does not modify thread error state beyond reading it; it always releases any COM interfaces it acquires.
-    /// </remarks>
-    HCC_EXPORT void CheckHRESULT( HRESULT hresult, IUnknown* itf );
-    
-    /// <summary>
-    /// Validates a COM <paramref name="hresult"/> and throws a rich <see cref="Runtime::InteropServices::COMException"/>
-    /// when the result indicates failure.
-    /// </summary>
-    /// <param name="hresult">
-    /// The HRESULT value to check. If FAILED(hresult) the function attempts to retrieve richer error information and will throw.
-    /// </param>
-    /// <param name="function">
-    /// Name of the function (or symbolic location) where the check is performed. Used to populate the thrown exception's location.
-    /// </param>
-    /// <param name="filename">
-    /// Source file name where the check is performed. Used to populate the thrown exception's location.
-    /// </param>
-    /// <param name="lineNumber">
-    /// Source line number where the check is performed. Used to populate the thrown exception's location.
-    /// </param>
-    /// <exception cref="Runtime::InteropServices::COMException">
-    /// Thrown when <paramref name="hresult"/> indicates failure. The thrown exception will prefer the component-provided
-    /// <c>IErrorInfo</c> description when available, otherwise the thread <c>IErrorInfo</c> description, and as a last resort
-    /// the system message for the HRESULT.
-    /// </exception>
-    /// <remarks>
-    /// - If a COM object pointer is available at the call site, pass it to overloads that accept an <c>IUnknown*</c> so the implementation
-    ///   can QueryInterface for <c>ISupportErrorInfo</c> and prefer component-provided error descriptions.
-    /// - All COM interfaces and BSTRs acquired are released/freed before throwing.
-    /// - The function constructs an <c>ExceptionLocation</c> from <paramref name="function"/>, <paramref name="filename"/> and <paramref name="lineNumber"/>
-    ///   and uses it when throwing to provide source location context.
-    /// </remarks>
-    HCC_EXPORT void CheckHRESULT( HRESULT hresult, const wchar_t* function, const wchar_t* filename, int lineNumber );
 
-    // <summary>
-    // Checks a COM HRESULT and throws a rich <see cref="Runtime::InteropServices::COMException"/> 
-    // when it indicates failure.
-    // </summary>
-    // <param name="hresult">
-    // The HRESULT value to verify. If it indicates failure (FAILED(hresult)), the function will attempt to 
-    // obtain rich error information and throw an exception.
-    // </param>
-    // <param name="itf">
-    // Optional pointer to the COM object (IUnknown) that produced the HRESULT. When provided, the function 
-    // will QueryInterface for <c>ISupportErrorInfo</c> and prefer component-provided error information 
-    // retrieved via the thread <c>IErrorInfo</c>. May be <c>nullptr</c>.
-    // </param>
-    // <param name="function">
-    // Name of the function where the HRESULT was checked. Used to create an <c>ExceptionLocation</c> for 
-    // the thrown exception.
-    // </param>
-    // <param name="filename">
-    // Source file name where the HRESULT was checked. Used to create an <c>ExceptionLocation</c> for the 
-    // thrown exception.
-    // </param>
-    // <param name="lineNumber">
-    // Source line number where the HRESULT was checked. Used to create an <c>ExceptionLocation</c> for 
-    // the thrown exception.
-    // </param>
-    // <exception cref="Runtime::InteropServices::COMException">
-    // Thrown when <paramref name="hresult"/> indicates failure. The exception message will prefer 
-    // component-provided <c>IErrorInfo</c> description when available, otherwise the thread <c>IErrorInfo</c> 
-    // description, and as a last resort the system message for the HRESULT.
-    // </exception>
-    // <remarks>
-    // - The function releases any COM interfaces it obtains (<c>ISupportErrorInfo</c>, <c>IErrorInfo</c>).
-    // - Prefer passing the producing COM object as <paramref name="itf"/> to obtain richer error descriptions.
-    // - This routine constructs an <c>ExceptionLocation</c> from <paramref name="function"/>, <paramref name="filename"/>, and <paramref name="lineNumber"/> and uses it when throwing.
-    // <seealso cref="ThrowHRESULT"/>
-    // </remarks>
-    HCC_EXPORT void CheckHRESULT( HRESULT hresult, IUnknown* itf, const wchar_t* function, const wchar_t* filename, int lineNumber );
     /// <summary>
     /// Formats a Windows system error code (DWORD) into a wide string using system message tables.
     /// </summary>
@@ -179,11 +118,11 @@ namespace Harlinn::Common::Core
     /// <remarks>
     /// This convenience wrapper retrieves the last error code for the calling thread by calling
     /// <c>GetLastError()</c> and forwards it to <see cref="ThrowOSError"/> which formats the
-    /// system message and throws a <see cref="Harlinn::Common::Core::SystemException"/> when
+    /// system message and throws a <see cref="std::system_error"/> when
     /// the error code is non-zero. Use this function immediately after a failing Win32 API
     /// call to convert the thread-local error code into a descriptive exception.
     /// </remarks>
-    /// <exception cref="Harlinn::Common::Core::SystemException">
+    /// <exception cref="std::system_error">
     /// Thrown when the last Win32 error code is non-zero. The message will contain the system
     /// description for the error code when available, otherwise "Unknown error".
     /// </exception>
@@ -195,28 +134,28 @@ namespace Harlinn::Common::Core
     ///     // ::SomeWin32Api(...);
     ///     ThrowLastOSError(); // throws if ::GetLastError() != 0
     /// }
-    /// catch ( const Harlinn::Common::Core::SystemException& ex )
+    /// catch ( const std::system_error& ex )
     /// {
     ///     // handle error
     /// }
     /// </example>
     HCC_EXPORT void ThrowLastOSError( );
     /// <summary>
-    /// Throws a Core::SystemException corresponding to a Win32 error code.
+    /// Throws a std::system_error corresponding to a Win32 error code.
     /// </summary>
     /// <param name="errorId">
     /// The Win32 error code to translate and throw as an exception.
     /// Typically obtained from ::GetLastError() or other Win32 APIs.
     /// If <c>errorId</c> is zero this function does nothing.
     /// </param>
-    /// <exception cref="Harlinn::Common::Core::SystemException">
+    /// <exception cref="std::system_error">
     /// Thrown when <paramref name="errorId"/> is non-zero. If a system
     /// message can be obtained using <c>FormatMessageW</c> it will be used as the
     /// exception message; otherwise the literal "Unknown error" is used.
     /// </exception>
     HCC_EXPORT void ThrowOSError( DWORD errorId );
     /// <summary>
-    /// Throws a COMException indicating that a queried interface is not available.
+    /// Throws a std::system_error indicating that a queried interface is not available.
     /// </summary>
     /// <remarks>Convenience helper that throws a COM-specific exception with a short message.</remarks>
     [[noreturn]] HCC_EXPORT void ThrowNoInterface( );
@@ -226,21 +165,21 @@ namespace Harlinn::Common::Core
     /// <remarks>Convenience helper used to signal null pointer errors in native code.</remarks>
     [[noreturn]] HCC_EXPORT void ThrowPointerIsNULL( );
     /// <summary>
-    /// Throws a SystemException indicating an invalid handle was encountered.
+    /// Throws a std::system_error indicating an invalid handle was encountered.
     /// </summary>
     /// <remarks>Convenience helper used where an invalid or closed handle is detected.</remarks>
     [[noreturn]] HCC_EXPORT void ThrowInvalidHandle( );
     /// <summary>
-    /// Throws a NullReferenceException with no message.
+    /// Throws a std::invalid_argument with no message.
     /// </summary>
     [[noreturn]] HCC_EXPORT void ThrowNullReferenceException( );
     /// <summary>
-    /// Throws a NullReferenceException with a narrow-string message.
+    /// Throws a std::invalid_argument with a narrow-string message.
     /// </summary>
     /// <param name="message">A null-terminated narrow (UTF-8/ANSI) message describing the error.</param>
     [[noreturn]] HCC_EXPORT void ThrowNullReferenceException( const char* message );
     /// <summary>
-    /// Throws a NullReferenceException with a wide-string message.
+    /// Throws a std::invalid_argument with a wide-string message.
     /// </summary>
     /// <param name="message">A null-terminated wide (UTF-16) message describing the error.</param>
     [[noreturn]] HCC_EXPORT void ThrowNullReferenceException( const wchar_t* message );
@@ -274,6 +213,163 @@ namespace Harlinn::Common::Core
             ThrowPointerIsNULL( );
         }
     }
+
+    /// <summary>
+    /// Converts a narrow diagnostic value to the UTF-8 message used by standard exceptions.
+    /// </summary>
+    /// <param name="message">The diagnostic value.</param>
+    /// <returns>The UTF-8 diagnostic text.</returns>
+    HCC_EXPORT std::string ExceptionMessage( const char* message );
+
+    /// <summary>
+    /// Converts a wide diagnostic value to the UTF-8 message used by standard exceptions.
+    /// </summary>
+    /// <param name="message">The diagnostic value.</param>
+    /// <returns>The UTF-8 diagnostic text.</returns>
+    HCC_EXPORT std::string ExceptionMessage( const wchar_t* message );
+
+    /// <summary>
+    /// Converts a narrow string to the UTF-8 message used by standard exceptions.
+    /// </summary>
+    /// <param name="message">The diagnostic value.</param>
+    /// <returns>The UTF-8 diagnostic text.</returns>
+    HCC_EXPORT std::string ExceptionMessage( const AnsiString& message );
+
+    /// <summary>
+    /// Converts a wide string to the UTF-8 message used by standard exceptions.
+    /// </summary>
+    /// <param name="message">The diagnostic value.</param>
+    /// <returns>The UTF-8 diagnostic text.</returns>
+    HCC_EXPORT std::string ExceptionMessage( const WideString& message );
+
+    inline std::string ExceptionMessage( const std::string& message )
+    {
+        return message;
+    }
+
+    template<typename FirstT, typename... RestT>
+    std::string FirstExceptionMessage( FirstT&& first, RestT&&... )
+    {
+        return ExceptionMessage( std::forward<FirstT>( first ) );
+    }
+
+    inline std::string FirstExceptionMessage( )
+    {
+        return {};
+    }
+
+    template<typename LastT>
+    std::string LastExceptionMessage( LastT&& last )
+    {
+        return ExceptionMessage( std::forward<LastT>( last ) );
+    }
+
+    template<typename FirstT, typename... RestT>
+    std::string LastExceptionMessage( FirstT&&, RestT&&... rest )
+    {
+        return LastExceptionMessage( std::forward<RestT>( rest )... );
+    }
+
+    inline std::string LastExceptionMessage( )
+    {
+        return {};
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowInvalidArgument( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::invalid_argument( message.empty( ) ? "invalid argument" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowArgumentNull( ArgsT&&... args )
+    {
+        auto message = LastExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::invalid_argument( message.empty( ) ? "argument is null" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowOutOfRange( ArgsT&&... args )
+    {
+        auto message = LastExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::out_of_range( message.empty( ) ? "value is out of range" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowLogicError( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::logic_error( message.empty( ) ? "invalid operation" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowRuntimeError( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::runtime_error( message.empty( ) ? "runtime failure" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowDomainError( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::domain_error( message.empty( ) ? "numeric domain error" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowOverflowError( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::overflow_error( message.empty( ) ? "numeric overflow" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowIOError( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::ios_base::failure( message.empty( ) ? "I/O failure" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowFileNotFound( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::system_error( MakeWin32ErrorCode( ERROR_FILE_NOT_FOUND ), message.empty( ) ? "file not found" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowSocketError( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::system_error( MakeWinsockErrorCode( WSAGetLastError( ) ), message.empty( ) ? "socket failure" : message );
+    }
+
+    template<typename MessageT>
+    [[noreturn]] void ThrowSocketError( long long errorId, MessageT&& messageValue )
+    {
+        auto message = ExceptionMessage( std::forward<MessageT>( messageValue ) );
+        throw std::system_error( MakeWinsockErrorCode( static_cast<int>( errorId ) ), message.empty( ) ? "socket failure" : message );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowTimeout( ArgsT&&... args )
+    {
+        auto message = FirstExceptionMessage( std::forward<ArgsT>( args )... );
+        throw std::system_error( std::make_error_code( std::errc::timed_out ), message.empty( ) ? "operation timed out" : message );
+    }
+
+    [[noreturn]] inline void ThrowOutOfMemory( )
+    {
+        throw std::bad_alloc( );
+    }
+
+    template<typename... ArgsT>
+    [[noreturn]] void ThrowOutOfMemory( ArgsT&&... )
+    {
+        throw std::bad_alloc( );
+    }
+
     namespace Environment
     {
         /// <summary>
@@ -299,35 +395,65 @@ namespace Harlinn::Common::Core
     template<typename T>
     inline constexpr bool True_v = true;
 
-    class Exception;
-    HCC_EXPORT void ReportException( const Exception& exception, const wchar_t* function, const wchar_t* filename, int lineNumber );
-    HCC_EXPORT void ReportException( const std::exception& exception, const wchar_t* function, const wchar_t* filename, int lineNumber );
-    HCC_EXPORT void ReportUnknownException( const wchar_t* function, const wchar_t* filename, int lineNumber );
+    /// <summary>
+    /// Reports a standard exception at a native boundary.
+    /// </summary>
+    /// <param name="exception">The exception to report.</param>
+    /// <param name="function">The boundary function name.</param>
+    /// <param name="filename">The boundary source file.</param>
+    /// <param name="lineNumber">The boundary source line.</param>
+    HCC_EXPORT void ReportException( const std::exception& exception, const wchar_t* function, const wchar_t* filename, int lineNumber ) noexcept;
 
-    // <summary>
-    // <para>
-    // Thrown by Thread::Exit 
-    // </para>
-    // <para>
-    // Exception used to signal an explicit thread exit or abort carrying an exit code.
-    // </para>
-    // </summary>
-    // <remarks>
-    // Instances of this exception are thrown by thread control utilities (for example, Thread::Exit)
-    // to unwind native thread execution and communicate an exit code to the thread manager.
-    // Callers should only catch this exception if they intend to rethrow it or convert the exit code
-    // into an appropriate thread termination path. Treat this as a control-flow exception rather than
-    // an error condition: resources should rely on RAII for cleanup when this exception propagates.
-    // </remarks>
-    class ThreadAbortException
+    /// <summary>
+    /// Reports an unknown exception at a native boundary.
+    /// </summary>
+    /// <param name="function">The boundary function name.</param>
+    /// <param name="filename">The boundary source file.</param>
+    /// <param name="lineNumber">The boundary source line.</param>
+    HCC_EXPORT void ReportUnknownException( const wchar_t* function, const wchar_t* filename, int lineNumber ) noexcept;
+
+    /// <summary>
+    /// Reports the currently handled exception without allowing it to cross the boundary.
+    /// </summary>
+    HCC_EXPORT void ReportCurrentException( ) noexcept;
+
+    /// <summary>
+    /// Converts the currently handled exception to an HRESULT without allowing it to cross the boundary.
+    /// </summary>
+    /// <returns>The HRESULT that best represents the current exception.</returns>
+    HCC_EXPORT HRESULT CurrentExceptionToHRESULT( ) noexcept;
+
+    /// <summary>
+    /// Carries the exit code used by Thread::Exit while stack unwinding.
+    /// </summary>
+    /// <remarks>This control-flow exception is intentionally distinct from runtime failures.</remarks>
+    class ThreadExitException final : public std::exception
     {
         DWORD exitCode_;
     public:
-        ThreadAbortException( DWORD exitCode )
+        /// <summary>
+        /// Initializes a thread-exit exception.
+        /// </summary>
+        /// <param name="exitCode">The requested native thread exit code.</param>
+        explicit ThreadExitException( DWORD exitCode ) noexcept
             : exitCode_( exitCode )
         {
         }
-        DWORD ExitCode( ) const
+
+        /// <summary>
+        /// Returns a stable diagnostic message.
+        /// </summary>
+        /// <returns>A narrow diagnostic message.</returns>
+        const char* what( ) const noexcept override
+        {
+            return "thread exit requested";
+        }
+
+        /// <summary>
+        /// Returns the requested native thread exit code.
+        /// </summary>
+        /// <returns>The native thread exit code.</returns>
+        DWORD ExitCode( ) const noexcept
         {
             return exitCode_;
         }
@@ -340,8 +466,8 @@ namespace Harlinn::Common::Core
 /// </summary>
 /// <remarks>
 /// Behavior:
-/// - Rethrows <c>Harlinn::Common::Core::ThreadAbortException</c> to preserve thread-exit control flow.
-/// - Catches <c>Harlinn::Common::Core::Exception</c> and forwards it to <c>ReportException</c> together
+/// - Rethrows <c>Harlinn::Common::Core::ThreadExitException</c> to preserve thread-exit control flow.
+/// - Reports standard exceptions through <c>ReportCurrentException</c> together
 ///   with the current function, file and line information (via <c>CURRENT_FUNCTION</c>, <c>CURRENT_FILE</c> and <c>__LINE__</c>).
 /// - Catches <c>std::exception</c> and forwards it to <c>ReportException</c> with the same location info.
 /// - Catches all other exception types and forwards them to <c>ReportUnknownException</c> with location info.
@@ -359,21 +485,13 @@ namespace Harlinn::Common::Core
 /// <seealso cref="HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN">HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN</seealso>
 
 #define HCC_CATCH_ALL_AND_REPORT_EXCEPTION \
-    catch ( const Harlinn::Common::Core::ThreadAbortException& /*exception*/ ) \
+    catch ( const Harlinn::Common::Core::ThreadExitException& ) \
     { \
         throw; \
     } \
-    catch ( const Harlinn::Common::Core::Exception& exception ) \
-    { \
-        Harlinn::Common::Core::ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
-    } \
-    catch ( const std::exception& exception ) \
-    { \
-        Harlinn::Common::Core::ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
-    } \
     catch ( ... ) \
     { \
-        Harlinn::Common::Core::ReportUnknownException( CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
+        Harlinn::Common::Core::ReportCurrentException( ); \
     }
 
 /// <summary>
@@ -399,24 +517,9 @@ namespace Harlinn::Common::Core
 /// HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( );
 /// </example>
 #define HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN_HRESULT( ) \
-    catch ( const Harlinn::Common::Core::ThreadAbortException& /*exception*/ ) \
-    { \
-        throw; \
-    } \
-    catch ( const Harlinn::Common::Core::Exception& exception ) \
-    { \
-        Harlinn::Common::Core::ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
-        return exception.GetHRESULT( ); \
-    } \
-    catch ( const std::exception& exception ) \
-    { \
-        Harlinn::Common::Core::ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
-        return E_FAIL; \
-    } \
     catch ( ... ) \
     { \
-        Harlinn::Common::Core::ReportUnknownException( CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
-        return E_FAIL; \
+        return Harlinn::Common::Core::CurrentExceptionToHRESULT( ); \
     } \
     return S_OK
 
@@ -449,21 +552,9 @@ namespace Harlinn::Common::Core
 /// Use the _RETURN_HRESULT variant for COM methods that return an HRESULT.
 /// </seealso>
 #define HCC_COM_CATCH_ALL_REPORT_EXCEPTION_AND_RETURN( ) \
-    catch ( const Harlinn::Common::Core::ThreadAbortException& /*exception*/ ) \
-    { \
-        throw; \
-    } \
-    catch ( const Harlinn::Common::Core::Exception& exception ) \
-    { \
-        Harlinn::Common::Core::ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
-    } \
-    catch ( const std::exception& exception ) \
-    { \
-        Harlinn::Common::Core::ReportException( exception, CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
-    } \
     catch ( ... ) \
     { \
-        Harlinn::Common::Core::ReportUnknownException( CURRENT_FUNCTION, CURRENT_FILE, __LINE__ ); \
+        Harlinn::Common::Core::ReportCurrentException( ); \
     } \
     return
 

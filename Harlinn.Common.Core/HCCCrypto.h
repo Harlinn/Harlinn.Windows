@@ -136,7 +136,7 @@ namespace Harlinn::Common::Core::Crypto
         {
             if ( pointer == nullptr )
             {
-                throw ArgumentNullException( parameterName );
+                ThrowArgumentNull( parameterName );
             }
         }
 
@@ -144,7 +144,7 @@ namespace Harlinn::Common::Core::Crypto
         {
             if ( size > std::numeric_limits<DWORD>::max( ) )
             {
-                throw ArgumentOutOfRangeException( parameterName );
+                ThrowOutOfRange( parameterName );
             }
             return static_cast<DWORD>( size );
         }
@@ -166,7 +166,7 @@ namespace Harlinn::Common::Core::Crypto
     {
         if ( inputBuffer == nullptr && inputBufferSize != 0 )
         {
-            throw ArgumentNullException( "inputBuffer" );
+            ThrowArgumentNull( "inputBuffer" );
         }
         const DWORD inputSize = Internal::CheckedDwordSize( inputBufferSize, "inputBufferSize" );
         DWORD requiredStringBufferSize = 0;
@@ -196,7 +196,7 @@ namespace Harlinn::Common::Core::Crypto
     {
         if ( inputBuffer == nullptr && inputBufferSize != 0 )
         {
-            throw ArgumentNullException( "inputBuffer" );
+            ThrowArgumentNull( "inputBuffer" );
         }
         const DWORD inputSize = Internal::CheckedDwordSize( inputBufferSize, "inputBufferSize" );
         DWORD requiredStringBufferSize = 0;
@@ -231,7 +231,7 @@ namespace Harlinn::Common::Core::Crypto
     {
         if ( inputString == nullptr && inputStringLength != 0 )
         {
-            throw ArgumentNullException( "inputString" );
+            ThrowArgumentNull( "inputString" );
         }
         const DWORD inputLength = Internal::CheckedDwordSize( inputStringLength, "inputStringLength" );
         DWORD requiredBufferSize = 0;
@@ -254,7 +254,7 @@ namespace Harlinn::Common::Core::Crypto
     {
         if ( inputString == nullptr && inputStringLength != 0 )
         {
-            throw ArgumentNullException( "inputString" );
+            ThrowArgumentNull( "inputString" );
         }
         const DWORD inputLength = Internal::CheckedDwordSize( inputStringLength, "inputStringLength" );
         DWORD requiredBufferSize = 0;
@@ -285,7 +285,7 @@ namespace Harlinn::Common::Core::Crypto
     {
         if ( inputString == nullptr && inputStringLength != 0 )
         {
-            throw ArgumentNullException( "inputString" );
+            ThrowArgumentNull( "inputString" );
         }
         const DWORD inputLength = Internal::CheckedDwordSize( inputStringLength, "inputStringLength" );
         DWORD requiredBufferSize = 0;
@@ -309,7 +309,7 @@ namespace Harlinn::Common::Core::Crypto
     {
         if ( inputString == nullptr && inputStringLength != 0 )
         {
-            throw ArgumentNullException( "inputString" );
+            ThrowArgumentNull( "inputString" );
         }
         const DWORD inputLength = Internal::CheckedDwordSize( inputStringLength, "inputStringLength" );
         DWORD requiredBufferSize = 0;
@@ -398,7 +398,7 @@ namespace Harlinn::Common::Core::Crypto
         {
             if ( count != 0 && count > std::numeric_limits<size_type>::max( ) / sizeof(T) )
             {
-                throw ArgumentOutOfRangeException( "count" );
+                ThrowOutOfRange( "count" );
             }
             blobSize_ = static_cast<size_type>( count * sizeof(T) );
         }
@@ -575,7 +575,7 @@ namespace Harlinn::Common::Core::Crypto
     {
         if ( encodedBuffer == nullptr && encodedBufferLength != 0 )
         {
-            throw ArgumentNullException( "encodedBuffer" );
+            ThrowArgumentNull( "encodedBuffer" );
         }
         const DWORD inputSize = Internal::CheckedDwordSize( encodedBufferLength, "encodedBufferLength" );
         DWORD requiredSizeInBytes = 0;
@@ -649,7 +649,7 @@ namespace Harlinn::Common::Core::Crypto
         case ContextObjectType::OcspResponse:
             return CONTEXT_OID_OCSP_RESP;
         default:
-            throw ArgumentOutOfRangeException( "contextObjectType" );
+            ThrowOutOfRange( "contextObjectType" );
         }
     }
 
@@ -740,7 +740,7 @@ namespace Harlinn::Common::Core::Crypto
         {
             if ( encodedCertificateBuffer == nullptr && encodedCertificateBufferSize != 0 )
             {
-                throw ArgumentNullException( "encodedCertificateBuffer" );
+                ThrowArgumentNull( "encodedCertificateBuffer" );
             }
             const DWORD bufferSize = Internal::CheckedDwordSize( encodedCertificateBufferSize, "encodedCertificateBufferSize" );
             context_ = CertCreateCertificateContext( encodingType.Value( ), encodedCertificateBuffer, bufferSize );
@@ -892,11 +892,11 @@ namespace Harlinn::Common::Core::Crypto
     {
         if ( url == nullptr )
         {
-            throw ArgumentNullException( "url" );
+            ThrowArgumentNull( "url" );
         }
         if ( ppvObject == nullptr )
         {
-            throw ArgumentNullException( "ppvObject" );
+            ThrowArgumentNull( "ppvObject" );
         }
         LPCSTR objectOid = ContextObjectOid( contextObjectType );
         auto rc = CryptRetrieveObjectByUrlW( url, objectOid, static_cast<DWORD>( retrievalFlags ), timeoutInMillis, ppvObject, 0 ,nullptr, (LPVOID)certificateContext.Handle(), pRETRIEVE_AUX_INFO );

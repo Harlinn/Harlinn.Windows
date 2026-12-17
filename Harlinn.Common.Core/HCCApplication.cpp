@@ -48,7 +48,7 @@ namespace Harlinn::Common::Core
     {
         if ( instance_ == nullptr )
         {
-            HCC_THROW( InvalidOperationException, L"Application::instance_ is nullptr." );
+            ThrowLogicError( L"Application::instance_ is nullptr." );
         }
         return *instance_;
     }

@@ -177,9 +177,9 @@ namespace Harlinn::Common::Core
             {
                 if ( Base::entries_.empty( ) )
                 {
-                    throw InvalidOperationException( );
+                    ThrowLogicError(  );
                 }
-                throw ArgumentException( L"value" );
+                ThrowInvalidArgument( L"value" );
             }
             return defaultResult;
         }
@@ -238,7 +238,7 @@ namespace Harlinn::Common::Core
             ValueType result{};
             if ( TryParse( str, result ) == false )
             {
-                throw ArgumentException( L"str" );
+                ThrowInvalidArgument( L"str" );
             }
             return result;
         }
@@ -297,7 +297,7 @@ namespace Harlinn::Common::Core
             auto entry = Base::Find( intValue );
             if ( entry == nullptr)
             {
-                throw ArgumentException( "value" );
+                ThrowInvalidArgument( "value" );
             }
             return entry->Name;
         }
@@ -330,7 +330,7 @@ namespace Harlinn::Common::Core
             ValueType result{};
             if ( TryParse( str, result ) == false )
             {
-                throw ArgumentException( L"str" );
+                ThrowInvalidArgument( L"str" );
             }
             return result;
         }

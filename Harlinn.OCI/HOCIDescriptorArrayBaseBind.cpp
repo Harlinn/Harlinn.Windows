@@ -27,7 +27,7 @@ namespace Harlinn::OCI
         auto rc = OCIDescriptorAlloc( environmentHandle, &result, static_cast<UInt32>( handleType ), 0, nullptr );
         if ( rc != OCI_SUCCESS )
         {
-            HCC_THROW( Data::OracleClient::OracleException, L"OCIDescriptorAlloc failed" );
+            ThrowOracleException( L"OCIDescriptorAlloc failed" );
         }
         return result;
     }

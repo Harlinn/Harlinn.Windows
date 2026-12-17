@@ -20,7 +20,7 @@
 #include <HCCDef.h>
 #include <HCCTraits.h>
 #include <Harlinn/Common/Concepts.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCIterator.h>
 #include <HCCBufferAlgorithms.h>
 
@@ -1064,7 +1064,7 @@ namespace Harlinn::Common::Core
         {
             if ( !Internal::BufferAlgorithms<CharType>::CanAdd( first, second, MaximumLength ) )
             {
-                throw ArgumentOutOfRangeException( L"String length exceeds the maximum supported size" );
+                ThrowOutOfRange( L"String length exceeds the maximum supported size" );
             }
             return first + second;
         }
@@ -1135,9 +1135,9 @@ namespace Harlinn::Common::Core
         /// The allocation is performed via <see cref="Internal::AllocateBytes"/>, which wraps a raw memory
         /// allocation (malloc). Callers must release the returned <c>Data*</c> using the corresponding
         /// release routine (for example <see cref="ReleaseData"/>). In debug builds a zero size is considered
-        /// a programming error and will trigger an <c>ArgumentOutOfRangeException</c> to surface the problem early.
+        /// a programming error and will trigger an <c>std::out_of_range</c> to surface the problem early.
         /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown in debug builds when <paramref name="size"/> is zero.</exception>
+        /// <exception cref="std::out_of_range">Thrown in debug builds when <paramref name="size"/> is zero.</exception>
         /// <exception cref="...">
         /// If the underlying allocation fails, <c>Internal::AllocateBytes</c> will call <c>ThrowOSError</c> which 
         /// throws a platform-specific error exception.
@@ -1148,7 +1148,7 @@ namespace Harlinn::Common::Core
 #ifdef _DEBUG
             if ( size == 0 )
             {
-                throw ArgumentOutOfRangeException( L"size must be greater than zero" );
+                ThrowOutOfRange( L"size must be greater than zero" );
 			}
 #endif
             size_t allocationByteCount = AllocationByteCount( size );
@@ -1172,7 +1172,7 @@ namespace Harlinn::Common::Core
         /// <param name="size">
         /// The number of characters to store in the returned <c>Data</c>::buffer_. This value
         /// represents the logical character count (not bytes). In debug builds a zero value
-        /// triggers an <c>ArgumentOutOfRangeException</c>.
+        /// triggers an <c>std::out_of_range</c>.
         /// </param>
         /// <returns>
         /// Pointer to an initialized <c>Data</c> instance. The returned object's
@@ -1187,7 +1187,7 @@ namespace Harlinn::Common::Core
         /// - This overload is used when the precise allocation size (in bytes) has already been
         ///   computed by the caller to avoid recalculation and to allow allocation granularity control.
         /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
+        /// <exception cref="std::out_of_range">
         /// Thrown in debug builds when <paramref name="size"/> is zero.
         /// </exception>
         /// <exception cref="...">
@@ -1199,7 +1199,7 @@ namespace Harlinn::Common::Core
 #ifdef _DEBUG
             if ( size == 0 )
             {
-                throw ArgumentOutOfRangeException( L"size must be greater than zero" );
+                ThrowOutOfRange( L"size must be greater than zero" );
             }
 #endif
             Data* data = ( Data* )Internal::AllocateBytes( allocationByteCount );
@@ -1291,7 +1291,7 @@ namespace Harlinn::Common::Core
         /// reference the old data object.
         /// </para>
         /// </remarks>
-        /// <exception cref="InvalidOperationException">
+        /// <exception cref="std::logic_error">
         /// In debug builds the method validates preconditions and may throw:
         /// <list type="bullet">
         ///   <item><description>When <c>data_ == nullptr</c>.</description></item>
@@ -1309,7 +1309,7 @@ namespace Harlinn::Common::Core
 #ifdef _DEBUG
             if ( data_ == nullptr )
             {
-                throw InvalidOperationException( L"data cannot be null" );
+                ThrowLogicError( L"data cannot be null" );
             }
             if ( data_->referenceCount_ == 1 )
             {
@@ -1317,7 +1317,7 @@ namespace Harlinn::Common::Core
                 auto requiredByteCount = AllocationByteCountForLengthNotZero( data_->size_ + expandSize );
                 if ( allocatedByteCount == requiredByteCount )
                 {
-                    throw InvalidOperationException( L"Call ExpandCurrentBuffer, not ExpandIntoNewBuffer" );
+                    ThrowLogicError( L"Call ExpandCurrentBuffer, not ExpandIntoNewBuffer" );
                 }
             }
             
@@ -1382,7 +1382,7 @@ namespace Harlinn::Common::Core
         /// instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="InvalidOperationException">
+        /// <exception cref="std::logic_error">
         /// Thrown in debug builds when <c>data_ == nullptr</c>, when the buffer is not unique
         /// (<c>data_->referenceCount_ != 1</c>), or when the current allocation is insufficient
         /// to hold the expanded size (the function does not perform allocation).
@@ -1392,17 +1392,17 @@ namespace Harlinn::Common::Core
 #ifdef _DEBUG
             if ( data_ == nullptr )
             {
-				throw InvalidOperationException( L"data_ cannot be null" );
+				ThrowLogicError( L"data_ cannot be null" );
             }
             if ( data_->referenceCount_ != 1 )
             {
-                throw InvalidOperationException( L"Cannot expand current buffer when reference count is greater than 1" );
+                ThrowLogicError( L"Cannot expand current buffer when reference count is greater than 1" );
             }
 			auto allocatedByteCount = AllocationByteCountForLengthNotZero( data_->size_ );
             auto requiredByteCount = AllocationByteCountForLengthNotZero( data_->size_ + expandSize );
             if ( allocatedByteCount < requiredByteCount )
             {
-                throw InvalidOperationException( L"Cannot expand current buffer when allocation is insufficient" );
+                ThrowLogicError( L"Cannot expand current buffer when allocation is insufficient" );
 			}
 #endif
             auto currentSize = data_->size_;
@@ -1453,7 +1453,7 @@ namespace Harlinn::Common::Core
             auto currentLength = data_ ? data_->size_ : 0;
             if ( offset > currentLength )
             {
-                throw ArgumentOutOfRangeException( L"offset" );
+                ThrowOutOfRange( L"offset" );
             }
             CheckedLengthSum( currentLength, expandSize );
             if ( data_ )
@@ -1509,7 +1509,7 @@ namespace Harlinn::Common::Core
         /// BasicString instances that reference the old data object.
         /// </para>
         /// </remarks>
-        /// <exception cref="InvalidOperationException">
+        /// <exception cref="std::logic_error">
         /// In debug builds the method validates preconditions and may throw when <c>data_ == nullptr</c>.
         /// </exception>
         CharType* ExtendIntoNewBuffer( size_t extendSize )
@@ -1517,7 +1517,7 @@ namespace Harlinn::Common::Core
 #ifdef _DEBUG
             if ( data_ == nullptr )
             {
-                throw InvalidOperationException( L"data cannot be null" );
+                ThrowLogicError( L"data cannot be null" );
             }
             if ( data_->referenceCount_ == 1 )
             {
@@ -1525,7 +1525,7 @@ namespace Harlinn::Common::Core
                 auto requiredByteCount = AllocationByteCountForLengthNotZero( data_->size_ + extendSize );
                 if ( allocatedByteCount == requiredByteCount )
                 {
-                    throw InvalidOperationException( L"Call ExtendCurrentBuffer, not ExtendIntoNewBuffer" );
+                    ThrowLogicError( L"Call ExtendCurrentBuffer, not ExtendIntoNewBuffer" );
                 }
             }
 
@@ -1583,7 +1583,7 @@ namespace Harlinn::Common::Core
         /// external synchronization is required.
         /// </para>
         /// </remarks>
-        /// <exception cref="InvalidOperationException">
+        /// <exception cref="std::logic_error">
         /// Thrown in debug builds when:
         /// <list type="bullet">
         ///   <item><description><c>data_ == nullptr</c></description></item>
@@ -1596,17 +1596,17 @@ namespace Harlinn::Common::Core
 #ifdef _DEBUG
             if ( data_ == nullptr )
             {
-                throw InvalidOperationException( L"data_ cannot be null" );
+                ThrowLogicError( L"data_ cannot be null" );
             }
             if ( data_->referenceCount_ != 1 )
             {
-                throw InvalidOperationException( L"Cannot extend current buffer when reference count is greater than 1" );
+                ThrowLogicError( L"Cannot extend current buffer when reference count is greater than 1" );
             }
             auto allocatedByteCount = AllocationByteCountForLengthNotZero( data_->size_ );
             auto requiredByteCount = AllocationByteCountForLengthNotZero( data_->size_ + extendSize );
             if ( allocatedByteCount < requiredByteCount )
             {
-                throw InvalidOperationException( L"Cannot extend current buffer when allocation is insufficient" );
+                ThrowLogicError( L"Cannot extend current buffer when allocation is insufficient" );
             }
 #endif
 
@@ -1650,7 +1650,7 @@ namespace Harlinn::Common::Core
         /// if multiple threads may access or modify the same BasicString instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="InvalidOperationException">
+        /// <exception cref="std::logic_error">
         /// In debug builds thrown when any of the preconditions are violated:
         /// <list type="bullet">
         ///   <item><description><c>data_ == nullptr</c></description></item>
@@ -1804,9 +1804,9 @@ namespace Harlinn::Common::Core
         /// when modifying the same BasicString instance from multiple threads.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// If the underlying memory allocation fails, <c>Internal::AllocateBytes</c> (used by <see cref="Allocate(size_t)"/>) calls <c>ThrowOSError</c>,
-        /// which throws a SystemException exception.
+        /// which throws a std::system_error exception.
         /// </exception>
         CharType* Erase( size_t offset, size_t numberOfCharactersToErase )
         {
@@ -1912,9 +1912,9 @@ namespace Harlinn::Common::Core
         /// access or modify the same <c>BasicString</c> instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// If the underlying memory allocation fails, <c>Internal::AllocateBytes</c> (used by <see cref="Allocate(size_t)"/>) calls <c>ThrowOSError</c>,
-        /// which throws a SystemException exception.
+        /// which throws a std::system_error exception.
         /// </exception>
         static Data* Initialize( const CharType* string, size_type size )
         {
@@ -1944,9 +1944,9 @@ namespace Harlinn::Common::Core
         /// <remarks>
         /// Allocation is performed via <see cref="Allocate(size_t)"/> and writes a trailing null at <c>buffer_[size]</c>.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// If the underlying memory allocation fails, <c>Internal::AllocateBytes</c> (used by <see cref="Allocate(size_t)"/>) calls <c>ThrowOSError</c>,
-        /// which throws a SystemException exception.
+        /// which throws a std::system_error exception.
         /// </exception>
         static Data* Initialize( const CharType* string1, size_type size1, const CharType* string2, size_type size2 )
         {
@@ -2001,9 +2001,9 @@ namespace Harlinn::Common::Core
         /// Thread-safety: not synchronized. Callers must ensure appropriate synchronization if multiple threads may access or modify the same instance.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// If the underlying memory allocation fails, <c>Internal::AllocateBytes</c> (used by <see cref="Allocate(size_t)"/>) calls <c>ThrowOSError</c>,
-        /// which throws a SystemException exception.
+        /// which throws a std::system_error exception.
         /// </exception>
         static Data* Initialize( CharType value, size_type count, const CharType* string2, size_type size2 )
         {
@@ -2311,7 +2311,7 @@ namespace Harlinn::Common::Core
         /// - Prefer Harlinn.Common.Core string facilities over raw C-style APIs to maintain consistent memory management and safety guarantees.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// If the underlying memory allocation fails, <c>Internal::AllocateBytes</c> (used by <see cref="Allocate(size_t)"/>) calls <c>ThrowOSError</c>,
         /// which throws a platform-specific error.
         /// </exception>
@@ -2413,7 +2413,7 @@ namespace Harlinn::Common::Core
         /// consistent memory management using the Harlinn.Common.Core facilities rather than
         /// raw C-style APIs.
         /// </para>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// If memory allocation fails, underlying helpers will call <c>ThrowOSError</c> which
         /// throws a platform-specific error exception.
         /// </exception>
@@ -2460,7 +2460,7 @@ namespace Harlinn::Common::Core
         /// auto* data = Initialize(10, static_cast<CharType>('*'));
         /// </code>
         /// </example>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// If the underlying memory allocation fails, <c>Internal::AllocateBytes</c> (used by <see cref="Allocate(size_t)"/>) calls <c>ThrowOSError</c>,
         /// which throws a platform-specific error.
         /// </exception>
@@ -2561,8 +2561,8 @@ namespace Harlinn::Common::Core
         /// and <see cref="Internal::From(const char*, size_t, unsigned, unsigned)"/> or the respective <c>From</c> helpers on this type.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
-        /// If memory allocation fails, underlying helpers may call <c>ThrowOSError</c> which throws a SystemException.
+        /// <exception cref="std::system_error">
+        /// If memory allocation fails, underlying helpers may call <c>ThrowOSError</c> which throws a std::system_error.
         /// </exception>
         BasicString( const CharType* string )
             : data_( Initialize( string ) )
@@ -2595,7 +2595,7 @@ namespace Harlinn::Common::Core
         /// raw C-style APIs. For Windows-specific text handling and conversions consider Harlinn.Windows utilities; for
         /// formatting and numeric conversions see helpers in Harlinn.Common.Core and Harlinn.Math.
         /// </para>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Allocation failures propagate via <c>ThrowOSError</c> invoked by the underlying allocator.
         /// </exception>
         BasicString( const CharType* string, size_type size )
@@ -2636,7 +2636,7 @@ namespace Harlinn::Common::Core
         /// Windows text encodings instead of raw Win32 APIs.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers invoke platform-specific error routines.
         /// </exception>
         /// <example>
@@ -2672,7 +2672,7 @@ namespace Harlinn::Common::Core
         /// When the total length (<paramref name="count"/> + <paramref name="size2"/>) is zero the constructed string is empty.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers will propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -2706,7 +2706,7 @@ namespace Harlinn::Common::Core
         /// Callers should prefer the higher-level Harlinn.Common.Core facilities for conversions and editing where applicable.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if underlying memory allocation fails; allocation helpers will propagate platform-specific errors (for example via <c>ThrowOSError</c>).
         /// </exception>
         BasicString( const CharType* string1, size_type size1, CharType value, size_type count )
@@ -2739,7 +2739,7 @@ namespace Harlinn::Common::Core
         /// references that may originate from shared buffers.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when the underlying memory allocation fails during initialization (propagated from the internal allocator).
         /// </exception>
         /// <example>
@@ -2785,7 +2785,7 @@ namespace Harlinn::Common::Core
         /// <c>std::is_same_v<typename SpanT::value_type, CharType></c>.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -2824,7 +2824,7 @@ namespace Harlinn::Common::Core
         /// If the total length ( <paramref name="size1"/> + <c>span2.size()</c> ) is zero the constructed string will be empty
         /// and no internal buffer is allocated. Callers should prefer higher-level editing APIs when composing strings incrementally.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers will propagate platform-specific errors (for example via ThrowOSError).
         /// </exception>
         /// <example>
@@ -2868,7 +2868,7 @@ namespace Harlinn::Common::Core
         /// BasicString owns its buffer and has a reference count of one.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers will propagate platform-specific errors
         /// (for example via <c>ThrowOSError</c>).
         /// </exception>
@@ -2904,7 +2904,7 @@ namespace Harlinn::Common::Core
         /// allocation helper will signal a platform-specific error (for example by calling <c>ThrowOSError</c>).
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails during initialization.
         /// </exception>
         /// <example>
@@ -2947,7 +2947,7 @@ namespace Harlinn::Common::Core
         /// string's character type (<c>CharType</c>).
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails during initialization. Allocation helpers will propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -3030,7 +3030,7 @@ namespace Harlinn::Common::Core
         /// and ensures a trailing null terminator. When the total resulting length ( <paramref name="size1"/> + <paramref name="size2"/> + <paramref name="size3"/> )
         /// is zero the constructed string will be empty and no internal buffer is allocated.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails. Allocation helpers will propagate platform-specific errors (for example via <c>ThrowOSError</c>).
         /// </exception>
         /// <example>
@@ -3075,11 +3075,11 @@ namespace Harlinn::Common::Core
         /// synchronization if multiple threads access the same source buffers concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails. Underlying allocation helpers will
         /// call platform-specific error routines (for example via <c>ThrowOSError</c>).
         /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
+        /// <exception cref="std::out_of_range">
         /// In debug builds thrown if an internal size check fails (for example when a zero-size
         /// allocation is considered invalid by the allocator helpers).
         /// </exception>
@@ -3126,7 +3126,7 @@ namespace Harlinn::Common::Core
         /// a trailing null terminator. The resulting instance uniquely owns its internal buffer
         /// and has reference count one when allocation succeeds.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails. Allocation helpers will propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -3182,7 +3182,7 @@ namespace Harlinn::Common::Core
         /// </para>
         /// <para>
         /// This operation may throw platform-specific exceptions if underlying allocation fails; allocation helpers
-        /// propagate errors via <c>ThrowOSError</c> (for example resulting in a <c>SystemException</c>).
+        /// propagate errors via <c>ThrowOSError</c> (for example resulting in a <c>std::system_error</c>).
         /// </para>
         /// </remarks>
         /// <example>
@@ -3281,7 +3281,7 @@ namespace Harlinn::Common::Core
         /// raw C-style routines.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers may call platform-specific error routines
         /// (for example <c>ThrowOSError</c>), which propagate an exception.
         /// </exception>
@@ -3327,7 +3327,7 @@ namespace Harlinn::Common::Core
         /// and use the provided conversion helpers in this header instead of raw C/Win32 routines.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails; allocation helpers propagate platform-specific errors (for example via <c>ThrowOSError</c>).
         /// </exception>
         /// <example>
@@ -3380,7 +3380,7 @@ namespace Harlinn::Common::Core
         /// Prefer Harlinn.Common.Core string facilities for memory safety and performance over raw C APIs.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -3433,7 +3433,7 @@ namespace Harlinn::Common::Core
         /// Prefer Harlinn.Common.Core string facilities for memory safety and performance over raw C APIs.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -3486,7 +3486,7 @@ namespace Harlinn::Common::Core
         /// Prefer Harlinn.Common.Core string facilities for memory safety and performance over raw C APIs.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -3537,7 +3537,7 @@ namespace Harlinn::Common::Core
         /// Prefer Harlinn.Common.Core string facilities for memory safety and performance over raw C APIs.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -3587,7 +3587,7 @@ namespace Harlinn::Common::Core
         /// Prefer Harlinn.Common.Core string facilities for memory safety and performance over raw C APIs.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -3637,7 +3637,7 @@ namespace Harlinn::Common::Core
         /// Prefer Harlinn.Common.Core string facilities for memory safety and performance over raw C APIs.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if the underlying memory allocation fails. Allocation helpers propagate platform-specific errors.
         /// </exception>
         /// <example>
@@ -3678,7 +3678,7 @@ namespace Harlinn::Common::Core
         /// if the buffer may be shared.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails. Allocation helpers will propagate platform-specific errors
         /// (for example via <c>ThrowOSError</c>).
         /// </exception>
@@ -3719,7 +3719,7 @@ namespace Harlinn::Common::Core
         /// <para>
         /// Exceptions:
         /// <list type="bullet">
-        ///   <item><description><c>SystemException</c> (or platform allocation error) may be thrown by the underlying allocator if memory allocation fails.</description></item>
+        ///   <item><description><c>std::system_error</c> (or platform allocation error) may be thrown by the underlying allocator if memory allocation fails.</description></item>
         /// </list>
         /// </para>
         /// </remarks>
@@ -3781,7 +3781,7 @@ namespace Harlinn::Common::Core
         /// Prefer passing contiguous container-like types (spans, string_views, etc.) when available for better performance.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if underlying memory allocation fails (propagated from the internal allocator called by <c>Initialize</c>).
         /// </exception>
         /// <example>
@@ -3819,7 +3819,7 @@ namespace Harlinn::Common::Core
         /// are not modified; use <c>EnsureUnique()</c> before performing in-place mutations when sharing may occur.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails. Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>)
         /// will report platform-specific errors which are forwarded as exceptions.
         /// </exception>
@@ -3857,9 +3857,9 @@ namespace Harlinn::Common::Core
         /// for incremental composition to preserve ownership semantics and performance characteristics.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when the underlying memory allocation fails. Allocation helpers (for example <c>Internal::AllocateBytes</c>)
-        /// will call <c>ThrowOSError</c> which results in a platform-specific <c>SystemException</c>.
+        /// will call <c>ThrowOSError</c> which results in a platform-specific <c>std::system_error</c>.
         /// </exception>
         BasicString( size_type count, CharType value )
             : data_( Initialize( count, value ) )
@@ -4049,7 +4049,7 @@ namespace Harlinn::Common::Core
         /// old buffer are not mutated.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation of the new internal buffer fails. Underlying allocation helpers
         /// (for example <c>Internal::AllocateBytes</c> used by <c>Initialize</c>) will raise a
         /// platform-specific error which is propagated as an exception.
@@ -4121,11 +4121,11 @@ namespace Harlinn::Common::Core
         /// </returns>
         /// <remarks>
         /// - The conversion may allocate memory; allocation failures are reported via platform-specific exceptions
-        ///   (for example the underlying allocator calls <c>ThrowOSError</c> which will propagate a <c>SystemException</c>).
+        ///   (for example the underlying allocator calls <c>ThrowOSError</c> which will propagate a <c>std::system_error</c>).
         /// - The caller must ensure <c>ContainerT</c> exposes contiguous storage and that its elements are convertible
         ///   to the expected source character type for <c>Internal::From</c>.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation or underlying conversion fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation or underlying conversion fails.</exception>
         /// <seealso cref="Internal::From(const char*, size_t, unsigned, unsigned)"/>
         template<ContiguousContainerLike ContainerT>
             requires (std::is_same_v<typename ContainerT::value_type, CharType> == false)
@@ -4310,7 +4310,7 @@ namespace Harlinn::Common::Core
         /// call <c>EnsureUnique()</c> before performing in-place modifications.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails. Allocation helpers (for example
         /// <c>Internal::AllocateBytes</c>) will propagate platform-specific errors (via
         /// <c>ThrowOSError</c> or similar) which surface as exceptions.
@@ -4356,7 +4356,7 @@ namespace Harlinn::Common::Core
         /// iterators or references if other <c>BasicString</c> instances may share the internal buffer.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails. Allocation helpers (for example
         /// <c>Internal::AllocateBytes</c>) will propagate platform-specific errors (for example via
         /// <c>ThrowOSError</c>) which surface as exceptions.
@@ -4390,7 +4390,7 @@ namespace Harlinn::Common::Core
         /// provided elsewhere in this header (for example <c>Internal::From</c>) when applicable.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails during the assignment performed by the helper.
         /// Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>) will raise a platform-specific error
         /// which is propagated as an exception.
@@ -4453,7 +4453,7 @@ namespace Harlinn::Common::Core
         ///   before mutating to guarantee unique ownership.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when memory allocation for the new internal buffer fails. Underlying allocation helpers
         /// (for example <c>Internal::AllocateBytes</c> used by <see cref="Initialize"/>) will signal platform-specific
         /// errors (for example via <c>ThrowOSError</c>), which are propagated to the caller.
@@ -4546,14 +4546,14 @@ namespace Harlinn::Common::Core
         /// <para>
         /// Memory allocation follows the class allocation granularity and may fail. Allocation failures are reported
         /// via the underlying allocation helpers (for example <c>Internal::AllocateBytes</c>) which propagate platform-specific
-        /// exceptions (for example <c>SystemException</c> or an OS error exception).
+        /// exceptions (for example <c>std::system_error</c> or an OS error exception).
         /// </para>
         /// <para>
         /// The method preserves the class's copy-on-write/reference-counting semantics: if the string is shared with other
         /// instances the call results in a uniquely owned buffer containing the copied contents for this instance.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when memory allocation for the new internal buffer fails.
         /// </exception>
         /// <example>
@@ -4591,7 +4591,7 @@ namespace Harlinn::Common::Core
         /// <c>Internal::From</c> or the <c>BasicString::From</c> overloads which handle encoding and code-page details.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails. Allocation helpers (for example <c>Internal::AllocateBytes</c>)
         /// will report platform-specific errors which are propagated as exceptions.
         /// </exception>
@@ -4630,7 +4630,7 @@ namespace Harlinn::Common::Core
         /// before mutating to guarantee unique ownership.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when memory allocation for the new internal buffer fails. Underlying allocation helpers
         /// will propagate platform-specific errors.
         /// </exception>
@@ -4803,7 +4803,7 @@ namespace Harlinn::Common::Core
         /// to become invalid after this call. Use this accessor only when mutation of the buffer is required.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Allocation performed by `EnsureUnique()` or underlying allocation helpers may fail and propagate
         /// platform-specific exceptions (for example via <c>ThrowOSError</c>).
         /// </exception>
@@ -5237,7 +5237,7 @@ namespace Harlinn::Common::Core
         /// As a result, existing raw pointers, iterators or references into the previous buffer
         /// may be invalidated after this call.
         /// </para>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation of a new internal buffer fails during the call to <c>EnsureUnique()</c>.
         /// Underlying allocation helpers invoke platform-specific error reporting which is forwarded
         /// as an exception.
@@ -5288,7 +5288,7 @@ namespace Harlinn::Common::Core
         /// the contents are copied, which can invalidate existing pointers, iterators or references
         /// into the previous buffer.
         /// </para>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation of a new internal buffer fails during the call to <c>EnsureUnique()</c>.
         /// Underlying allocation helpers will report platform-specific errors which are forwarded as exceptions.
         /// </exception>
@@ -5447,9 +5447,9 @@ namespace Harlinn::Common::Core
         /// external synchronization is required for concurrent writers.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when memory allocation fails. Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>)
-        /// will call platform-specific error routines (for example <c>ThrowOSError</c>) which will propagate as a SystemException.
+        /// will call platform-specific error routines (for example <c>ThrowOSError</c>) which will propagate as a std::system_error.
         /// </exception>
         /// <example>
         /// <para>Resize a string to 10 characters (truncates or extends with uninitialized characters):</para>
@@ -5516,7 +5516,7 @@ namespace Harlinn::Common::Core
         /// call may allocate a new internal buffer and copy existing content. When increasing the length the
         /// newly added characters are unspecified (uninitialized) and callers should initialize them as needed.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails while resizing. Allocation helpers (for example
         /// <c>Internal::AllocateBytes</c>) may call <c>ThrowOSError</c> which will propagate a platform-specific exception.
         /// </exception>
@@ -5593,7 +5593,7 @@ namespace Harlinn::Common::Core
         /// to calling this method (for example compare with <c>size()</c>).
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation of a new internal buffer fails during the call to <see cref="EnsureUnique()"/>.
         /// Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>) will propagate platform-specific
         /// errors which will surface as exceptions.
@@ -5780,7 +5780,7 @@ namespace Harlinn::Common::Core
         /// <c>Extend</c> will allocate a new unique buffer and copy existing contents before the append.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation for the expanded buffer fails (propagated from <c>Extend</c> / underlying allocation helpers).
         /// </exception>
 		void Append( const CharType* other )
@@ -5810,7 +5810,7 @@ namespace Harlinn::Common::Core
         /// The function calls <c>Extend</c> to ensure space for <paramref name="otherLength"/> characters and then copies
         /// the specified number of characters into the destination region.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation for the expanded buffer fails (propagated from <c>Extend</c> / underlying allocation helpers).
         /// </exception>
 		void Append( const CharType* other, size_t otherLength )
@@ -5881,7 +5881,7 @@ namespace Harlinn::Common::Core
         /// <c>std::basic_string</c> or other span-like types). It calls <c>Extend</c> to reserve space and then copies
         /// <c>other.size()</c> characters from <c>other.data()</c>.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation for the expanded buffer fails (propagated from <c>Extend</c> / underlying allocation helpers).
         /// </exception>
         template<ContiguousContainerLike SpanT>
@@ -5913,7 +5913,7 @@ namespace Harlinn::Common::Core
         /// The function calls <c>Extend</c> to ensure space and then fills the appended region with the provided character
         /// using <c>MemSet</c>.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation for the expanded buffer fails (propagated from <c>Extend</c> / underlying allocation helpers).
         /// </exception>
         void Append( size_type count, CharType c )
@@ -5942,7 +5942,7 @@ namespace Harlinn::Common::Core
         /// <remarks>
         /// This is a convenience overload that appends a single character by extending the buffer by one and storing the character.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when allocation for the expanded buffer fails (propagated from <c>Extend</c> / underlying allocation helpers).
         /// </exception>
         void Append( CharType c )
@@ -5982,7 +5982,7 @@ namespace Harlinn::Common::Core
         /// hold such references should reacquire them after this call.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation for the expanded buffer fails.
         /// </exception>
         /// <seealso cref="Append(const CharType*)"/>
@@ -6015,7 +6015,7 @@ namespace Harlinn::Common::Core
         /// <exception cref="std::out_of_range">
         /// Thrown when attempting to remove a character from an empty string (range check failure).
         /// </exception>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying allocation (if any) fails while making the buffer unique or resizing.
         /// </exception>
         /// <example>
@@ -6163,7 +6163,7 @@ namespace Harlinn::Common::Core
         /// copies the source into a small temporary buffer before performing the insertion to avoid corruption.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when memory allocation fails during buffer expansion or uniqueness creation. Underlying allocation helpers
         /// (for example <c>Internal::AllocateBytes</c>) will signal platform-specific errors which are propagated as exceptions.
         /// </exception>
@@ -6432,7 +6432,7 @@ namespace Harlinn::Common::Core
         /// external synchronization is required if multiple threads may modify the same instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when memory allocation for the expanded buffer fails. Underlying allocation helpers (for example <c>Internal::AllocateBytes</c>)
         /// will signal platform-specific errors which are propagated as exceptions.
         /// </exception>
@@ -6565,7 +6565,7 @@ namespace Harlinn::Common::Core
         /// The operation may invalidate existing pointers, references and iterators into the string because the internal buffer can be
         /// replaced or modified. External synchronization is required if multiple threads may access or modify the same instance concurrently.
         /// </para>
-        /// <exception cref="SystemException">Thrown when memory allocation for the expanded buffer fails. Underlying allocation helpers
+        /// <exception cref="std::system_error">Thrown when memory allocation for the expanded buffer fails. Underlying allocation helpers
         /// (for example <c>Internal::AllocateBytes</c>) will signal platform-specific errors which are propagated as exceptions.</exception>
         /// <example>
         /// <code language="cpp">
@@ -6603,7 +6603,7 @@ namespace Harlinn::Common::Core
         /// As a result, the call may allocate memory and will invalidate any existing pointers, iterators or references
         /// into the previous buffer. Use <see cref="EnsureUnique"/> prior to taking raw pointers if you must avoid allocation.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when allocation for an expanded or unique buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when allocation for an expanded or unique buffer fails.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Insert character 'x' at index 2
@@ -6655,7 +6655,7 @@ namespace Harlinn::Common::Core
         /// by copying the source into a temporary buffer when necessary. This function may allocate memory and
         /// invalidate existing pointers/iterators into this string.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for expanded or unique buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for expanded or unique buffer fails.</exception>
         iterator Insert( const_iterator position, const CharType* str, size_type strLength, CharType padCharacter = DefaultPadCharacter )
         {
             auto index = ToIndex( position );
@@ -6689,7 +6689,7 @@ namespace Harlinn::Common::Core
         /// The template is constrained to contiguous container-like types with element type equal to <c>CharType</c>.
         /// Behavior, allocation and overlap handling follow the pointer/length overload.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for expanded or unique buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for expanded or unique buffer fails.</exception>
         template<ContiguousContainerLike StringT>
             requires std::is_same_v<CharType, typename StringT::value_type>
         iterator Insert( const_iterator position, const StringT& str, CharType padCharacter = DefaultPadCharacter )
@@ -6724,7 +6724,7 @@ namespace Harlinn::Common::Core
         /// <remarks>
         /// The length of <paramref name="str"/> is computed using <c>LengthOf</c> and the call forwards to the length-aware Insert overload.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for expanded or unique buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for expanded or unique buffer fails.</exception>
         iterator Insert( const_iterator position, const CharType* str, CharType padCharacter = DefaultPadCharacter )
         {
             auto strLength = LengthOf( str );
@@ -6757,7 +6757,7 @@ namespace Harlinn::Common::Core
         /// The operation preserves copy-on-write semantics and may allocate. When inserting beyond the current length
         /// the gap is filled with <paramref name="padCharacter"/> before the inserted characters are written.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for expanded or unique buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for expanded or unique buffer fails.</exception>
         iterator Insert( const_iterator position, size_type count, CharType ch, CharType padCharacter = DefaultPadCharacter )
         {
             auto index = ToIndex( position );
@@ -6787,7 +6787,7 @@ namespace Harlinn::Common::Core
         /// <remarks>
         /// This overload forwards to the multi-character insertion with count set to 1.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for expanded or unique buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for expanded or unique buffer fails.</exception>
         iterator Insert( const_iterator position, CharType ch, CharType padCharacter = DefaultPadCharacter )
         {
             auto index = ToIndex( position );
@@ -7244,7 +7244,7 @@ namespace Harlinn::Common::Core
         ///   <item><description>Return &gt; 0: first &gt; second.</description></item>
         /// </list>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// May be thrown when underlying locale-aware comparison helper fails (for example when calling
         /// platform APIs such as CompareStringW/CompareStringA that propagate errors).
         /// </exception>
@@ -7272,7 +7272,7 @@ namespace Harlinn::Common::Core
         /// The function handles <c>nullptr</c> safely: a non-null pointer compares greater than a null/empty string.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if an underlying platform comparison routine reports an error.
         /// </exception>
         /// <seealso cref="Compare(const BasicString&,const BasicString&)"/>
@@ -7293,7 +7293,7 @@ namespace Harlinn::Common::Core
         /// This overload mirrors <see cref="Compare(const CharType*, const BasicString&)"/> and performs
         /// identity checks to decide whether to call the internal compare implementation.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if an underlying platform comparison routine reports an error.
         /// </exception>
         /// <seealso cref="Compare(const BasicString&,const BasicString&)"/>
@@ -7430,7 +7430,7 @@ namespace Harlinn::Common::Core
         /// the same internal buffer used by <paramref name="second"/>. When the pointer differs the function
         /// delegates to the internal comparison helpers which may use locale-aware APIs.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// May be thrown if an underlying platform comparison routine reports an error.
         /// </exception>
         [[nodiscard]] static int compare( const CharType* first, const BasicString& second )
@@ -7450,7 +7450,7 @@ namespace Harlinn::Common::Core
         /// Mirrors <see cref="compare(const CharType*, const BasicString&)"/> and preserves the same identity
         /// optimizations and error propagation behavior.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// May be thrown if an underlying platform comparison routine reports an error.
         /// </exception>
         [[nodiscard]] static int compare( const BasicString& first, const CharType* second )
@@ -7470,7 +7470,7 @@ namespace Harlinn::Common::Core
         /// Instance wrapper that forwards to the static <see cref="Compare(const BasicString&, const BasicString&)"/>.
         /// Behaves consistently with other static and instance compare helpers in this class.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// May be thrown when underlying locale-aware comparison helpers fail.
         /// </exception>
         [[nodiscard]] int compare( const BasicString& second ) const
@@ -7489,7 +7489,7 @@ namespace Harlinn::Common::Core
         /// For pointer inputs that reference the internal buffer of this instance the function may
         /// detect identity and avoid additional work. Otherwise it delegates to internal comparison helpers.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown if an underlying platform comparison routine reports an error.
         /// </exception>
         [[nodiscard]] int compare( const CharType* second ) const
@@ -7515,7 +7515,7 @@ namespace Harlinn::Common::Core
         /// unnecessary work when both strings share the same internal buffer.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when an underlying platform comparison routine fails (for example when calling
         /// Win32 CompareStringW/CompareStringA or other platform-specific APIs).
         /// </exception>
@@ -7541,7 +7541,7 @@ namespace Harlinn::Common::Core
         /// the comparison may be optimized to a direct equality test.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when an underlying platform comparison routine reports an error.
         /// </exception>
         /// <seealso cref="ICompare(const BasicString&, const BasicString&)"/>
@@ -7562,7 +7562,7 @@ namespace Harlinn::Common::Core
         /// <remarks>
         /// Mirrors the behavior of the other overloads and delegates to the Data-pointer accepting implementation.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when an underlying platform comparison routine reports an error.
         /// </exception>
         /// <seealso cref="ICompare(const BasicString&, const BasicString&)"/>
@@ -7590,7 +7590,7 @@ namespace Harlinn::Common::Core
         /// The comparison is case-insensitive and may be locale-aware depending on the underlying implementation.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when an underlying platform comparison routine reports an error.
         /// </exception>
         /// <seealso cref="ICompare(const BasicString&, const BasicString&)"/>
@@ -7617,7 +7617,7 @@ namespace Harlinn::Common::Core
         /// It forwards to the pointer/length based ICompare helper to perform the comparison without allocating intermediates.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when an underlying platform comparison routine reports an error.
         /// </exception>
         /// <seealso cref="ICompare(const BasicString&, const BasicString&)"/>
@@ -9390,7 +9390,7 @@ namespace Harlinn::Common::Core
         /// mutate the same BasicString instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if memory allocation occurs while preparing uppercase search set.</exception>
+        /// <exception cref="std::system_error">May be thrown if memory allocation occurs while preparing uppercase search set.</exception>
         [[nodiscard]] size_type ILastIndexOfAnyOf( const CharType* searchChars, size_type numberOfSearchChars, size_type start ) const
         {
             if ( !data_ || !searchChars || numberOfSearchChars == 0 || data_->size_ == 0 )
@@ -9656,7 +9656,7 @@ namespace Harlinn::Common::Core
         ///   </item>
         /// </list>
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown when preparing an uppercase/sorted search set if heap allocation occurs (for example when copying into the small_vector grows beyond its inline capacity).</exception>
+        /// <exception cref="std::system_error">May be thrown when preparing an uppercase/sorted search set if heap allocation occurs (for example when copying into the small_vector grows beyond its inline capacity).</exception>
         /// <example>
         /// <code language="cpp">
         /// // Find last character that is not 'a' or 'b', starting from end:
@@ -9835,7 +9835,7 @@ namespace Harlinn::Common::Core
         /// if other threads may mutate the same BasicString instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown when preparing uppercase/sorted search set if heap allocation occurs (for example when small_vector grows beyond inline capacity).</exception>
+        /// <exception cref="std::system_error">May be thrown when preparing uppercase/sorted search set if heap allocation occurs (for example when small_vector grows beyond inline capacity).</exception>
         [[nodiscard]] size_type ILastIndexOfAnyBut( const CharType* searchChars, size_type numberOfSearchChars, size_type start ) const
         {
             if ( !data_ || data_->size_ == 0 )
@@ -10150,7 +10150,7 @@ namespace Harlinn::Common::Core
         ///   </item>
         /// </list>
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown when underlying memory or OS helpers used by the repository (for example inside <c>MemIChr</c> or <c>Internal::ICompare</c>) report errors.</exception>
+        /// <exception cref="std::system_error">May be thrown when underlying memory or OS helpers used by the repository (for example inside <c>MemIChr</c> or <c>Internal::ICompare</c>) report errors.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Case-insensitive search for "hello" starting at position 0
@@ -10258,7 +10258,7 @@ namespace Harlinn::Common::Core
         /// for efficiency when the search string exposes an internal buffer. The method is const and does not allocate
         /// in the common case. Calling code must ensure external synchronization if other threads may mutate this instance.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when underlying memory or OS helpers invoked by the repository functions report an error.</exception>
+        /// <exception cref="std::system_error">Thrown when underlying memory or OS helpers invoked by the repository functions report an error.</exception>
         [[nodiscard]] size_type IndexOf( const BasicString& searchString, size_type start = 0 ) const
         {
             auto* searchData = searchString.data_;
@@ -10334,7 +10334,7 @@ namespace Harlinn::Common::Core
         /// This overload forwards to the pointer/length based case-insensitive helper to avoid allocations when the search string
         /// exposes an internal buffer. Behavior follows the repository's case-insensitive comparison semantics.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when underlying comparison helpers report an error.</exception>
+        /// <exception cref="std::system_error">Thrown when underlying comparison helpers report an error.</exception>
         [[nodiscard]] size_type IIndexOf( const BasicString& searchString, size_type start = 0 ) const
         {
             auto* searchData = searchString.data_;
@@ -10387,7 +10387,7 @@ namespace Harlinn::Common::Core
         /// - Thread-safety: this const method is safe to call concurrently with other const operations. External synchronization is required
         ///   if other threads may mutate the same BasicString instance concurrently.
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown when underlying memory or OS helpers report an error.</exception>
+        /// <exception cref="std::system_error">May be thrown when underlying memory or OS helpers report an error.</exception>
         [[nodiscard]] size_type IndexOf( const CharType* searchString, size_type start = 0 ) const
         {
             const size_type dataSize = data_ ? data_->size_ : 0;
@@ -10464,7 +10464,7 @@ namespace Harlinn::Common::Core
         ///   <item><description>Thread-safety: this const method is safe to call concurrently with other const operations. External synchronization is required if other threads may mutate the same instance concurrently.</description></item>
         /// </list>
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown when underlying memory or OS helpers report an error.</exception>
+        /// <exception cref="std::system_error">May be thrown when underlying memory or OS helpers report an error.</exception>
         /// <example>
         /// <code language="cpp">
         /// BasicString<char> s("hello world");
@@ -10503,7 +10503,7 @@ namespace Harlinn::Common::Core
         /// External synchronization is required if other threads may mutate the same instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">If underlying memory or OS helpers used by repository functions (for example <c>MemIChr</c> or <c>Internal::ICompare</c>) report an error.</exception>
+        /// <exception cref="std::system_error">If underlying memory or OS helpers used by repository functions (for example <c>MemIChr</c> or <c>Internal::ICompare</c>) report an error.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Case-insensitive search for "hello" starting at position 0
@@ -10891,7 +10891,7 @@ namespace Harlinn::Common::Core
         /// - External synchronization is required if other threads may mutate the same instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown when underlying comparison helpers (for example locale-aware routines used by the internal compare) report an OS error.</exception>
+        /// <exception cref="std::system_error">May be thrown when underlying comparison helpers (for example locale-aware routines used by the internal compare) report an OS error.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Find last occurrence of "abc" starting from the end
@@ -10966,7 +10966,7 @@ namespace Harlinn::Common::Core
         /// path being O(N). This method is const and safe for concurrent read-only access; external synchronization is required
         /// if other threads may mutate the same string concurrently.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when underlying memory or OS helper functions invoked by the comparison helpers report an error.</exception>
+        /// <exception cref="std::system_error">Thrown when underlying memory or OS helper functions invoked by the comparison helpers report an error.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Find last case-insensitive occurrence of "ab" starting from end
@@ -11026,7 +11026,7 @@ namespace Harlinn::Common::Core
         /// The search scans backward from <paramref name="start"/> (clamped to the last valid index). The method is const and
         /// safe to call concurrently with other const operations; external synchronization is required when the object may be mutated concurrently.
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if underlying memory or OS helpers report an error.</exception>
+        /// <exception cref="std::system_error">May be thrown if underlying memory or OS helpers report an error.</exception>
         [[nodiscard]] size_type LastIndexOf( const BasicString& searchString, size_type start = npos ) const
         {
             auto* searchData = searchString.data_;
@@ -11047,7 +11047,7 @@ namespace Harlinn::Common::Core
         /// This templated overload forwards to the pointer/length based implementation to avoid temporaries.
         /// The container element type must match the string's character type. Thread-safety and allocation notes mirror the pointer/length overload.
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if underlying memory or OS helpers report an error.</exception>
+        /// <exception cref="std::system_error">May be thrown if underlying memory or OS helpers report an error.</exception>
         template<ContiguousContainerLike SpanT>
             requires std::is_same_v< std::remove_cvref_t<typename SpanT::value_type> ,CharType>
         [[nodiscard]] size_type LastIndexOf( const SpanT& searchString, size_type start = npos ) const
@@ -11066,7 +11066,7 @@ namespace Harlinn::Common::Core
         /// Comparisons are performed case-insensitively according to the library's case conversion helpers. The method is const and
         /// safe for concurrent read-only access; external synchronization is required for concurrent writers.
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if underlying memory or OS helpers report an error.</exception>
+        /// <exception cref="std::system_error">May be thrown if underlying memory or OS helpers report an error.</exception>
         [[nodiscard]] size_type ILastIndexOf( const BasicString& searchString, size_type start = npos ) const
         {
             auto* searchData = searchString.data_;
@@ -11087,7 +11087,7 @@ namespace Harlinn::Common::Core
         /// This templated overload forwards to the pointer/length based case-insensitive helper to avoid creating temporaries.
         /// Use this overload to perform case-insensitive searches for container-like inputs (for example string_view).
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if underlying memory or OS helpers report an error.</exception>
+        /// <exception cref="std::system_error">May be thrown if underlying memory or OS helpers report an error.</exception>
         template<ContiguousContainerLike SpanT>
             requires std::is_same_v< std::remove_cvref_t<typename SpanT::value_type>, CharType>
         [[nodiscard]] size_type ILastIndexOf( const SpanT& searchString, size_type start = npos ) const
@@ -11105,7 +11105,7 @@ namespace Harlinn::Common::Core
         /// The function computes the length of <paramref name="searchString"/> using <c>LengthOf</c> and forwards to the length-aware overload.
         /// If the computed length is zero the function returns <see cref="npos"/>. Thread-safety: const and safe for concurrent read-only access.
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if underlying memory or OS helpers report an error.</exception>
+        /// <exception cref="std::system_error">May be thrown if underlying memory or OS helpers report an error.</exception>
         [[nodiscard]] size_type LastIndexOf( const CharType* searchString, size_type start = npos ) const
         {
             size_type length = LengthOf( searchString );
@@ -11127,7 +11127,7 @@ namespace Harlinn::Common::Core
         /// The function computes the length of <paramref name="searchString"/> using <c>LengthOf</c> and forwards to the length-aware case-insensitive overload.
         /// Use this overload for null-terminated C-style inputs when a case-insensitive search is required.
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if underlying memory or OS helpers report an error.</exception>
+        /// <exception cref="std::system_error">May be thrown if underlying memory or OS helpers report an error.</exception>
         [[nodiscard]] size_type ILastIndexOf( const CharType* searchString, size_type start = npos ) const
         {
             size_type length = LengthOf( searchString );
@@ -11307,7 +11307,7 @@ namespace Harlinn::Common::Core
         ///   synchronization is required if other threads may mutate the same BasicString instance concurrently.
         /// - The predicate must accept the arguments <c>(const CharType*, size_type)</c> and return a <c>bool</c>.
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if the predicate invokes helpers that allocate or call OS APIs and those helpers fail.</exception>
+        /// <exception cref="std::system_error">May be thrown if the predicate invokes helpers that allocate or call OS APIs and those helpers fail.</exception>
         template<typename Predicate>
             requires std::is_invocable_r_v<bool, Predicate, const CharType*, size_type>
         [[nodiscard]] size_type LastIndexOf( Predicate test, size_type start = npos ) const
@@ -12106,7 +12106,7 @@ namespace Harlinn::Common::Core
         /// External synchronization is required if other threads may concurrently mutate the same instance.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown by underlying repository helpers (for example if locale or OS helpers used internally fail).</exception>
+        /// <exception cref="std::system_error">May be thrown by underlying repository helpers (for example if locale or OS helpers used internally fail).</exception>
         /// <example>
         /// <code language="cpp">
         /// // Case-insensitive prefix test
@@ -12903,7 +12903,7 @@ namespace Harlinn::Common::Core
         /// linear for well-distributed patterns. This method is const and safe to call concurrently with
         /// other const operations. If other threads mutate this BasicString concurrently, external synchronization is required.
         /// </remarks>
-        /// <exception cref="SystemException">When underlying memory or OS helpers report an error during search.</exception>
+        /// <exception cref="std::system_error">When underlying memory or OS helpers report an error during search.</exception>
         [[nodiscard]] size_type Count( const BasicString& what, size_type start = 0 ) const
         {
 			auto* data = what.data_;
@@ -12927,7 +12927,7 @@ namespace Harlinn::Common::Core
         /// This method performs a case-insensitive search by delegating to the internal case-insensitive helpers.
         /// It follows the same complexity and thread-safety guarantees as <see cref="Count(const BasicString&, size_type)"/>.
         /// </remarks>
-        /// <exception cref="SystemException">When underlying memory or OS helpers report an error during search.</exception>
+        /// <exception cref="std::system_error">When underlying memory or OS helpers report an error during search.</exception>
         [[nodiscard]] size_type ICount( const BasicString& what, size_type start = 0 ) const
         {
             auto* data = what.data_;
@@ -12953,7 +12953,7 @@ namespace Harlinn::Common::Core
         /// convertible to the string character type. The implementation forwards to the pointer/length based
         /// <see cref="Count(const CharType*, size_type, size_type)"/> helper to avoid temporaries.
         /// </remarks>
-        /// <exception cref="SystemException">When underlying memory or OS helpers report an error during search.</exception>
+        /// <exception cref="std::system_error">When underlying memory or OS helpers report an error during search.</exception>
         template<Common::ContiguousContainerLike T >
 			requires std::is_convertible_v<size_type, typename T::value_type>
         [[nodiscard]] size_type Count( const T& what, size_type start = 0 ) const
@@ -12975,7 +12975,7 @@ namespace Harlinn::Common::Core
         /// This templated overload forwards to the pointer/length based case-insensitive helper
         /// <see cref="ICount(const CharType*, size_type, size_type)"/> to avoid creating temporaries.
         /// </remarks>
-        /// <exception cref="SystemException">When underlying memory or OS helpers report an error during search.</exception>
+        /// <exception cref="std::system_error">When underlying memory or OS helpers report an error during search.</exception>
         template<Common::ContiguousContainerLike T >
             requires std::is_convertible_v<size_type, typename T::value_type>
         [[nodiscard]] size_type ICount( const T& what, size_type start = 0 ) const
@@ -13183,7 +13183,7 @@ namespace Harlinn::Common::Core
         /// The container <paramref name="positions"/> is cleared on entry. If no matches are found the container is left empty and the function returns <c>false</c>.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">May be thrown if underlying comparison/search helpers invoked by <c>IndexOf</c> report an OS or allocation error.</exception>
+        /// <exception cref="std::system_error">May be thrown if underlying comparison/search helpers invoked by <c>IndexOf</c> report an OS or allocation error.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Find occurrences of "ab" and record positions
@@ -13281,7 +13281,7 @@ namespace Harlinn::Common::Core
         /// and to maintain the terminating null invariant.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when allocation of a new internal buffer fails while creating the substring.</exception>
+        /// <exception cref="std::system_error">Thrown when allocation of a new internal buffer fails while creating the substring.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Extract "world" from "hello world"
@@ -13378,7 +13378,7 @@ namespace Harlinn::Common::Core
         /// - Thread-safety: const operation; safe to call concurrently with other const operations. Mutating operations require external synchronization.
         /// - Ownership: returned substrings are constructed from pointer/length pairs; recipients own their copies.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when an allocation for the result vector or substring construction fails.</exception>
+        /// <exception cref="std::system_error">Thrown when an allocation for the result vector or substring construction fails.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Example: split "a,,b,c" on ',' with and without removing empty entries
@@ -13420,7 +13420,7 @@ namespace Harlinn::Common::Core
         /// <para>Thread-safety: this method is <c>const</c> and safe to call concurrently with other const operations. It does not mutate the source string.</para>
         /// <para>Ownership: the returned <c>SubStringT</c> instances are constructed from the substring pointer/length and own their contents according to the <c>SubStringT</c> constructor semantics.</para>
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation fails while constructing the result vector or substring elements.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation fails while constructing the result vector or substring elements.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Example: split by comma or semicolon, remove empty entries
@@ -13452,7 +13452,7 @@ namespace Harlinn::Common::Core
         /// - Complexity: linear in the length of the source string (O(N)) plus cost of constructing substrings. For each found separator a constant amount of work is done; token construction cost depends on <c>SubStringT</c>.
         /// - Ownership: when <c>SubStringT</c> is <c>BasicString&lt;CharType&gt;</c> the substring constructor that takes a pointer/length will allocate a new internal buffer and copy the characters (unique owned buffer). If <c>SubStringT</c> is constructible from a pointer/length without copy semantics, the behaviour follows that type's contract.
         /// - Thread-safety: this method is const and safe to call concurrently with other const operations. Concurrent mutations of the same instance require external synchronization.
-        /// - Error handling: allocation or OS-level failures during substring construction or internal operations propagate as platform-specific exceptions (for example <c>SystemException</c>) from the underlying allocation helpers.
+        /// - Error handling: allocation or OS-level failures during substring construction or internal operations propagate as platform-specific exceptions (for example <c>std::system_error</c>) from the underlying allocation helpers.
         /// </remarks>
         /// <example>
         /// <code language="cpp">
@@ -13487,7 +13487,7 @@ namespace Harlinn::Common::Core
         /// of <c>BasicString</c> for the returned substring elements (see <c>BasicString::EnsureUnique</c> and related APIs).
         /// - If <paramref name="separator"/> is <c>nullptr</c> or an empty string the behavior is the same as calling the span overload with an empty separator view.
         /// - The method does not allocate except for the returned container and elements created by the underlying Split implementation; allocation failures
-        ///   are reported via repository allocation helpers and may result in a <c>SystemException</c>.
+        ///   are reported via repository allocation helpers and may result in a <c>std::system_error</c>.
         /// - Thread-safety: the call is const and safe to call concurrently with other const operations. External synchronization is required if other threads may mutate this instance concurrently.
         /// </remarks>
         /// <example>
@@ -13520,7 +13520,7 @@ namespace Harlinn::Common::Core
         /// and forwards to the string-view based <c>Split</c> implementation which performs the actual tokenization.
         /// The method does not modify this string instance and preserves copy-on-write semantics of the underlying storage.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when allocation of the result container or substring elements fails.</exception>
+        /// <exception cref="std::system_error">Thrown when allocation of the result container or substring elements fails.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Split on BasicString separator
@@ -13561,7 +13561,7 @@ namespace Harlinn::Common::Core
         /// and delegates to the string-view based <c>Split</c> implementation which performs tokenization. This method is a convenience
         /// overload that avoids requiring callers to create a string_view explicitly.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when allocation of the result container or substring elements fails.</exception>
+        /// <exception cref="std::system_error">Thrown when allocation of the result container or substring elements fails.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Split on std::string separator
@@ -13621,7 +13621,7 @@ namespace Harlinn::Common::Core
         /// - This routine is const with respect to the input range object; however, concurrent modification of
         ///   the supplied <paramref name="values"/> range by other threads is not supported and must be avoided.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying allocation helpers fail to allocate the required buffer.
         /// </exception>
         template< std::ranges::input_range RangeT >
@@ -13787,7 +13787,7 @@ namespace Harlinn::Common::Core
         /// Thread-safety: the method is not synchronized. External synchronization is required if multiple
         /// threads may concurrently modify the same instance.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when allocation is required to obtain a unique buffer and the allocation fails.</exception>
+        /// <exception cref="std::system_error">Thrown when allocation is required to obtain a unique buffer and the allocation fails.</exception>
         BasicString& UpperCase( )
         {
             if ( data_ && data_->size_ )
@@ -13811,7 +13811,7 @@ namespace Harlinn::Common::Core
         /// Thread-safety: the method is not synchronized. External synchronization is required if multiple
         /// threads may concurrently modify the same instance.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when allocation is required to obtain a unique buffer and the allocation fails.</exception>
+        /// <exception cref="std::system_error">Thrown when allocation is required to obtain a unique buffer and the allocation fails.</exception>
         BasicString& LowerCase( )
         {
             if ( data_ && data_->size_ )
@@ -13837,7 +13837,7 @@ namespace Harlinn::Common::Core
         /// the same internal buffer.
         /// Thread-safety: the method is const and safe to call concurrently with other const operations.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for the new buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for the new buffer fails.</exception>
         [[nodiscard]] BasicString ToLower( ) const
         {
             if ( data_ && data_->size_ )
@@ -13869,7 +13869,7 @@ namespace Harlinn::Common::Core
         /// the same internal buffer.
         /// Thread-safety: the method is const and safe to call concurrently with other const operations.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for the new buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for the new buffer fails.</exception>
         [[nodiscard]] BasicString ToUpper( ) const
         {
             if ( data_ && data_->size_ )
@@ -13906,7 +13906,7 @@ namespace Harlinn::Common::Core
         /// Thread-safety: this routine is not synchronized. Converting a shared buffer to a unique buffer is safe
         /// because other string instances that referenced the old buffer are not mutated.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for the new buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for the new buffer fails.</exception>
         /// <example>
         /// <code language="cpp">
         /// BasicString&lt;char&gt; s("hello");
@@ -13952,7 +13952,7 @@ namespace Harlinn::Common::Core
         /// Thread-safety: this routine is not synchronized. Converting a shared buffer to a unique buffer is safe
         /// because other string instances that referenced the old buffer are not mutated.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for the new buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for the new buffer fails.</exception>
         /// <example>
         /// <code language="cpp">
         /// BasicString&lt;char&gt; s("Hello");
@@ -14022,7 +14022,7 @@ namespace Harlinn::Common::Core
         /// After this call any raw pointers, iterators or references into the prior buffer may be invalidated.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when underlying memory allocation fails while performing the erase (for example when creating a new internal buffer).</exception>
+        /// <exception cref="std::system_error">Thrown when underlying memory allocation fails while performing the erase (for example when creating a new internal buffer).</exception>
         void erase( size_type index, size_type count = npos )
         {
             Erase( index, count );
@@ -14047,7 +14047,7 @@ namespace Harlinn::Common::Core
         /// </para>
         /// </remarks>
         /// <exception cref="std::out_of_range">Thrown when <paramref name="position"/> does not refer to a valid location in this string.</exception>
-        /// <exception cref="SystemException">Thrown when underlying memory allocation fails while performing the erase.</exception>
+        /// <exception cref="std::system_error">Thrown when underlying memory allocation fails while performing the erase.</exception>
         iterator erase( const_iterator position )
         {
             RangeCheck( position );
@@ -14091,7 +14091,7 @@ namespace Harlinn::Common::Core
         /// will allocate a new unique buffer as needed. Any existing raw pointers, references or iterators into the string may be invalidated.
         /// Thread-safety: the method is not synchronized; external synchronization is required if multiple threads may modify the same instance concurrently.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when underlying allocation or OS helpers used by the internal erase/allocator fail.</exception>
+        /// <exception cref="std::system_error">Thrown when underlying allocation or OS helpers used by the internal erase/allocator fail.</exception>
         void Remove( size_type start, size_type length = npos )
         {
             if ( data_ && start < data_->size_ )
@@ -14112,7 +14112,7 @@ namespace Harlinn::Common::Core
         /// Any existing raw pointers, references or iterators into the string may be invalidated by this operation.
         /// Thread-safety: not synchronized; external synchronization is required for concurrent writers.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when underlying allocation or OS helpers used by the internal erase/allocator fail.</exception>
+        /// <exception cref="std::system_error">Thrown when underlying allocation or OS helpers used by the internal erase/allocator fail.</exception>
         void RemoveRange( size_type start, size_type end )
         {
             if ( data_ && start < data_->size_ && start < end )
@@ -14135,7 +14135,7 @@ namespace Harlinn::Common::Core
         /// Thread-safety: This method is not synchronized. External synchronization is required when multiple threads may access or modify the same instance.
         /// Ownership: After the call this object owns the retained buffer (reference count == 1) or holds no data when the result is empty.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when underlying memory allocation for the new buffer fails.</exception>
+        /// <exception cref="std::system_error">Thrown when underlying memory allocation for the new buffer fails.</exception>
         void Keep( size_type start, size_type end )
         {
             if ( !data_ )
@@ -14200,7 +14200,7 @@ namespace Harlinn::Common::Core
         /// Thread-safety: this method is not synchronized. External synchronization is required if multiple threads may modify the same BasicString instance concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when underlying allocation or OS helpers used by the container fail (for example when memory cannot be allocated).</exception>
+        /// <exception cref="std::system_error">Thrown when underlying allocation or OS helpers used by the container fail (for example when memory cannot be allocated).</exception>
         /// <example>
         /// <code language="cpp">
         /// BasicString<char> s("  hello world  ");
@@ -14267,7 +14267,7 @@ namespace Harlinn::Common::Core
         /// modify this string concurrently.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Underlying allocation helpers may throw if a new buffer must be allocated during substring creation.
         /// </exception>
         /// <example>
@@ -14326,7 +14326,7 @@ namespace Harlinn::Common::Core
         /// </list>
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when an underlying allocation or OS error occurs during buffer reallocation or release.</exception>
+        /// <exception cref="std::system_error">Thrown when an underlying allocation or OS error occurs during buffer reallocation or release.</exception>
         void TrimLeft( )
         {
             if ( !data_ )
@@ -14375,7 +14375,7 @@ namespace Harlinn::Common::Core
         /// Ownership: when a shallow copy is returned the internal reference count is incremented. When a new buffer
         /// is allocated the returned instance owns its buffer exclusively.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation for the resulting substring fails.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation for the resulting substring fails.</exception>
         BasicString TrimmedLeft( ) const
         {
             if ( !data_ )
@@ -14424,7 +14424,7 @@ namespace Harlinn::Common::Core
         /// if multiple threads may concurrently modify the same <c>BasicString</c> instance.
         /// </para>
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when an underlying allocation or OS error occurs while making the buffer unique
         /// or when releasing/allocating internal storage. Underlying helpers (for example
         /// <c>Internal::AllocateBytes</c> / <c>ReleaseData</c>) will propagate platform-specific errors.
@@ -14494,7 +14494,7 @@ namespace Harlinn::Common::Core
         /// Thread-safety: safe for concurrent const access. External synchronization is
         /// required if other threads may concurrently modify this instance.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when underlying memory allocation fails while creating the resulting substring.
         /// </exception>
         /// <example>
@@ -15114,7 +15114,7 @@ namespace Harlinn::Common::Core
         /// The function is <c>const</c> and safe to call concurrently with other const operations. 
         /// The returned substrings are constructed using <c>SubStringT</c> and may allocate.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when memory allocation fails during substring container or substring construction.</exception>
+        /// <exception cref="std::system_error">Thrown when memory allocation fails during substring container or substring construction.</exception>
         /// <example>
         /// <code language="cpp">
         /// // Example: split on comma, keep empty entries

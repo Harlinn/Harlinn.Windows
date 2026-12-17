@@ -201,7 +201,7 @@ BOOST_AUTO_TEST_CASE( ParseBoundedAndInvalidInputs )
     BOOST_CHECK( Guid::TryParse( wideBuffer.substr( 1, 38 ), result ) );
     BOOST_CHECK( result == expected );
     const std::string withNul( "{8D544315-5A2F-4807-93D5-F66E5D690197}\0junk", 43 );
-    BOOST_CHECK_THROW( Guid::Parse( withNul ), ArgumentException );
+    BOOST_CHECK_THROW( Guid::Parse( withNul ), std::invalid_argument );
     BOOST_CHECK( !Guid::TryParse( std::string_view( withNul ), result ) );
     BOOST_CHECK( result.empty( ) );
     BOOST_CHECK( !Guid::TryParse( withNul, result ) );
@@ -211,19 +211,19 @@ BOOST_AUTO_TEST_CASE( ParseBoundedAndInvalidInputs )
     const WideString ownedWideWithNul( wideWithNul, std::size( wideWithNul ) - 1 );
     BOOST_CHECK( !Guid::TryParse( ownedWideWithNul, result ) );
     BOOST_CHECK( !Guid::IsGuid( ownedWideWithNul ) );
-    BOOST_CHECK_THROW( static_cast<void>( Guid{ ownedWideWithNul } ), ArgumentException );
+    BOOST_CHECK_THROW( static_cast<void>( Guid{ ownedWideWithNul } ), std::invalid_argument );
     result = expected;
     BOOST_CHECK( !Guid::TryParse( static_cast<const wchar_t*>( nullptr ), result ) );
     BOOST_CHECK( result.empty( ) );
     BOOST_CHECK( !Guid::TryParse( static_cast<const char*>( nullptr ), result ) );
-    BOOST_CHECK_THROW( Guid( static_cast<const wchar_t*>( nullptr ) ), ArgumentException );
+    BOOST_CHECK_THROW( Guid( static_cast<const wchar_t*>( nullptr ) ), std::invalid_argument );
     const char* invalid[] = { "", "{8D544315-5A2F-4807-93D5-F66E5D690197", "8D544315-5A2F-4807-93D5-F66E5D69019G", "8D544315_5A2F-4807-93D5-F66E5D690197", "{8D544315-5A2F-4807-93D5-F66E5D690197}x" };
     for ( const auto text : invalid )
     {
         result = expected;
         BOOST_CHECK( !Guid::TryParse( text, result ) );
         BOOST_CHECK( result.empty( ) );
-        BOOST_CHECK_THROW( Guid::Parse( text ), ArgumentException );
+        BOOST_CHECK_THROW( Guid::Parse( text ), std::invalid_argument );
     }
 }
 

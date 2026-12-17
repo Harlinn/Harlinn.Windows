@@ -541,7 +541,7 @@ namespace Harlinn::Common::Core::IO
         /// fine-grained access control or to avoid FILE_GENERIC_WRITE enabling 
         /// creation rights.
         /// </remarks>
-        /// <exception cref="SystemException">
+        /// <exception cref="std::system_error">
         /// Thrown when CreateNamedPipeW fails; the exception wraps the last Win32 error (GetLastError()).
         /// </exception>
         /// <example>
@@ -654,20 +654,20 @@ namespace Harlinn::Common::Core::IO
         {
             if ( pipeName == nullptr )
             {
-                throw ArgumentNullException( L"pipeName" );
+                ThrowArgumentNull( L"pipeName" );
             }
             if ( inBuffer == nullptr && inBufferSize != 0 )
             {
-                throw ArgumentNullException( L"inBuffer" );
+                ThrowArgumentNull( L"inBuffer" );
             }
             if ( outBuffer == nullptr && outBufferSize != 0 )
             {
-                throw ArgumentNullException( L"outBuffer" );
+                ThrowArgumentNull( L"outBuffer" );
             }
 
             if ( inBufferSize > static_cast< size_t >( MAXDWORD ) || outBufferSize > static_cast< size_t >( MAXDWORD ) )
             {
-                throw ArgumentOutOfRangeException( L"Buffer sizes must be <= MAXDWORD." );
+                ThrowOutOfRange( L"Buffer sizes must be <= MAXDWORD." );
             }
 
             DWORD inSize = static_cast< DWORD >( inBufferSize );
@@ -704,24 +704,24 @@ namespace Harlinn::Common::Core::IO
         /// - Validates parameters to avoid undefined behaviour (null pointers with non-zero sizes, and sizes larger than MAXDWORD).
         /// - Uses const_cast to pass the input buffer to the API (the Win32 API expects a non-const LPVOID).
         /// - If called for synchronous operation (overlapped == nullptr), the call either completes and fills <paramref name="bytesRead"/> (if provided),
-        ///   or throws a SystemException (via ThrowLastOSError) on failure.
+        ///   or throws a std::system_error (via ThrowLastOSError) on failure.
         /// - If called with <paramref name="overlapped"/> != nullptr and the call returns ERROR_IO_PENDING, the function returns without throwing and the operation is pending.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying TransactNamedPipe fails for reasons other than ERROR_IO_PENDING when overlapped is provided, or for any failure when used synchronously.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying TransactNamedPipe fails for reasons other than ERROR_IO_PENDING when overlapped is provided, or for any failure when used synchronously.</exception>
         void Transact( const void* inBuffer, size_t inBufferSize, void* outBuffer, size_t outBufferSize, size_t* bytesRead, OVERLAPPED* overlapped ) const
         {
             if ( inBuffer == nullptr && inBufferSize != 0 )
             {
-                throw ArgumentNullException( L"inBuffer" );
+                ThrowArgumentNull( L"inBuffer" );
             }
             if ( outBuffer == nullptr && outBufferSize != 0 )
             {
-                throw ArgumentNullException( L"outBuffer" );
+                ThrowArgumentNull( L"outBuffer" );
             }
 
             if ( inBufferSize > static_cast< size_t >( MAXDWORD ) || outBufferSize > static_cast< size_t >( MAXDWORD ) )
             {
-                throw ArgumentOutOfRangeException( L"Buffer sizes must be <= MAXDWORD." );
+                ThrowOutOfRange( L"Buffer sizes must be <= MAXDWORD." );
             }
 
             DWORD inSize = static_cast< DWORD >( inBufferSize );
@@ -766,10 +766,10 @@ namespace Harlinn::Common::Core::IO
         ///   this method returns normally.
         /// - If <paramref name="overlapped"/> is non-null and the connection is pending
         ///   (GetLastError()==ERROR_IO_PENDING) the method returns without throwing; completion is delivered via the overlapped mechanism.
-        /// - Any other failure results in a thrown SystemException (via <c>ThrowOSError</c>).
+        /// - Any other failure results in a thrown std::system_error (via <c>ThrowOSError</c>).
         /// - The function validates the underlying handle and avoids undefined behavior by checking for an invalid handle.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when ConnectNamedPipe fails for reasons other than ERROR_PIPE_CONNECTED or ERROR_IO_PENDING.</exception>
+        /// <exception cref="std::system_error">Thrown when ConnectNamedPipe fails for reasons other than ERROR_PIPE_CONNECTED or ERROR_IO_PENDING.</exception>
         void Connect( OVERLAPPED* overlapped = nullptr ) const
         {
             auto handle = Handle( );
@@ -777,7 +777,7 @@ namespace Harlinn::Common::Core::IO
             {
                 // Defensive: underlying stream/RAII wrapper should normally prevent this,
                 // but avoid calling Win32 API with an invalid handle.
-                throw InvalidOperationException( L"Invalid pipe handle." );
+                ThrowLogicError( L"Invalid pipe handle." );
             }
 
             // Clear last error to avoid stale error values if ConnectNamedPipe returns FALSE.
@@ -818,7 +818,7 @@ namespace Harlinn::Common::Core::IO
         /// Threading: callers must ensure proper synchronization if multiple threads may call
         /// disconnect/connect concurrently on the same pipe handle.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when DisconnectNamedPipe fails for reasons
+        /// <exception cref="std::system_error">Thrown when DisconnectNamedPipe fails for reasons
         /// other than the pipe not being connected or no client data available.</exception>
         void Disconnect( ) const
         {
@@ -826,7 +826,7 @@ namespace Harlinn::Common::Core::IO
             if ( handle == nullptr || handle == INVALID_HANDLE_VALUE )
             {
                 // Defensive: avoid calling Win32 with an invalid handle.
-                throw InvalidOperationException( L"Invalid pipe handle." );
+                ThrowLogicError( L"Invalid pipe handle." );
             }
 
             // Clear last error for deterministic GetLastError() after the API call.
@@ -873,23 +873,23 @@ namespace Harlinn::Common::Core::IO
         /// - Passes `nullptr` for optional output pointers the caller did not supply to avoid unnecessary work.
         /// - Clears the thread last-error before the call for deterministic error reporting and calls `ThrowLastOSError` on failure.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying Win32 call fails.</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying Win32 call fails.</exception>
         void Peek( void* outBuffer, size_t outBufferSize, size_t* bytesRead, size_t* totalBytesAvail, size_t* bytesLeftThisMessage ) const
         {
             // Parameter validation
             if ( outBuffer == nullptr && outBufferSize != 0 )
             {
-                throw ArgumentNullException( L"outBuffer" );
+                ThrowArgumentNull( L"outBuffer" );
             }
             if ( outBufferSize > static_cast< size_t >( MAXDWORD ) )
             {
-                throw ArgumentOutOfRangeException( L"outBufferSize" );
+                ThrowOutOfRange( L"outBufferSize" );
             }
 
             auto handle = Handle( );
             if ( handle == nullptr || handle == INVALID_HANDLE_VALUE )
             {
-                throw InvalidOperationException( L"Invalid pipe handle." );
+                ThrowLogicError( L"Invalid pipe handle." );
             }
 
             // Local temporaries for values we may or may not return to caller.
@@ -935,7 +935,7 @@ namespace Harlinn::Common::Core::IO
         /// - This method sets thread last-error to 0 before calling the API to guarantee deterministic error reporting.
         /// - Ownership: returned string is owned by the caller (constructed copy). No ownership or lifetime requirements apply to the pipe handle beyond it being valid and connected for the call.
         /// </remarks>
-        /// <exception cref="SystemException">Thrown when the underlying Win32 call fails (GetLastError is propagated).</exception>
+        /// <exception cref="std::system_error">Thrown when the underlying Win32 call fails (GetLastError is propagated).</exception>
         template<WideStringLike T = WideString>
             requires std::is_constructible_v<T, const wchar_t*>
         T GetClientComputerName( ) const
@@ -948,7 +948,7 @@ namespace Harlinn::Common::Core::IO
             auto handle = Handle( );
             if ( handle == nullptr || handle == INVALID_HANDLE_VALUE )
             {
-                throw InvalidOperationException( L"Invalid pipe handle." );
+                ThrowLogicError( L"Invalid pipe handle." );
             }
 
             ::SetLastError( 0 );

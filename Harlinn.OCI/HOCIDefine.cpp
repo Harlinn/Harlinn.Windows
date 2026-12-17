@@ -203,93 +203,93 @@ namespace Harlinn::OCI
     
     //void Define::WriteTo( IO::BinaryWriter& writer ) const
     //{
-    //    HCC_THROW( NotImplementedException );
+    //    ThrowLogicError(  );
     //}
 
     //void Define::WriteNullableTo( IO::BinaryWriter& writer ) const
     //{
-    //    HCC_THROW( NotImplementedException );
+    //    ThrowLogicError(  );
     //}
 
 
     bool Define::AsBoolean( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     Byte Define::AsByte( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     SByte Define::AsSByte( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     std::vector<Byte> Define::AsBytes( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     short Define::AsInt16( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     UInt16 Define::AsUInt16( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     Int32 Define::AsInt32( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     UInt32 Define::AsUInt32( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     long long Define::AsInt64( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     UInt64 Define::AsUInt64( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     float Define::AsSingle( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     double Define::AsDouble( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     DateTime Define::AsDateTime( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     TimeSpan Define::AsTimeSpan( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
     WideString Define::AsString( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     Guid Define::AsGuid( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     OCI::Object* Define::AsObject( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     OCI::Collection* Define::AsCollection( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 
     LobStream Define::AsStream( ) const
     {
-        HCC_THROW( NotImplementedException );
+        ThrowLogicError(  );
     }
 }

@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE( OwnedParsingAndDescendants )
     BOOST_CHECK( parser.Document( ).DocumentElement( ).Name( ) == "new" );
     BOOST_CHECK_THROW( parser.ParseCopy( "<x></y>" ), RapidXml::rapidxml::parse_error );
     const std::string embedded( "<x/>\0<y/>", 9 );
-    BOOST_CHECK_THROW( parser.ParseCopy( embedded ), ArgumentException );
+    BOOST_CHECK_THROW( parser.ParseCopy( embedded ), std::invalid_argument );
 }
 
 BOOST_AUTO_TEST_CASE( AttributeNavigationAndConversions )
@@ -108,7 +108,7 @@ BOOST_AUTO_TEST_CASE( OptionalConfigurationValues )
     BOOST_CHECK( !root.Read<std::optional<RapidXmlTestTypes::Mode>>( L"invalid" ) );
     BOOST_CHECK( root.Attribute( L"name" ).ToString<WideString>( ) == L"example" );
     BOOST_CHECK( !root.Read<std::optional<int>>( L"missing" ) );
-    BOOST_CHECK_THROW( root.Read<std::optional<TimeSpan>>( L"invalid" ), ArgumentException );
+    BOOST_CHECK_THROW( root.Read<std::optional<TimeSpan>>( L"invalid" ), std::invalid_argument );
 }
 
 BOOST_AUTO_TEST_CASE( WideInputAndNonDestructiveParsing )
@@ -155,14 +155,14 @@ BOOST_AUTO_TEST_CASE( LoadFromFileOwnsTextAndAcceptsPaths )
     BOOST_CHECK( wideParser.Document( ).DocumentElement( ).Name( ) == L"root" );
 
     const std::wstring embeddedPath = standardPath + std::wstring( L"\0extra", 6 );
-    BOOST_CHECK_THROW( parser.LoadFromFile( embeddedPath ), ArgumentException );
+    BOOST_CHECK_THROW( parser.LoadFromFile( embeddedPath ), std::invalid_argument );
     IO::File::WriteAllText( path, AnsiString( "<a></b>" ) );
     BOOST_CHECK_THROW( parser.LoadFromFile( path ), RapidXml::rapidxml::parse_error );
     IO::File::WriteAllText( path, AnsiString( "<a>\xFF</a>" ) );
-    BOOST_CHECK_THROW( wideParser.LoadFromFile( path ), SystemException );
+    BOOST_CHECK_THROW( wideParser.LoadFromFile( path ), std::system_error );
     IO::File::WriteAllText( path, AnsiString( "<a/>\0<b/>", 9 ) );
-    BOOST_CHECK_THROW( parser.LoadFromFile( path ), ArgumentException );
-    BOOST_CHECK_THROW( wideParser.LoadFromFile( path ), ArgumentException );
+    BOOST_CHECK_THROW( parser.LoadFromFile( path ), std::invalid_argument );
+    BOOST_CHECK_THROW( wideParser.LoadFromFile( path ), std::invalid_argument );
 }
 
 BOOST_AUTO_TEST_CASE( LoadFromFileAcceptsNarrowPaths )
@@ -248,9 +248,9 @@ BOOST_AUTO_TEST_CASE( LoadsDerivedOptionsWithoutCom )
     BOOST_CHECK_THROW( instance.Load( path ), RapidXml::rapidxml::parse_error );
     BOOST_CHECK_THROW( ApplicationOptions::LoadFromFile<TestApplicationOptions>( path ), RapidXml::rapidxml::parse_error );
     IO::File::WriteAllText( path, AnsiString( "" ) );
-    BOOST_CHECK_THROW( instance.Load( path ), ArgumentException );
-    BOOST_CHECK_THROW( ApplicationOptions::LoadFromFile<TestApplicationOptions>( path ), ArgumentException );
-    BOOST_CHECK_THROW( ApplicationOptions::LoadFromFile<TestApplicationOptions>( path, WideString( L"options" ) ), ArgumentException );
+    BOOST_CHECK_THROW( instance.Load( path ), std::invalid_argument );
+    BOOST_CHECK_THROW( ApplicationOptions::LoadFromFile<TestApplicationOptions>( path ), std::invalid_argument );
+    BOOST_CHECK_THROW( ApplicationOptions::LoadFromFile<TestApplicationOptions>( path, WideString( L"options" ) ), std::invalid_argument );
     const WideString missing = path + L".missing";
     BOOST_CHECK( !ApplicationOptions::LoadFromFile<TestApplicationOptions>( missing ) );
     BOOST_CHECK_NO_THROW( instance.Load( missing ) );

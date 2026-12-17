@@ -34,11 +34,11 @@ namespace Harlinn::OCI
                     nullptr, &error, (OraText*)messageBuffer, OCI_ERROR_MAXMSG_SIZE2 * sizeof( wchar_t ), static_cast<UInt32>( handleType ) );
                 if ( rc2 == OCI_SUCCESS )
                 {
-                    HCC_THROW( Data::OracleClient::OracleException, error, messageBuffer );
+                    ThrowOracleException( error, messageBuffer );
                 }
                 else
                 {
-                    HCC_THROW( Data::OracleClient::OracleException, error, HCC_TEXT( "Unknown Oracle RDBMS error" ) );
+                    ThrowOracleException( error, HCC_TEXT( "Unknown Oracle RDBMS error" ) );
                 }
 
             }
@@ -47,17 +47,17 @@ namespace Harlinn::OCI
 
         inline __declspec( noreturn ) void ThrowInvalidEnvironment( )
         {
-            HCC_THROW( Data::OracleClient::OracleException, L"Invalid Environment" );
+            ThrowOracleException( L"Invalid Environment" );
         }
 
         inline __declspec( noreturn ) void ThrowInvalidServer( )
         {
-            HCC_THROW( Data::OracleClient::OracleException, L"Invalid Server" );
+            ThrowOracleException( L"Invalid Server" );
         }
 
         inline __declspec( noreturn ) void ThrowInvalidSession( )
         {
-            HCC_THROW( Data::OracleClient::OracleException, L"Invalid Session" );
+            ThrowOracleException( L"Invalid Session" );
         }
 
         template<typename T>

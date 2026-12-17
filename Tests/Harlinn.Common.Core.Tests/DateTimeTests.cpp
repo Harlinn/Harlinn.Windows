@@ -39,6 +39,11 @@ BOOST_AUTO_TEST_CASE( DateTimeConstructorTest1 )
     BOOST_CHECK( dateTime.Ticks( ) == 0 );
 }
 
+BOOST_AUTO_TEST_CASE( FromFileTimeRejectsInvalidValuesTest )
+{
+    BOOST_CHECK_THROW( DateTime::FromFileTime( -1 ), std::out_of_range );
+}
+
 // --run_test=DateTimeTests/DateTimeConstructorTest2
 BOOST_AUTO_TEST_CASE( DateTimeConstructorTest2 )
 {
@@ -309,25 +314,25 @@ BOOST_AUTO_TEST_CASE( ChronoSystemClockTest3 )
 // --run_test=DateTimeTests/TimeSpanRangeTest
 BOOST_AUTO_TEST_CASE( TimeSpanRangeTest )
 {
-    BOOST_CHECK_THROW( TimeSpan::FromMilliseconds( std::numeric_limits<double>::infinity( ) ), ArgumentException );
-    BOOST_CHECK_THROW( TimeSpan::FromDays( std::numeric_limits<double>::quiet_NaN( ) ), ArgumentException );
+    BOOST_CHECK_THROW( TimeSpan::FromMilliseconds( std::numeric_limits<double>::infinity( ) ), std::invalid_argument );
+    BOOST_CHECK_THROW( TimeSpan::FromDays( std::numeric_limits<double>::quiet_NaN( ) ), std::invalid_argument );
 
     const bool halfMillisecondRoundsDown = TimeSpan::FromMilliseconds( 1.49 ).Ticks( ) == TimeSpan::TicksPerMillisecond;
     const bool halfMillisecondRoundsUp = TimeSpan::FromMilliseconds( 1.50 ).Ticks( ) == 2 * TimeSpan::TicksPerMillisecond;
     BOOST_CHECK( halfMillisecondRoundsDown );
     BOOST_CHECK( halfMillisecondRoundsUp );
 
-    BOOST_CHECK_THROW( TimeSpan( std::numeric_limits<int>::max( ), 0, 0, 0 ), ArgumentOutOfRangeException );
+    BOOST_CHECK_THROW( TimeSpan( std::numeric_limits<int>::max( ), 0, 0, 0 ), std::out_of_range );
 }
 
 // --run_test=DateTimeTests/TimeSpanArithmeticOverflowTest
 BOOST_AUTO_TEST_CASE( TimeSpanArithmeticOverflowTest )
 {
     TimeSpan maximum = TimeSpan::MaxValue( );
-    BOOST_CHECK_THROW( maximum + TimeSpan::FromTicks( 1 ), OverflowException );
+    BOOST_CHECK_THROW( maximum + TimeSpan::FromTicks( 1 ), std::overflow_error );
 
     TimeSpan minimum = TimeSpan::MinValue( );
-    BOOST_CHECK_THROW( minimum - TimeSpan::FromTicks( 1 ), OverflowException );
+    BOOST_CHECK_THROW( minimum - TimeSpan::FromTicks( 1 ), std::overflow_error );
 }
 
 // --run_test=DateTimeTests/TimeSpanTryParseEdgeTest

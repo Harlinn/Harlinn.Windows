@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE( LoadsNestedOptionsAndReportsErrors )
     IO::File::WriteAllText( path, AnsiString( "<configuration></wrong>" ) );
     BOOST_CHECK_THROW( Ese::Options::LoadFromFile( path ), RapidXml::rapidxml::parse_error );
     IO::File::WriteAllText( path, AnsiString( "" ) );
-    BOOST_CHECK_THROW( Ese::Options::LoadFromFile( path ), ArgumentException );
+    BOOST_CHECK_THROW( Ese::Options::LoadFromFile( path ), std::invalid_argument );
 }
 
 BOOST_AUTO_TEST_SUITE_END( )

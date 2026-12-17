@@ -23,7 +23,7 @@
 #include <HCCCurrency.h>
 #include <HCCString.h>
 #include <HCCBinary.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCArray.h>
 #include <HCCVector.h>
 #include <HCCLogging.h>
@@ -42,7 +42,7 @@ namespace Harlinn::Common::Core::IO
             const auto written = static_cast<long long>( stream.Write( data, request ) );
             if ( written <= 0 || static_cast<unsigned long long>( written ) > request )
             {
-                HCC_THROW( IO::IOException, L"Invalid stream write result" );
+                ThrowIOError( L"Invalid stream write result" );
             }
             return static_cast<size_t>( written );
         }
@@ -548,7 +548,7 @@ namespace Harlinn::Common::Core::IO
         {
             if ( flushFailed_ )
             {
-                HCC_THROW( IO::IOException, L"Retry the failed buffered flush before writing" );
+                ThrowIOError( L"Retry the failed buffered flush before writing" );
             }
             if ( !dataSize )
             {

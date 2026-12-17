@@ -106,7 +106,7 @@ namespace Harlinn::Common::Core
 
     /// <summary>
     /// A ConvertTo template that performs conversion from
-    /// double to float. Throws an ArgumentOutOfRangeException
+    /// double to float. Throws an std::out_of_range
     /// if the argument cannot safely be converted to a float.
     /// </summary>
     /// <typeparam name="ResultType">
@@ -130,7 +130,7 @@ namespace Harlinn::Common::Core
             arg < static_cast<double>( std::numeric_limits<float>::lowest( ) ) ||
             arg > static_cast<double>( std::numeric_limits<float>::max( ) ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException );
+            ThrowOutOfRange(  );
         }
         return static_cast<ResultType>( arg );
     }
@@ -403,7 +403,7 @@ namespace Harlinn::Common::Core
         if ( arg < static_cast<ArgumentType>( std::numeric_limits<ResultType>::lowest( ) ) ||
                 arg > static_cast<ArgumentType>( std::numeric_limits<ResultType>::max( ) ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException );
+            ThrowOutOfRange(  );
         }
         return static_cast<ResultType>( arg );
     }
@@ -460,7 +460,7 @@ namespace Harlinn::Common::Core
     {
         if ( arg > static_cast<ArgumentType>( std::numeric_limits<ResultType>::max( ) ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException );
+            ThrowOutOfRange(  );
         }
         return static_cast<ResultType>( arg );
     }
@@ -517,7 +517,7 @@ namespace Harlinn::Common::Core
         if ( arg < 0  ||  
             arg > static_cast<ArgumentType>( std::numeric_limits<ResultType>::max( ) ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException );
+            ThrowOutOfRange(  );
         }
         return static_cast<ResultType>( arg );
     }
@@ -547,7 +547,7 @@ namespace Harlinn::Common::Core
     {
         if ( arg < 0 )
         {
-            HCC_THROW( ArgumentOutOfRangeException );
+            ThrowOutOfRange(  );
         }
         return static_cast<ResultType>( arg );
     }
@@ -575,7 +575,7 @@ namespace Harlinn::Common::Core
     {
         if ( !Internal::FloatingValueIsInIntegerRange<ResultType>( arg ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException );
+            ThrowOutOfRange(  );
         }
         return static_cast<ResultType>( arg );
     }
@@ -629,7 +629,7 @@ namespace Harlinn::Common::Core
         if ( arg.Ticks( ) < static_cast<Int64>( std::numeric_limits<ResultType>::lowest( ) ) ||
             arg.Ticks( ) > static_cast<Int64>( std::numeric_limits<ResultType>::max( ) ) )
         {
-            HCC_THROW( ArgumentOutOfRangeException );
+            ThrowOutOfRange(  );
         }
         return static_cast<ResultType>( arg.Ticks( ) );
     }

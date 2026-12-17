@@ -18,7 +18,7 @@
 */
 
 #include "HCCHandle.h"
-#include "HCCException.h"
+#include "HCCError.h"
 #include "HCCString.h"
 #include <bit>
 #include <cstring>
@@ -225,7 +225,7 @@ namespace Harlinn::Common::Core
         /// <summary>Retrieves the system registry quota and current usage.</summary>
         /// <param name="quotaAllowed">Receives the maximum registry size in bytes.</param>
         /// <param name="quotaUsed">Receives the current registry size in bytes.</param>
-        /// <exception cref="SystemException">The system quota query failed.</exception>
+        /// <exception cref="std::system_error">The system quota query failed.</exception>
         static void GetSystemRegistryQuota( DWORD& quotaAllowed, DWORD& quotaUsed )
         {
             if ( !::GetSystemRegistryQuota( &quotaAllowed, &quotaUsed ) )
@@ -1060,7 +1060,7 @@ namespace Harlinn::Common::Core
         /// <param name="flags">Zero or REG_MUI_STRING_TRUNCATE.</param>
         /// <param name="directory">The optional directory prepended to resource paths.</param>
         /// <returns>ERROR_SUCCESS or ERROR_MORE_DATA.</returns>
-        /// <exception cref="SystemException">The Windows registry operation failed.</exception>
+        /// <exception cref="std::system_error">The Windows registry operation failed.</exception>
         long LoadMUIString( const wchar_t* valueName, wchar_t* buffer, DWORD bufferSize,
             DWORD* dataSize = nullptr, DWORD flags = 0, const wchar_t* directory = nullptr ) const
         {
@@ -1076,7 +1076,7 @@ namespace Harlinn::Common::Core
         /// <param name="valueName">The value name, or null for the default value.</param>
         /// <param name="directory">The optional directory prepended to resource paths.</param>
         /// <returns>The localized string without its terminating null character.</returns>
-        /// <exception cref="SystemException">The Windows registry operation failed or returned invalid data.</exception>
+        /// <exception cref="std::system_error">The Windows registry operation failed or returned invalid data.</exception>
         WideString LoadMUIString( const wchar_t* valueName = nullptr, const wchar_t* directory = nullptr ) const
         {
             std::vector<wchar_t> buffer( 128 );
@@ -1279,7 +1279,7 @@ namespace Harlinn::Common::Core
             }
             else
             {
-                throw ArgumentException( L"Invalid key name", L"theSubKey" );
+                ThrowInvalidArgument( L"Invalid key name", L"theSubKey" );
             }
         }
 
@@ -1303,7 +1303,7 @@ namespace Harlinn::Common::Core
             }
             else
             {
-                throw ArgumentException( L"Invalid key name", L"theSubKey" );
+                ThrowInvalidArgument( L"Invalid key name", L"theSubKey" );
             }
         }
 

@@ -85,7 +85,7 @@ namespace Harlinn::AI::Tensors
         {
             if ( TypeInfo( )->IsValid( tensorData ) == false )
             {
-                throw ArgumentException( "tensorData" );
+                ThrowInvalidArgument( "tensorData" );
             }
         }
 
@@ -101,7 +101,7 @@ namespace Harlinn::AI::Tensors
         {
             if ( TypeInfo( )->IsValid( data_ ) == false )
             {
-                throw ArgumentException( "tensorData" );
+                ThrowInvalidArgument( "tensorData" );
             }
         }
 
@@ -110,7 +110,7 @@ namespace Harlinn::AI::Tensors
         {
             if ( TypeInfo( )->IsValid( data_ ) == false )
             {
-                throw ArgumentException( "tensorData" );
+                ThrowInvalidArgument( "tensorData" );
             }
         }
 
@@ -119,7 +119,7 @@ namespace Harlinn::AI::Tensors
         {
             if ( TypeInfo( )->IsValid( data_ ) == false )
             {
-                throw ArgumentException( "tensorData" );
+                ThrowInvalidArgument( "tensorData" );
             }
         }
 
@@ -141,7 +141,7 @@ namespace Harlinn::AI::Tensors
         {
             if ( TypeInfo( )->IsValid( tensorData ) == false )
             {
-                throw ArgumentException( "tensorData" );
+                ThrowInvalidArgument( "tensorData" );
             }
             data_ = tensorData;
         }

@@ -299,7 +299,7 @@ BOOST_AUTO_TEST_CASE( ProcessCloseDoesNotTerminateProcess )
     process.Close( );
     BOOST_TEST( process.ProcessId( ) == 0u );
     BOOST_TEST( GetCurrentProcessId( ) != 0u );
-    BOOST_CHECK_THROW( process.HasExited( ), InvalidOperationException );
+    BOOST_CHECK_THROW( process.HasExited( ), std::logic_error );
 }
 
 

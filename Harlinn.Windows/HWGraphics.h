@@ -20,7 +20,7 @@
 #include <HWDef.h>
 #include <HCCComImpl.h>
 #include <HCCObjBase.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HWCommon.h>
 #include <HWDXGI.h>
 

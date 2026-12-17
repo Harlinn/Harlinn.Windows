@@ -21,7 +21,7 @@
 
 #include <HWDef.h>
 #include <HCCComImpl.h>
-#include <HCCException.h>
+#include <HCCError.h>
 #include <HCCVariant.h>
 #include <HCCObj.h>
 #include <HCCShell.h>
