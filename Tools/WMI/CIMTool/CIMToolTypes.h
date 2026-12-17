@@ -453,9 +453,8 @@ namespace Harlinn::CIMTool
                     {
                         services = services_.OpenNamespace( namespaceNameWStr );
                     }
-                    catch ( hcc::SystemException& exc )
+                    catch ( const std::system_error& )
                     {
-
                     }
 
                     auto node = std::make_unique<NamespaceNode>( this, namespaceNameStr, std::move( object ), std::move( services ) );

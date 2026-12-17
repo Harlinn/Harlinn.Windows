@@ -37,7 +37,7 @@ namespace Harlinn::Tools::DbXGen::Metadata
             auto ownerName = Owner( )->Name( );
             auto name = Name( );
             auto message = Format( L"Unknown enum for {}.{}.", ownerName, name );
-            throw Exception( message );
+            Harlinn::Common::Core::ThrowLogicError( message );
         }
 
     }

@@ -77,7 +77,7 @@ namespace Harlinn::Tools::DbXGen::CodeGenerators::Cpp::Databases::MsSql
         WriteLine( L"    protected:" );
         WriteLine( L"        static void ThrowBoundsExceededException( )" );
         WriteLine( L"        {" );
-        WriteLine( L"            throw Exception( L\"Bounds exceeded.\" );" );
+        WriteLine( L"            throw std::out_of_range( \"Bounds exceeded.\" );" );
         WriteLine( L"        }" );
         WriteLine( L"        static void Assign( const WideString& str, WideString& destination, SQLLEN& lengthOrNullIndicator )" );
         WriteLine( L"        {" );

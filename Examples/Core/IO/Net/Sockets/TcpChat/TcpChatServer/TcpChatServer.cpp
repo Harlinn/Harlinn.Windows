@@ -726,11 +726,6 @@ int wmain( int argc, wchar_t* argv[] )
         context.Stop( );
         WriteLine( L"Stopped" );
     }
-    catch ( const Exception& exception )
-    {
-        WriteLine( Format( L"Error: {}", exception.Message( ) ) );
-        exitCode = 1;
-    }
     catch ( const std::exception& exception )
     {
         WriteLine( Format( L"Error: {}", ToWideString( exception.what( ) ) ) );

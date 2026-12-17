@@ -119,7 +119,7 @@ void TopologyBuilder::CreateTopology(void)
         {
             AddBranchToPartialTopology(presDescriptor, x);
         }
-        catch (Exception& exc)
+        catch ( const std::exception& )
         {
             // if we failed to build a branch for this stream type, then deselect it
             // that will cause the stream to be disabled, and the source will not produce
@@ -242,7 +242,7 @@ MFTopologyNode TopologyBuilder::CreateOutputNode(const MFStreamDescriptor& strea
     {
         // fail if the stream type is not video or audio.  For example, fail
         // if we encounter a CC stream.
-        throw Exception("Unexpected media type");
+        throw std::runtime_error( "Unexpected media type" );
     }
 
     // Create the node that will represent the renderer

@@ -81,8 +81,7 @@ namespace Doxygen2Md
                         auto combined = IO::Path::Combine( templateDirectory, filename );
                         if ( IO::File::Exist( combined ) == false )
                         {
-                            IO::FileNotFoundException exc( WideString::From( filename ) );
-                            throw exc;
+                            ThrowFileNotFound( filename );
                         }
                         filename = combined;
                     }
@@ -96,7 +95,7 @@ namespace Doxygen2Md
                 }
             }
             auto message = std::format( "Unknown xml node: {} ", templateName );
-            throw ArgumentException( message.c_str( ), "templateName" );
+            throw std::invalid_argument( message );
         }
     public:
         static Templates Load( const std::string& templatesPath )

@@ -53,9 +53,6 @@ int main()
         }
         result = 0;
     }
-    catch ( const hcc::Exception& exc )
-    {
-    }
     catch ( const std::exception& exc )
     {
     }

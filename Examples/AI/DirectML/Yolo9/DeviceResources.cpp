@@ -300,9 +300,9 @@ void DeviceResources::CreateWindowSizeDependentResources()
                 ( m_options & c_AllowTearing ) ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0u
             );
         }
-        catch ( const Exception& exc )
+        catch ( const std::exception& exc )
         {
-            hr = exc.GetHRESULT( );
+            hr = Harlinn::Common::Core::HRESULTFromException( exc );
         }
 
         if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
@@ -591,9 +591,9 @@ void DeviceResources::Present( D3D12::ResourceStates beforeState)
             m_swapChain.Present( 1, 0 );
         }
     }
-    catch ( const Exception& exc )
+    catch ( const std::exception& exc )
     {
-        hr = exc.GetHRESULT( );
+        hr = Harlinn::Common::Core::HRESULTFromException( exc );
     }
 
     // If the device was reset we must completely reinitialize the renderer.

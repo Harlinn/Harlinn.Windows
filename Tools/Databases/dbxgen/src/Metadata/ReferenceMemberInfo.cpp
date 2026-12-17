@@ -45,7 +45,7 @@ namespace Harlinn::Tools::DbXGen::Metadata
                 auto ownerName = Owner( )->Name( );
                 auto name = Name( );
                 auto message = Format( L"Unknown referenced type for {}.{}.", ownerName, name );
-                throw Exception( message );
+                Harlinn::Common::Core::ThrowLogicError( message );
             }
             else
             {
@@ -56,7 +56,7 @@ namespace Harlinn::Tools::DbXGen::Metadata
                         auto ownerName = Owner( )->Name( );
                         auto name = Name( );
                         auto message = Format( L"{}.{} must be nullable.", ownerName, name );
-                        throw Exception( message );
+                        Harlinn::Common::Core::ThrowLogicError( message );
                     }
                 }
             }
@@ -68,7 +68,7 @@ namespace Harlinn::Tools::DbXGen::Metadata
                 auto ownerName = Owner( )->Name( );
                 auto name = Name( );
                 auto message = Format( L"{}.{} must be nullable.", ownerName, name );
-                throw Exception( message );
+                Harlinn::Common::Core::ThrowLogicError( message );
             }
         }
     }

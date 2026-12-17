@@ -49,7 +49,7 @@ namespace Harlinn::Tools::DbXGen::Metadata
             auto ownerName = Owner( )->Name( );
             auto name = Name( );
             auto message = Format( L"Too many nullable fields in index {}.{}.", ownerName, name );
-            throw Exception( message );
+            Harlinn::Common::Core::ThrowLogicError( message );
         }
     }
 

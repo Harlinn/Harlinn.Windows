@@ -226,7 +226,7 @@ public:
                         L"is not equal to the item {} "
                         L"retrieved from the database.", original.c_str( ), database.c_str( ) );
 
-                    throw Exception( message );
+                    Harlinn::Common::Core::ThrowLogicError( message );
                 }
             }
             else
@@ -234,7 +234,7 @@ public:
                 auto original = originalItem->ToString( );
                 auto message = Format( L"Did not retrieve {} from "
                     L"the database.", original.c_str( ) );
-                throw Exception( message );
+                Harlinn::Common::Core::ThrowLogicError( message );
             }
         }
 
@@ -257,14 +257,14 @@ public:
                             L"row has been updated by another user {}",
                             original.c_str( ), database.c_str( ) );
 
-                        throw Exception( message );
+                        Harlinn::Common::Core::ThrowLogicError( message );
                     }
                     else
                     {
                         auto original = data->ToString( );
                         auto message = Format( L"Unable to update {}, the "
                             L"row has been deleted by another user", original.c_str( ) );
-                        throw Exception( message );
+                        Harlinn::Common::Core::ThrowLogicError( message );
                     }
                 }
             }
@@ -289,7 +289,7 @@ public:
                 auto message = Format( L"Unable to update {}, the "
                     L"row has been deleted by another user", original.c_str( ) );
 
-                throw Exception( message );
+                Harlinn::Common::Core::ThrowLogicError( message );
             }
         }
         transaction.Commit( );
@@ -303,7 +303,7 @@ public:
                 auto message = Format( L"It appears {}, "
                     L"was not deleted", original.c_str( ) );
 
-                throw Exception( message );
+                Harlinn::Common::Core::ThrowLogicError( message );
             }
         }
     }

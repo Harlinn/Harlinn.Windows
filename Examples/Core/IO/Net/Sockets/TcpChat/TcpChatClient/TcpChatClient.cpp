@@ -209,11 +209,6 @@ int wmain( int argc, wchar_t* argv[] )
         // coroutine that was waiting for I/O has been resumed.
         context.Stop( );
     }
-    catch ( const Exception& exception )
-    {
-        WriteLine( Format( L"Error: {}", exception.Message( ) ) );
-        exitCode = 1;
-    }
     catch ( const std::exception& exception )
     {
         WriteLine( Format( L"Error: {}", ToWideString( exception.what( ) ) ) );

@@ -40,7 +40,7 @@ namespace Barrelman::Databases::MsSql
     protected:
         static void ThrowBoundsExceededException( )
         {
-            throw Exception( L"Bounds exceeded." );
+            throw std::out_of_range( "Bounds exceeded." );
         }
         static void Assign( const WideString& str, WideString& destination, SQLLEN& lengthOrNullIndicator )
         {
