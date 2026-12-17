@@ -18,9 +18,11 @@
 */
 
 #include <HWDef.h>
+#include <HWHandles.h>
 #include <HCCError.h>
 #include <HCCString.h>
 #include <HCCComImpl.h>
+#include <limits>
 
 namespace Harlinn::Windows
 {
@@ -96,23 +98,19 @@ namespace Harlinn::Windows::Graphics
         public:
             Rectangle( )
                 : x( 0 ), y( 0 ), width( 0 ), height( 0 )
-            {
-            }
+            {}
 
             Rectangle( const POINT& pt )
                 : x( pt.x ), y( pt.y ), width( 0 ), height( 0 )
-            {
-            }
+            {}
 
             Rectangle( const SIZE& size )
                 : x( 0 ), y( 0 ), width( size.cx ), height( size.cy )
-            {
-            }
+            {}
 
             Rectangle( const POINT& pt, const SIZE& size )
                 : x( pt.x ), y( pt.y ), width( size.cx ), height( size.cy )
-            {
-            }
+            {}
 
             int X( ) const
             {
@@ -155,17 +153,17 @@ namespace Harlinn::Windows::Graphics
 
             operator WICRect& ( )
             {
-                return *( (WICRect*)&x );
+                return *( ( WICRect* )&x );
             }
             operator const WICRect& ( ) const
             {
-                return *( (WICRect*)&x );
+                return *( ( WICRect* )&x );
             }
 
             //operator WICRect* () { return ((WICRect*)&x); }
             operator WICRect* ( ) const
             {
-                return ( (WICRect*)&x );
+                return ( ( WICRect* )&x );
             }
         };
 
@@ -177,34 +175,28 @@ namespace Harlinn::Windows::Graphics
         public:
             Size( )
                 : width( 0 ), height( 0 )
-            {
-            }
+            {}
 
 
             Size( UINT theWidth, UINT theHeight )
                 : width( theWidth ), height( theHeight )
-            {
-            }
+            {}
 
             explicit Size( UINT theValue )
                 : width( theValue ), height( theValue )
-            {
-            }
+            {}
 
             Size( const POINT& pt )
                 : width( UINT( pt.x ) ), height( UINT( pt.y ) )
-            {
-            }
+            {}
 
             Size( const SIZE& size )
                 : width( UINT( size.cx ) ), height( UINT( size.cy ) )
-            {
-            }
+            {}
 
             Size( const Size& size )
                 : width( size.width ), height( size.height )
-            {
-            }
+            {}
 
             Size& operator = ( const SIZE& size )
             {
@@ -263,13 +255,11 @@ namespace Harlinn::Windows::Graphics
         public:
             Resolution( )
                 : dpiX( 0.0 ), dpiY( 0.0 )
-            {
-            }
+            {}
 
             Resolution( double x, double y )
                 : dpiX( x ), dpiY( y )
-            {
-            }
+            {}
 
             double X( ) const
             {
@@ -634,46 +624,41 @@ namespace Harlinn::Windows::Graphics
 
             ImagingObject( )
                 : Base( ),
-                 factory_( nullptr )
-            {
-            }
+                factory_( nullptr )
+            {}
             explicit ImagingObject( IUnknown* theInterface, bool addref = false )
-                : Base( reinterpret_cast<IUnknown*>( theInterface ), addref ),
-                  factory_( nullptr )
-            {
-            }
+                : Base( reinterpret_cast< IUnknown* >( theInterface ), addref ),
+                factory_( nullptr )
+            {}
 
             ImagingObject( ImagingFactory* theFactory, IUnknown* theInterface )
-                : Base( reinterpret_cast<IUnknown*>( theInterface ) ),
-                  factory_( theFactory )
-            {
-            }
+                : Base( reinterpret_cast< IUnknown* >( theInterface ) ),
+                factory_( theFactory )
+            {}
         protected:
             ImagingObject( REFIID iid, const Unknown& theUnknown, bool throwIfNoInterface = true )
                 : Base( iid, theUnknown, throwIfNoInterface )
-            {
-            }
+            {}
         public:
             ImagingObject( const ImagingObject& other )
-                : Base( reinterpret_cast<const Base&> ( other ) ),
-                  factory_( other.factory_ )
-            {
-            }
+                : Base( reinterpret_cast< const Base& > ( other ) ),
+                factory_( other.factory_ )
+            {}
             ImagingObject( ImagingObject&& other ) noexcept
-                : Base( reinterpret_cast<Base&&>( other ) ),
-                  factory_( other.factory_ )
+                : Base( reinterpret_cast< Base&& >( other ) ),
+                factory_( other.factory_ )
             {
                 other.factory_ = nullptr;
             }
             ImagingObject& operator = ( const ImagingObject& other )
             {
-                Base :: operator = ( reinterpret_cast<const Base&> ( other ) );
+                Base :: operator = ( reinterpret_cast< const Base& > ( other ) );
                 factory_ = other.factory_;
                 return *this;
             }
             ImagingObject& operator = ( ImagingObject&& other ) noexcept
             {
-                Base :: operator = ( reinterpret_cast<Base&&> ( other ) );
+                Base :: operator = ( reinterpret_cast< Base&& > ( other ) );
                 std::swap( factory_, other.factory_ );
                 return *this;
             }
@@ -691,15 +676,15 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( Palette, ImagingObject, IWICPalette, IUnknown )
 
-            HW_EXPORT Palette& InitializePredefined( BitmapPaletteType ePaletteType, bool addTransparentColor );
+                HW_EXPORT const Palette& InitializePredefined( BitmapPaletteType ePaletteType, bool addTransparentColor ) const;
 
-            HW_EXPORT Palette& InitializeCustom( Color* pColors, UINT cCount );
-            HW_EXPORT Palette& InitializeCustom( const std::vector< Color >& theColors );
-            HW_EXPORT Palette& InitializeCustom( std::shared_ptr<const std::vector< Color >>& theColors );
+            HW_EXPORT const Palette& InitializeCustom( Color* pColors, UINT cCount ) const;
+            HW_EXPORT const Palette& InitializeCustom( const std::vector< Color >& theColors ) const;
+            HW_EXPORT const Palette& InitializeCustom( std::shared_ptr<const std::vector< Color >>& theColors ) const;
 
-            HW_EXPORT Palette& InitializeFromBitmap( const BitmapSource& theSurface, UINT cCount, bool addTransparentColor );
+            HW_EXPORT const Palette& InitializeFromBitmap( const BitmapSource& theSurface, UINT cCount, bool addTransparentColor ) const;
 
-            HW_EXPORT Palette& InitializeFromPalette( const Palette& thePalette );
+            HW_EXPORT const Palette& InitializeFromPalette( const Palette& thePalette ) const;
 
             HW_EXPORT BitmapPaletteType Type( ) const;
 
@@ -729,30 +714,30 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapSource, ImagingObject, IWICBitmapSource, IUnknown )
 
-            HW_EXPORT const BitmapSource& GetSize( UINT* puiWidth, UINT* puiHeight ) const;
-            HW_EXPORT Size GetSize( ) const;
-            HW_EXPORT const BitmapSource& GetPixelFormat( WICPixelFormatGUID* pPixelFormat ) const;
-            HW_EXPORT WICPixelFormatGUID GetPixelFormat( ) const;
-            HW_EXPORT const BitmapSource& GetResolution( double* pDpiX, double* pDpiY ) const;
-            HW_EXPORT Resolution GetResolution( ) const;
+            const BitmapSource& GetSize( UINT* puiWidth, UINT* puiHeight ) const;
+            Size GetSize( ) const;
+            const BitmapSource& GetPixelFormat( WICPixelFormatGUID* pPixelFormat ) const;
+            WICPixelFormatGUID GetPixelFormat( ) const;
+            const BitmapSource& GetResolution( double* pDpiX, double* pDpiY ) const;
+            Resolution GetResolution( ) const;
 
-            HW_EXPORT const BitmapSource& CopyPalette( Palette& theTargetPalette ) const;
-            HW_EXPORT Palette CopyPalette( ) const;
+            const BitmapSource& CopyPalette( Palette& theTargetPalette ) const;
+            Palette CopyPalette( ) const;
 
 
-            HW_EXPORT const BitmapSource& CopyPixels( Rectangle& rectangle, UINT bytePerStride, UINT bufferSize, BYTE* pbBuffer ) const;
-            HW_EXPORT const BitmapSource& CopyPixels( UINT bytePerStride, UINT bufferSize, BYTE* pbBuffer ) const;
+            const BitmapSource& CopyPixels( Rectangle& rectangle, UINT bytePerStride, UINT bufferSize, BYTE* pbBuffer ) const;
+            const BitmapSource& CopyPixels( UINT bytePerStride, UINT bufferSize, BYTE* pbBuffer ) const;
 
-            HW_EXPORT FormatConverter Convert( REFGUID dstFormat, BitmapDitherType dither, const Palette& thePalette, double alphaThresholdPercent, BitmapPaletteType paletteTranslate ) const;
-            HW_EXPORT FormatConverter Convert( REFGUID dstFormat ) const;
-            HW_EXPORT FormatConverter Convert( ) const;
-            HW_EXPORT BitmapScaler Scale( UINT uiWidth, UINT uiHeight, BitmapInterpolationMode mode = BitmapInterpolationMode::Fant ) const;
-            HW_EXPORT BitmapScaler Scale( const Size& size, BitmapInterpolationMode mode = BitmapInterpolationMode::Fant ) const;
-            HW_EXPORT BitmapClipper Clip( const Rectangle& reactangle ) const;
-            HW_EXPORT BitmapFlipRotator Rotate( BitmapTransformOptions options ) const;
-            HW_EXPORT Bitmap ToBitmap( ) const;
+            FormatConverter Convert( REFGUID dstFormat, BitmapDitherType dither, const Palette& thePalette, double alphaThresholdPercent, BitmapPaletteType paletteTranslate ) const;
+            FormatConverter Convert( REFGUID dstFormat ) const;
+            FormatConverter Convert( ) const;
+            BitmapScaler Scale( UINT uiWidth, UINT uiHeight, BitmapInterpolationMode mode = BitmapInterpolationMode::Fant ) const;
+            BitmapScaler Scale( const Size& size, BitmapInterpolationMode mode = BitmapInterpolationMode::Fant ) const;
+            BitmapClipper Clip( const Rectangle& reactangle ) const;
+            BitmapFlipRotator Rotate( BitmapTransformOptions options ) const;
+            Bitmap ToBitmap( ) const;
 
-            HW_EXPORT BitmapHandle AsBitmapHandle( ) const;
+            BitmapHandle AsBitmapHandle( ) const;
 
 
         };
@@ -768,10 +753,10 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapSource Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( FormatConverter, BitmapSource, IWICFormatConverter, IWICBitmapSource )
 
-            HW_EXPORT FormatConverter& Initialize( const BitmapSource& theSource, REFGUID dstFormat, BitmapDitherType dither, const Palette& thePalette, double alphaThresholdPercent, BitmapPaletteType paletteTranslate );
-            HW_EXPORT FormatConverter& Initialize( const BitmapSource& theSource, REFGUID dstFormat, double alphaThresholdPercent, BitmapPaletteType paletteTranslate );
+            const FormatConverter& Initialize( const BitmapSource& theSource, REFGUID dstFormat, BitmapDitherType dither, const Palette& thePalette, double alphaThresholdPercent, BitmapPaletteType paletteTranslate ) const;
+            const FormatConverter& Initialize( const BitmapSource& theSource, REFGUID dstFormat, double alphaThresholdPercent, BitmapPaletteType paletteTranslate ) const;
 
-            HW_EXPORT bool CanConvert( REFGUID  srcPixelFormat, REFGUID  dstPixelFormat ) const;
+            bool CanConvert( REFGUID  srcPixelFormat, REFGUID  dstPixelFormat ) const;
 
         };
 
@@ -784,8 +769,8 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapSource Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapScaler, BitmapSource, IWICBitmapScaler, IWICBitmapSource )
 
-            HW_EXPORT BitmapScaler& Initialize( const BitmapSource& theSource, UINT uiWidth, UINT uiHeight, BitmapInterpolationMode mode = BitmapInterpolationMode::Fant );
-            HW_EXPORT BitmapScaler& Initialize( const BitmapSource& theSource, const Size& theSize, BitmapInterpolationMode mode = BitmapInterpolationMode::Fant );
+            const BitmapScaler& Initialize( const BitmapSource& theSource, UINT uiWidth, UINT uiHeight, BitmapInterpolationMode mode = BitmapInterpolationMode::Fant ) const;
+            const BitmapScaler& Initialize( const BitmapSource& theSource, const Size& theSize, BitmapInterpolationMode mode = BitmapInterpolationMode::Fant ) const;
         };
 
         /// <summary>
@@ -797,7 +782,7 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapSource Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapClipper, BitmapSource, IWICBitmapClipper, IWICBitmapSource )
 
-            HW_EXPORT BitmapClipper& Initialize( const BitmapSource& theSource, const Rectangle& reactangle );
+            const BitmapClipper& Initialize( const BitmapSource& theSource, const Rectangle& reactangle ) const;
 
         };
 
@@ -812,7 +797,7 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapSource Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapFlipRotator, BitmapSource, IWICBitmapFlipRotator, IWICBitmapSource )
 
-            HW_EXPORT BitmapFlipRotator& Initialize( const BitmapSource& theSource, BitmapTransformOptions options );
+            const BitmapFlipRotator& Initialize( const BitmapSource& theSource, BitmapTransformOptions options ) const;
 
         };
 
@@ -825,16 +810,16 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapLock, ImagingObject, IWICBitmapLock, IUnknown )
 
-            HW_EXPORT const BitmapLock& GetSize( UINT* puiWidth, UINT* puiHeight ) const;
-            HW_EXPORT Size GetSize( ) const;
+            const BitmapLock& GetSize( UINT* puiWidth, UINT* puiHeight ) const;
+            Size GetSize( ) const;
 
-            HW_EXPORT const BitmapLock& GetStride( UINT* pcbStride ) const;
-            HW_EXPORT UINT GetStride( ) const;
+            const BitmapLock& GetStride( UINT* pcbStride ) const;
+            UINT GetStride( ) const;
 
-            HW_EXPORT const BitmapLock& GetDataPointer( UINT* pcbBufferSize, BYTE** ppbData ) const;
+            const BitmapLock& GetDataPointer( UINT* pcbBufferSize, BYTE** ppbData ) const;
 
-            HW_EXPORT const BitmapLock& GetPixelFormat( GUID* pPixelFormat ) const;
-            HW_EXPORT GUID GetPixelFormat( ) const;
+            const BitmapLock& GetPixelFormat( GUID* pPixelFormat ) const;
+            GUID GetPixelFormat( ) const;
 
         };
 
@@ -848,10 +833,10 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapSource Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( Bitmap, BitmapSource, IWICBitmap, IWICBitmapSource )
 
-            HW_EXPORT BitmapLock Lock( const Rectangle& lockRectangle, DWORD flags );
-            HW_EXPORT Bitmap& SetPalette( const Palette& thePalette );
-            HW_EXPORT Bitmap& SetResolution( double dpiX, double dpiY );
-            HW_EXPORT Bitmap& SetResolution( const Resolution& resolution );
+            BitmapLock Lock( const Rectangle& lockRectangle, DWORD flags ) const;
+            const Bitmap& SetPalette( const Palette& thePalette ) const;
+            const Bitmap& SetResolution( double dpiX, double dpiY ) const;
+            const Bitmap& SetResolution( const Resolution& resolution ) const;
 
         };
 
@@ -864,18 +849,18 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( ColorContext, ImagingObject, IWICColorContext, IUnknown )
 
-            HW_EXPORT ColorContext& InitializeFromFilename( LPCWSTR theFilename );
-            HW_EXPORT ColorContext& InitializeFromFilename( const WideString& theFilename );
+            const ColorContext& InitializeFromFilename( LPCWSTR theFilename ) const;
+            const ColorContext& InitializeFromFilename( const WideString& theFilename ) const;
 
-            HW_EXPORT ColorContext& InitializeFromMemory( const BYTE* theBuffer, UINT theBufferSize );
+            const ColorContext& InitializeFromMemory( const BYTE* theBuffer, UINT theBufferSize ) const;
 
-            HW_EXPORT ColorContext& InitializeFromExifColorSpace( UINT value );
+            const ColorContext& InitializeFromExifColorSpace( UINT value ) const;
 
-            HW_EXPORT ColorContextType GetType( ) const;
+            ColorContextType GetType( ) const;
 
-            HW_EXPORT const ColorContext& GetProfileBytes( UINT bufferSize, BYTE* pbBuffer, UINT* actualNumberOfBytesCopied ) const;
+            const ColorContext& GetProfileBytes( UINT bufferSize, BYTE* pbBuffer, UINT* actualNumberOfBytesCopied ) const;
 
-            HW_EXPORT UINT GetExifColorSpace( ) const;
+            UINT GetExifColorSpace( ) const;
 
         };
 
@@ -888,7 +873,7 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapSource Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( ColorTransform, BitmapSource, IWICColorTransform, IWICBitmapSource )
 
-            HW_EXPORT ColorTransform& Initialize( const BitmapSource& theBitmapSource, const ColorContext& theContextSource, const ColorContext& theContextDest, REFGUID pixelFmtDest );
+            const ColorTransform& Initialize( const BitmapSource& theBitmapSource, const ColorContext& theContextSource, const ColorContext& theContextDest, REFGUID pixelFmtDest ) const;
 
         };
 
@@ -905,8 +890,8 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( FastMetadataEncoder, ImagingObject, IWICFastMetadataEncoder, IUnknown )
 
-            HW_EXPORT FastMetadataEncoder& Commit( );
-            HW_EXPORT MetadataQueryWriter GetMetadataQueryWriter( );
+            const FastMetadataEncoder& Commit( ) const;
+            MetadataQueryWriter GetMetadataQueryWriter( ) const;
 
         };
 
@@ -920,10 +905,10 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( Stream, ImagingObject, IWICStream, IUnknown )
 
-            HW_EXPORT Stream& InitializeFromIStream( IStream* theStream );
-            HW_EXPORT Stream& InitializeFromFilename( LPCWSTR theFileName, DWORD theDesiredAccess );
-            HW_EXPORT Stream& InitializeFromMemory( BYTE* theBuffer, DWORD theBufferSize );
-            HW_EXPORT Stream& InitializeFromIStreamRegion( IStream* theStream, unsigned long long theOffset, unsigned long long theMaxSize );
+            const Stream& InitializeFromIStream( IStream* theStream ) const;
+            const Stream& InitializeFromFilename( LPCWSTR theFileName, DWORD theDesiredAccess ) const;
+            const Stream& InitializeFromMemory( BYTE* theBuffer, DWORD theBufferSize ) const;
+            const Stream& InitializeFromIStreamRegion( IStream* theStream, unsigned long long theOffset, unsigned long long theMaxSize ) const;
 
         };
 
@@ -936,15 +921,15 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( EnumMetadataItem, ImagingObject, IWICEnumMetadataItem, IUnknown )
 
-            HW_EXPORT bool Next( ULONG celt,
+            bool Next( ULONG celt,
                     PROPVARIANT* rgeltSchema,
                     PROPVARIANT* rgeltId,
                     PROPVARIANT* rgeltValue,
-                    ULONG* pceltFetched );
+                    ULONG* pceltFetched ) const;
 
-            HW_EXPORT EnumMetadataItem& Skip( ULONG celt );
-            HW_EXPORT EnumMetadataItem& Reset( );
-            HW_EXPORT EnumMetadataItem Clone( ) const;
+            const EnumMetadataItem& Skip( ULONG celt ) const;
+            const EnumMetadataItem& Reset( ) const;
+            EnumMetadataItem Clone( ) const;
         };
 
         /// <summary>
@@ -956,17 +941,17 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( MetadataQueryReader, ImagingObject, IWICMetadataQueryReader, IUnknown )
 
-            HW_EXPORT const MetadataQueryReader& GetContainerFormat( GUID* pguidContainerFormat ) const;
-            HW_EXPORT GUID GetContainerFormat( ) const;
+            const MetadataQueryReader& GetContainerFormat( GUID* pguidContainerFormat ) const;
+            GUID GetContainerFormat( ) const;
 
-            HW_EXPORT const MetadataQueryReader& GetLocation( UINT cchMaxLength, WCHAR* wzNamespace, UINT* pcchActualLength ) const;
-            HW_EXPORT WideString GetLocation( ) const;
+            const MetadataQueryReader& GetLocation( UINT cchMaxLength, WCHAR* wzNamespace, UINT* pcchActualLength ) const;
+            WideString GetLocation( ) const;
 
-            HW_EXPORT const MetadataQueryReader& GetMetadataByName( LPCWSTR wzName, PROPVARIANT* pvarValue ) const;
-            HW_EXPORT const MetadataQueryReader& GetMetadataByName( const WideString& theName, PROPVARIANT* pvarValue ) const;
+            const MetadataQueryReader& GetMetadataByName( LPCWSTR wzName, PROPVARIANT* pvarValue ) const;
+            const MetadataQueryReader& GetMetadataByName( const WideString& theName, PROPVARIANT* pvarValue ) const;
 
 
-            HW_EXPORT EnumString GetEnumerator( ) const;
+            EnumString GetEnumerator( ) const;
 
         };
 
@@ -981,8 +966,8 @@ namespace Harlinn::Windows::Graphics
             typedef MetadataQueryReader Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( MetadataQueryWriter, MetadataQueryReader, IWICMetadataQueryWriter, IWICMetadataQueryReader )
 
-            HW_EXPORT MetadataQueryWriter& SetMetadataByName( LPCWSTR wzName, const PROPVARIANT* pvarValue );
-            HW_EXPORT MetadataQueryWriter& RemoveMetadataByName( LPCWSTR wzName );
+            const MetadataQueryWriter& SetMetadataByName( LPCWSTR wzName, const PROPVARIANT* pvarValue ) const;
+            const MetadataQueryWriter& RemoveMetadataByName( LPCWSTR wzName ) const;
         };
 
 
@@ -997,28 +982,28 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapEncoder, ImagingObject, IWICBitmapEncoder, IUnknown )
 
-            HW_EXPORT BitmapEncoder& Initialize( IStream* theStream, BitmapEncoderCacheOption cacheOption );
+            const BitmapEncoder& Initialize( IStream* theStream, BitmapEncoderCacheOption cacheOption ) const;
 
-            HW_EXPORT const BitmapEncoder& GetContainerFormat( GUID* pguidContainerFormat ) const;
-            HW_EXPORT GUID GetContainerFormat( ) const;
+            const BitmapEncoder& GetContainerFormat( GUID* pguidContainerFormat ) const;
+            GUID GetContainerFormat( ) const;
 
-            HW_EXPORT BitmapEncoderInfo GetEncoderInfo( ) const;
+            BitmapEncoderInfo GetEncoderInfo( ) const;
 
-            HW_EXPORT BitmapEncoder& SetColorContexts( std::shared_ptr< std::vector<ColorContext> > colorContexts );
+            const BitmapEncoder& SetColorContexts( std::shared_ptr< std::vector<ColorContext> > colorContexts ) const;
 
-            HW_EXPORT BitmapEncoder& SetPalette( const Palette& thePalette );
+            const BitmapEncoder& SetPalette( const Palette& thePalette ) const;
 
-            HW_EXPORT BitmapEncoder& SetThumbnail( const BitmapSource& theThumbnail );
+            const BitmapEncoder& SetThumbnail( const BitmapSource& theThumbnail ) const;
 
-            HW_EXPORT BitmapEncoder& SetPreview( const BitmapSource& thePreview );
+            const BitmapEncoder& SetPreview( const BitmapSource& thePreview ) const;
 
-            HW_EXPORT BitmapFrameEncode CreateNewFrame( IPropertyBag2** ppIEncoderOptions );
-            HW_EXPORT BitmapFrameEncode CreateNewFrame( PropertyBag2& encoderOptions );
-            HW_EXPORT BitmapFrameEncode CreateNewFrame( );
+            BitmapFrameEncode CreateNewFrame( IPropertyBag2** ppIEncoderOptions ) const;
+            BitmapFrameEncode CreateNewFrame( PropertyBag2& encoderOptions ) const;
+            BitmapFrameEncode CreateNewFrame( ) const;
 
-            HW_EXPORT BitmapEncoder& Commit( );
+            const BitmapEncoder& Commit( ) const;
 
-            HW_EXPORT MetadataQueryWriter GetMetadataQueryWriter( ) const;
+            MetadataQueryWriter GetMetadataQueryWriter( ) const;
 
         };
 
@@ -1031,32 +1016,32 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapFrameEncode, ImagingObject, IWICBitmapFrameEncode, IUnknown )
 
-            HW_EXPORT BitmapFrameEncode& Initialize( );
-            HW_EXPORT BitmapFrameEncode& Initialize( IPropertyBag2* pIEncoderOptions );
+            const BitmapFrameEncode& Initialize( ) const;
+            const BitmapFrameEncode& Initialize( IPropertyBag2* pIEncoderOptions ) const;
 
-            HW_EXPORT BitmapFrameEncode& SetSize( UINT uiWidth, UINT uiHeight );
-            HW_EXPORT BitmapFrameEncode& SetSize( const Size& size );
+            const BitmapFrameEncode& SetSize( UINT uiWidth, UINT uiHeight ) const;
+            const BitmapFrameEncode& SetSize( const Size& size ) const;
 
-            HW_EXPORT BitmapFrameEncode& SetResolution( double dpiX, double dpiY );
-            HW_EXPORT BitmapFrameEncode& SetResolution( const Resolution& resolution );
+            const BitmapFrameEncode& SetResolution( double dpiX, double dpiY ) const;
+            const BitmapFrameEncode& SetResolution( const Resolution& resolution ) const;
 
-            HW_EXPORT BitmapFrameEncode& SetPixelFormat( GUID* pPixelFormat );
-            HW_EXPORT BitmapFrameEncode& SetPixelFormat( const GUID& thePixelFormat );
+            const BitmapFrameEncode& SetPixelFormat( GUID* pPixelFormat ) const;
+            const BitmapFrameEncode& SetPixelFormat( const GUID& thePixelFormat ) const;
 
-            HW_EXPORT BitmapFrameEncode& SetColorContexts( std::shared_ptr< std::vector<ColorContext> > colorContexts );
+            const BitmapFrameEncode& SetColorContexts( std::shared_ptr< std::vector<ColorContext> > colorContexts ) const;
 
-            HW_EXPORT BitmapFrameEncode& SetPalette( const Palette& thePalette );
+            const BitmapFrameEncode& SetPalette( const Palette& thePalette ) const;
 
-            HW_EXPORT BitmapFrameEncode& SetThumbnail( const BitmapSource& theThumbnail );
+            const BitmapFrameEncode& SetThumbnail( const BitmapSource& theThumbnail ) const;
 
-            HW_EXPORT BitmapFrameEncode& WritePixels( UINT lineCount, UINT cbStride, UINT cbBufferSize, BYTE* pbPixels );
+            const BitmapFrameEncode& WritePixels( UINT lineCount, UINT cbStride, UINT cbBufferSize, BYTE* pbPixels ) const;
 
-            HW_EXPORT BitmapFrameEncode& WriteSource( const BitmapSource& theBitmapSource, const Rectangle& rectangle );
-            HW_EXPORT BitmapFrameEncode& WriteSource( const BitmapSource& theBitmapSource );
+            const BitmapFrameEncode& WriteSource( const BitmapSource& theBitmapSource, const Rectangle& rectangle ) const;
+            const BitmapFrameEncode& WriteSource( const BitmapSource& theBitmapSource ) const;
 
-            HW_EXPORT BitmapFrameEncode& Commit( );
+            const BitmapFrameEncode& Commit( ) const;
 
-            HW_EXPORT MetadataQueryWriter GetMetadataQueryWriter( ) const;
+            MetadataQueryWriter GetMetadataQueryWriter( ) const;
 
         };
 
@@ -1070,9 +1055,9 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( ImageEncoder, ImagingObject, IWICImageEncoder, IUnknown )
 
-            HW_EXPORT ImageEncoder& WriteFrame( ID2D1Image* pImage, const BitmapFrameEncode& theFrameEncoder, const ImageParameters& theImageParameters );
-            HW_EXPORT ImageEncoder& WriteFrameThumbnail( ID2D1Image* pImage, const BitmapFrameEncode& theFrameEncoder, const ImageParameters& theImageParameters );
-            HW_EXPORT ImageEncoder& WriteThumbnail( ID2D1Image* pImage, const BitmapEncoder& theEncoder, const ImageParameters& theImageParameters );
+            const ImageEncoder& WriteFrame( ID2D1Image* pImage, const BitmapFrameEncode& theFrameEncoder, const ImageParameters& theImageParameters ) const;
+            const ImageEncoder& WriteFrameThumbnail( ID2D1Image* pImage, const BitmapFrameEncode& theFrameEncoder, const ImageParameters& theImageParameters ) const;
+            const ImageEncoder& WriteThumbnail( ID2D1Image* pImage, const BitmapEncoder& theEncoder, const ImageParameters& theImageParameters ) const;
         };
 
 
@@ -1090,29 +1075,29 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapDecoder, ImagingObject, IWICBitmapDecoder, IUnknown )
 
-            HW_EXPORT DWORD QueryCapability( IStream* theStream ) const;
+            DWORD QueryCapability( IStream* theStream ) const;
 
-            HW_EXPORT BitmapDecoder& Initialize( IStream* theStream, DecodeOptions cacheOptions );
+            const BitmapDecoder& Initialize( IStream* theStream, DecodeOptions cacheOptions ) const;
 
-            HW_EXPORT const BitmapDecoder& GetContainerFormat( GUID* pguidContainerFormat ) const;
-            HW_EXPORT GUID GetContainerFormat( ) const;
+            const BitmapDecoder& GetContainerFormat( GUID* pguidContainerFormat ) const;
+            GUID GetContainerFormat( ) const;
 
-            HW_EXPORT BitmapDecoderInfo GetDecoderInfo( ) const;
+            BitmapDecoderInfo GetDecoderInfo( ) const;
 
-            HW_EXPORT const BitmapDecoder& CopyPalette( Palette& theTargetPalette ) const;
-            HW_EXPORT Palette CopyPalette( ) const;
+            const BitmapDecoder& CopyPalette( Palette& theTargetPalette ) const;
+            Palette CopyPalette( ) const;
 
-            HW_EXPORT MetadataQueryReader GetMetadataQueryReader( ) const;
+            MetadataQueryReader GetMetadataQueryReader( ) const;
 
-            HW_EXPORT BitmapSource GetPreview( ) const;
+            BitmapSource GetPreview( ) const;
 
-            HW_EXPORT std::shared_ptr< std::vector<ColorContext> >  GetColorContexts( ) const;
+            std::shared_ptr< std::vector<ColorContext> >  GetColorContexts( ) const;
 
-            HW_EXPORT BitmapSource GetThumbnail( ) const;
+            BitmapSource GetThumbnail( ) const;
 
-            HW_EXPORT UINT GetFrameCount( ) const;
+            UINT GetFrameCount( ) const;
 
-            HW_EXPORT BitmapFrameDecode GetFrame( UINT index ) const;
+            BitmapFrameDecode GetFrame( UINT index ) const;
 
         };
 
@@ -1125,13 +1110,13 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapSourceTransform, ImagingObject, IWICBitmapSourceTransform, IUnknown )
 
-            HW_EXPORT const BitmapSourceTransform& CopyPixels( const Rectangle& rectangle, UINT uiWidth, UINT uiHeight, WICPixelFormatGUID* pguidDstFormat, BitmapTransformOptions dstTransform, UINT nStride, UINT cbBufferSize, BYTE* pbBuffer ) const;
+            const BitmapSourceTransform& CopyPixels( const Rectangle& rectangle, UINT uiWidth, UINT uiHeight, WICPixelFormatGUID* pguidDstFormat, BitmapTransformOptions dstTransform, UINT nStride, UINT cbBufferSize, BYTE* pbBuffer ) const;
 
-            HW_EXPORT const BitmapSourceTransform& GetClosestSize( UINT* puiWidth, UINT* puiHeight ) const;
+            const BitmapSourceTransform& GetClosestSize( UINT* puiWidth, UINT* puiHeight ) const;
 
-            HW_EXPORT const BitmapSourceTransform& GetClosestPixelFormat( WICPixelFormatGUID* pguidDstFormat ) const;
+            const BitmapSourceTransform& GetClosestPixelFormat( WICPixelFormatGUID* pguidDstFormat ) const;
 
-            HW_EXPORT bool DoesSupportTransform( BitmapTransformOptions dstTransform ) const;
+            bool DoesSupportTransform( BitmapTransformOptions dstTransform ) const;
 
         };
 
@@ -1144,11 +1129,11 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapSource Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapFrameDecode, BitmapSource, IWICBitmapFrameDecode, IWICBitmapSource )
 
-            HW_EXPORT MetadataQueryReader GetMetadataQueryReader( ) const;
+            MetadataQueryReader GetMetadataQueryReader( ) const;
 
-            HW_EXPORT std::shared_ptr< std::vector<ColorContext> > GetColorContexts( ) const;
+            std::shared_ptr< std::vector<ColorContext> > GetColorContexts( ) const;
 
-            HW_EXPORT BitmapSource GetThumbnail( ) const;
+            BitmapSource GetThumbnail( ) const;
 
         };
 
@@ -1161,18 +1146,18 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( ProgressiveLevelControl, ImagingObject, IWICProgressiveLevelControl, IUnknown )
 
-            HW_EXPORT UINT GetLevelCount( );
-            HW_EXPORT UINT GetCurrentLevel( );
-            HW_EXPORT ProgressiveLevelControl& SetCurrentLevel( UINT theLevel );
+            UINT GetLevelCount( ) const;
+            UINT GetCurrentLevel( ) const;
+            const ProgressiveLevelControl& SetCurrentLevel( UINT theLevel ) const;
 
         };
 
 
-        class ProgressCallback : public Com::ObjectBase<ProgressCallback,IWICProgressCallback>
+        class ProgressCallback : public Com::ObjectBase<ProgressCallback, IWICProgressCallback>
         {
         public:
             typedef Com::ObjectBase<ProgressCallback, IWICProgressCallback> Base;
-            HW_EXPORT virtual HRESULT STDMETHODCALLTYPE Notify( ULONG uFrameNum, WICProgressOperation operation, double dblProgress );
+            virtual HRESULT STDMETHODCALLTYPE Notify( ULONG uFrameNum, WICProgressOperation operation, double dblProgress );
         };
 
         /// <summary>
@@ -1184,7 +1169,7 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapCodecProgressNotification, ImagingObject, IWICBitmapCodecProgressNotification, IUnknown )
 
-            HW_EXPORT BitmapCodecProgressNotification& RegisterProgressNotification( PFNProgressNotification pfnProgressNotification, LPVOID pvData, DWORD dwProgressFlags );
+            const BitmapCodecProgressNotification& RegisterProgressNotification( PFNProgressNotification pfnProgressNotification, LPVOID pvData, DWORD dwProgressFlags ) const;
 
         };
 
@@ -1197,23 +1182,23 @@ namespace Harlinn::Windows::Graphics
             typedef ImagingObject Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( ComponentInfo, ImagingObject, IWICComponentInfo, IUnknown )
 
-            HW_EXPORT ComponentType GetComponentType( ) const;
+            ComponentType GetComponentType( ) const;
 
-            HW_EXPORT const ComponentInfo& GetCLSID( CLSID* pclsid ) const;
-            HW_EXPORT CLSID GetCLSID( ) const;
+            const ComponentInfo& GetCLSID( CLSID* pclsid ) const;
+            CLSID GetCLSID( ) const;
 
-            HW_EXPORT DWORD GetSigningStatus( ) const;
+            DWORD GetSigningStatus( ) const;
 
-            HW_EXPORT WideString GetAuthor( ) const;
+            WideString GetAuthor( ) const;
 
-            HW_EXPORT const ComponentInfo& GetVendorGUID( GUID* pguidVendor ) const;
-            HW_EXPORT GUID GetVendorGUID( ) const;
+            const ComponentInfo& GetVendorGUID( GUID* pguidVendor ) const;
+            GUID GetVendorGUID( ) const;
 
-            HW_EXPORT WideString GetVersion( ) const;
+            WideString GetVersion( ) const;
 
-            HW_EXPORT WideString GetSpecVersion( ) const;
+            WideString GetSpecVersion( ) const;
 
-            HW_EXPORT WideString GetFriendlyName( ) const;
+            WideString GetFriendlyName( ) const;
 
         };
 
@@ -1227,9 +1212,8 @@ namespace Harlinn::Windows::Graphics
             typedef ComponentInfo Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( FormatConverterInfo, ComponentInfo, IWICFormatConverterInfo, IWICComponentInfo )
 
-            HW_EXPORT std::shared_ptr< std::vector<WICPixelFormatGUID> > GetPixelFormats( ) const;
-            HW_EXPORT FormatConverter CreateInstance( ) const;
-
+            std::shared_ptr< std::vector<WICPixelFormatGUID> > GetPixelFormats( ) const;
+            FormatConverter CreateInstance( ) const;
         };
 
 
@@ -1242,31 +1226,31 @@ namespace Harlinn::Windows::Graphics
             typedef ComponentInfo Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapCodecInfo, ComponentInfo, IWICBitmapCodecInfo, IWICComponentInfo )
 
-            HW_EXPORT const BitmapCodecInfo& GetContainerFormat( GUID* pguidContainerFormat ) const;
-            HW_EXPORT GUID GetContainerFormat( ) const;
+            const BitmapCodecInfo& GetContainerFormat( GUID* pguidContainerFormat ) const;
+            GUID GetContainerFormat( ) const;
 
-            HW_EXPORT std::shared_ptr< std::vector<WICPixelFormatGUID> > GetPixelFormats( ) const;
+            std::shared_ptr< std::vector<WICPixelFormatGUID> > GetPixelFormats( ) const;
 
-            HW_EXPORT WideString GetColorManagementVersion( ) const;
+            WideString GetColorManagementVersion( ) const;
 
-            HW_EXPORT WideString GetDeviceManufacturer( ) const;
+            WideString GetDeviceManufacturer( ) const;
 
-            HW_EXPORT WideString GetDeviceModels( ) const;
+            WideString GetDeviceModels( ) const;
 
-            HW_EXPORT WideString GetMimeTypes( ) const;
+            WideString GetMimeTypes( ) const;
 
-            HW_EXPORT WideString GetFileExtensions( ) const;
+            WideString GetFileExtensions( ) const;
 
-            HW_EXPORT bool DoesSupportAnimation( ) const;
+            bool DoesSupportAnimation( ) const;
 
-            HW_EXPORT bool DoesSupportChromakey( ) const;
+            bool DoesSupportChromakey( ) const;
 
-            HW_EXPORT bool DoesSupportLossless( ) const;
+            bool DoesSupportLossless( ) const;
 
-            HW_EXPORT bool DoesSupportMultiframe( ) const;
+            bool DoesSupportMultiframe( ) const;
 
-            HW_EXPORT bool MatchesMimeType( LPCWSTR wzMimeType ) const;
-            HW_EXPORT bool MatchesMimeType( const WideString& theMimeType ) const;
+            bool MatchesMimeType( LPCWSTR wzMimeType ) const;
+            bool MatchesMimeType( const WideString& theMimeType ) const;
 
         };
 
@@ -1279,7 +1263,7 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapCodecInfo Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapEncoderInfo, BitmapCodecInfo, IWICBitmapEncoderInfo, IWICBitmapCodecInfo )
 
-            HW_EXPORT BitmapEncoder CreateInstance( );
+            BitmapEncoder CreateInstance( ) const;
 
         };
 
@@ -1293,11 +1277,11 @@ namespace Harlinn::Windows::Graphics
             typedef BitmapCodecInfo Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( BitmapDecoderInfo, BitmapCodecInfo, IWICBitmapDecoderInfo, IWICBitmapCodecInfo )
 
-            HW_EXPORT std::shared_ptr< std::vector<BitmapPattern> > GetPatterns( ) const;
+            std::shared_ptr< std::vector<BitmapPattern> > GetPatterns( ) const;
 
-            HW_EXPORT bool MatchesPattern( IStream* theStream ) const;
+            bool MatchesPattern( IStream* theStream ) const;
 
-            HW_EXPORT BitmapDecoder CreateInstance( ) const;
+            BitmapDecoder CreateInstance( ) const;
 
         };
 
@@ -1310,20 +1294,20 @@ namespace Harlinn::Windows::Graphics
             typedef ComponentInfo Base;
             HW_IMAGING_STANDARD_METHODS_IMPL( PixelFormatInfo, ComponentInfo, IWICPixelFormatInfo, IWICComponentInfo )
 
-            HW_EXPORT const PixelFormatInfo& GetFormatGUID( GUID* pFormat ) const;
+            const PixelFormatInfo& GetFormatGUID( GUID* pFormat ) const;
 
-            HW_EXPORT ColorContext GetColorContext( ) const;
+            ColorContext GetColorContext( ) const;
 
-            HW_EXPORT UINT GetBitsPerPixel( ) const;
+            UINT GetBitsPerPixel( ) const;
 
-            HW_EXPORT UINT GetChannelCount( ) const;
+            UINT GetChannelCount( ) const;
 
-            HW_EXPORT std::shared_ptr< std::vector<BYTE> > GetChannelMask( UINT uiChannelIndex ) const;
+            std::shared_ptr< std::vector<BYTE> > GetChannelMask( UINT uiChannelIndex ) const;
 
             // IWICPixelFormatInfo2
-            //HW_EXPORT bool SupportsTransparency( ) const;
+            //bool SupportsTransparency( ) const;
 
-            //HW_EXPORT PixelFormatNumericRepresentation GetNumericRepresentation( ) const;
+            //PixelFormatNumericRepresentation GetNumericRepresentation( ) const;
 
         };
 
@@ -1339,81 +1323,2332 @@ namespace Harlinn::Windows::Graphics
 
             HW_EXPORT static ImagingFactory Create( );
 
-            HW_EXPORT BitmapDecoder CreateDecoderFromFilename( LPCWSTR theFilename, const GUID* pguidVendor, DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const;
-            HW_EXPORT BitmapDecoder CreateDecoderFromFilename( LPCWSTR theFilename, DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const;
-            HW_EXPORT BitmapDecoder CreateDecoderFromFilename( LPCWSTR theFilename ) const;
+            BitmapDecoder CreateDecoderFromFilename( LPCWSTR theFilename, const GUID* pguidVendor, DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const;
+            BitmapDecoder CreateDecoderFromFilename( LPCWSTR theFilename, DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const;
+            BitmapDecoder CreateDecoderFromFilename( LPCWSTR theFilename ) const;
 
-            HW_EXPORT BitmapDecoder CreateDecoderFromFilename( const WideString& theFilename, const GUID* pguidVendor, DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const;
-            HW_EXPORT BitmapDecoder CreateDecoderFromFilename( const WideString& theFilename, DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const;
-            HW_EXPORT BitmapDecoder CreateDecoderFromFilename( const WideString& theFilename ) const;
-
-
-            HW_EXPORT BitmapDecoder CreateDecoderFromStream( IStream* theStream, const GUID* pguidVendor, DecodeOptions metadataOptions ) const;
-            HW_EXPORT BitmapDecoder CreateDecoderFromStream( IStream* theStream, DecodeOptions metadataOptions ) const;
-
-            HW_EXPORT BitmapDecoder CreateDecoderFromFileHandle( ULONG_PTR hFile, const GUID* pguidVendor, DecodeOptions metadataOptions ) const;
-
-            HW_EXPORT ComponentInfo CreateComponentInfo( REFCLSID clsidComponent ) const;
-
-            HW_EXPORT BitmapDecoder CreateDecoder( REFGUID guidContainerFormat, const GUID* pguidVendor ) const;
-
-            HW_EXPORT BitmapEncoder CreateEncoder( REFGUID guidContainerFormat, const GUID* pguidVendor ) const;
-
-            HW_EXPORT BitmapEncoder CreateBMPEncoder( ) const;
-            HW_EXPORT BitmapEncoder CreatePNGEncoder( ) const;
-            HW_EXPORT BitmapEncoder CreateICOEncoder( ) const;
-            HW_EXPORT BitmapEncoder CreateJPEGEncoder( ) const;
-            HW_EXPORT BitmapEncoder CreateTIFFEncoder( ) const;
-            HW_EXPORT BitmapEncoder CreateGIFEncoder( ) const;
-            HW_EXPORT BitmapEncoder CreateWMPEncoder( ) const;
+            BitmapDecoder CreateDecoderFromFilename( const WideString& theFilename, const GUID* pguidVendor, DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const;
+            BitmapDecoder CreateDecoderFromFilename( const WideString& theFilename, DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const;
+            BitmapDecoder CreateDecoderFromFilename( const WideString& theFilename ) const;
 
 
-            HW_EXPORT Palette CreatePalette( ) const;
+            BitmapDecoder CreateDecoderFromStream( IStream* theStream, const GUID* pguidVendor, DecodeOptions metadataOptions ) const;
+            BitmapDecoder CreateDecoderFromStream( IStream* theStream, DecodeOptions metadataOptions ) const;
 
-            HW_EXPORT FormatConverter CreateFormatConverter( ) const;
+            BitmapDecoder CreateDecoderFromFileHandle( ULONG_PTR hFile, const GUID* pguidVendor, DecodeOptions metadataOptions ) const;
 
-            HW_EXPORT BitmapScaler CreateBitmapScaler( ) const;
+            ComponentInfo CreateComponentInfo( REFCLSID clsidComponent ) const;
 
-            HW_EXPORT BitmapClipper CreateBitmapClipper( ) const;
+            BitmapDecoder CreateDecoder( REFGUID guidContainerFormat, const GUID* pguidVendor ) const;
 
-            HW_EXPORT BitmapFlipRotator CreateBitmapFlipRotator( ) const;
+            BitmapEncoder CreateEncoder( REFGUID guidContainerFormat, const GUID* pguidVendor ) const;
 
-            HW_EXPORT Stream CreateStream( ) const;
+            BitmapEncoder CreateBMPEncoder( ) const;
+            BitmapEncoder CreatePNGEncoder( ) const;
+            BitmapEncoder CreateICOEncoder( ) const;
+            BitmapEncoder CreateJPEGEncoder( ) const;
+            BitmapEncoder CreateTIFFEncoder( ) const;
+            BitmapEncoder CreateGIFEncoder( ) const;
+            BitmapEncoder CreateWMPEncoder( ) const;
 
-            HW_EXPORT ColorContext CreateColorContext( ) const;
 
-            HW_EXPORT ColorTransform CreateColorTransformer( ) const;
+            Palette CreatePalette( ) const;
 
-            HW_EXPORT Bitmap CreateBitmap( UINT uiWidth, UINT uiHeight, REFWICPixelFormatGUID pixelFormat, BitmapCreateCacheOption option ) const;
+            FormatConverter CreateFormatConverter( ) const;
 
-            HW_EXPORT Bitmap CreateBitmapFromSource( const BitmapSource& theBitmapSource, BitmapCreateCacheOption option ) const;
+            BitmapScaler CreateBitmapScaler( ) const;
 
-            HW_EXPORT Bitmap CreateBitmapFromSourceRect( const BitmapSource& theBitmapSource, UINT x, UINT y, UINT width, UINT height ) const;
+            BitmapClipper CreateBitmapClipper( ) const;
 
-            HW_EXPORT Bitmap CreateBitmapFromMemory( UINT uiWidth, UINT uiHeight, REFWICPixelFormatGUID pixelFormat, UINT cbStride, UINT cbBufferSize, BYTE* pbBuffer ) const;
+            BitmapFlipRotator CreateBitmapFlipRotator( ) const;
 
-            HW_EXPORT Bitmap CreateBitmapFromHBITMAP( HBITMAP hBitmap, HPALETTE hPalette, BitmapAlphaChannelOption options ) const;
+            Stream CreateStream( ) const;
 
-            HW_EXPORT Bitmap CreateBitmapFromHICON( HICON hIcon ) const;
+            ColorContext CreateColorContext( ) const;
 
-            HW_EXPORT const ImagingFactory& CreateComponentEnumerator( DWORD componentTypes, DWORD options, IEnumUnknown** ppIEnumUnknown ) const;
+            ColorTransform CreateColorTransformer( ) const;
 
-            HW_EXPORT FastMetadataEncoder CreateFastMetadataEncoderFromDecoder( const BitmapDecoder& theDecoder ) const;
+            Bitmap CreateBitmap( UINT uiWidth, UINT uiHeight, REFWICPixelFormatGUID pixelFormat, BitmapCreateCacheOption option ) const;
 
-            HW_EXPORT FastMetadataEncoder CreateFastMetadataEncoderFromFrameDecode( const BitmapFrameDecode& theFrameDecoder ) const;
+            Bitmap CreateBitmapFromSource( const BitmapSource& theBitmapSource, BitmapCreateCacheOption option ) const;
 
-            HW_EXPORT MetadataQueryWriter CreateQueryWriter( REFGUID guidMetadataFormat, const GUID* pguidVendor ) const;
+            Bitmap CreateBitmapFromSourceRect( const BitmapSource& theBitmapSource, UINT x, UINT y, UINT width, UINT height ) const;
 
-            HW_EXPORT MetadataQueryWriter CreateQueryWriterFromReader( const MetadataQueryReader& theQueryReader, const GUID* pguidVendor ) const;
+            Bitmap CreateBitmapFromMemory( UINT uiWidth, UINT uiHeight, REFWICPixelFormatGUID pixelFormat, UINT cbStride, UINT cbBufferSize, BYTE* pbBuffer ) const;
+
+            Bitmap CreateBitmapFromHBITMAP( HBITMAP hBitmap, HPALETTE hPalette, BitmapAlphaChannelOption options ) const;
+
+            Bitmap CreateBitmapFromHICON( HICON hIcon ) const;
+
+            const ImagingFactory& CreateComponentEnumerator( DWORD componentTypes, DWORD options, IEnumUnknown** ppIEnumUnknown ) const;
+
+            FastMetadataEncoder CreateFastMetadataEncoderFromDecoder( const BitmapDecoder& theDecoder ) const;
+
+            FastMetadataEncoder CreateFastMetadataEncoderFromFrameDecode( const BitmapFrameDecode& theFrameDecoder ) const;
+
+            MetadataQueryWriter CreateQueryWriter( REFGUID guidMetadataFormat, const GUID* pguidVendor ) const;
+
+            MetadataQueryWriter CreateQueryWriterFromReader( const MetadataQueryReader& theQueryReader, const GUID* pguidVendor ) const;
 
         };
 
+        // Inline implementations
+        // -----------------------------------------------------------------
+        // Palette
+        // -----------------------------------------------------------------
+        inline const Palette& Palette::InitializePredefined( BitmapPaletteType ePaletteType, bool addTransparentColor ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializePredefined( WICBitmapPaletteType( ePaletteType ), addTransparentColor );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Palette& Palette::InitializeCustom( Color* pColors, UINT cCount ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeCustom( pColors, cCount );
+            CheckHRESULT( hr );
+            return *this;
+        }
 
+        inline const Palette& Palette::InitializeCustom( const std::vector<Color>& theColors ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeCustom( ( WICColor* )theColors.data( ), UINT( theColors.size( ) ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Palette& Palette::InitializeCustom( std::shared_ptr<const std::vector<Color>>& theColors ) const
+        {
+            if ( !theColors )
+            {
+                ThrowPointerIsNULL( );
+            }
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeCustom( ( WICColor* )theColors->data( ),
+                UINT( theColors->size( ) ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Palette&
+            Palette::InitializeFromBitmap( const BitmapSource& theSurface,
+                UINT cCount,
+                bool addTransparentColor ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromBitmap( theSurface, cCount,
+                addTransparentColor );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Palette&
+            Palette::InitializeFromPalette( const Palette& thePalette ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromPalette( thePalette );
+            CheckHRESULT( hr );
+            return *this;
+        }
 
+        inline BitmapPaletteType Palette::Type( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BitmapPaletteType result;
+            auto hr = pInterface->GetType( ( WICBitmapPaletteType* )&result );
+            CheckHRESULT( hr );
+            return result;
+        }
+        inline UINT Palette::GetColorCount( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            UINT result;
+            auto hr = pInterface->GetColorCount( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+        inline std::shared_ptr<std::vector<Color>> Palette::Colors( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto count = GetColorCount( );
+            auto result = std::make_shared<std::vector<Color>>( size_t( count ) );
+            auto hr = pInterface->GetColors( count, result->data( ), &count );
+            CheckHRESULT( hr );
+            return result;
+        }
+        inline bool Palette::IsBlackWhite( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result;
+            auto hr = pInterface->IsBlackWhite( &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+        inline bool Palette::IsGrayscale( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result;
+            auto hr = pInterface->IsGrayscale( &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+        inline bool Palette::HasAlpha( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result;
+            auto hr = pInterface->HasAlpha( &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
 
+        // -----------------------------------------------------------------
+        // BitmapSource
+        // -----------------------------------------------------------------
+        inline const BitmapSource& BitmapSource::GetSize( UINT* puiWidth, UINT* puiHeight ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetSize( puiWidth, puiHeight );
+            CheckHRESULT( hr );
+            return *this;
+        }
 
+        inline Size BitmapSource::GetSize( ) const
+        {
+            UINT width = 0;
+            UINT height = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetSize( &width, &height );
+            CheckHRESULT( hr );
+            return Size( width, height );
+        }
+        inline const BitmapSource&
+            BitmapSource::GetPixelFormat( WICPixelFormatGUID* pPixelFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetPixelFormat( pPixelFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline WICPixelFormatGUID BitmapSource::GetPixelFormat( ) const
+        {
+            WICPixelFormatGUID result = {
+                0,
+            };
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetPixelFormat( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+        inline const BitmapSource&
+            BitmapSource::GetResolution( double* pDpiX, double* pDpiY ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetResolution( pDpiX, pDpiY );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline Resolution BitmapSource::GetResolution( ) const
+        {
+            double dpiX, dpiY;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetResolution( &dpiX, &dpiY );
+            CheckHRESULT( hr );
+            return Resolution( dpiX, dpiY );
+        }
 
-    };
-}
+        inline const BitmapSource&
+            BitmapSource::CopyPalette( Palette& theTargetPalette ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CopyPalette( theTargetPalette );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline Palette BitmapSource::CopyPalette( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+
+            Palette thePalette = factory->CreatePalette( );
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CopyPalette( thePalette );
+            CheckHRESULT( hr );
+            return thePalette;
+        }
+        inline const BitmapSource&
+            BitmapSource::CopyPixels( Rectangle& rectangle, UINT bytePerStride,
+                UINT bufferSize, BYTE* pbBuffer ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CopyPixels( rectangle, bytePerStride, bufferSize,
+                pbBuffer );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapSource&
+            BitmapSource::CopyPixels( UINT bytePerStride, UINT bufferSize,
+                BYTE* pbBuffer ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CopyPixels( nullptr, bytePerStride, bufferSize,
+                pbBuffer );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline FormatConverter
+            BitmapSource::Convert( REFGUID dstFormat, BitmapDitherType dither,
+                const Palette& thePalette,
+                double alphaThresholdPercent,
+                BitmapPaletteType paletteTranslate ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            FormatConverter result = factory->CreateFormatConverter( );
+            result.Initialize( *this, dstFormat, dither, thePalette,
+                alphaThresholdPercent, paletteTranslate );
+            return result;
+        }
+
+        inline FormatConverter BitmapSource::Convert( REFGUID dstFormat ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            FormatConverter result = factory->CreateFormatConverter( );
+            result.Initialize( *this, dstFormat, 0.0, BitmapPaletteType::Custom );
+            return result;
+        }
+        inline FormatConverter BitmapSource::Convert( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            FormatConverter result = factory->CreateFormatConverter( );
+            result.Initialize( *this, GUID_WICPixelFormat32bppBGR, 0.0,
+                BitmapPaletteType::Custom );
+            return result;
+        }
+        inline BitmapScaler
+            BitmapSource::Scale( UINT uiWidth, UINT uiHeight,
+                BitmapInterpolationMode mode ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            BitmapScaler result = factory->CreateBitmapScaler( );
+            result.Initialize( *this, uiWidth, uiHeight, mode );
+            return result;
+        }
+        inline BitmapScaler
+            BitmapSource::Scale( const Size& size,
+                BitmapInterpolationMode mode ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            BitmapScaler result = factory->CreateBitmapScaler( );
+            result.Initialize( *this, size.Width( ), size.Height( ), mode );
+            return result;
+        }
+        inline BitmapClipper
+            BitmapSource::Clip( const Rectangle& reactangle ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            BitmapClipper result = factory->CreateBitmapClipper( );
+            result.Initialize( *this, reactangle );
+            return result;
+        }
+        inline BitmapFlipRotator
+            BitmapSource::Rotate( BitmapTransformOptions options ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            BitmapFlipRotator result = factory->CreateBitmapFlipRotator( );
+            result.Initialize( *this, options );
+            return result;
+        }
+
+        inline Bitmap BitmapSource::ToBitmap( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            auto result = factory->CreateBitmapFromSource(
+                *this, BitmapCreateCacheOption::CacheOnDemand );
+            return result;
+        }
+
+        inline BitmapHandle BitmapSource::AsBitmapHandle( ) const
+        {
+            auto pixelFormat = GetPixelFormat( );
+            if ( IsEqualGUID( GUID_WICPixelFormat32bppBGR, pixelFormat ) == FALSE )
+            {
+                return Convert( ).AsBitmapHandle( );
+            }
+
+            UINT width = 0;
+            UINT height = 0;
+            GetSize( &width, &height );
+
+            if ( width > static_cast< UINT >( std::numeric_limits<LONG>::max( ) ) ||
+                height > static_cast< UINT >( std::numeric_limits<LONG>::max( ) ) )
+            {
+                throw std::out_of_range(
+                    "The bitmap dimensions exceed the supported GDI range." );
+            }
+
+            constexpr UINT BytesPerPixel = 4;
+            const auto strideSize =
+                static_cast< unsigned long long >( width ) * BytesPerPixel;
+            const auto imageByteCount = strideSize * height;
+            if ( strideSize > std::numeric_limits<UINT>::max( ) ||
+                imageByteCount > std::numeric_limits<UINT>::max( ) )
+            {
+                throw std::overflow_error(
+                    "The bitmap buffer size exceeds the WIC CopyPixels limit." );
+            }
+
+            BITMAPINFO bitmapInfo{};
+            bitmapInfo.bmiHeader.biSize = sizeof( BITMAPINFOHEADER );
+            bitmapInfo.bmiHeader.biWidth = static_cast< LONG >( width );
+            bitmapInfo.bmiHeader.biHeight = -static_cast< LONG >( height );
+            bitmapInfo.bmiHeader.biPlanes = 1;
+            bitmapInfo.bmiHeader.biBitCount = 32;
+            bitmapInfo.bmiHeader.biCompression = BI_RGB;
+
+            BYTE* imageBits = nullptr;
+            HBITMAP bitmap = CreateDIBSection(
+                nullptr, &bitmapInfo, DIB_RGB_COLORS,
+                reinterpret_cast< void** >( &imageBits ), nullptr, 0 );
+            if ( !bitmap )
+            {
+                ThrowLastOSError( );
+            }
+
+            BitmapHandle result( bitmap, true );
+            CopyPixels( static_cast< UINT >( strideSize ),
+                static_cast< UINT >( imageByteCount ), imageBits );
+            return result;
+        }
+
+        // -----------------------------------------------------------------
+        // FormatConverter
+        // -----------------------------------------------------------------
+        inline const FormatConverter&
+            FormatConverter::Initialize( const BitmapSource& theSource,
+                REFGUID dstFormat, BitmapDitherType dither,
+                const Palette& thePalette,
+                double alphaThresholdPercent,
+                BitmapPaletteType paletteTranslate ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize(
+                theSource, dstFormat, WICBitmapDitherType( dither ), thePalette,
+                alphaThresholdPercent, WICBitmapPaletteType( paletteTranslate ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const FormatConverter&
+            FormatConverter::Initialize( const BitmapSource& theSource,
+                REFGUID dstFormat,
+                double alphaThresholdPercent,
+                BitmapPaletteType paletteTranslate ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize(
+                theSource, dstFormat, WICBitmapDitherTypeNone, nullptr,
+                alphaThresholdPercent, WICBitmapPaletteType( paletteTranslate ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline bool FormatConverter::CanConvert( REFGUID srcPixelFormat,
+            REFGUID dstPixelFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result = FALSE;
+            auto hr =
+                pInterface->CanConvert( srcPixelFormat, dstPixelFormat, &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapScaler
+        // -----------------------------------------------------------------
+        inline const BitmapScaler&
+            BitmapScaler::Initialize( const BitmapSource& theSource, UINT uiWidth,
+                UINT uiHeight,
+                BitmapInterpolationMode mode ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize( theSource, uiWidth, uiHeight,
+                WICBitmapInterpolationMode( mode ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapScaler&
+            BitmapScaler::Initialize( const BitmapSource& theSource,
+                const Size& theSize,
+                BitmapInterpolationMode mode ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize( theSource, theSize.Width( ),
+                theSize.Height( ),
+                WICBitmapInterpolationMode( mode ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapClipper
+        // -----------------------------------------------------------------
+        inline const BitmapClipper&
+            BitmapClipper::Initialize( const BitmapSource& theSource,
+                const Rectangle& reactangle ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize( theSource, reactangle );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapFlipRotator
+        // -----------------------------------------------------------------
+        inline const BitmapFlipRotator&
+            BitmapFlipRotator::Initialize( const BitmapSource& theSource,
+                BitmapTransformOptions options ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize( theSource,
+                WICBitmapTransformOptions( options ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapLock
+        // -----------------------------------------------------------------
+        inline const BitmapLock& BitmapLock::GetSize( UINT* puiWidth,
+            UINT* puiHeight ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetSize( puiWidth, puiHeight );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline Size BitmapLock::GetSize( ) const
+        {
+            UINT width = 0;
+            UINT height = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetSize( &width, &height );
+            CheckHRESULT( hr );
+            return Size( width, height );
+        }
+
+        inline const BitmapLock& BitmapLock::GetStride( UINT* pcbStride ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetStride( pcbStride );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline UINT BitmapLock::GetStride( ) const
+        {
+            UINT stride;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetStride( &stride );
+            CheckHRESULT( hr );
+            return stride;
+        }
+        inline const BitmapLock&
+            BitmapLock::GetDataPointer( UINT* pcbBufferSize, BYTE** ppbData ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetDataPointer( pcbBufferSize, ppbData );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapLock&
+            BitmapLock::GetPixelFormat( GUID* pPixelFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetPixelFormat( pPixelFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline GUID BitmapLock::GetPixelFormat( ) const
+        {
+            GUID result = {
+                0,
+            };
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetPixelFormat( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        // -----------------------------------------------------------------
+        // Bitmap
+        // -----------------------------------------------------------------
+        inline BitmapLock Bitmap::Lock( const Rectangle& lockRectangle,
+            DWORD flags ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapLock* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Lock( lockRectangle, flags, &result );
+            CheckHRESULT( hr );
+            return BitmapLock( factory, result );
+        }
+        inline const Bitmap&
+            Bitmap::SetPalette( const Palette& thePalette ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetPalette( thePalette );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Bitmap& Bitmap::SetResolution( double dpiX,
+            double dpiY ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetResolution( dpiX, dpiY );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Bitmap&
+            Bitmap::SetResolution( const Resolution& resolution ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetResolution( resolution.X( ), resolution.Y( ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // ColorContext
+        // -----------------------------------------------------------------
+        inline const ColorContext&
+            ColorContext::InitializeFromFilename( LPCWSTR theFilename ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromFilename( theFilename );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const ColorContext& ColorContext::InitializeFromFilename(
+            const WideString& theFilename ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromFilename( theFilename.c_str( ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const ColorContext&
+            ColorContext::InitializeFromMemory( const BYTE* theBuffer,
+                UINT theBufferSize ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromMemory( theBuffer, theBufferSize );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const ColorContext&
+            ColorContext::InitializeFromExifColorSpace( UINT value ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromExifColorSpace( value );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline ColorContextType ColorContext::GetType( ) const
+        {
+            ColorContextType result = ColorContextType::Uninitialized;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetType( ( WICColorContextType* )&result );
+            CheckHRESULT( hr );
+            return result;
+        }
+        inline const ColorContext&
+            ColorContext::GetProfileBytes( UINT bufferSize, BYTE* pbBuffer,
+                UINT* actualNumberOfBytesCopied ) const
+        {
+            ColorContextType result = ColorContextType::Uninitialized;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetProfileBytes( bufferSize, pbBuffer,
+                actualNumberOfBytesCopied );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline UINT ColorContext::GetExifColorSpace( ) const
+        {
+            UINT result = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetExifColorSpace( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        // -----------------------------------------------------------------
+        // ColorTransform
+        // -----------------------------------------------------------------
+        inline const ColorTransform&
+            ColorTransform::Initialize( const BitmapSource& theBitmapSource,
+                const ColorContext& theContextSource,
+                const ColorContext& theContextDest,
+                REFGUID pixelFmtDest ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize( theBitmapSource, theContextSource,
+                theContextDest, pixelFmtDest );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // Stream
+        // -----------------------------------------------------------------
+        inline const Stream&
+            Stream::InitializeFromIStream( IStream* theStream ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromIStream( theStream );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Stream&
+            Stream::InitializeFromFilename( LPCWSTR theFileName,
+                DWORD theDesiredAccess ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr =
+                pInterface->InitializeFromFilename( theFileName, theDesiredAccess );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Stream&
+            Stream::InitializeFromMemory( BYTE* theBuffer,
+                DWORD theBufferSize ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromMemory( theBuffer, theBufferSize );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const Stream& Stream::InitializeFromIStreamRegion(
+            IStream* theStream, unsigned long long theOffset,
+            unsigned long long theMaxSize ) const
+        {
+            ULARGE_INTEGER offset;
+            ULARGE_INTEGER maxSize;
+            offset.QuadPart = theOffset;
+            maxSize.QuadPart = theMaxSize;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->InitializeFromIStreamRegion( theStream, offset,
+                maxSize );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // EnumMetadataItem
+        // -----------------------------------------------------------------
+        inline bool EnumMetadataItem::Next( ULONG celt, PROPVARIANT* rgeltSchema,
+            PROPVARIANT* rgeltId,
+            PROPVARIANT* rgeltValue,
+            ULONG* pceltFetched ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            ULONG numberOfElementsFetched = 0;
+            auto hr = pInterface->Next( celt, rgeltSchema, rgeltId, rgeltValue,
+                &numberOfElementsFetched );
+            if ( SUCCEEDED( hr ) )
+            {
+                if ( pceltFetched )
+                {
+                    *pceltFetched = numberOfElementsFetched;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        inline const EnumMetadataItem&
+            EnumMetadataItem::Skip( ULONG celt ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Skip( celt );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const EnumMetadataItem& EnumMetadataItem::Reset( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Reset( );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline EnumMetadataItem EnumMetadataItem::Clone( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            InterfaceType* pClone = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Clone( &pClone );
+            CheckHRESULT( hr );
+            EnumMetadataItem result( factory, pClone );
+            return result;
+        }
+
+        // -----------------------------------------------------------------
+        // MetadataQueryReader
+        // -----------------------------------------------------------------
+        inline const MetadataQueryReader&
+            MetadataQueryReader::GetContainerFormat(
+                GUID* pguidContainerFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetContainerFormat( pguidContainerFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline GUID MetadataQueryReader::GetContainerFormat( ) const
+        {
+            GUID result = {
+                0,
+            };
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetContainerFormat( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+        inline const MetadataQueryReader&
+            MetadataQueryReader::GetLocation( UINT cchMaxLength, WCHAR* wzNamespace,
+                UINT* pcchActualLength ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetLocation( cchMaxLength, wzNamespace,
+                pcchActualLength );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline WideString MetadataQueryReader::GetLocation( ) const
+        {
+            UINT actualLength = 0;
+            WCHAR buffer[ 512 ];
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetLocation( sizeof( buffer ) / sizeof( WCHAR ),
+                buffer, &actualLength );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actualLength ) );
+        }
+        inline const MetadataQueryReader&
+            MetadataQueryReader::GetMetadataByName( LPCWSTR wzName,
+                PROPVARIANT* pvarValue ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetMetadataByName( wzName, pvarValue );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const MetadataQueryReader&
+            MetadataQueryReader::GetMetadataByName( const WideString& theName,
+                PROPVARIANT* pvarValue ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetMetadataByName( theName.c_str( ), pvarValue );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline EnumString MetadataQueryReader::GetEnumerator( ) const
+        {
+            IEnumString* result;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetEnumerator( &result );
+            CheckHRESULT( hr );
+            return EnumString( result );
+        }
+
+        // -----------------------------------------------------------------
+        // MetadataQueryWriter
+        // -----------------------------------------------------------------
+        inline const MetadataQueryWriter&
+            MetadataQueryWriter::SetMetadataByName(
+                LPCWSTR wzName, const PROPVARIANT* pvarValue ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetMetadataByName( wzName, pvarValue );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const MetadataQueryWriter&
+            MetadataQueryWriter::RemoveMetadataByName( LPCWSTR wzName ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->RemoveMetadataByName( wzName );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapEncoder
+        // -----------------------------------------------------------------
+        inline const BitmapEncoder&
+            BitmapEncoder::Initialize( IStream* theStream,
+                BitmapEncoderCacheOption cacheOption ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize(
+                theStream, WICBitmapEncoderCacheOption( cacheOption ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapEncoder&
+            BitmapEncoder::GetContainerFormat( GUID* pguidContainerFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetContainerFormat( pguidContainerFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline GUID BitmapEncoder::GetContainerFormat( ) const
+        {
+            GUID result = {
+                0,
+            };
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetContainerFormat( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline BitmapEncoderInfo BitmapEncoder::GetEncoderInfo( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapEncoderInfo* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetEncoderInfo( &result );
+            CheckHRESULT( hr );
+            return BitmapEncoderInfo( factory, result );
+        }
+
+        inline const BitmapEncoder& BitmapEncoder::SetColorContexts(
+            std::shared_ptr<std::vector<ColorContext>> colorContexts ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            std::vector<IWICColorContext*> contexts;
+            contexts.reserve( colorContexts->size( ) );
+            for ( auto it = colorContexts->begin( ); it != colorContexts->end( );
+                it++ )
+            {
+                contexts.push_back( *it );
+            }
+            auto hr = pInterface->SetColorContexts( UINT( contexts.size( ) ),
+                contexts.data( ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapEncoder&
+            BitmapEncoder::SetPalette( const Palette& thePalette ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetPalette( thePalette );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapEncoder&
+            BitmapEncoder::SetThumbnail( const BitmapSource& theThumbnail ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetThumbnail( theThumbnail );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapEncoder&
+            BitmapEncoder::SetPreview( const BitmapSource& thePreview ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetPreview( thePreview );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline BitmapFrameEncode
+            BitmapEncoder::CreateNewFrame( IPropertyBag2** ppIEncoderOptions ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapFrameEncode* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateNewFrame( &result, ppIEncoderOptions );
+            CheckHRESULT( hr );
+            return BitmapFrameEncode( factory, result );
+        }
+
+        inline BitmapFrameEncode
+            BitmapEncoder::CreateNewFrame( PropertyBag2& encoderOptions ) const
+        {
+            IPropertyBag2* itf = nullptr;
+            auto result = CreateNewFrame( &itf );
+            encoderOptions = itf;
+            return result;
+        }
+
+        inline BitmapFrameEncode BitmapEncoder::CreateNewFrame( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapFrameEncode* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateNewFrame( &result, nullptr );
+            CheckHRESULT( hr );
+            return BitmapFrameEncode( factory, result );
+        }
+        inline const BitmapEncoder& BitmapEncoder::Commit( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Commit( );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline MetadataQueryWriter
+            BitmapEncoder::GetMetadataQueryWriter( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICMetadataQueryWriter* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetMetadataQueryWriter( &result );
+            CheckHRESULT( hr );
+            return MetadataQueryWriter( factory, result );
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapFrameEncode
+        // -----------------------------------------------------------------
+        inline const BitmapFrameEncode& BitmapFrameEncode::Initialize( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize( nullptr );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::Initialize( IPropertyBag2* pIEncoderOptions ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Initialize( pIEncoderOptions );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::SetSize( UINT uiWidth, UINT uiHeight ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetSize( uiWidth, uiHeight );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::SetSize( const Size& size ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetSize( size.Width( ), size.Height( ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::SetResolution( double dpiX, double dpiY ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetResolution( dpiX, dpiY );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::SetResolution( const Resolution& resolution ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetResolution( resolution.X( ), resolution.Y( ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::SetPixelFormat( GUID* pPixelFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetPixelFormat( pPixelFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::SetPixelFormat( const GUID& thePixelFormat ) const
+        {
+            auto pixelFormat = thePixelFormat;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetPixelFormat( &pixelFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode& BitmapFrameEncode::SetColorContexts(
+            std::shared_ptr<std::vector<ColorContext>> colorContexts ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            std::vector<IWICColorContext*> contexts;
+            contexts.reserve( colorContexts->size( ) );
+            for ( auto it = colorContexts->begin( ); it != colorContexts->end( );
+                it++ )
+            {
+                contexts.push_back( *it );
+            }
+            auto hr = pInterface->SetColorContexts( UINT( contexts.size( ) ),
+                contexts.data( ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::SetPalette( const Palette& thePalette ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetPalette( thePalette );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapFrameEncode& BitmapFrameEncode::SetThumbnail(
+            const BitmapSource& theThumbnail ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->SetThumbnail( theThumbnail );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::WritePixels( UINT lineCount, UINT cbStride,
+                UINT cbBufferSize,
+                BYTE* pbPixels ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->WritePixels( lineCount, cbStride, cbBufferSize,
+                pbPixels );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode&
+            BitmapFrameEncode::WriteSource( const BitmapSource& theBitmapSource,
+                const Rectangle& rectangle ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->WriteSource( theBitmapSource, rectangle );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapFrameEncode& BitmapFrameEncode::WriteSource(
+            const BitmapSource& theBitmapSource ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->WriteSource( theBitmapSource, nullptr );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapFrameEncode& BitmapFrameEncode::Commit( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->Commit( );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline MetadataQueryWriter
+            BitmapFrameEncode::GetMetadataQueryWriter( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICMetadataQueryWriter* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetMetadataQueryWriter( &result );
+            CheckHRESULT( hr );
+            return MetadataQueryWriter( factory, result );
+        }
+
+        // -----------------------------------------------------------------
+        // ImageEncoder
+        // -----------------------------------------------------------------
+        inline const ImageEncoder& ImageEncoder::WriteFrame(
+            ID2D1Image* pImage, const BitmapFrameEncode& theFrameEncoder,
+            const ImageParameters& theImageParameters ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr =
+                pInterface->WriteFrame( pImage, theFrameEncoder,
+                    ( WICImageParameters* )&theImageParameters );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const ImageEncoder& ImageEncoder::WriteFrameThumbnail(
+            ID2D1Image* pImage, const BitmapFrameEncode& theFrameEncoder,
+            const ImageParameters& theImageParameters ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->WriteFrameThumbnail(
+                pImage, theFrameEncoder,
+                ( WICImageParameters* )&theImageParameters );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const ImageEncoder& ImageEncoder::WriteThumbnail(
+            ID2D1Image* pImage, const BitmapEncoder& theEncoder,
+            const ImageParameters& theImageParameters ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->WriteThumbnail(
+                pImage, theEncoder, ( WICImageParameters* )&theImageParameters );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapDecoder
+        // -----------------------------------------------------------------
+        inline DWORD BitmapDecoder::QueryCapability( IStream* theStream ) const
+        {
+            DWORD result = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->QueryCapability( theStream, &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+        inline const BitmapDecoder&
+            BitmapDecoder::Initialize( IStream* theStream,
+                DecodeOptions cacheOptions ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr =
+                pInterface->Initialize( theStream, WICDecodeOptions( cacheOptions ) );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapDecoder&
+            BitmapDecoder::GetContainerFormat( GUID* pguidContainerFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetContainerFormat( pguidContainerFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline GUID BitmapDecoder::GetContainerFormat( ) const
+        {
+            GUID result = {
+                0,
+            };
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetContainerFormat( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline BitmapDecoderInfo BitmapDecoder::GetDecoderInfo( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapDecoderInfo* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetDecoderInfo( &result );
+            CheckHRESULT( hr );
+            return BitmapDecoderInfo( factory, result );
+        }
+
+        inline const BitmapDecoder&
+            BitmapDecoder::CopyPalette( Palette& theTargetPalette ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CopyPalette( theTargetPalette );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline Palette BitmapDecoder::CopyPalette( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+
+            Palette thePalette = factory->CreatePalette( );
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CopyPalette( thePalette );
+            CheckHRESULT( hr );
+            return thePalette;
+        }
+
+        inline MetadataQueryReader
+            BitmapDecoder::GetMetadataQueryReader( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICMetadataQueryReader* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetMetadataQueryReader( &result );
+            CheckHRESULT( hr );
+            return MetadataQueryReader( factory, result );
+        }
+
+        inline BitmapSource BitmapDecoder::GetPreview( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapSource* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetPreview( &result );
+            CheckHRESULT( hr );
+            return BitmapSource( factory, result );
+        }
+
+        inline std::shared_ptr<std::vector<ColorContext>>
+            BitmapDecoder::GetColorContexts( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            auto result = std::make_shared<std::vector<ColorContext>>( );
+
+            IWICColorContext* colorContexts[ 128 ];
+            UINT actual = 0;
+            InterfaceType* pInterface = GetInterface( );
+
+            auto hr = pInterface->GetColorContexts( 128, colorContexts, &actual );
+            CheckHRESULT( hr );
+
+            for ( UINT i = 0; i < actual; i++ )
+            {
+                result->push_back( ColorContext( factory, colorContexts[ i ] ) );
+            }
+            return result;
+        }
+
+        inline BitmapSource BitmapDecoder::GetThumbnail( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapSource* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetThumbnail( &result );
+            CheckHRESULT( hr );
+            return BitmapSource( factory, result );
+        }
+
+        inline UINT BitmapDecoder::GetFrameCount( ) const
+        {
+            UINT result = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetFrameCount( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline BitmapFrameDecode BitmapDecoder::GetFrame( UINT index ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapFrameDecode* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetFrame( index, &result );
+            CheckHRESULT( hr );
+            return BitmapFrameDecode( factory, result );
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapSourceTransform
+        // -----------------------------------------------------------------
+        inline const BitmapSourceTransform& BitmapSourceTransform::CopyPixels(
+            const Rectangle& rectangle, UINT uiWidth, UINT uiHeight,
+            WICPixelFormatGUID* pguidDstFormat,
+            BitmapTransformOptions dstTransform, UINT nStride,
+            UINT cbBufferSize, BYTE* pbBuffer ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CopyPixels(
+                rectangle, uiWidth, uiHeight, pguidDstFormat,
+                WICBitmapTransformOptions( dstTransform ), nStride, cbBufferSize,
+                pbBuffer );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline const BitmapSourceTransform&
+            BitmapSourceTransform::GetClosestSize( UINT* puiWidth,
+                UINT* puiHeight ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetClosestSize( puiWidth, puiHeight );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline const BitmapSourceTransform&
+            BitmapSourceTransform::GetClosestPixelFormat(
+                WICPixelFormatGUID* pguidDstFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetClosestPixelFormat( pguidDstFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline bool BitmapSourceTransform::DoesSupportTransform(
+            BitmapTransformOptions dstTransform ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result = FALSE;
+            auto hr = pInterface->DoesSupportTransform(
+                WICBitmapTransformOptions( dstTransform ), &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapFrameDecode
+        // -----------------------------------------------------------------
+        inline MetadataQueryReader
+            BitmapFrameDecode::GetMetadataQueryReader( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICMetadataQueryReader* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetMetadataQueryReader( &result );
+            CheckHRESULT( hr );
+            return MetadataQueryReader( factory, result );
+        }
+
+        inline std::shared_ptr<std::vector<ColorContext>>
+            BitmapFrameDecode::GetColorContexts( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            auto result = std::make_shared<std::vector<ColorContext>>( );
+
+            IWICColorContext* colorContexts[ 128 ];
+            UINT actual = 0;
+            InterfaceType* pInterface = GetInterface( );
+
+            auto hr = pInterface->GetColorContexts( 128, colorContexts, &actual );
+            CheckHRESULT( hr );
+
+            for ( UINT i = 0; i < actual; i++ )
+            {
+                result->push_back( ColorContext( factory, colorContexts[ i ] ) );
+            }
+            return result;
+        }
+
+        inline BitmapSource BitmapFrameDecode::GetThumbnail( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapSource* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetThumbnail( &result );
+            CheckHRESULT( hr );
+            return BitmapSource( factory, result );
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapCodecProgressNotification
+        // -----------------------------------------------------------------
+        inline const BitmapCodecProgressNotification&
+            BitmapCodecProgressNotification::RegisterProgressNotification(
+                PFNProgressNotification pfnProgressNotification, LPVOID pvData,
+                DWORD dwProgressFlags ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->RegisterProgressNotification(
+                pfnProgressNotification, pvData, dwProgressFlags );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        // -----------------------------------------------------------------
+        // ComponentInfo
+        // -----------------------------------------------------------------
+        inline ComponentType ComponentInfo::GetComponentType( ) const
+        {
+            ComponentType result;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetComponentType( ( WICComponentType* )&result );
+            CheckHRESULT( hr );
+            return result;
+        }
+        inline const ComponentInfo&
+            ComponentInfo::GetCLSID( CLSID* pclsid ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetCLSID( pclsid );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline CLSID ComponentInfo::GetCLSID( ) const
+        {
+            CLSID result = {
+                0,
+            };
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetCLSID( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline DWORD ComponentInfo::GetSigningStatus( ) const
+        {
+            DWORD result = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetSigningStatus( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline WideString ComponentInfo::GetAuthor( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetAuthor( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+
+        inline const ComponentInfo&
+            ComponentInfo::GetVendorGUID( GUID* pguidVendor ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetVendorGUID( pguidVendor );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline GUID ComponentInfo::GetVendorGUID( ) const
+        {
+            GUID result = {
+                0,
+            };
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetVendorGUID( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline WideString ComponentInfo::GetVersion( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetVersion( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+
+        inline WideString ComponentInfo::GetSpecVersion( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetSpecVersion( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+
+        inline WideString ComponentInfo::GetFriendlyName( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetFriendlyName( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+
+        // -----------------------------------------------------------------
+        // FormatConverterInfo
+        // -----------------------------------------------------------------
+        inline std::shared_ptr<std::vector<WICPixelFormatGUID>>
+            FormatConverterInfo::GetPixelFormats( ) const
+        {
+            auto result = std::make_shared<std::vector<WICPixelFormatGUID>>( );
+            InterfaceType* pInterface = GetInterface( );
+            WICPixelFormatGUID buffer[ 64 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetPixelFormats( 64, buffer, &actual );
+            CheckHRESULT( hr );
+
+            for ( UINT i = 0; i < actual; i++ )
+            {
+                result->push_back( buffer[ i ] );
+            }
+
+            return result;
+        }
+        inline FormatConverter FormatConverterInfo::CreateInstance( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICFormatConverter* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateInstance( &result );
+            CheckHRESULT( hr );
+            return FormatConverter( factory, result );
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapCodecInfo
+        // -----------------------------------------------------------------
+        inline const BitmapCodecInfo&
+            BitmapCodecInfo::GetContainerFormat( GUID* pguidContainerFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetContainerFormat( pguidContainerFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+        inline GUID BitmapCodecInfo::GetContainerFormat( ) const
+        {
+            GUID result = {
+                0,
+            };
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetContainerFormat( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline std::shared_ptr<std::vector<WICPixelFormatGUID>>
+            BitmapCodecInfo::GetPixelFormats( ) const
+        {
+            auto result = std::make_shared<std::vector<WICPixelFormatGUID>>( );
+            InterfaceType* pInterface = GetInterface( );
+            WICPixelFormatGUID buffer[ 64 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetPixelFormats( 64, buffer, &actual );
+            CheckHRESULT( hr );
+
+            for ( UINT i = 0; i < actual; i++ )
+            {
+                result->push_back( buffer[ i ] );
+            }
+
+            return result;
+        }
+
+        inline WideString BitmapCodecInfo::GetColorManagementVersion( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr =
+                pInterface->GetColorManagementVersion( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+        inline WideString BitmapCodecInfo::GetDeviceManufacturer( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetDeviceManufacturer( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+        inline WideString BitmapCodecInfo::GetDeviceModels( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetDeviceModels( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+        inline WideString BitmapCodecInfo::GetMimeTypes( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetMimeTypes( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+        inline WideString BitmapCodecInfo::GetFileExtensions( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            WCHAR buffer[ 1024 ];
+            UINT actual = 0;
+            auto hr = pInterface->GetFileExtensions( 1024, buffer, &actual );
+            CheckHRESULT( hr );
+            return WideString( buffer, size_t( actual ) );
+        }
+
+        inline bool BitmapCodecInfo::DoesSupportAnimation( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result = FALSE;
+            auto hr = pInterface->DoesSupportAnimation( &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+
+        inline bool BitmapCodecInfo::DoesSupportChromakey( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result = FALSE;
+            auto hr = pInterface->DoesSupportChromakey( &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+        inline bool BitmapCodecInfo::DoesSupportLossless( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result = FALSE;
+            auto hr = pInterface->DoesSupportLossless( &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+        inline bool BitmapCodecInfo::DoesSupportMultiframe( ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result = FALSE;
+            auto hr = pInterface->DoesSupportMultiframe( &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+        inline bool BitmapCodecInfo::MatchesMimeType( LPCWSTR wzMimeType ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result = FALSE;
+            auto hr = pInterface->MatchesMimeType( wzMimeType, &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+        inline bool
+            BitmapCodecInfo::MatchesMimeType( const WideString& theMimeType ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            BOOL result = FALSE;
+            auto hr = pInterface->MatchesMimeType( theMimeType.c_str( ), &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapEncoderInfo
+        // -----------------------------------------------------------------
+        inline BitmapEncoder BitmapEncoderInfo::CreateInstance( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapEncoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateInstance( &result );
+            CheckHRESULT( hr );
+            return BitmapEncoder( factory, result );
+        }
+
+        // -----------------------------------------------------------------
+        // BitmapDecoderInfo
+        // -----------------------------------------------------------------
+        inline std::shared_ptr<std::vector<BitmapPattern>>
+            BitmapDecoderInfo::GetPatterns( ) const
+        {
+
+            InterfaceType* pInterface = GetInterface( );
+
+            UINT actual = 0;
+            UINT actualBufferSize = 0;
+            auto hr =
+                pInterface->GetPatterns( 0, nullptr, &actual, &actualBufferSize );
+            CheckHRESULT( hr );
+            auto result = std::make_shared<std::vector<BitmapPattern>>( actual );
+
+            hr = pInterface->GetPatterns( actual,
+                ( WICBitmapPattern* )result->data( ),
+                &actual, &actualBufferSize );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline bool
+            BitmapDecoderInfo::MatchesPattern( IStream* theStream ) const
+        {
+            BOOL result = FALSE;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->MatchesPattern( theStream, &result );
+            CheckHRESULT( hr );
+            return result != FALSE;
+        }
+
+        inline BitmapDecoder BitmapDecoderInfo::CreateInstance( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateInstance( &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( factory, result );
+        }
+
+        // -----------------------------------------------------------------
+        // PixelFormatInfo
+        // -----------------------------------------------------------------
+        inline const PixelFormatInfo&
+            PixelFormatInfo::GetFormatGUID( GUID* pFormat ) const
+        {
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetFormatGUID( pFormat );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline ColorContext PixelFormatInfo::GetColorContext( ) const
+        {
+            ImagingFactory* factory = Factory( );
+            if ( !factory )
+            {
+                ThrowLogicError( L"ImagingFactory is not assigned" );
+            }
+            IWICColorContext* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetColorContext( &result );
+            CheckHRESULT( hr );
+            return ColorContext( factory, result );
+        }
+
+        inline UINT PixelFormatInfo::GetBitsPerPixel( ) const
+        {
+            UINT result = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetBitsPerPixel( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline UINT PixelFormatInfo::GetChannelCount( ) const
+        {
+            UINT result = 0;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->GetChannelCount( &result );
+            CheckHRESULT( hr );
+            return result;
+        }
+
+        inline std::shared_ptr<std::vector<BYTE>>
+            PixelFormatInfo::GetChannelMask( UINT uiChannelIndex ) const
+        {
+            UINT actual;
+            BYTE buffer[ 512 ];
+            InterfaceType* pInterface = GetInterface( );
+            auto hr =
+                pInterface->GetChannelMask( uiChannelIndex, 512, buffer, &actual );
+            CheckHRESULT( hr );
+            auto result =
+                std::make_shared<std::vector<BYTE>>( buffer, buffer + actual );
+            return result;
+        }
+
+        // IWICPixelFormatInfo2
+        inline // bool PixelFormatInfo::SupportsTransparency( ) const
+
+            //  PixelFormatNumericRepresentation
+            //  PixelFormatInfo::GetNumericRepresentation( ) const
+
+            // -----------------------------------------------------------------
+            // ImagingFactory
+            // -----------------------------------------------------------------
+
+            ImagingFactory ImagingFactory::Create( )
+        {
+            IWICImagingFactory* pIWICFactory = nullptr;
+            HRESULT hr = CoCreateInstance( CLSID_WICImagingFactory1, nullptr,
+                CLSCTX_INPROC_SERVER,
+                IID_PPV_ARGS( &pIWICFactory ) );
+            CheckHRESULT( hr );
+
+            ImagingFactory result( pIWICFactory );
+            return result;
+        }
+
+        inline BitmapDecoder ImagingFactory::CreateDecoderFromFilename(
+            LPCWSTR theFilename, const GUID* pguidVendor, DWORD dwDesiredAccess,
+            DecodeOptions metadataOptions ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromFilename(
+                theFilename, pguidVendor, dwDesiredAccess,
+                WICDecodeOptions( metadataOptions ), &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+        inline BitmapDecoder ImagingFactory::CreateDecoderFromFilename(
+            LPCWSTR theFilename, DWORD dwDesiredAccess,
+            DecodeOptions metadataOptions ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromFilename(
+                theFilename, nullptr, dwDesiredAccess,
+                WICDecodeOptions( metadataOptions ), &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+        inline BitmapDecoder
+            ImagingFactory::CreateDecoderFromFilename( LPCWSTR theFilename ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromFilename(
+                theFilename, nullptr, GENERIC_READ,
+                WICDecodeMetadataCacheOnDemand, &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+        inline BitmapDecoder ImagingFactory::CreateDecoderFromFilename(
+            const WideString& theFilename, const GUID* pguidVendor,
+            DWORD dwDesiredAccess, DecodeOptions metadataOptions ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromFilename(
+                theFilename.c_str( ), pguidVendor, dwDesiredAccess,
+                WICDecodeOptions( metadataOptions ), &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+        inline BitmapDecoder ImagingFactory::CreateDecoderFromFilename(
+            const WideString& theFilename, DWORD dwDesiredAccess,
+            DecodeOptions metadataOptions ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromFilename(
+                theFilename.c_str( ), nullptr, dwDesiredAccess,
+                WICDecodeOptions( metadataOptions ), &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+        inline BitmapDecoder ImagingFactory::CreateDecoderFromFilename(
+            const WideString& theFilename ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromFilename(
+                theFilename.c_str( ), nullptr, GENERIC_READ,
+                WICDecodeMetadataCacheOnDemand, &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline BitmapDecoder ImagingFactory::CreateDecoderFromStream(
+            IStream* theStream, const GUID* pguidVendor,
+            DecodeOptions metadataOptions ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromStream(
+                theStream, pguidVendor, WICDecodeOptions( metadataOptions ),
+                &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+        inline BitmapDecoder ImagingFactory::CreateDecoderFromStream(
+            IStream* theStream, DecodeOptions metadataOptions ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromStream(
+                theStream, nullptr, WICDecodeOptions( metadataOptions ), &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline BitmapDecoder ImagingFactory::CreateDecoderFromFileHandle(
+            ULONG_PTR hFile, const GUID* pguidVendor,
+            DecodeOptions metadataOptions ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoderFromFileHandle(
+                hFile, pguidVendor, WICDecodeOptions( metadataOptions ), &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline ComponentInfo
+            ImagingFactory::CreateComponentInfo( REFCLSID clsidComponent ) const
+        {
+            IWICComponentInfo* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateComponentInfo( clsidComponent, &result );
+            CheckHRESULT( hr );
+            return ComponentInfo( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline BitmapDecoder
+            ImagingFactory::CreateDecoder( REFGUID guidContainerFormat,
+                const GUID* pguidVendor ) const
+        {
+            IWICBitmapDecoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateDecoder( guidContainerFormat, pguidVendor,
+                &result );
+            CheckHRESULT( hr );
+            return BitmapDecoder( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline BitmapEncoder
+            ImagingFactory::CreateEncoder( REFGUID guidContainerFormat,
+                const GUID* pguidVendor ) const
+        {
+            IWICBitmapEncoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateEncoder( guidContainerFormat, pguidVendor,
+                &result );
+            CheckHRESULT( hr );
+            return BitmapEncoder( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline BitmapEncoder ImagingFactory::CreateBMPEncoder( ) const
+        {
+            return CreateEncoder( GUID_ContainerFormatBmp, nullptr );
+        }
+        inline BitmapEncoder ImagingFactory::CreatePNGEncoder( ) const
+        {
+            return CreateEncoder( GUID_ContainerFormatPng, nullptr );
+        }
+        inline BitmapEncoder ImagingFactory::CreateICOEncoder( ) const
+        {
+            return CreateEncoder( GUID_ContainerFormatIco, nullptr );
+        }
+        inline BitmapEncoder ImagingFactory::CreateJPEGEncoder( ) const
+        {
+            return CreateEncoder( GUID_ContainerFormatJpeg, nullptr );
+        }
+        inline BitmapEncoder ImagingFactory::CreateTIFFEncoder( ) const
+        {
+            return CreateEncoder( GUID_ContainerFormatTiff, nullptr );
+        }
+        inline BitmapEncoder ImagingFactory::CreateGIFEncoder( ) const
+        {
+            return CreateEncoder( GUID_ContainerFormatGif, nullptr );
+        }
+        inline BitmapEncoder ImagingFactory::CreateWMPEncoder( ) const
+        {
+            return CreateEncoder( GUID_ContainerFormatWmp, nullptr );
+        }
+
+        inline Palette ImagingFactory::CreatePalette( ) const
+        {
+            IWICPalette* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreatePalette( &result );
+            CheckHRESULT( hr );
+            return Palette( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline FormatConverter ImagingFactory::CreateFormatConverter( ) const
+        {
+            IWICFormatConverter* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateFormatConverter( &result );
+            CheckHRESULT( hr );
+            return FormatConverter( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline BitmapScaler ImagingFactory::CreateBitmapScaler( ) const
+        {
+            IWICBitmapScaler* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmapScaler( &result );
+            CheckHRESULT( hr );
+            return BitmapScaler( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline BitmapClipper ImagingFactory::CreateBitmapClipper( ) const
+        {
+            IWICBitmapClipper* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmapClipper( &result );
+            CheckHRESULT( hr );
+            return BitmapClipper( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline BitmapFlipRotator
+            ImagingFactory::CreateBitmapFlipRotator( ) const
+        {
+            IWICBitmapFlipRotator* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmapFlipRotator( &result );
+            CheckHRESULT( hr );
+            return BitmapFlipRotator( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline Stream ImagingFactory::CreateStream( ) const
+        {
+            IWICStream* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateStream( &result );
+            CheckHRESULT( hr );
+            return Stream( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline ColorContext ImagingFactory::CreateColorContext( ) const
+        {
+            IWICColorContext* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateColorContext( &result );
+            CheckHRESULT( hr );
+            return ColorContext( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline ColorTransform ImagingFactory::CreateColorTransformer( ) const
+        {
+            IWICColorTransform* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateColorTransformer( &result );
+            CheckHRESULT( hr );
+            return ColorTransform( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline Bitmap
+            ImagingFactory::CreateBitmap( UINT uiWidth, UINT uiHeight,
+                REFWICPixelFormatGUID pixelFormat,
+                BitmapCreateCacheOption option ) const
+        {
+            IWICBitmap* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmap( uiWidth, uiHeight, pixelFormat,
+                WICBitmapCreateCacheOption( option ),
+                &result );
+            CheckHRESULT( hr );
+            return Bitmap( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline Bitmap ImagingFactory::CreateBitmapFromSource(
+            const BitmapSource& theBitmapSource,
+            BitmapCreateCacheOption option ) const
+        {
+            IWICBitmap* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmapFromSource(
+                theBitmapSource, WICBitmapCreateCacheOption( option ), &result );
+            CheckHRESULT( hr );
+            return Bitmap( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline Bitmap ImagingFactory::CreateBitmapFromSourceRect(
+            const BitmapSource& theBitmapSource, UINT x, UINT y, UINT width,
+            UINT height ) const
+        {
+            IWICBitmap* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmapFromSourceRect(
+                theBitmapSource, x, y, width, height, &result );
+            CheckHRESULT( hr );
+            return Bitmap( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline Bitmap ImagingFactory::CreateBitmapFromMemory(
+            UINT uiWidth, UINT uiHeight, REFWICPixelFormatGUID pixelFormat,
+            UINT cbStride, UINT cbBufferSize, BYTE* pbBuffer ) const
+        {
+            IWICBitmap* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmapFromMemory(
+                uiWidth, uiHeight, pixelFormat, cbStride, cbBufferSize, pbBuffer,
+                &result );
+            CheckHRESULT( hr );
+            return Bitmap( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline Bitmap ImagingFactory::CreateBitmapFromHBITMAP(
+            HBITMAP hBitmap, HPALETTE hPalette,
+            BitmapAlphaChannelOption options ) const
+        {
+            IWICBitmap* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmapFromHBITMAP(
+                hBitmap, hPalette, WICBitmapAlphaChannelOption( options ), &result );
+            CheckHRESULT( hr );
+            return Bitmap( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline Bitmap ImagingFactory::CreateBitmapFromHICON( HICON hIcon ) const
+        {
+            IWICBitmap* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateBitmapFromHICON( hIcon, &result );
+            CheckHRESULT( hr );
+            return Bitmap( const_cast< ImagingFactory* >( this ), result );
+        }
+
+        inline const ImagingFactory& ImagingFactory::CreateComponentEnumerator(
+            DWORD componentTypes, DWORD options,
+            IEnumUnknown** ppIEnumUnknown ) const
+        {
+            IWICBitmap* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateComponentEnumerator(
+                componentTypes, options, ppIEnumUnknown );
+            CheckHRESULT( hr );
+            return *this;
+        }
+
+        inline FastMetadataEncoder
+            ImagingFactory::CreateFastMetadataEncoderFromDecoder(
+                const BitmapDecoder& theDecoder ) const
+        {
+            IWICFastMetadataEncoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateFastMetadataEncoderFromDecoder( theDecoder,
+                &result );
+            CheckHRESULT( hr );
+            return FastMetadataEncoder( const_cast< ImagingFactory* >( this ),
+                result );
+        }
+
+        inline FastMetadataEncoder
+            ImagingFactory::CreateFastMetadataEncoderFromFrameDecode(
+                const BitmapFrameDecode& theFrameDecoder ) const
+        {
+            IWICFastMetadataEncoder* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateFastMetadataEncoderFromFrameDecode(
+                theFrameDecoder, &result );
+            CheckHRESULT( hr );
+            return FastMetadataEncoder( const_cast< ImagingFactory* >( this ),
+                result );
+        }
+
+        inline MetadataQueryWriter
+            ImagingFactory::CreateQueryWriter( REFGUID guidMetadataFormat,
+                const GUID* pguidVendor ) const
+        {
+            IWICMetadataQueryWriter* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateQueryWriter( guidMetadataFormat,
+                pguidVendor, &result );
+            CheckHRESULT( hr );
+            return MetadataQueryWriter( const_cast< ImagingFactory* >( this ),
+                result );
+        }
+
+        inline MetadataQueryWriter ImagingFactory::CreateQueryWriterFromReader(
+            const MetadataQueryReader& theQueryReader,
+            const GUID* pguidVendor ) const
+        {
+            IWICMetadataQueryWriter* result = nullptr;
+            InterfaceType* pInterface = GetInterface( );
+            auto hr = pInterface->CreateQueryWriterFromReader(
+                theQueryReader, pguidVendor, &result );
+            CheckHRESULT( hr );
+            return MetadataQueryWriter( const_cast< ImagingFactory* >( this ),
+                result );
+        }
+
+    }; // namespace Imaging
+} // namespace Harlinn::Windows::Graphics
 
 #endif

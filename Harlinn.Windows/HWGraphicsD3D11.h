@@ -19,6 +19,7 @@
 
 #include "HWGraphicsD3Common.h"
 #include <boost/container/small_vector.hpp>
+#include <span>
 
 #pragma comment(lib,"D3D11.lib")
 
@@ -630,16 +631,20 @@ namespace Harlinn::Windows::Graphics::D3D11
             pInterface->Draw(vertexCount, startVertexLocation);
         }
 
-        template<bool NoExeptionOnInvalidArg = false>
-        HRESULT Map( ID3D11Resource* resource, UINT subresource, D3D11_MAP mapType, UINT mapFlags, D3D11_MAPPED_SUBRESOURCE* mappedResource) const
+        template<bool NoExceptionOnInvalidArg = false>
+        [[nodiscard]] HRESULT Map( ID3D11Resource* resource, UINT subresource, D3D11_MAP mapType, UINT mapFlags, D3D11_MAPPED_SUBRESOURCE* mappedResource) const
         {
             InterfaceType* pInterface = GetInterface();
             HRESULT hr = pInterface->Map(resource, subresource, mapType, mapFlags, mappedResource);
-            if constexpr ( NoExeptionOnInvalidArg )
+            if ( hr == DXGI_ERROR_WAS_STILL_DRAWING )
+            {
+                return hr;
+            }
+            if constexpr ( NoExceptionOnInvalidArg )
             {
                 if ( hr == E_INVALIDARG )
                 {
-                    return E_INVALIDARG;
+                    return hr;
                 }
             }
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
@@ -730,11 +735,16 @@ namespace Harlinn::Windows::Graphics::D3D11
             pInterface->End(async);
         }
 
-        void GetData( ID3D11Asynchronous* async, void* data, UINT dataSize, UINT dataFlags) const
+        [[nodiscard]] HRESULT GetData( ID3D11Asynchronous* async, void* data, UINT dataSize, UINT dataFlags) const
         {
             InterfaceType* pInterface = GetInterface();
             HRESULT hr = pInterface->GetData(async, data, dataSize, dataFlags);
+            if ( hr == S_FALSE )
+            {
+                return hr;
+            }
             HCC_COM_CHECK_HRESULT2(hr, pInterface);
+            return hr;
         }
 
         void SetPredication( ID3D11Predicate* predicate, BOOL predicateValue) const
@@ -2313,11 +2323,10 @@ namespace Harlinn::Windows::Graphics::D3D11
             return pInterface->GetCreationFlags();
         }
 
-        void GetDeviceRemovedReason( ) const
+        [[nodiscard]] HRESULT GetDeviceRemovedReason( ) const
         {
             InterfaceType* pInterface = GetInterface();
-            HRESULT hr = pInterface->GetDeviceRemovedReason();
-            HCC_COM_CHECK_HRESULT2(hr, pInterface);
+            return pInterface->GetDeviceRemovedReason();
         }
 
         void GetImmediateContext( ID3D11DeviceContext** immediateContext) const
@@ -3311,7 +3320,7 @@ namespace Harlinn::Windows::Graphics::D3D11
 
 
     template<typename T = Device>
-        requires std::is_base_of_v<Device,T>
+        requires std::is_base_of_v<Device, T>
     T CreateDevice( _In_opt_ IDXGIAdapter* adapter,
         D3D_DRIVER_TYPE driverType,
         UINT flags,
@@ -3328,6 +3337,28 @@ namespace Harlinn::Windows::Graphics::D3D11
             return device.As<T>( );
         }
         return device;
+    }
+
+    template<typename T = Device>
+        requires std::is_base_of_v<Device, T>
+    T CreateDevice( _In_opt_ IDXGIAdapter* adapter,
+        D3D_DRIVER_TYPE driverType,
+        UINT flags,
+        std::span<const D3D_FEATURE_LEVEL> featureLevels,
+        _COM_Outptr_opt_ ID3D11DeviceContext** immediateContext = nullptr, _Out_opt_ D3D_FEATURE_LEVEL* selectedFeatureLevel = nullptr, HMODULE software = nullptr, UINT sdkVersion = D3D11_SDK_VERSION )
+    {
+        return CreateDevice<T>( adapter, driverType, flags, featureLevels.empty( ) ? nullptr : featureLevels.data( ), static_cast<UINT>( featureLevels.size( ) ), immediateContext, selectedFeatureLevel, software, sdkVersion );
+    }
+
+    template<typename T = Device>
+        requires std::is_base_of_v<Device, T>
+    T CreateDevice( _In_opt_ IDXGIAdapter* adapter,
+        D3D_DRIVER_TYPE driverType,
+        UINT flags,
+        std::initializer_list<D3D_FEATURE_LEVEL> featureLevels,
+        _COM_Outptr_opt_ ID3D11DeviceContext** immediateContext = nullptr, _Out_opt_ D3D_FEATURE_LEVEL* selectedFeatureLevel = nullptr, HMODULE software = nullptr, UINT sdkVersion = D3D11_SDK_VERSION )
+    {
+        return CreateDevice<T>( adapter, driverType, flags, std::span<const D3D_FEATURE_LEVEL>( featureLevels.begin( ), featureLevels.size( ) ), immediateContext, selectedFeatureLevel, software, sdkVersion );
     }
 
 }
