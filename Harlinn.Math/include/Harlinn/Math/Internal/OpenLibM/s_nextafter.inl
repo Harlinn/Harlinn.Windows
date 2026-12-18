@@ -44,7 +44,7 @@ namespace Harlinn::Math::Internal::OpenLibM
 	constexpr inline double
 		nextafter( double x, double y )
 	{
-		double t;
+		//double t;
 		int32_t hx, hy, ix, iy;
 		uint32_t lx, ly;
 

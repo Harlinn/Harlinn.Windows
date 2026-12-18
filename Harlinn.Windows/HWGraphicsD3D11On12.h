@@ -130,7 +130,7 @@ namespace Harlinn::Windows::Graphics::D3D11On12
         _COM_Outptr_opt_ ID3D11DeviceContext** d3d11DeviceContext,
         _Out_opt_ D3D_FEATURE_LEVEL* chosenFeatureLevel )
     {
-        auto hr = D3D11On12CreateDevice( d3d12device.GetInterfacePointer(), flags, featureLevels, numberOfCommandQueues, commandQueues, numberOfCommandQueues, nodeMask, d3d11Device, d3d11DeviceContext, chosenFeatureLevel );
+        auto hr = D3D11On12CreateDevice( d3d12device.GetInterfacePointer(), flags, featureLevels, numberOfFeatureLevels, commandQueues, numberOfCommandQueues, nodeMask, d3d11Device, d3d11DeviceContext, chosenFeatureLevel );
         HCC_COM_CHECK_HRESULT( hr );
     }
 
