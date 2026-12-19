@@ -18,6 +18,7 @@
 #include <HWControl.h>
 #include <HWApplication.h>
 #include <HWKeys.h>
+#include <limits>
 
 namespace Harlinn::Windows
 {
@@ -35,9 +36,13 @@ namespace Harlinn::Windows
 
     void Controls::DoOnHandleCreated( )
     {
-        for ( auto item : items_ )
+        const auto children = items_;
+        for ( auto item : children )
         {
-            item->GetHandle( );
+            if ( Contains( item ) )
+            {
+                item->GetHandle( );
+            }
         }
     }
 
@@ -72,8 +77,9 @@ namespace Harlinn::Windows
     {
         for ( auto item : items_ )
         {
-            item->DisconnectParentControl( );
+            item->parentControl_ = nullptr;
         }
+        items_.clear( );
     }
 
 
@@ -131,13 +137,17 @@ namespace Harlinn::Windows
           id_( 0 ),
           controls_(*this),
           dock_( DockStyle::None ),
+          anchorReferenceValid_( false ),
           enabled_( true ),
           visible_( true ),
           tabStop_( true ),
           recreatingHandle_( false ),
+          layoutInProgress_( false ),
+          layoutPending_( false ),
+          layoutSuspendCount_( 0 ),
           anchorStyles_( AnchorStyles::Left | AnchorStyles::Top ),
           automaticallyAddParentlessOwnedControls_( true ),
-          originalWindowsProcedure_( nullptr ),
+          subclassed_( false ),
           position_( CW_USEDEFAULT, CW_USEDEFAULT ),
           size_( CW_USEDEFAULT, CW_USEDEFAULT )
     {
@@ -232,8 +242,9 @@ namespace Harlinn::Windows
             {
                 recreatingHandle_ = true;
                 this->DoOnBeforeRecreatingHandle( );
-                ::DestroyWindow( handle_ );
-                handle_ = this->CreateHandle( );
+                text_ = Text( );
+                DestroyHandle( );
+                GetHandle( );
                 this->DoOnAfterRecreatingHandle( );
             }
             catch ( ... )
@@ -272,21 +283,38 @@ namespace Harlinn::Windows
 
     bool Control::Enabled( ) const
     {
-        return enabled_;
+        for ( auto control = this; control; control = control->parentControl_ )
+        {
+            if ( !control->enabled_ )
+            {
+                return false;
+            }
+        }
+        return true;
     }
     Control& Control::SetEnabled( bool value )
     {
         if ( value != enabled_ )
         {
-            this->DoOnSetEnabled( value );
             enabled_ = value;
+            if ( IsHandleCreated( ) )
+            {
+                this->DoOnSetEnabled( value );
+            }
         }
         return *this;
     }
 
     bool Control::Visible( ) const
     {
-        return visible_;
+        for ( auto control = this; control; control = control->parentControl_ )
+        {
+            if ( !control->visible_ )
+            {
+                return false;
+            }
+        }
+        return true;
     }
     Control& Control::SetVisible( bool value )
     {
@@ -304,8 +332,13 @@ namespace Harlinn::Windows
                     | SWP_NOACTIVATE
                     | ( value ? SWP_SHOWWINDOW : SWP_HIDEWINDOW ) ) == 0 )
                 {
+                    visible_ = !value;
                     ThrowLastOSError( );
                 }
+            }
+            if ( parentControl_ )
+            {
+                parentControl_->PerformLayout( );
             }
         }
         return *this;
@@ -319,12 +352,13 @@ namespace Harlinn::Windows
     {
         if ( tabStop_ != value )
         {
-            tabStop_ = value;
             if ( IsHandleCreated( ) )
             {
-                DWORD style = this->GetStyle( );
+                DWORD style = static_cast<DWORD>( GetWindowLong( GWL_STYLE ) );
+                style = value ? ( style | WS_TABSTOP ) : ( style & ~WS_TABSTOP );
                 SetWindowStyle( style );
             }
+            tabStop_ = value;
         }
         return *this;
     }
@@ -332,6 +366,7 @@ namespace Harlinn::Windows
 
     void Control::DoOnSetEnabled( bool theValue )
     {
+        ::EnableWindow( handle_, theValue ? TRUE : FALSE );
     }
 
     long Control::Id( ) const
@@ -367,18 +402,25 @@ namespace Harlinn::Windows
                     hWndParent = parentControl_->GetHandle( );
                 }
                 result = ::CreateWindowExW( this->GetStyleEx( ),
-                    className.c_str( ),
-                    nullptr, this->GetStyle( ),
-                    position_.X( ), position_.Y( ), size_.Width( ), size_.Height( ),
-                    hWndParent, 0, 0, (LPVOID)this );
+                                    className.c_str( ),
+                                    nullptr, this->GetStyle( ),
+                                    position_.X( ), position_.Y( ), size_.Width( ), size_.Height( ),
+                                    hWndParent, 0, 0, (LPVOID)this );
                 if ( !result )
                 {
                     ThrowLastOSError( );
                 }
                 RECT rect = { 0, };
-                GetWindowRect( result, &rect );
-                size_.Assign( rect.right - rect.left, rect.bottom - rect.top );
-                position_.Assign( rect.left, rect.top );
+                if ( ::GetWindowRect( result, &rect ) )
+                {
+                    size_.Assign( rect.right - rect.left, rect.bottom - rect.top );
+                    POINT position{ rect.left, rect.top };
+                    if ( hWndParent && ( this->GetStyle( ) & WS_CHILD ) )
+                    {
+                        ::ScreenToClient( hWndParent, &position );
+                    }
+                    position_.Assign( position.x, position.y );
+                }
             }
         }
         return result;
@@ -394,25 +436,28 @@ namespace Harlinn::Windows
         {
             SetWindowLong( GWLP_ID, id_ );
         }
-        this->DoOnSetEnabled( Enabled( ) );
+        this->DoOnSetEnabled( enabled_ );
         controls_.DoOnHandleCreated( );
+        PerformLayout( );
         OnHandleCreated( this );
     }
 
 
     void Control::DestroyHandle( )
     {
-        if ( IsValid( ) )
+        HWND hWnd = handle_;
+        if ( hWnd && ::IsWindow( hWnd ) )
         {
             this->DoBeforeHandleDestroy( );
-            bool succeeded = ::DestroyWindow( handle_ ) != FALSE;
-            handle_ = nullptr;
-            if ( !succeeded )
+            if ( handle_ == hWnd && ::IsWindow( hWnd ) && !::DestroyWindow( hWnd ) )
             {
                 ThrowLastOSError( );
             }
         }
-        handle_ = nullptr;
+        if ( handle_ == hWnd )
+        {
+            handle_ = nullptr;
+        }
     }
 
     void Control::DoBeforeHandleDestroy( )
@@ -427,17 +472,9 @@ namespace Harlinn::Windows
     }
 
 
-    Control& Control::RestoreSubClassedWindowsProcedure( )
+    LRESULT CALLBACK Control::SubClassWndProc( HWND hWnd, UINT messageId, WPARAM wParam, LPARAM lParam, UINT_PTR subclassId, DWORD_PTR referenceData )
     {
-        if ( IsSubClassed( ) && handle_ )
-        {
-            ::SetWindowLongPtrW( handle_, GWLP_WNDPROC, LONG_PTR( originalWindowsProcedure_ ) );
-        }
-        return *this;
-    }
-
-    LRESULT CALLBACK Control::SubClassWndProc( HWND hWnd, UINT messageId, WPARAM wParam, LPARAM lParam )
-    {
+        auto* control = reinterpret_cast<Control*>( referenceData );
         Message message;
         message.hwnd = hWnd;
         message.message = messageId;
@@ -445,60 +482,96 @@ namespace Harlinn::Windows
         message.lParam = lParam;
         message.time = GetMessageTime( );
         DWORD pos = GetMessagePos( );
-
         message.pt.x = GET_X_LPARAM( pos );
         message.pt.y = GET_Y_LPARAM( pos );
-
-        LONG_PTR userData = (LONG_PTR)0;
-
-        userData = ::GetWindowLongPtr( hWnd, GWLP_USERDATA );
-
-        if ( userData )
+        control->HandleMessage( message );
+        if ( !message.handled )
         {
-            Control* control = (Control*)userData;
-
-            control->HandleMessage( message );
-            if ( !message.handled )
-            {
-                message.result = control->originalWindowsProcedure_( hWnd, message.message, message.wParam, message.lParam );
-            }
-            if ( messageId == WM_NCDESTROY )
-            {
-                control->RestoreSubClassedWindowsProcedure( );
-            }
+            message.result = ::DefSubclassProc( hWnd, messageId, wParam, lParam );
         }
-
-
+        else if ( messageId == WM_NCDESTROY )
+        {
+            ::DefSubclassProc( hWnd, messageId, wParam, lParam );
+        }
         if ( messageId == WM_NCDESTROY )
         {
-            Control::UnregisterControl( hWnd );
+            ::RemoveWindowSubclass( hWnd, SubClassWndProc, subclassId );
+            UnregisterControl( hWnd );
+            control->handle_ = nullptr;
+            control->subclassed_ = false;
         }
         return message.result;
     }
 
     Control& Control::SubClass( HWND hWnd )
     {
-
-        if ( IsSubClassed( ) )
+        if ( handle_ )
         {
-            ThrowLogicError( L"Window is already subclassed" );
+            ThrowLogicError( L"This control already has a window" );
         }
-        Message::Result res = ::SendMessageW( hWnd, WM_GET_CONTROL, 0, 0 );
-        if ( res )
+        if ( !hWnd || !::IsWindow( hWnd ) )
         {
-            ThrowLogicError( L"Window should not be subclassed, it's already a Control" );
+            throw std::invalid_argument( "A valid window handle is required" );
         }
-
-        originalWindowsProcedure_ = ( WNDPROC ) ::GetWindowLongPtrW( handle_, GWLP_WNDPROC );
-        ::SetWindowLongPtrW( handle_, GWLP_WNDPROC, LONG_PTR( SubClassWndProc ) );
-        ::SetWindowLongPtrW( hWnd, GWLP_USERDATA, LONG_PTR( this ) );
-        Control::RegisterControl( hWnd, this );
-
+        if ( ::GetWindowThreadProcessId( hWnd, nullptr ) != ::GetCurrentThreadId( ) )
+        {
+            ThrowLogicError( L"A window can only be subclassed on its owning thread" );
+        }
+        if ( GetControlFromHWND( hWnd ) )
+        {
+            ThrowLogicError( L"Window is already associated with a control" );
+        }
+        const auto subclassId = reinterpret_cast<UINT_PTR>( this );
+        if ( !::SetWindowSubclass( hWnd, SubClassWndProc, subclassId, reinterpret_cast<DWORD_PTR>( this ) ) )
+        {
+            throw std::runtime_error( "Unable to subclass the window" );
+        }
+        try
+        {
+            RegisterControl( hWnd, this );
+        }
+        catch ( ... )
+        {
+            ::RemoveWindowSubclass( hWnd, SubClassWndProc, subclassId );
+            throw;
+        }
+        const bool previousEnabled = enabled_;
+        const bool previousVisible = visible_;
+        const bool previousTabStop = tabStop_;
+        const auto previousPosition = position_;
+        const auto previousSize = size_;
+        handle_ = hWnd;
+        subclassed_ = true;
+        const DWORD style = static_cast<DWORD>( ::GetWindowLongW( hWnd, GWL_STYLE ) );
+        enabled_ = ( style & WS_DISABLED ) == 0;
+        visible_ = ( style & WS_VISIBLE ) != 0;
+        tabStop_ = ( style & WS_TABSTOP ) != 0;
+        try
+        {
+            UpdateBoundsFromWindow( hWnd );
+            DoOnWindowSubClassed( );
+        }
+        catch ( ... )
+        {
+            if ( handle_ == hWnd )
+            {
+                ::RemoveWindowSubclass( hWnd, SubClassWndProc, subclassId );
+                UnregisterControl( hWnd );
+                handle_ = nullptr;
+                subclassed_ = false;
+                enabled_ = previousEnabled;
+                visible_ = previousVisible;
+                tabStop_ = previousTabStop;
+                position_ = previousPosition;
+                size_ = previousSize;
+            }
+            throw;
+        }
         return *this;
     }
     bool Control::IsSubClassed( ) const
     {
-        return originalWindowsProcedure_ != nullptr;
+        return subclassed_;
     }
 
     void Control::DoOnWindowSubClassed( )
@@ -512,8 +585,35 @@ namespace Harlinn::Windows
         if ( !handle_ )
         {
             Control* self = const_cast<Control*>( this );
+            if ( self->parentControl_ && !self->parentControl_->IsHandleCreated( ) )
+            {
+                self->parentControl_->GetHandle( );
+                if ( self->handle_ )
+                {
+                    return self->handle_;
+                }
+            }
             self->handle_ = self->CreateHandle( );
-            self->DoOnHandleCreated( );
+            if ( !self->handle_ )
+            {
+                throw std::runtime_error( "Control window creation returned no handle" );
+            }
+            try
+            {
+                self->DoOnHandleCreated( );
+            }
+            catch ( ... )
+            {
+                if ( self->handle_ )
+                {
+                    self->DestroyHandle( );
+                }
+                throw;
+            }
+            if ( !self->handle_ )
+            {
+                throw std::runtime_error( "Control window was destroyed during initialization" );
+            }
         }
         return handle_;
     }
@@ -594,44 +694,53 @@ namespace Harlinn::Windows
         {
             if ( parentControl )
             {
-                if ( parentControl->IsChildOf( *this ) )
+                if ( parentControl == this || parentControl->IsChildOf( *this ) )
                 {
                     ThrowLogicError( L"Attempted to create a cyclic parent/child control relationship." );
+                }
+                parentControl->Controls( ).Add( this );
+                parentControl_ = parentControl;
+                try
+                {
+                    if ( parentControl->IsValid( ) )
+                    {
+                        if ( IsValid( ) == false )
+                        {
+                            GetHandle( );
+                        }
+                        else
+                        {
+                            ::SetLastError( ERROR_SUCCESS );
+                            if ( !::SetParent( handle_, parentControl->handle_ ) && ::GetLastError( ) != ERROR_SUCCESS )
+                            {
+                                ThrowLastOSError( );
+                            }
+                        }
+                    }
+                    else
+                    {
+                        this->DestroyHandle( );
+                    }
+                }
+                catch ( ... )
+                {
+                    parentControl_ = currentParent;
+                    parentControl->Controls( ).Remove( this );
+                    throw;
                 }
                 if ( currentParent )
                 {
                     currentParent->Controls( ).Remove( this );
                 }
-                parentControl->Controls( ).Add( this );
-                parentControl_ = parentControl;
-                if ( parentControl->IsValid( ) )
-                {
-                    if ( IsValid( ) == false )
-                    {
-                        GetHandle( );
-                    }
-                    else
-                    {
-                        if ( ::SetParent( handle_, parentControl->handle_ ) == FALSE )
-                        {
-                            ThrowLastOSError( );
-                        }
-                    }
-                }
-                else
-                {
-                    this->DestroyHandle( );
-                }
-
             }
             else if ( currentParent )
             {
-                currentParent->Controls( ).Remove( this );
                 if ( handle_ )
                 {
                     if ( ( this->GetStyle( ) & WS_CHILD ) == 0 )
                     {
-                        if ( ::SetParent( handle_, nullptr ) == FALSE )
+                        ::SetLastError( ERROR_SUCCESS );
+                        if ( !::SetParent( handle_, nullptr ) && ::GetLastError( ) != ERROR_SUCCESS )
                         {
                             ThrowLastOSError( );
                         }
@@ -641,7 +750,18 @@ namespace Harlinn::Windows
                         this->DestroyHandle( );
                     }
                 }
-
+                currentParent->Controls( ).Remove( this );
+                parentControl_ = nullptr;
+            }
+            anchorReferenceValid_ = false;
+            CaptureAnchorReference( );
+            if ( currentParent )
+            {
+                currentParent->PerformLayout( );
+            }
+            if ( parentControl_ )
+            {
+                parentControl_->PerformLayout( );
             }
         }
         return *this;
@@ -651,36 +771,26 @@ namespace Harlinn::Windows
 
     const Control& Control::UpdateRect( RECT& updateRectangle ) const
     {
-        if ( GetUpdateRect( GetHandle( ), &updateRectangle, false ) == FALSE )
-        {
-            ThrowLastOSError( );
-        }
+        updateRectangle = {};
+        ::GetUpdateRect( GetHandle( ), &updateRectangle, FALSE );
         return *this;
     }
     Control& Control::UpdateRect( RECT& updateRectangle, bool erase )
     {
-        if ( GetUpdateRect( GetHandle( ), &updateRectangle, erase ) == FALSE )
-        {
-            ThrowLastOSError( );
-        }
+        updateRectangle = {};
+        ::GetUpdateRect( GetHandle( ), &updateRectangle, erase );
         return *this;
     }
     RECT Control::UpdateRect( ) const
     {
-        RECT result = { 0, };
-        if ( GetUpdateRect( GetHandle( ), &result, false ) == FALSE )
-        {
-            ThrowLastOSError( );
-        }
+        RECT result{};
+        UpdateRect( result );
         return result;
     }
     RECT Control::UpdateRect( bool erase )
     {
-        RECT result = { 0, };
-        if ( GetUpdateRect( GetHandle( ), &result, erase ) == FALSE )
-        {
-            ThrowLastOSError( );
-        }
+        RECT result{};
+        UpdateRect( result, erase );
         return result;
     }
 
@@ -788,18 +898,79 @@ namespace Harlinn::Windows
         return *this;
     }
 
-    Control& Control::MoveWindow( int x, int y, int width, int height, bool repaint )
+    Control& Control::Refresh( )
     {
         if ( handle_ )
         {
-            if ( ::MoveWindow( handle_, x, y, width, height, repaint ) == FALSE )
+            InvalidateRect( true );
+            if ( !::UpdateWindow( handle_ ) )
             {
                 ThrowLastOSError( );
             }
         }
-        position_.Assign( x, y );
-        size_.Assign( width, height );
+        return *this;
+    }
 
+    void Control::UpdateBoundsFromWindow( HWND hWnd )
+    {
+        RECT rectangle{};
+        if ( !::GetWindowRect( hWnd, &rectangle ) )
+        {
+            ThrowLastOSError( );
+        }
+        POINT position{ rectangle.left, rectangle.top };
+        if ( ( ::GetWindowLongW( hWnd, GWL_STYLE ) & WS_CHILD ) != 0 )
+        {
+            HWND parent = ::GetAncestor( hWnd, GA_PARENT );
+            if ( parent && !::ScreenToClient( parent, &position ) )
+            {
+                ThrowLastOSError( );
+            }
+        }
+        position_.Assign( position.x, position.y );
+        size_.Assign( rectangle.right - rectangle.left, rectangle.bottom - rectangle.top );
+        if ( parentControl_ && !parentControl_->layoutInProgress_ )
+        {
+            CaptureAnchorReference( );
+        }
+    }
+
+    void Control::CaptureAnchorReference( )
+    {
+        anchorReferenceValid_ = false;
+        if ( parentControl_ && parentControl_->handle_ && handle_ && dock_ == DockStyle::None )
+        {
+            RECT client{};
+            if ( !::GetClientRect( parentControl_->handle_, &client ) )
+            {
+                ThrowLastOSError( );
+            }
+            anchorPosition_ = position_;
+            anchorSize_ = size_;
+            anchorClientSize_.Assign( client.right - client.left, client.bottom - client.top );
+            anchorReferenceValid_ = true;
+        }
+    }
+
+    Control& Control::MoveWindow( int x, int y, int width, int height, bool repaint )
+    {
+        if ( handle_ )
+        {
+            HWND hWnd = handle_;
+            if ( ::MoveWindow( hWnd, x, y, width, height, repaint ) == FALSE )
+            {
+                ThrowLastOSError( );
+            }
+            if ( handle_ == hWnd )
+            {
+                UpdateBoundsFromWindow( hWnd );
+            }
+        }
+        else
+        {
+            position_.Assign( x, y );
+            size_.Assign( width, height );
+        }
         return *this;
     }
 
@@ -853,68 +1024,65 @@ namespace Harlinn::Windows
 
     int Control::TextLength( ) const
     {
-        int size = ::GetWindowTextLengthW( GetHandle( ) );
+        if ( !IsHandleCreated( ) )
+        {
+            return static_cast<int>( text_.size( ) );
+        }
+        ::SetLastError( ERROR_SUCCESS );
+        int size = ::GetWindowTextLengthW( handle_ );
+        if ( size == 0 && ::GetLastError( ) != ERROR_SUCCESS )
+        {
+            ThrowLastOSError( );
+        }
         return size;
     }
 
     WideString Control::Text( ) const
     {
-        int size = ::GetWindowTextLengthW( GetHandle( ) );
-        if ( size > 0 )
+        if ( !IsHandleCreated( ) )
         {
-            wchar_t* buffer = (wchar_t*)alloca( ( size + 1 ) * sizeof( wchar_t ) );
-
-            ::GetWindowTextW( handle_, buffer, size + 1 );
-
-            WideString result = WideString( buffer );
-            return result;
+            return text_;
         }
-        else
+        const int size = TextLength( );
+        if ( size == 0 )
         {
             return {};
         }
+        std::vector<wchar_t> buffer( static_cast<size_t>( size ) + 1 );
+        ::SetLastError( ERROR_SUCCESS );
+        const int copied = ::GetWindowTextW( handle_, buffer.data( ), size + 1 );
+        if ( copied == 0 && ::GetLastError( ) != ERROR_SUCCESS )
+        {
+            ThrowLastOSError( );
+        }
+        return WideString( buffer.data( ), static_cast<size_t>( copied ) );
     }
 
 
     bool Control::SetText( const WideString& text )
     {
-        bool result = true;
-        if ( handle_ )
+        if ( handle_ && !::SetWindowTextW( handle_, text.c_str( ) ) )
         {
-            result = ::SetWindowTextW( GetHandle( ), text.empty() == false ? text.c_str( ) : L"" ) != FALSE;
+            return false;
         }
         text_ = text;
-        return result;
+        return true;
     }
     bool Control::SetText( const wchar_t* text )
     {
-        bool result = true;
-        if ( handle_ )
-        {
-            if ( ( text ) && ( text[0] ) )
-            {
-                result = ::SetWindowTextW( GetHandle( ), text ) != FALSE;
-            }
-            else
-            {
-                result = ::SetWindowTextW( GetHandle( ), L"" ) != FALSE;
-            }
-        }
-        if ( ( text ) && ( text[0] ) )
-        {
-            text_ = text;
-        }
-        else
-        {
-            text_.clear();
-        }
-        return result;
+        return SetText( WideString( text ? text : L"" ) );
     }
 
 
     bool Control::Show( )
     {
-        bool result = ::ShowWindow( GetHandle( ), SW_SHOW ) != FALSE;
+        HWND hWnd = GetHandle( );
+        visible_ = true;
+        bool result = ::ShowWindow( hWnd, SW_SHOW ) != FALSE;
+        if ( parentControl_ )
+        {
+            parentControl_->PerformLayout( );
+        }
         return result;
     }
 
@@ -940,20 +1108,16 @@ namespace Harlinn::Windows
         {
             size_ = Windows::Size( width, height );
         }
+        if ( parentControl_ && dock_ != DockStyle::None )
+        {
+            parentControl_->PerformLayout( );
+        }
         return *this;
     }
 
     Control& Control::SetSize( const Windows::Size& size )
     {
-        if ( IsHandleCreated( ) )
-        {
-            MoveWindow( position_.X( ), position_.Y( ), size.Width( ), size.Height( ) );
-        }
-        else
-        {
-            size_ = size;
-        }
-        return *this;
+        return SetSize( size.Width( ), size.Height( ) );
     }
 
 
@@ -983,6 +1147,227 @@ namespace Harlinn::Windows
     }
 
 
+
+    Control& Control::SetAnchor( AnchorStyles anchor )
+    {
+        if ( ( static_cast<unsigned>( anchor ) & ~15u ) != 0 )
+        {
+            throw std::invalid_argument( "Invalid anchor flags" );
+        }
+        if ( anchorStyles_ != anchor || dock_ != DockStyle::None )
+        {
+            anchorStyles_ = anchor;
+            dock_ = DockStyle::None;
+            CaptureAnchorReference( );
+            if ( parentControl_ )
+            {
+                parentControl_->PerformLayout( );
+            }
+        }
+        return *this;
+    }
+
+    Control& Control::SetDock( DockStyle dock )
+    {
+        if ( dock < DockStyle::None || dock > DockStyle::Fill )
+        {
+            throw std::invalid_argument( "Invalid docking mode" );
+        }
+        if ( dock_ != dock )
+        {
+            dock_ = dock;
+            if ( dock != DockStyle::None )
+            {
+                anchorStyles_ = AnchorStyles::Left | AnchorStyles::Top;
+            }
+            CaptureAnchorReference( );
+            if ( parentControl_ )
+            {
+                parentControl_->PerformLayout( );
+            }
+        }
+        return *this;
+    }
+
+    Control& Control::SuspendLayout( )
+    {
+        if ( layoutSuspendCount_ == (std::numeric_limits<unsigned int>::max)( ) )
+        {
+            throw std::overflow_error( "Layout suspension count exhausted" );
+        }
+        ++layoutSuspendCount_;
+        return *this;
+    }
+
+    Control& Control::ResumeLayout( bool performLayout )
+    {
+        if ( layoutSuspendCount_ )
+        {
+            --layoutSuspendCount_;
+            if ( !layoutSuspendCount_ && performLayout && layoutPending_ )
+            {
+                PerformLayout( );
+            }
+        }
+        return *this;
+    }
+
+    Control& Control::PerformLayout( )
+    {
+        if ( layoutSuspendCount_ )
+        {
+            layoutPending_ = true;
+            return *this;
+        }
+        if ( !handle_ || controls_.items_.empty( ) )
+        {
+            return *this;
+        }
+        if ( layoutInProgress_ )
+        {
+            layoutPending_ = true;
+            return *this;
+        }
+        layoutInProgress_ = true;
+        try
+        {
+            do
+            {
+                layoutPending_ = false;
+                HWND hWnd = handle_;
+                RECT remaining{};
+                if ( !::GetClientRect( hWnd, &remaining ) )
+                {
+                    ThrowLastOSError( );
+                }
+                const int clientWidth = remaining.right - remaining.left;
+                const int clientHeight = remaining.bottom - remaining.top;
+                const auto children = controls_.items_;
+                for ( auto it = children.rbegin( ); it != children.rend( ); ++it )
+                {
+                    auto* child = *it;
+                    if ( !controls_.Contains( child ) || !child->visible_ )
+                    {
+                        continue;
+                    }
+                    if ( child->dock_ == DockStyle::None )
+                    {
+                        if ( !child->anchorReferenceValid_ )
+                        {
+                            child->CaptureAnchorReference( );
+                            continue;
+                        }
+                        const auto flags = child->anchorStyles_;
+                        const bool left = ( flags & AnchorStyles::Left ) != AnchorStyles::None;
+                        const bool right = ( flags & AnchorStyles::Right ) != AnchorStyles::None;
+                        const bool top = ( flags & AnchorStyles::Top ) != AnchorStyles::None;
+                        const bool bottom = ( flags & AnchorStyles::Bottom ) != AnchorStyles::None;
+                        const long long dx = static_cast<long long>( clientWidth ) - child->anchorClientSize_.Width( );
+                        const long long dy = static_cast<long long>( clientHeight ) - child->anchorClientSize_.Height( );
+                        auto toInt = []( long long value )
+                        {
+                            return static_cast<int>( (std::clamp)( value,
+                                static_cast<long long>( (std::numeric_limits<int>::min)( ) ),
+                                static_cast<long long>( (std::numeric_limits<int>::max)( ) ) ) );
+                        };
+                        long long x = child->anchorPosition_.X( );
+                        long long y = child->anchorPosition_.Y( );
+                        long long width = child->anchorSize_.Width( );
+                        long long height = child->anchorSize_.Height( );
+                        if ( left && right )
+                        {
+                            width = (std::max)( 0LL, width + dx );
+                        }
+                        else if ( right )
+                        {
+                            x += dx;
+                        }
+                        else if ( !left )
+                        {
+                            x += dx / 2;
+                        }
+                        if ( top && bottom )
+                        {
+                            height = (std::max)( 0LL, height + dy );
+                        }
+                        else if ( bottom )
+                        {
+                            y += dy;
+                        }
+                        else if ( !top )
+                        {
+                            y += dy / 2;
+                        }
+                        const int newX = toInt( x );
+                        const int newY = toInt( y );
+                        const int newWidth = toInt( width );
+                        const int newHeight = toInt( height );
+                        if ( child->position_.X( ) != newX || child->position_.Y( ) != newY ||
+                            child->size_.Width( ) != newWidth || child->size_.Height( ) != newHeight )
+                        {
+                            child->MoveWindow( newX, newY, newWidth, newHeight );
+                        }
+                        if ( handle_ != hWnd || layoutSuspendCount_ )
+                        {
+                            layoutPending_ = layoutSuspendCount_ != 0;
+                            break;
+                        }
+                        continue;
+                    }
+                    const int width = remaining.right - remaining.left;
+                    const int height = remaining.bottom - remaining.top;
+                    const int childWidth = (std::max)( 0, child->size_.Width( ) );
+                    const int childHeight = (std::max)( 0, child->size_.Height( ) );
+                    int x = remaining.left;
+                    int y = remaining.top;
+                    int newWidth = width;
+                    int newHeight = height;
+                    switch ( child->dock_ )
+                    {
+                        case DockStyle::Top:
+                            newHeight = childHeight;
+                            remaining.top += (std::min)( height, childHeight );
+                            break;
+                        case DockStyle::Bottom:
+                            newHeight = childHeight;
+                            y = remaining.bottom - childHeight;
+                            remaining.bottom -= (std::min)( height, childHeight );
+                            break;
+                        case DockStyle::Left:
+                            newWidth = childWidth;
+                            remaining.left += (std::min)( width, childWidth );
+                            break;
+                        case DockStyle::Right:
+                            newWidth = childWidth;
+                            x = remaining.right - childWidth;
+                            remaining.right -= (std::min)( width, childWidth );
+                            break;
+                        case DockStyle::Fill:
+                            break;
+                        default:
+                            continue;
+                    }
+                    if ( child->position_.X( ) != x || child->position_.Y( ) != y ||
+                        child->size_.Width( ) != newWidth || child->size_.Height( ) != newHeight )
+                    {
+                        child->MoveWindow( x, y, newWidth, newHeight );
+                    }
+                    if ( handle_ != hWnd || layoutSuspendCount_ )
+                    {
+                        layoutPending_ = layoutSuspendCount_ != 0;
+                        break;
+                    }
+                }
+            } while ( layoutPending_ && handle_ && !layoutSuspendCount_ );
+        }
+        catch ( ... )
+        {
+            layoutInProgress_ = false;
+            throw;
+        }
+        layoutInProgress_ = false;
+        return *this;
+    }
 
     bool Control::IsInputChar( wchar_t charCode )
     {
@@ -1039,6 +1424,7 @@ namespace Harlinn::Windows
         {
             this->DoOnCommand( message );
             message.result = 1;
+            message.handled = true;
         }
         else if ( message.message == REFLECTED_WM_NOTIFY )
         {
@@ -1080,6 +1466,7 @@ namespace Harlinn::Windows
                         if ( result )
                         {
                             message.result = 0;
+                            message.handled = true;
                             return;
                         }
                     }
@@ -1104,6 +1491,7 @@ namespace Harlinn::Windows
                     this->DoOnDrawItem( message );
                     break;
                 case WM_ENABLE:
+                    enabled_ = message.wParam != FALSE;
                     this->DoOnEnable( message );
                     break;
                 case WM_ENTERSIZEMOVE:
@@ -1126,6 +1514,9 @@ namespace Harlinn::Windows
                     break;
                 case WM_INITMENU:
                     this->DoOnInitMenu( message );
+                    break;
+                case WM_INITMENUPOPUP:
+                    this->DoOnInitMenuPopup( message );
                     break;
                 case WM_KEYDOWN:
                     this->DoOnKeyDown( message );
@@ -1181,11 +1572,12 @@ namespace Harlinn::Windows
                 case WM_XBUTTONDBLCLK:
                     this->DoOnMouseXButtonDoubleClick( message );
                     break;
+                case WM_MOUSEWHEEL:
                 case WM_MOUSEHWHEEL:
                     this->DoOnMouseWheel( message );
                     break;
                 case WM_MOVE:
-                    position_.Assign( (int)(short)LOWORD( message.lParam ), (int)(short)HIWORD( message.lParam ) );
+                    UpdateBoundsFromWindow( message.hwnd );
                     this->DoOnMove( message );
                     break;
                 case WM_MOVING:
@@ -1202,12 +1594,27 @@ namespace Harlinn::Windows
                     break;
                 case WM_NOTIFY:
                 {
-                    NMHDR* nmhdr = (NMHDR*)message.lParam;
-                    if ( nmhdr )
+                    auto* nmhdr = reinterpret_cast<NMHDR*>( message.lParam );
+                    if ( nmhdr && nmhdr->hwndFrom )
                     {
-                        HWND hWnd = nmhdr->hwndFrom;
-                        message.result = ::SendMessageW( hWnd, REFLECTED_WM_NOTIFY, message.wParam, message.lParam );
+                        auto* child = GetControlFromHWND( nmhdr->hwndFrom );
+                        if ( child )
+                        {
+                            Message reflected = message;
+                            reflected.hwnd = nmhdr->hwndFrom;
+                            reflected.message = REFLECTED_WM_NOTIFY;
+                            reflected.result = 0;
+                            reflected.handled = false;
+                            child->HandleMessage( reflected );
+                            if ( reflected.handled )
+                            {
+                                message.result = reflected.result;
+                                message.handled = true;
+                                break;
+                            }
+                        }
                     }
+                    this->DoOnNotify( message );
                 }
                 break;
                 case WM_PAINT:
@@ -1229,16 +1636,23 @@ namespace Harlinn::Windows
                     this->DoOnSetText( message );
                     break;
                 case WM_SHOWWINDOW:
+                    if ( message.lParam == 0 )
+                    {
+                        bool visible = message.wParam != FALSE;
+                        bool changed = visible_ != visible;
+                        visible_ = visible;
+                        if ( changed && parentControl_ )
+                        {
+                            parentControl_->PerformLayout( );
+                        }
+                    }
                     this->DoOnShowWindow( message );
                     break;
                 case WM_SIZE:
-                {
-                    RECT rect = { 0, };
-                    GetWindowRect( message.hwnd, &rect );
-                    size_.Assign( rect.right - rect.left, rect.bottom - rect.top );
+                    UpdateBoundsFromWindow( message.hwnd );
+                    PerformLayout( );
                     this->DoOnSize( message );
-                }
-                break;
+                    break;
                 case WM_SIZING:
                     this->DoOnSizing( message );
                     break;
@@ -1387,7 +1801,7 @@ namespace Harlinn::Windows
         OnInitMenu( this, message );
         if ( !message.handled )
         {
-            HMENU hMenu = (HMENU)message.lParam;
+            HMENU hMenu = (HMENU)message.wParam;
             if ( hMenu )
             {
                 auto menu = Menu::GetFromMenuMap( hMenu );

@@ -172,6 +172,7 @@
   <ItemGroup>
     <ClCompile Include="Harlinn.Windows.Tests.cpp" />
     <ClCompile Include="HWCommonTests.cpp" />
+    <ClCompile Include="HWControlTests.cpp" />
     <ClCompile Include="HWDCompTests.cpp" />
     <ClCompile Include="HWDWriteTests.cpp" />
     <ClCompile Include="HWMediaFoundationTests.cpp" />

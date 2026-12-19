@@ -173,6 +173,34 @@ namespace Harlinn::Windows
         HW_EXPORT Controls( Control& control );
         HW_EXPORT bool Contains( const Control* childControl ) const;
 
+        /// <summary>
+        /// Gets the number of immediate child controls.
+        /// </summary>
+        /// <returns>
+        /// The number of children.
+        /// </returns>
+        size_t Count( ) const noexcept
+        {
+            return items_.size( );
+        }
+
+        /// <summary>
+        /// Gets an immediate child by its collection index.
+        /// </summary>
+        /// <param name="index">
+        /// The zero-based index.
+        /// </param>
+        /// <returns>
+        /// A non-owning pointer to the child.
+        /// </returns>
+        /// <exception cref="std::out_of_range">
+        /// The index is outside the collection.
+        /// </exception>
+        Control* At( size_t index ) const
+        {
+            return items_.at( index );
+        }
+
         Controls( const Controls& other ) = delete;
         Controls( Controls&& other ) = delete;
         Controls& operator = ( const Controls& other ) = delete;
@@ -204,14 +232,21 @@ namespace Harlinn::Windows
         bool automaticallyAddParentlessOwnedControls_;
 
         AnchorStyles anchorStyles_;
+        Point anchorPosition_;
+        Windows::Size anchorSize_;
+        Windows::Size anchorClientSize_;
+        bool anchorReferenceValid_ : 1;
         bool enabled_ : 1;
         bool visible_ : 1;
         bool tabStop_ : 1;
         bool recreatingHandle_ : 1;
+        bool layoutInProgress_ : 1;
+        bool layoutPending_ : 1;
+        unsigned int layoutSuspendCount_;
 
         DockStyle dock_;
 
-        WNDPROC originalWindowsProcedure_;
+        bool subclassed_;
 
     protected:
         HW_EXPORT static UINT REFLECTED_WM_COMMAND;
@@ -243,9 +278,21 @@ namespace Harlinn::Windows
         HW_EXPORT bool IsToplevel( ) const;
         HW_EXPORT bool IsPopup( ) const;
 
+        /// <summary>
+        /// Gets whether this control and all of its parents are enabled.
+        /// </summary>
+        /// <returns>
+        /// True when the control is effectively enabled.
+        /// </returns>
         HW_EXPORT bool Enabled( ) const;
         HW_EXPORT Control& SetEnabled( bool theValue );
 
+        /// <summary>
+        /// Gets whether this control and all of its parents are visible.
+        /// </summary>
+        /// <returns>
+        /// True when the control is effectively visible.
+        /// </returns>
         HW_EXPORT bool Visible( ) const;
         HW_EXPORT Control& SetVisible( bool theValue );
 
@@ -265,10 +312,25 @@ namespace Harlinn::Windows
         HW_EXPORT virtual void DoBeforeHandleDestroy( );
     private:
         HW_EXPORT void DisconnectParentControl( );
+        HW_EXPORT void UpdateBoundsFromWindow( HWND hWnd );
+        HW_EXPORT void CaptureAnchorReference( );
 
-        HW_EXPORT Control& RestoreSubClassedWindowsProcedure( );
-        static LRESULT CALLBACK SubClassWndProc( HWND hWnd, UINT messageId, WPARAM wParam, LPARAM lParam );
+        static LRESULT CALLBACK SubClassWndProc( HWND hWnd, UINT messageId, WPARAM wParam,
+            LPARAM lParam, UINT_PTR subclassId, DWORD_PTR referenceData );
     public:
+        /// <summary>
+        /// Attaches this control to an existing window on the current thread.
+        /// </summary>
+        /// <param name="hWnd">
+        /// The window to take ownership of.
+        /// </param>
+        /// <returns>
+        /// This control.
+        /// </returns>
+        /// <remarks>
+        /// The window is destroyed when the control is destroyed. Its existing user data
+        /// and window procedure are preserved by the system subclass mechanism.
+        /// </remarks>
         HW_EXPORT Control& SubClass( HWND hWnd );
         HW_EXPORT bool IsSubClassed( ) const;
     protected:
@@ -403,15 +465,183 @@ namespace Harlinn::Windows
         HW_EXPORT Control& SetPosition( int x, int y );
         HW_EXPORT Control& SetPosition( const Point& thePosition );
 
+        /// <summary>
+        /// Gets the edges to which this control is anchored.
+        /// </summary>
+        /// <returns>
+        /// The current anchor flags.
+        /// </returns>
+        AnchorStyles Anchor( ) const noexcept
+        {
+            return anchorStyles_;
+        }
+
+        /// <summary>
+        /// Sets the edges used to position and resize this control with its parent.
+        /// </summary>
+        /// <param name="anchor">
+        /// A combination of anchor edges.
+        /// </param>
+        /// <returns>
+        /// This control.
+        /// </returns>
+        /// <exception cref="std::invalid_argument">
+        /// An unknown anchor flag was supplied.
+        /// </exception>
+        /// <remarks>
+        /// Setting an anchor clears docking. An unanchored axis remains centered as the
+        /// parent resizes.
+        /// </remarks>
+        HW_EXPORT Control& SetAnchor( AnchorStyles anchor );
+
+        /// <summary>
+        /// Gets the docking mode within the parent control.
+        /// </summary>
+        /// <returns>
+        /// The current docking mode.
+        /// </returns>
+        DockStyle Dock( ) const noexcept
+        {
+            return dock_;
+        }
+
+        /// <summary>
+        /// Sets how the control is docked within its parent.
+        /// </summary>
+        /// <param name="dock">
+        /// The docking mode.
+        /// </param>
+        /// <returns>
+        /// This control.
+        /// </returns>
+        /// <exception cref="std::invalid_argument">
+        /// The docking mode is invalid.
+        /// </exception>
+        /// <remarks>
+        /// Setting a non-default docking mode resets the anchor to top and left.
+        /// </remarks>
+        HW_EXPORT Control& SetDock( DockStyle dock );
+
+        /// <summary>
+        /// Suspends layout of this control's children until resumed.
+        /// </summary>
+        /// <returns>
+        /// This control.
+        /// </returns>
+        /// <remarks>
+        /// Calls may be nested and must be matched by calls to ResumeLayout.
+        /// </remarks>
+        /// <exception cref="std::overflow_error">
+        /// The suspension count is exhausted.
+        /// </exception>
+        HW_EXPORT Control& SuspendLayout( );
+
+        /// <summary>
+        /// Ends one layout suspension and optionally processes pending layout.
+        /// </summary>
+        /// <param name="performLayout">
+        /// Whether to process pending layout on the final resume.
+        /// </param>
+        /// <returns>
+        /// This control.
+        /// </returns>
+        HW_EXPORT Control& ResumeLayout( bool performLayout = true );
+
+        /// <summary>
+        /// Arranges visible anchored and docked children within this control's client
+        /// area.
+        /// </summary>
+        /// <returns>
+        /// This control.
+        /// </returns>
+        /// <remarks>
+        /// Locally hidden children are excluded. Children are arranged in reverse
+        /// collection order; edge-docked controls retain their thickness and fill
+        /// controls use the remaining client area. Anchors use the full client area. A
+        /// handle is not created.
+        /// </remarks>
+        HW_EXPORT Control& PerformLayout( );
+
+        /// <summary>
+        /// Sets keyboard focus and returns the previously focused window, if any.
+        /// </summary>
+        /// <returns>
+        /// The previous focus window, or nullptr if there was none.
+        /// </returns>
         HWND SetFocus( ) const
         {
-            auto result = ::SetFocus( GetHandle() );
-            if ( !result )
+            auto handle = GetHandle( );
+            ::SetLastError( ERROR_SUCCESS );
+            auto result = ::SetFocus( handle );
+            if ( !result && ::GetLastError( ) != ERROR_SUCCESS )
             {
                 ThrowLastOSError( );
             }
             return result;
         }
+
+        /// <summary>
+        /// Indicates whether this control currently has keyboard focus.
+        /// </summary>
+        /// <returns>
+        /// True when the control has focus; otherwise false.
+        /// </returns>
+        bool Focused( ) const noexcept
+        {
+            return handle_ && ::GetFocus( ) == handle_;
+        }
+
+        /// <summary>
+        /// Indicates whether this control or one of its native descendants has focus.
+        /// </summary>
+        /// <returns>
+        /// True when focus is within this control's window hierarchy.
+        /// </returns>
+        /// <remarks>
+        /// Focus is queried for the calling thread. This method does not create a handle.
+        /// </remarks>
+        bool ContainsFocus( ) const noexcept
+        {
+            if ( !handle_ )
+            {
+                return false;
+            }
+            HWND focused = ::GetFocus( );
+            return focused && ( focused == handle_ || ::IsChild( handle_, focused ) );
+        }
+
+        /// <summary>
+        /// Indicates whether the existing window is visible and enabled for focus.
+        /// </summary>
+        /// <returns>
+        /// True when the control has a visible, enabled native window.
+        /// </returns>
+        /// <remarks>
+        /// This method does not create a handle or change focus.
+        /// </remarks>
+        bool CanFocus( ) const noexcept
+        {
+            if ( !handle_ || !::IsWindow( handle_ ) || !::IsWindowVisible( handle_ ) )
+            {
+                return false;
+            }
+            for ( HWND window = handle_; window; window = ::GetAncestor( window, GA_PARENT ) )
+            {
+                if ( !::IsWindowEnabled( window ) )
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Invalidates the control and immediately processes its pending paint message.
+        /// </summary>
+        /// <returns>
+        /// This control.
+        /// </returns>
+        HW_EXPORT Control& Refresh( );
 
         HW_EXPORT Control& Initialize( );
         HW_EXPORT Control& Initialize( Control* owner );
@@ -587,7 +817,7 @@ namespace Harlinn::Windows
 
 
     template< typename T, typename A1, typename A2 >
-    std::unique_ptr<T> make_control( const Control* parentControl, const A1& argument1, const A2& argument2 )
+    std::unique_ptr<T> make_control( Control* parentControl, const A1& argument1, const A2& argument2 )
     {
         auto result = std::make_unique<T>( argument1, argument2 );
         result->SetParent( parentControl );
@@ -611,11 +841,16 @@ namespace Harlinn::Windows
         static void RegisterControl( HWND hWnd, Control* control )
         {
             Control::RegisterControl( hWnd, control );
+            control->handle_ = hWnd;
         }
 
-        static void UnregisterControl( HWND hWnd )
+        static void UnregisterControl( HWND hWnd, Control* control )
         {
             Control::UnregisterControl( hWnd );
+            if ( control && control->handle_ == hWnd )
+            {
+                control->handle_ = nullptr;
+            }
         }
 
     };
@@ -668,19 +903,15 @@ namespace Harlinn::Windows
                 Control* control = (Control*)userData;
 
                 HandleMessage( control, message );
-                if ( message.handled )
-                {
-                    return message.result;
-                }
             }
             if ( !message.handled )
             {
                 message.result = DefWindowProc( hWnd, message.message, message.wParam, message.lParam );
             }
 
-            if ( messageId == WM_NCDESTROY )
+            if ( messageId == WM_NCDESTROY && userData )
             {
-                UnregisterControl( hWnd );
+                UnregisterControl( hWnd, reinterpret_cast<Control*>( userData ) );
             }
 
             return message.result;
@@ -732,19 +963,15 @@ namespace Harlinn::Windows
                 Control* control = (Control*)userData;
 
                 HandleMessage( control, message );
-                if ( message.handled )
-                {
-                    return message.result;
-                }
             }
             if ( !message.handled )
             {
-                message.result = ControlProcedure( hWnd, message.message, message.wParam, message.lParam );
+                message.result = CallWindowProcW( ControlProcedure, hWnd, message.message, message.wParam, message.lParam );
             }
 
-            if ( messageId == WM_NCDESTROY )
+            if ( messageId == WM_NCDESTROY && userData )
             {
-                UnregisterControl( hWnd );
+                UnregisterControl( hWnd, reinterpret_cast<Control*>( userData ) );
             }
 
             return message.result;

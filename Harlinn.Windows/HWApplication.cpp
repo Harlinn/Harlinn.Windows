@@ -143,12 +143,7 @@ namespace Harlinn::Windows
     Control* Application::GetControl( HWND hWnd )
     {
         auto it = controls_.find( hWnd );
-        if ( it == controls_.end( ) )
-        {
-            auto result = ( *it ).second;
-            return result;
-        }
-        return nullptr;
+        return it != controls_.end( ) ? it->second : nullptr;
     }
 
 

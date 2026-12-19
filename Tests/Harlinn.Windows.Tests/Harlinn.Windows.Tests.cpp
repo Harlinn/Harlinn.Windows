@@ -14,7 +14,7 @@
    limitations under the License.
 */
 
-#include <HCCApplication.h>
+#include <HWApplication.h>
 #define BOOST_TEST_MODULE Harlinn.Windows.Tests
 #define BOOST_TEST_DYN_LINK
 #define BOOST_TEST_NO_MAIN
@@ -22,12 +22,10 @@
 
 int main( int argc, char* argv[], char* envp[] )
 {
-    CoInitializeEx( nullptr, COINIT_MULTITHREADED );
-    auto application = std::make_shared<Harlinn::Common::Core::Application>( );
+    auto application = std::make_shared<Harlinn::Windows::Application>( COINIT_MULTITHREADED );
     application->Start( );
     auto result = boost::unit_test::unit_test_main( &init_unit_test, argc, argv );
     application->Stop( );
-    CoUninitialize( );
     return result;
 }
 

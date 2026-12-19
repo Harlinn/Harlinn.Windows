@@ -43,8 +43,8 @@ namespace Harlinn::Common::Core::IO
     /// </summary>
     /// <remarks>
     /// Asynchronous operations report failure through this value rather than by throwing,
-    /// because failures such as a closed connection are ordinary events in I/O code.
-    /// An operation that was cancelled, or that was started on a context that is stopping,
+    /// because failures such as a closed connection are ordinary events in I/O code. An
+    /// operation that was cancelled, or that was started on a context that is stopping,
     /// completes with WinError::OperationAborted.
     /// </remarks>
     struct IoResult
@@ -136,30 +136,30 @@ namespace Harlinn::Common::Core::IO
     enum class WaitableKind : UInt32
     {
         /// <summary>
-        /// Any waitable object except a mutex. The wait is 
-        /// performed by the system thread pool.
+        /// Any waitable object except a mutex. The wait is performed by the system thread
+        /// pool.
         /// </summary>
         Regular,
         /// <summary>
-        /// A mutex. The wait is performed by a dedicated 
-        /// thread, see HandleWaiter.
+        /// A mutex. The wait is performed by a dedicated thread, see HandleWaiter.
         /// </summary>
         Mutex
     };
 
     /// <summary>
-    /// Base class for everything that travels through the completion 
-    /// port of an IO::Context.
+    /// Base class for everything that travels through the completion port of an
+    /// IO::Context.
     /// </summary>
     /// <remarks>
     /// An Operation is an OVERLAPPED structure followed by a completion function pointer.
-    /// A worker thread that dequeues the OVERLAPPED casts it back to the Operation and calls
-    /// that function, so dispatch costs one indirect call and needs no lookup, no virtual
-    /// table, and no reference counting.
+    /// A worker thread that dequeues the OVERLAPPED casts it back to the Operation and
+    /// calls that function, so dispatch costs one indirect call and needs no lookup, no
+    /// virtual table, and no reference counting.
     /// <para>
-    /// The completion function owns the operation: it must release or reuse the object, and
-    /// the context does not touch the operation after calling it. An Operation is single
-    /// use, and must stay at a fixed address from the moment it is started until it completes.
+    /// The completion function owns the operation: it must release or reuse the object,
+    /// and the context does not touch the operation after calling it. An Operation is
+    /// single use, and must stay at a fixed address from the moment it is started until
+    /// it completes.
     /// </para>
     /// </remarks>
     class Operation : public OVERLAPPED
@@ -195,7 +195,8 @@ namespace Harlinn::Common::Core::IO
         /// Sets the file position at which the operation starts.
         /// </summary>
         /// <param name="position">
-        /// The byte offset. Ignored by devices that do not seek, such as pipes and sockets.
+        /// The byte offset. Ignored by devices that do not seek, such as pipes and
+        /// sockets.
         /// </param>
         void SetPosition( UInt64 position ) noexcept
         {
@@ -206,7 +207,9 @@ namespace Harlinn::Common::Core::IO
         /// <summary>
         /// Gets the file position at which the operation starts.
         /// </summary>
-        /// <returns>The byte offset.</returns>
+        /// <returns>
+        /// The byte offset.
+        /// </returns>
         [[nodiscard]] UInt64 Position( ) const noexcept
         {
             return ( static_cast<UInt64>( OffsetHigh ) << 32 ) | Offset;
@@ -214,18 +217,18 @@ namespace Harlinn::Common::Core::IO
     };
 
     /// <summary>
-    /// Base class for I/O objects that register with an IO::Context so that the context can
-    /// cancel their pending operations when it stops.
+    /// Base class for I/O objects that register with an IO::Context so that the context
+    /// can cancel their pending operations when it stops.
     /// </summary>
     /// <remarks>
-    /// Derived classes must call Attach as the last step of their constructor and Detach as
-    /// the first step of their destructor. The context calls CancelPendingOperations while
-    /// holding its registry lock, and Detach takes the same lock, so an object is never asked
-    /// to cancel while it is partly constructed or partly destroyed.
+    /// Derived classes must call Attach as the last step of their constructor and Detach
+    /// as the first step of their destructor. The context calls CancelPendingOperations
+    /// while holding its registry lock, and Detach takes the same lock, so an object is
+    /// never asked to cancel while it is partly constructed or partly destroyed.
     /// <para>
     /// The context must outlive the objects attached to it. If it does not, the context
-    /// detaches the remaining objects when it is destroyed, after which GetContext returns
-    /// nullptr and their asynchronous operations fail.
+    /// detaches the remaining objects when it is destroyed, after which GetContext
+    /// returns nullptr and their asynchronous operations fail.
     /// </para>
     /// </remarks>
     class ContextObject
@@ -254,8 +257,8 @@ namespace Harlinn::Common::Core::IO
         HCC_EXPORT void Attach( Context& context );
 
         /// <summary>
-        /// Removes this object from the registry of its 
-        /// context. Does nothing when not attached.
+        /// Removes this object from the registry of its context. Does nothing when not
+        /// attached.
         /// </summary>
         HCC_EXPORT void Detach( ) noexcept;
 
@@ -263,11 +266,10 @@ namespace Harlinn::Common::Core::IO
         /// Cancels every operation this object has pending.
         /// </summary>
         /// <remarks>
-        /// Called by the context when it stops, with the 
-        /// registry lock held and possibly more than once. 
-        /// Implementations must not block on work performed 
-        /// by the context's worker threads, and must tolerate 
-        /// being called when nothing is pending.
+        /// Called by the context when it stops, with the registry lock held and possibly
+        /// more than once. Implementations must not block on work performed by the
+        /// context's worker threads, and must tolerate being called when nothing is
+        /// pending.
         /// </remarks>
         virtual void CancelPendingOperations( ) noexcept = 0;
     public:
@@ -317,13 +319,12 @@ namespace Harlinn::Common::Core::IO
     /// </summary>
     /// <remarks>
     /// <p>
-    /// Classes derived from <c>ContextHandler</c> are responsible for
-    /// initializing asynchronous I/O requests, and handling I/O completion 
-    /// notifications. 
+    /// Classes derived from <c>ContextHandler</c> are responsible for initializing
+    /// asynchronous I/O requests, and handling I/O completion notifications.
     /// </p>
     /// <p>
-    /// There are usually a one-to-one relationship between a handle and 
-    /// an instance of a class derived from <c>ContextHandler</c>. 
+    /// There are usually a one-to-one relationship between a handle and an instance of a
+    /// class derived from <c>ContextHandler</c>.
     /// </p>
     /// </remarks>
     class ContextHandler abstract : public std::enable_shared_from_this<ContextHandler>
@@ -337,16 +338,19 @@ namespace Harlinn::Common::Core::IO
         /// Initializes a new instance of <c>ContextHandler</c>.
         /// </summary>
         /// <param name="context">
-        /// The context to which the handler belongs. The caller must add the handler explicitly.
+        /// The context to which the handler belongs. The caller must add the handler
+        /// explicitly.
         /// </param>
-        /// <exception cref="std::invalid_argument">The context is null.</exception>
+        /// <exception cref="std::invalid_argument">
+        /// The context is null.
+        /// </exception>
         ContextHandler( const std::shared_ptr<Context>& context );
     public:
         virtual ~ContextHandler( ) = default;
 
         /// <summary>
-        /// Retrieves a const reference to the <c>IO::Context</c> that
-        /// this <c>ContextHandler</c> is bound to.
+        /// Retrieves a const reference to the <c>IO::Context</c> that this
+        /// <c>ContextHandler</c> is bound to.
         /// </summary>
         /// <returns>
         /// A const reference to the IO::Context
@@ -356,8 +360,8 @@ namespace Harlinn::Common::Core::IO
             return context_.lock();
         }
         /// <summary>
-        /// Retrieves a reference to the <c>IO::Context</c> that
-        /// this <c>ContextHandler</c> is bound to.
+        /// Retrieves a reference to the <c>IO::Context</c> that this
+        /// <c>ContextHandler</c> is bound to.
         /// </summary>
         /// <returns>
         /// A reference to the IO::Context
@@ -372,12 +376,13 @@ namespace Harlinn::Common::Core::IO
         /// </summary>
         /// <remarks>
         /// <p>
-        /// Called by the <c>IO::Context</c> after the context has populated its thread-pool 
-        /// for every <c>ContextHandler</c> added to the context before the context is started.
+        /// Called by the <c>IO::Context</c> after the context has populated its
+        /// thread-pool for every <c>ContextHandler</c> added to the context before the
+        /// context is started.
         /// </p>
-        /// If a <c>ContextHandler</c> is added to the <c>IO::Context</c> after the 
-        /// context is started, the caller must call <c>Start()</c> on the <c>ContextHandler</c>
-        /// after it has been added to the <c>IO::Context</c>.
+        /// If a <c>ContextHandler</c> is added to the <c>IO::Context</c> after the
+        /// context is started, the caller must call <c>Start()</c> on the
+        /// <c>ContextHandler</c> after it has been added to the <c>IO::Context</c>.
         /// </remarks>
         virtual void Start( )
         {
@@ -391,48 +396,46 @@ namespace Harlinn::Common::Core::IO
         }
     protected:
         /// <summary>
-        /// This function is responsible for handling the
-        /// I/O completion notification messages
+        /// This function is responsible for handling the I/O completion notification
+        /// messages
         /// </summary>
         /// <param name="message">
-        /// The I/O completion notification received from the
-        /// completion queue of the I/O completion port.
+        /// The I/O completion notification received from the completion queue of the I/O
+        /// completion port.
         /// </param>
         /// <returns>
-        /// <c>true</c> if the handler successfully processed the 
-        /// I/O completion notification message, otherwise false.
+        /// <c>true</c> if the handler successfully processed the I/O completion
+        /// notification message, otherwise false.
         /// </returns>
         virtual bool Process( Message& message ) = 0;
 
         /// <summary>
-        /// This is the last function that gets called when an 
-        /// I/O completion notification message is processed 
-        /// asynchronously be a thread in the thread-pool.
+        /// This is the last function that gets called when an I/O completion notification
+        /// message is processed asynchronously be a thread in the thread-pool.
         /// </summary>
         /// <param name="message">
-        /// The I/O completion notification received from the
-        /// completion queue of the I/O completion port.
+        /// The I/O completion notification received from the completion queue of the I/O
+        /// completion port.
         /// </param>
         /// <remarks>
         /// <p>
-        /// If the <c>IO::Request</c> object for the asynchronous operation
-        /// was allocated dynamically, the this function must be overridden
-        /// to release the <c>IO::Request</c> object.
+        /// If the <c>IO::Request</c> object for the asynchronous operation was allocated
+        /// dynamically, the this function must be overridden to release the
+        /// <c>IO::Request</c> object.
         /// </p>
         /// <code>
         /// auto* request = message.Request( );
         /// delete request;
         /// </code>
         /// <p>
-        /// It is generally simpler to have a single instance of each
-        /// <c>IO::Request</c> derived type required for an implementation
-        /// of an <c>IO::ContextHandler</c> that shares the lifetime of that 
-        /// <c>IO::ContextHandler</c> implementation. If this is the case, 
-        /// then there is no need to override this function.
+        /// It is generally simpler to have a single instance of each <c>IO::Request</c>
+        /// derived type required for an implementation of an <c>IO::ContextHandler</c>
+        /// that shares the lifetime of that <c>IO::ContextHandler</c> implementation. If
+        /// this is the case, then there is no need to override this function.
         /// </p>
         /// <p>
         /// Another option would be to have a pool of <c>IO::Request</c> derived objects,
-        /// and then override this function to release the <c>IO::Request</c> derived 
+        /// and then override this function to release the <c>IO::Request</c> derived
         /// objects back to the pool.
         /// </p>
         /// </remarks>
@@ -453,51 +456,61 @@ namespace Harlinn::Common::Core::IO
     };
 
     /// <summary>
-    /// An I/O completion port with an attached thread pool that runs completion
-    /// handlers, posted functions, timers, waits and coroutines.
+    /// An I/O completion port with an attached thread pool that runs completion handlers,
+    /// posted functions, timers, waits and coroutines.
     /// </summary>
     /// <remarks>
     /// Context plays the role that io_context plays in Boost.Asio, built directly on the
     /// Windows I/O completion port.
     /// <list type="bullet">
-    /// <item><description>
+    /// <item>
+    /// <description>
     /// Overlapped I/O. Any handle that supports overlapped I/O can be associated with the
     /// context: files, pipes, sockets, serial ports, HTTP request queues and devices. See
     /// OverlappedHandle and Net::Sockets::Socket.
-    /// </description></item>
-    /// <item><description>
-    /// Waitable kernel objects. HandleWaiter delivers the signaled state of an event, mutex,
-    /// semaphore, waitable timer, process, thread or any other waitable handle. Timer provides
-    /// delays and deadlines.
-    /// </description></item>
-    /// <item><description>
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
+    /// Waitable kernel objects. HandleWaiter delivers the signaled state of an event,
+    /// mutex, semaphore, waitable timer, process, thread or any other waitable handle.
+    /// Timer provides delays and deadlines.
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
     /// Functions. Post and Dispatch run a callable on a worker thread, and Strand runs
     /// callables one at a time.
-    /// </description></item>
-    /// <item><description>
-    /// Coroutines. Every asynchronous operation has an awaitable form, see Task, Spawn and Schedule.
-    /// </description></item>
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
+    /// Coroutines. Every asynchronous operation has an awaitable form, see Task, Spawn
+    /// and Schedule.
+    /// </description>
+    /// </item>
     /// </list>
     /// <para>
-    /// Threading. Start creates the worker threads and Stop joins them. Completion handlers
-    /// and resumed coroutines run on worker threads, concurrently unless serialized through a
-    /// Strand. The I/O completion port limits the number of runnable workers to the concurrency
-    /// value, and releases another worker when one blocks.
+    /// Threading. Start creates the worker threads and Stop joins them. Completion
+    /// handlers and resumed coroutines run on worker threads, concurrently unless
+    /// serialized through a Strand. The I/O completion port limits the number of runnable
+    /// workers to the concurrency value, and releases another worker when one blocks.
     /// </para>
     /// <para>
-    /// Stopping. Stop refuses new work, cancels the pending operations of every attached I/O
-    /// object, waits until all outstanding work has been delivered on the worker threads, and
-    /// then joins the workers. Every operation that was started therefore completes exactly
-    /// once, cancelled ones with WinError::OperationAborted. Stop blocks for as long as a
-    /// handler or posted function blocks.
+    /// Stopping. Stop refuses new work, cancels the pending operations of every attached
+    /// I/O object, waits until all outstanding work has been delivered on the worker
+    /// threads, and then joins the workers. Every operation that was started therefore
+    /// completes exactly once, cancelled ones with WinError::OperationAborted. Stop
+    /// blocks for as long as a handler or posted function blocks.
     /// </para>
     /// <para>
     /// Lifetime. The context must outlive the I/O objects attached to it, and must be
     /// destroyed from a thread that is not one of its workers.
     /// </para>
     /// <para>
-    /// The ContextHandler and Request classes are an older interface that remains supported.
-    /// Their completions are routed by completion key and are not tracked by Stop.
+    /// The ContextHandler and Request classes are an older interface that remains
+    /// supported. Their completions are routed by completion key and are not tracked by
+    /// Stop.
     /// </para>
     /// </remarks>
     class Context : public std::enable_shared_from_this<Context>, public IOCompletionPort
@@ -541,26 +554,36 @@ namespace Harlinn::Common::Core::IO
         }
     public:
         using Base = IOCompletionPort;
-        /// <summary>Completion key that tells a worker thread to exit.</summary>
+        /// <summary>
+        /// Completion key that tells a worker thread to exit.
+        /// </summary>
         static constexpr ULONG_PTR StopId = 1;
-        /// <summary>Reserved. Retained for source compatibility; no longer used.</summary>
+        /// <summary>
+        /// Reserved. Retained for source compatibility; no longer used.
+        /// </summary>
         static constexpr ULONG_PTR AsynchId = 2;
-        /// <summary>Completion key of handles and packets whose OVERLAPPED is an IO::Operation.</summary>
+        /// <summary>
+        /// Completion key of handles and packets whose OVERLAPPED is an IO::Operation.
+        /// </summary>
         static constexpr ULONG_PTR OperationId = 3;
 
         /// <summary>
         /// Initializes a new Context object.
         /// </summary>
         /// <param name="numberOfThreads">
-        /// The number of threads that will be added to
-        /// the thread-pool when the <c>Context</c> is started.
+        /// The number of threads that will be added to the thread-pool when the
+        /// <c>Context</c> is started.
         /// </param>
         /// <param name="numberOfConcurrentThreads">
-        /// The number of threads that will be allowed to execute
-        /// concurrently. Must not exceed numberOfThreads.
+        /// The number of threads that will be allowed to execute concurrently. Must not
+        /// exceed numberOfThreads.
         /// </param>
-        /// <param name="bufferSize">The size in bytes of the buffers handed out by Buffers().</param>
-        /// <exception cref="std::invalid_argument">A thread count is zero, or the concurrency exceeds the thread count.</exception>
+        /// <param name="bufferSize">
+        /// The size in bytes of the buffers handed out by Buffers().
+        /// </param>
+        /// <exception cref="std::invalid_argument">
+        /// A thread count is zero, or the concurrency exceeds the thread count.
+        /// </exception>
         explicit Context( DWORD numberOfThreads, DWORD numberOfConcurrentThreads, size_t bufferSize = BufferPool::DefaultBufferSize )
             : Base( ValidatedConcurrency( numberOfThreads, numberOfConcurrentThreads ) ), event_( true ), drained_( true ), numberOfThreads_( numberOfThreads ), buffers_( bufferSize )
         {
@@ -571,19 +594,24 @@ namespace Harlinn::Common::Core::IO
         }
 
         /// <summary>
-        /// Initializes a new Context object that allows half of its threads, and at least one, to run concurrently.
+        /// Initializes a new Context object that allows half of its threads, and at least
+        /// one, to run concurrently.
         /// </summary>
-        /// <param name="numberOfThreads">The number of threads in the thread pool.</param>
-        /// <exception cref="std::invalid_argument">numberOfThreads is zero.</exception>
+        /// <param name="numberOfThreads">
+        /// The number of threads in the thread pool.
+        /// </param>
+        /// <exception cref="std::invalid_argument">
+        /// numberOfThreads is zero.
+        /// </exception>
         explicit Context( DWORD numberOfThreads )
             : Context( numberOfThreads, ( std::max )( numberOfThreads / 2, static_cast<DWORD>( 1 ) ) )
         {
         }
 
         /// <summary>
-        /// Initializes a new Context object sized for the machine: one concurrently running
-        /// thread per logical processor, and twice that many threads in the pool so that a
-        /// worker that blocks can be replaced.
+        /// Initializes a new Context object sized for the machine: one concurrently
+        /// running thread per logical processor, and twice that many threads in the pool
+        /// so that a worker that blocks can be replaced.
         /// </summary>
         Context( )
             : Context( static_cast<DWORD>( Thread::HardwareConcurrency( ) ) * 2, static_cast<DWORD>( Thread::HardwareConcurrency( ) ) )
@@ -596,9 +624,8 @@ namespace Harlinn::Common::Core::IO
         /// Stops the workers and destroys the context.
         /// </summary>
         /// <remarks>
-        /// The final owner must release the context outside 
-        /// its worker and stop callbacks. Derived contexts 
-        /// must stop before their own destruction begins.
+        /// The final owner must release the context outside its worker and stop
+        /// callbacks. Derived contexts must stop before their own destruction begins.
         /// </remarks>
         HCC_EXPORT virtual ~Context( );
 
@@ -613,8 +640,8 @@ namespace Harlinn::Common::Core::IO
         /// Pointer to the <c>ContextHandler</c> that will be added to the context.
         /// </param>
         /// <remarks>
-        /// Handlers added during or after startup must be started by 
-        /// the caller. Keep the handler alive until its I/O is drained.
+        /// Handlers added during or after startup must be started by the caller. Keep the
+        /// handler alive until its I/O is drained.
         /// </remarks>
         /// <returns>
         /// <c>true</c> if the handler was added.
@@ -637,13 +664,11 @@ namespace Harlinn::Common::Core::IO
         }
 
         /// <summary>
-        /// Removes the specified <c>ContextHandler</c> from this
-        /// context. There should be no outstanding I/O requests 
-        /// for this <c>ContextHandler</c>.
+        /// Removes the specified <c>ContextHandler</c> from this context. There should be
+        /// no outstanding I/O requests for this <c>ContextHandler</c>.
         /// </summary>
         /// <remarks>
-        /// The caller must ensure no completion can still 
-        /// reference the handler.
+        /// The caller must ensure no completion can still reference the handler.
         /// </remarks>
         /// <param name="handler">
         /// Pointer to the <c>ContextHandler</c> that will be removed.
@@ -658,9 +683,8 @@ namespace Harlinn::Common::Core::IO
         }
 
         /// <summary>
-        /// Populates the thread-pool before calling Start on each
-        /// instance of a <c>ContextHandler</c> derived class that 
-        /// has been added to the context.
+        /// Populates the thread-pool before calling Start on each instance of a
+        /// <c>ContextHandler</c> derived class that has been added to the context.
         /// </summary>
         /// <remarks>
         /// A context can only be started once.
@@ -668,26 +692,25 @@ namespace Harlinn::Common::Core::IO
         HCC_EXPORT void Start( );
 
         /// <summary>
-        /// Stops handlers, signals the workers and waits 
-        /// for them to terminate.
+        /// Stops handlers, signals the workers and waits for them to terminate.
         /// </summary>
-        /// <remarks>Call from outside the worker pool. 
-        /// Handlers must cancel and drain outstanding 
+        /// <remarks>
+        /// Call from outside the worker pool. Handlers must cancel and drain outstanding
         /// I/O before shutdown.
         /// </remarks>
         HCC_EXPORT void Stop( );
     protected:
         /// <summary>
-        /// Called for messages that were not successfully handled
-        /// by their associated <c>ContextHandler</c>.
+        /// Called for messages that were not successfully handled by their associated
+        /// <c>ContextHandler</c>.
         /// </summary>
         /// <param name="message">
-        /// The I/O completion notification received from the
-        /// completion queue of the I/O completion port.
+        /// The I/O completion notification received from the completion queue of the I/O
+        /// completion port.
         /// </param>
         /// <remarks>
         /// The current default implementation does nothing.
-        /// </remakrs>
+        /// </remarks>
         HCC_EXPORT virtual void HandleUnprocessedMessage( Message& message );
         /// <summary>
         /// Implements the per thread message loop.
@@ -710,8 +733,7 @@ namespace Harlinn::Common::Core::IO
         }
 
         /// <summary>
-        /// Indicates whether the calling thread is one of 
-        /// this context's worker threads.
+        /// Indicates whether the calling thread is one of this context's worker threads.
         /// </summary>
         /// <returns>
         /// True when called from a worker thread of this context.
@@ -733,8 +755,7 @@ namespace Harlinn::Common::Core::IO
         /// Gets the buffer pool owned by this context.
         /// </summary>
         /// <returns>
-        /// A pool of fixed-size buffers for I/O. Buffers 
-        /// may outlive the context.
+        /// A pool of fixed-size buffers for I/O. Buffers may outlive the context.
         /// </returns>
         [[nodiscard]] const BufferPool& Buffers( ) const noexcept
         {
@@ -742,17 +763,15 @@ namespace Harlinn::Common::Core::IO
         }
 
         /// <summary>
-        /// Registers one unit of outstanding work, provided the 
-        /// context accepts new work.
+        /// Registers one unit of outstanding work, provided the context accepts new work.
         /// </summary>
         /// <returns>
-        /// True when the work was registered; false when the 
-        /// context is not running.
+        /// True when the work was registered; false when the context is not running.
         /// </returns>
         /// <remarks>
-        /// Every successful call must be matched by exactly one completion delivered through
-        /// an Operation, or by one call to EndWork. Stop waits until the count is balanced.
-        /// This is infrastructure for implementing I/O objects.
+        /// Every successful call must be matched by exactly one completion delivered
+        /// through an Operation, or by one call to EndWork. Stop waits until the count is
+        /// balanced. This is infrastructure for implementing I/O objects.
         /// </remarks>
         [[nodiscard]] bool TryBeginWork( ) noexcept
         {
@@ -790,9 +809,9 @@ namespace Harlinn::Common::Core::IO
         /// Memory aligned to MEMORY_ALLOCATION_ALIGNMENT.
         /// </returns>
         /// <remarks>
-        /// Blocks of up to 512 bytes are recycled through lock-free lists, so steady-state
-        /// operation does not touch the process heap. Release with FreeOperationMemory,
-        /// passing the same size.
+        /// Blocks of up to 512 bytes are recycled through lock-free lists, so
+        /// steady-state operation does not touch the process heap. Release with
+        /// FreeOperationMemory, passing the same size.
         /// </remarks>
         /// <exception cref="std::bad_alloc">
         /// Memory could not be allocated.
@@ -840,7 +859,8 @@ namespace Harlinn::Common::Core::IO
         /// Constructs an object in memory taken from the context's free lists.
         /// </summary>
         /// <typeparam name="T">
-        /// The type to construct. Its alignment must not exceed MEMORY_ALLOCATION_ALIGNMENT.
+        /// The type to construct. Its alignment must not exceed
+        /// MEMORY_ALLOCATION_ALIGNMENT.
         /// </typeparam>
         /// <typeparam name="Args">
         /// The constructor argument types.
@@ -896,10 +916,11 @@ namespace Harlinn::Common::Core::IO
         /// The byte count to deliver.
         /// </param>
         /// <remarks>
-        /// Used for operations that finished without the kernel queuing a completion packet.
-        /// Delivery through the port keeps handlers from running inside the function that
-        /// started the operation. If the port cannot accept the packet, the completion is
-        /// delivered on the calling thread instead, so that it is never lost.
+        /// Used for operations that finished without the kernel queuing a completion
+        /// packet. Delivery through the port keeps handlers from running inside the
+        /// function that started the operation. If the port cannot accept the packet, the
+        /// completion is delivered on the calling thread instead, so that it is never
+        /// lost.
         /// </remarks>
         HCC_EXPORT void PostCompletion( Operation* operation, DWORD errorCode, DWORD numberOfBytesTransferred ) noexcept;
 
@@ -918,7 +939,8 @@ namespace Harlinn::Common::Core::IO
         /// True when synchronous completions skip the port; pass this value to Initiate.
         /// </returns>
         /// <remarks>
-        /// A handle can be associated with one completion port only, and cannot be dissociated.
+        /// A handle can be associated with one completion port only, and cannot be
+        /// dissociated.
         /// </remarks>
         /// <exception cref="std::system_error">
         /// The handle could not be associated with the port.
@@ -926,8 +948,8 @@ namespace Harlinn::Common::Core::IO
         HCC_EXPORT bool Associate( HANDLE handle, bool skipCompletionPortOnSuccess = true );
 
         /// <summary>
-        /// Determines whether the kernel will queue a completion packet 
-        /// for an overlapped call.
+        /// Determines whether the kernel will queue a completion packet for an overlapped
+        /// call.
         /// </summary>
         /// <param name="result">
         /// ERROR_SUCCESS, ERROR_IO_PENDING or the error returned by the call.
@@ -936,14 +958,16 @@ namespace Harlinn::Common::Core::IO
         /// The value returned by Associate for the handle.
         /// </param>
         /// <returns>
-        /// True when a packet will arrive; false when the caller must deliver the completion.
+        /// True when a packet will arrive; false when the caller must deliver the
+        /// completion.
         /// </returns>
         /// <remarks>
-        /// A packet is queued when the call is pending, and when it succeeded immediately on
-        /// a handle that does not skip the port. A call that fails with any other code has
-        /// not started an operation, so nothing will be queued for it. A warning status from
-        /// the kernel, such as a partially read pipe message, is not reported synchronously:
-        /// the call returns ERROR_IO_PENDING and the packet carries ERROR_MORE_DATA.
+        /// A packet is queued when the call is pending, and when it succeeded immediately
+        /// on a handle that does not skip the port. A call that fails with any other code
+        /// has not started an operation, so nothing will be queued for it. A warning
+        /// status from the kernel, such as a partially read pipe message, is not reported
+        /// synchronously: the call returns ERROR_IO_PENDING and the packet carries
+        /// ERROR_MORE_DATA.
         /// </remarks>
         [[nodiscard]] static constexpr bool CompletionIsQueued( DWORD result, bool skipCompletionPortOnSuccess ) noexcept
         {
@@ -951,8 +975,8 @@ namespace Harlinn::Common::Core::IO
         }
 
         /// <summary>
-        /// Starts an overlapped call and guarantees that its outcome reaches the operation's
-        /// completion function on a worker thread.
+        /// Starts an overlapped call and guarantees that its outcome reaches the
+        /// operation's completion function on a worker thread.
         /// </summary>
         /// <typeparam name="Initiator">
         /// A callable taking OVERLAPPED* and returning a Win32 error code.
@@ -964,13 +988,14 @@ namespace Harlinn::Common::Core::IO
         /// The value returned by Associate for the handle.
         /// </param>
         /// <param name="initiator">
-        /// Makes the overlapped call and returns ERROR_SUCCESS, ERROR_IO_PENDING, or the error
-        /// that the call failed with.
+        /// Makes the overlapped call and returns ERROR_SUCCESS, ERROR_IO_PENDING, or the
+        /// error that the call failed with.
         /// </param>
         /// <remarks>
-        /// When this function returns normally, ownership of the operation has passed to its
-        /// completion function and the operation may already have been released. If the
-        /// initiator throws, no completion is delivered and the caller still owns the operation.
+        /// When this function returns normally, ownership of the operation has passed to
+        /// its completion function and the operation may already have been released. If
+        /// the initiator throws, no completion is delivered and the caller still owns the
+        /// operation.
         /// </remarks>
         template<typename Initiator>
             requires std::is_invocable_r_v<DWORD, Initiator&, OVERLAPPED*>
@@ -1060,8 +1085,8 @@ namespace Harlinn::Common::Core::IO
         /// Creates an awaitable that moves the awaiting coroutine onto a worker thread.
         /// </summary>
         /// <returns>
-        /// An awaitable. The co_await expression throws 
-        /// std::logic_error when the context is not running.
+        /// An awaitable. The co_await expression throws std::logic_error when the context
+        /// is not running.
         /// </returns>
         /// <example>
         /// <code language="cpp">
@@ -1078,11 +1103,21 @@ namespace Harlinn::Common::Core::IO
         /// <summary>
         /// Starts a task on a worker thread and lets it run to completion on its own.
         /// </summary>
-        /// <typeparam name="T">The result type of the task. The result is discarded.</typeparam>
-        /// <param name="task">The task to run. The context takes ownership of it.</param>
-        /// <remarks>An exception that escapes the task is reported and otherwise ignored.</remarks>
-        /// <exception cref="std::invalid_argument">The task is empty.</exception>
-        /// <exception cref="std::logic_error">The context is not running.</exception>
+        /// <typeparam name="T">
+        /// The result type of the task. The result is discarded.
+        /// </typeparam>
+        /// <param name="task">
+        /// The task to run. The context takes ownership of it.
+        /// </param>
+        /// <remarks>
+        /// An exception that escapes the task is reported and otherwise ignored.
+        /// </remarks>
+        /// <exception cref="std::invalid_argument">
+        /// The task is empty.
+        /// </exception>
+        /// <exception cref="std::logic_error">
+        /// The context is not running.
+        /// </exception>
         template<typename T>
         void Spawn( Task<T> task )
         {
@@ -1097,12 +1132,10 @@ namespace Harlinn::Common::Core::IO
         }
 
         /// <summary>
-        /// Delegates the execution of a callable object to a 
-        /// thread in the thread-pool.
+        /// Delegates the execution of a callable object to a thread in the thread-pool.
         /// </summary>
         /// <param name="function">
-        /// The callable object to execute in a thread in the 
-        /// thread-pool.
+        /// The callable object to execute in a thread in the thread-pool.
         /// </param>
         /// <param name="...args">
         /// arguments to pass to the callable object.
@@ -1111,7 +1144,9 @@ namespace Harlinn::Common::Core::IO
         /// Equivalent to Post with the arguments bound. The context must be starting or
         /// running. Exceptions from the callable are reported by the worker.
         /// </remarks>
-        /// <exception cref="std::logic_error">The context is not running.</exception>
+        /// <exception cref="std::logic_error">
+        /// The context is not running.
+        /// </exception>
         template <class Function, class... Args>
         void Async( Function&& function, Args&&... args ) const
         {
@@ -1498,9 +1533,10 @@ namespace Harlinn::Common::Core::IO
     /// <remarks>
     /// OverlappedHandle works with every kind of handle that an I/O completion port
     /// accepts: files, named pipes, mailslots, serial ports, volumes, devices and HTTP
-    /// request queues. ReadAsync and WriteAsync cover the common cases, and OverlappedAsync
-    /// runs any API that takes an OVERLAPPED pointer, for example ConnectNamedPipe,
-    /// DeviceIoControl, LockFileEx, ReadDirectoryChangesW or WaitCommEvent.
+    /// request queues. ReadAsync and WriteAsync cover the common cases, and
+    /// OverlappedAsync runs any API that takes an OVERLAPPED pointer, for example
+    /// ConnectNamedPipe, DeviceIoControl, LockFileEx, ReadDirectoryChangesW or
+    /// WaitCommEvent.
     /// <para>
     /// The handle is borrowed. It must have been opened with FILE_FLAG_OVERLAPPED, must
     /// remain open for the lifetime of this object, and must not already be associated
@@ -1508,24 +1544,28 @@ namespace Harlinn::Common::Core::IO
     /// Buffers passed to an operation must stay valid until the operation completes.
     /// </para>
     /// <para>
-    /// Results are reported as IoResult values. Reading at the end of a file completes with
-    /// WinError::HandleEndOfFile, and reading a pipe whose writer has closed completes with
-    /// WinError::BrokenPipe. Reading a pipe message that is larger than the buffer completes
-    /// with ERROR_MORE_DATA and the number of bytes that did fit; the rest of the message is
-    /// returned by the following reads.
+    /// Results are reported as IoResult values. Reading at the end of a file completes
+    /// with WinError::HandleEndOfFile, and reading a pipe whose writer has closed
+    /// completes with WinError::BrokenPipe. Reading a pipe message that is larger than
+    /// the buffer completes with ERROR_MORE_DATA and the number of bytes that did fit;
+    /// the rest of the message is returned by the following reads.
     /// </para>
     /// <example>
     /// <code language="cpp">
-    /// IO::Task&lt;size_t&gt; ReadAll( IO::Context&amp; context, IO::FileStream&amp; file, std::vector&lt;Byte&gt;&amp; destination )
+    /// IO::Task&lt;size_t&gt; ReadAll( IO::Context&amp; context,
+    ///     IO::FileStream&amp; file,
+    ///     std::vector&lt;Byte&gt;&amp; destination )
     /// {
     ///     IO::OverlappedHandle handle( context, file.Handle( ) );
     ///     auto buffer = context.Buffers( ).Acquire( );
     ///     UInt64 position = 0;
     ///     for ( ;; )
     ///     {
-    ///         auto result = co_await handle.ReadAsync( buffer.data( ), static_cast&lt;UInt32&gt;( buffer.size( ) ), position );
+    ///         auto result = co_await handle.ReadAsync( buffer.data( ),
+    ///             static_cast&lt;UInt32&gt;( buffer.size( ) ), position );
     ///         if ( !result || result.BytesTransferred == 0 ) break;
-    ///         destination.insert( destination.end( ), buffer.data( ), buffer.data( ) + result.BytesTransferred );
+    ///         destination.insert( destination.end( ), buffer.data( ),
+    ///             buffer.data( ) + result.BytesTransferred );
     ///         position += result.BytesTransferred;
     ///     }
     ///     co_return destination.size( );
@@ -1546,13 +1586,22 @@ namespace Harlinn::Common::Core::IO
         /// <summary>
         /// Associates a handle with a context.
         /// </summary>
-        /// <param name="context">The context whose worker threads will deliver the completions.</param>
-        /// <param name="handle">A handle opened for overlapped I/O.</param>
-        /// <param name="skipCompletionPortOnSuccess">
-        /// True to let operations that complete synchronously continue without going through the completion port.
+        /// <param name="context">
+        /// The context whose worker threads will deliver the completions.
         /// </param>
-        /// <exception cref="std::invalid_argument">The handle is null or invalid.</exception>
-        /// <exception cref="std::system_error">The handle could not be associated with the completion port.</exception>
+        /// <param name="handle">
+        /// A handle opened for overlapped I/O.
+        /// </param>
+        /// <param name="skipCompletionPortOnSuccess">
+        /// True to let operations that complete synchronously continue without going
+        /// through the completion port.
+        /// </param>
+        /// <exception cref="std::invalid_argument">
+        /// The handle is null or invalid.
+        /// </exception>
+        /// <exception cref="std::system_error">
+        /// The handle could not be associated with the completion port.
+        /// </exception>
         OverlappedHandle( Context& context, HANDLE handle, bool skipCompletionPortOnSuccess = true )
             : handle_( handle )
         {
@@ -1564,42 +1613,64 @@ namespace Harlinn::Common::Core::IO
             Attach( context );
         }
 
-        /// <summary>Detaches from the context. Does not close the handle or cancel pending operations.</summary>
+        /// <summary>
+        /// Detaches from the context. Does not close the handle or cancel pending
+        /// operations.
+        /// </summary>
         ~OverlappedHandle( ) override
         {
             Detach( );
         }
 
-        /// <summary>Gets the borrowed handle.</summary>
-        /// <returns>The handle passed to the constructor.</returns>
+        /// <summary>
+        /// Gets the borrowed handle.
+        /// </summary>
+        /// <returns>
+        /// The handle passed to the constructor.
+        /// </returns>
         [[nodiscard]] HANDLE Handle( ) const noexcept
         {
             return handle_;
         }
 
-        /// <summary>Cancels every operation pending on the handle.</summary>
-        /// <returns>True when at least one operation was cancelled.</returns>
-        /// <remarks>Cancelled operations complete with WinError::OperationAborted.</remarks>
+        /// <summary>
+        /// Cancels every operation pending on the handle.
+        /// </summary>
+        /// <returns>
+        /// True when at least one operation was cancelled.
+        /// </returns>
+        /// <remarks>
+        /// Cancelled operations complete with WinError::OperationAborted.
+        /// </remarks>
         bool Cancel( ) const noexcept
         {
             return ::CancelIoEx( handle_, nullptr ) != FALSE;
         }
 
         /// <summary>
-        /// Starts an arbitrary overlapped operation and returns an awaitable for its result.
+        /// Starts an arbitrary overlapped operation and returns an awaitable for its
+        /// result.
         /// </summary>
-        /// <typeparam name="Initiator">A callable taking (HANDLE, OVERLAPPED*) and returning a Win32 error code.</typeparam>
+        /// <typeparam name="Initiator">
+        /// A callable taking (HANDLE, OVERLAPPED*) and returning a Win32 error code.
+        /// </typeparam>
         /// <param name="initiator">
-        /// Makes the overlapped call when the awaitable is awaited, and returns ERROR_SUCCESS,
-        /// ERROR_IO_PENDING, or the error the call failed with.
+        /// Makes the overlapped call when the awaitable is awaited, and returns
+        /// ERROR_SUCCESS, ERROR_IO_PENDING, or the error the call failed with.
         /// </param>
-        /// <param name="position">The file position for seekable devices.</param>
-        /// <returns>An awaitable that yields an IoResult.</returns>
+        /// <param name="position">
+        /// The file position for seekable devices.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult.
+        /// </returns>
         /// <example>
         /// <code language="cpp">
-        /// auto result = co_await pipe.OverlappedAsync( []( HANDLE handle, OVERLAPPED* overlapped ) -&gt; DWORD
+        /// auto result = co_await pipe.OverlappedAsync(
+        ///     []( HANDLE handle, OVERLAPPED* overlapped ) -&gt; DWORD
         /// {
-        ///     return ConnectNamedPipe( handle, overlapped ) ? ERROR_SUCCESS : GetLastError( );
+        ///     return ConnectNamedPipe( handle, overlapped )
+        ///         ? ERROR_SUCCESS : GetLastError( );
         /// } );
         /// </code>
         /// </example>
@@ -1611,14 +1682,26 @@ namespace Harlinn::Common::Core::IO
         }
 
         /// <summary>
-        /// Starts an arbitrary overlapped operation and calls a handler when it completes.
+        /// Starts an arbitrary overlapped operation and calls a handler when it
+        /// completes.
         /// </summary>
-        /// <typeparam name="Initiator">A callable taking (HANDLE, OVERLAPPED*) and returning a Win32 error code.</typeparam>
+        /// <typeparam name="Initiator">
+        /// A callable taking (HANDLE, OVERLAPPED*) and returning a Win32 error code.
+        /// </typeparam>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="initiator">Makes the overlapped call and returns ERROR_SUCCESS, ERROR_IO_PENDING, or an error.</param>
-        /// <param name="handler">Called once on a worker thread, never from inside this function.</param>
-        /// <param name="position">The file position for seekable devices.</param>
-        /// <exception cref="std::logic_error">The context is not running.</exception>
+        /// <param name="initiator">
+        /// Makes the overlapped call and returns ERROR_SUCCESS, ERROR_IO_PENDING, or an
+        /// error.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread, never from inside this function.
+        /// </param>
+        /// <param name="position">
+        /// The file position for seekable devices.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The context is not running.
+        /// </exception>
         template<typename Initiator, typename Handler>
             requires std::is_invocable_r_v<DWORD, std::decay_t<Initiator>&, HANDLE, OVERLAPPED*> && std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginOverlapped( Initiator&& initiator, Handler&& handler, UInt64 position = 0 ) const
@@ -1632,11 +1715,21 @@ namespace Harlinn::Common::Core::IO
             }, std::forward<Handler>( handler ) );
         }
 
-        /// <summary>Reads from the handle.</summary>
-        /// <param name="buffer">Receives the data. Must stay valid until the operation completes.</param>
-        /// <param name="numberOfBytesToRead">The maximum number of bytes to read.</param>
-        /// <param name="position">The file position to read from. Ignored by pipes and devices that do not seek.</param>
-        /// <returns>An awaitable that yields an IoResult.</returns>
+        /// <summary>
+        /// Reads from the handle.
+        /// </summary>
+        /// <param name="buffer">
+        /// Receives the data. Must stay valid until the operation completes.
+        /// </param>
+        /// <param name="numberOfBytesToRead">
+        /// The maximum number of bytes to read.
+        /// </param>
+        /// <param name="position">
+        /// The file position to read from. Ignored by pipes and devices that do not seek.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult.
+        /// </returns>
         [[nodiscard]] auto ReadAsync( void* buffer, UInt32 numberOfBytesToRead, UInt64 position = 0 ) const
         {
             return OverlappedAsync( [ buffer, numberOfBytesToRead ]( HANDLE handle, OVERLAPPED* overlapped ) -> DWORD
@@ -1645,11 +1738,21 @@ namespace Harlinn::Common::Core::IO
             }, position );
         }
 
-        /// <summary>Writes to the handle.</summary>
-        /// <param name="buffer">The data to write. Must stay valid until the operation completes.</param>
-        /// <param name="numberOfBytesToWrite">The number of bytes to write.</param>
-        /// <param name="position">The file position to write at. Ignored by pipes and devices that do not seek.</param>
-        /// <returns>An awaitable that yields an IoResult.</returns>
+        /// <summary>
+        /// Writes to the handle.
+        /// </summary>
+        /// <param name="buffer">
+        /// The data to write. Must stay valid until the operation completes.
+        /// </param>
+        /// <param name="numberOfBytesToWrite">
+        /// The number of bytes to write.
+        /// </param>
+        /// <param name="position">
+        /// The file position to write at. Ignored by pipes and devices that do not seek.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult.
+        /// </returns>
         [[nodiscard]] auto WriteAsync( const void* buffer, UInt32 numberOfBytesToWrite, UInt64 position = 0 ) const
         {
             return OverlappedAsync( [ buffer, numberOfBytesToWrite ]( HANDLE handle, OVERLAPPED* overlapped ) -> DWORD
@@ -1658,13 +1761,29 @@ namespace Harlinn::Common::Core::IO
             }, position );
         }
 
-        /// <summary>Sends a control code to the device.</summary>
-        /// <param name="controlCode">The control code for the operation.</param>
-        /// <param name="inputBuffer">The input data, or nullptr. Must stay valid until the operation completes.</param>
-        /// <param name="inputBufferSize">The size of the input data in bytes.</param>
-        /// <param name="outputBuffer">Receives the output data, or nullptr. Must stay valid until the operation completes.</param>
-        /// <param name="outputBufferSize">The size of the output buffer in bytes.</param>
-        /// <returns>An awaitable that yields an IoResult whose byte count is the size of the output data.</returns>
+        /// <summary>
+        /// Sends a control code to the device.
+        /// </summary>
+        /// <param name="controlCode">
+        /// The control code for the operation.
+        /// </param>
+        /// <param name="inputBuffer">
+        /// The input data, or nullptr. Must stay valid until the operation completes.
+        /// </param>
+        /// <param name="inputBufferSize">
+        /// The size of the input data in bytes.
+        /// </param>
+        /// <param name="outputBuffer">
+        /// Receives the output data, or nullptr. Must stay valid until the operation
+        /// completes.
+        /// </param>
+        /// <param name="outputBufferSize">
+        /// The size of the output buffer in bytes.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult whose byte count is the size of the
+        /// output data.
+        /// </returns>
         [[nodiscard]] auto IoControlAsync( DWORD controlCode, void* inputBuffer, UInt32 inputBufferSize, void* outputBuffer, UInt32 outputBufferSize ) const
         {
             return OverlappedAsync( [ controlCode, inputBuffer, inputBufferSize, outputBuffer, outputBufferSize ]( HANDLE handle, OVERLAPPED* overlapped ) -> DWORD
@@ -1673,13 +1792,25 @@ namespace Harlinn::Common::Core::IO
             } );
         }
 
-        /// <summary>Reads from the handle and calls a handler when the read completes.</summary>
+        /// <summary>
+        /// Reads from the handle and calls a handler when the read completes.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="buffer">Receives the data. Must stay valid until the handler is called.</param>
-        /// <param name="numberOfBytesToRead">The maximum number of bytes to read.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <param name="position">The file position to read from.</param>
-        /// <exception cref="std::logic_error">The context is not running.</exception>
+        /// <param name="buffer">
+        /// Receives the data. Must stay valid until the handler is called.
+        /// </param>
+        /// <param name="numberOfBytesToRead">
+        /// The maximum number of bytes to read.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <param name="position">
+        /// The file position to read from.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginRead( void* buffer, UInt32 numberOfBytesToRead, Handler&& handler, UInt64 position = 0 ) const
@@ -1690,13 +1821,25 @@ namespace Harlinn::Common::Core::IO
             }, std::forward<Handler>( handler ), position );
         }
 
-        /// <summary>Writes to the handle and calls a handler when the write completes.</summary>
+        /// <summary>
+        /// Writes to the handle and calls a handler when the write completes.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="buffer">The data to write. Must stay valid until the handler is called.</param>
-        /// <param name="numberOfBytesToWrite">The number of bytes to write.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <param name="position">The file position to write at.</param>
-        /// <exception cref="std::logic_error">The context is not running.</exception>
+        /// <param name="buffer">
+        /// The data to write. Must stay valid until the handler is called.
+        /// </param>
+        /// <param name="numberOfBytesToWrite">
+        /// The number of bytes to write.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <param name="position">
+        /// The file position to write at.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginWrite( const void* buffer, UInt32 numberOfBytesToWrite, Handler&& handler, UInt64 position = 0 ) const
@@ -1712,11 +1855,11 @@ namespace Harlinn::Common::Core::IO
     /// A one-shot timer whose expiry is delivered on a worker thread of an IO::Context.
     /// </summary>
     /// <remarks>
-    /// A Timer supports one pending wait at a time. Starting a wait while another is pending
-    /// throws std::logic_error. Cancel, destruction of the Timer, and stopping the context all
-    /// complete a pending wait as cancelled. The timer is driven by the system thread pool,
-    /// which only posts the expiry to the context: handlers never run on a system thread.
-    /// The member functions may be called from any thread.
+    /// A Timer supports one pending wait at a time. Starting a wait while another is
+    /// pending throws std::logic_error. Cancel, destruction of the Timer, and stopping
+    /// the context all complete a pending wait as cancelled. The timer is driven by the
+    /// system thread pool, which only posts the expiry to the context: handlers never run
+    /// on a system thread. The member functions may be called from any thread.
     /// <example>
     /// <code language="cpp">
     /// IO::Task&lt;void&gt; Pause( IO::Context&amp; context )
@@ -1769,25 +1912,53 @@ namespace Harlinn::Common::Core::IO
     protected:
         HCC_EXPORT void CancelPendingOperations( ) noexcept override;
     public:
-        /// <summary>Creates a timer that delivers its expiry through the specified context.</summary>
-        /// <param name="context">The context whose worker threads will run the handlers.</param>
-        /// <exception cref="std::system_error">The thread pool timer could not be created.</exception>
+        /// <summary>
+        /// Creates a timer that delivers its expiry through the specified context.
+        /// </summary>
+        /// <param name="context">
+        /// The context whose worker threads will run the handlers.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The thread pool timer could not be created.
+        /// </exception>
         HCC_EXPORT explicit Timer( Context& context );
 
-        /// <summary>Cancels a pending wait and releases the timer.</summary>
+        /// <summary>
+        /// Cancels a pending wait and releases the timer.
+        /// </summary>
         HCC_EXPORT ~Timer( ) override;
 
-        /// <summary>Cancels the pending wait, if any.</summary>
-        /// <returns>True when a wait was cancelled; false when no wait was pending or it had already expired.</returns>
-        /// <remarks>A cancelled wait completes on a worker thread with a result of false.</remarks>
+        /// <summary>
+        /// Cancels the pending wait, if any.
+        /// </summary>
+        /// <returns>
+        /// True when a wait was cancelled; false when no wait was pending or it had
+        /// already expired.
+        /// </returns>
+        /// <remarks>
+        /// A cancelled wait completes on a worker thread with a result of false.
+        /// </remarks>
         HCC_EXPORT bool Cancel( ) noexcept;
 
-        /// <summary>Waits for a delay to elapse and then calls a handler.</summary>
-        /// <typeparam name="Handler">A callable taking a bool that is true when the timer expired and false when the wait was cancelled.</typeparam>
-        /// <param name="delay">The delay from now. Must not be negative.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <exception cref="std::logic_error">A wait is already pending, or the context is not running.</exception>
-        /// <exception cref="std::out_of_range">The delay is negative.</exception>
+        /// <summary>
+        /// Waits for a delay to elapse and then calls a handler.
+        /// </summary>
+        /// <typeparam name="Handler">
+        /// A callable taking a bool that is true when the timer expired and false when
+        /// the wait was cancelled.
+        /// </typeparam>
+        /// <param name="delay">
+        /// The delay from now. Must not be negative.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// A wait is already pending, or the context is not running.
+        /// </exception>
+        /// <exception cref="std::out_of_range">
+        /// The delay is negative.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, bool>
         void BeginWait( const TimeSpan& delay, Handler&& handler )
@@ -1795,11 +1966,23 @@ namespace Harlinn::Common::Core::IO
             BeginWaitUntil( Internal::RelativeDueTime( delay ), std::forward<Handler>( handler ) );
         }
 
-        /// <summary>Waits until a point in time and then calls a handler.</summary>
-        /// <typeparam name="Handler">A callable taking a bool that is true when the timer expired and false when the wait was cancelled.</typeparam>
-        /// <param name="dueTime">The time at which the timer expires, in UTC as returned by DateTime::UtcNow(). A time in the past expires immediately.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <exception cref="std::logic_error">A wait is already pending, or the context is not running.</exception>
+        /// <summary>
+        /// Waits until a point in time and then calls a handler.
+        /// </summary>
+        /// <typeparam name="Handler">
+        /// A callable taking a bool that is true when the timer expired and false when
+        /// the wait was cancelled.
+        /// </typeparam>
+        /// <param name="dueTime">
+        /// The time at which the timer expires, in UTC as returned by DateTime::UtcNow().
+        /// A time in the past expires immediately.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// A wait is already pending, or the context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, bool>
         void BeginWait( const DateTime& dueTime, Handler&& handler )
@@ -1807,18 +1990,34 @@ namespace Harlinn::Common::Core::IO
             BeginWaitUntil( dueTime.ToFileTime( ), std::forward<Handler>( handler ) );
         }
 
-        /// <summary>Creates an awaitable that completes when a delay has elapsed.</summary>
-        /// <param name="delay">The delay from the moment the awaitable is awaited. Must not be negative.</param>
-        /// <returns>An awaitable that yields true when the timer expired and false when the wait was cancelled.</returns>
-        /// <exception cref="std::out_of_range">The delay is negative.</exception>
+        /// <summary>
+        /// Creates an awaitable that completes when a delay has elapsed.
+        /// </summary>
+        /// <param name="delay">
+        /// The delay from the moment the awaitable is awaited. Must not be negative.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields true when the timer expired and false when the wait
+        /// was cancelled.
+        /// </returns>
+        /// <exception cref="std::out_of_range">
+        /// The delay is negative.
+        /// </exception>
         [[nodiscard]] Internal::TimerAwaiter WaitAsync( const TimeSpan& delay )
         {
             return Internal::TimerAwaiter( *this, Internal::RelativeDueTime( delay ) );
         }
 
-        /// <summary>Creates an awaitable that completes at a point in time.</summary>
-        /// <param name="dueTime">The time at which the timer expires, in UTC as returned by DateTime::UtcNow().</param>
-        /// <returns>An awaitable that yields true when the timer expired and false when the wait was cancelled.</returns>
+        /// <summary>
+        /// Creates an awaitable that completes at a point in time.
+        /// </summary>
+        /// <param name="dueTime">
+        /// The time at which the timer expires, in UTC as returned by DateTime::UtcNow().
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields true when the timer expired and false when the wait
+        /// was cancelled.
+        /// </returns>
         [[nodiscard]] Internal::TimerAwaiter WaitAsync( const DateTime& dueTime )
         {
             return Internal::TimerAwaiter( *this, dueTime.ToFileTime( ) );
@@ -1830,23 +2029,24 @@ namespace Harlinn::Common::Core::IO
     /// </summary>
     /// <remarks>
     /// HandleWaiter accepts every handle that WaitForSingleObject accepts: events,
-    /// semaphores, waitable timers, processes, threads, jobs, change notifications, console
-    /// input and memory resource notifications, and, in a dedicated mode, mutexes. The
-    /// classes in HCCSync.h can be passed directly.
+    /// semaphores, waitable timers, processes, threads, jobs, change notifications,
+    /// console input and memory resource notifications, and, in a dedicated mode,
+    /// mutexes. The classes in HCCSync.h can be passed directly.
     /// <para>
     /// The wait is performed by the system thread pool, which posts the outcome to the
     /// context. Handlers and resumed coroutines run on the context's worker threads. A
-    /// satisfied wait has the same side effects as WaitForSingleObject: an auto-reset event
-    /// is reset and a semaphore count is decremented.
+    /// satisfied wait has the same side effects as WaitForSingleObject: an auto-reset
+    /// event is reset and a semaphore count is decremented.
     /// </para>
     /// <para>
     /// Mutexes are different, because a mutex is owned by the thread that acquired it and
     /// only that thread can release it. Construct the waiter from a Mutex, or pass
-    /// WaitableKind::Mutex with a raw handle. The waiter then uses a thread of its own, which
-    /// acquires the mutex and releases it again at once. WaitResult::Signaled therefore
-    /// means that the mutex was free at that moment, not that the caller owns it, and
-    /// WaitResult::Abandoned means that its previous owner exited without releasing it.
-    /// Use a semaphore or an event when a resource must be held across threads.
+    /// WaitableKind::Mutex with a raw handle. The waiter then uses a thread of its own,
+    /// which acquires the mutex and releases it again at once. WaitResult::Signaled
+    /// therefore means that the mutex was free at that moment, not that the caller owns
+    /// it, and WaitResult::Abandoned means that its previous owner exited without
+    /// releasing it. Use a semaphore or an event when a resource must be held across
+    /// threads.
     /// </para>
     /// <para>
     /// Never wait on a mutex handle with WaitableKind::Regular. The system thread pool
@@ -1854,16 +2054,19 @@ namespace Harlinn::Common::Core::IO
     /// such a mutex is abandoned.
     /// </para>
     /// <para>
-    /// A HandleWaiter supports one pending wait at a time. The handle is borrowed and must
-    /// remain open while a wait is pending. The member functions may be called from any thread.
+    /// A HandleWaiter supports one pending wait at a time. The handle is borrowed and
+    /// must remain open while a wait is pending. The member functions may be called from
+    /// any thread.
     /// </para>
     /// <example>
     /// <code language="cpp">
-    /// IO::Task&lt;DWORD&gt; WaitForExit( IO::Context&amp; context, const Process&amp; process )
+    /// IO::Task&lt;DWORD&gt; WaitForExit(
+    ///     IO::Context&amp; context, const Process&amp; process )
     /// {
     ///     IO::HandleWaiter waiter( context, process );
     ///     auto result = co_await waiter.WaitAsync( TimeSpan::FromSeconds( 30 ) );
-    ///     co_return result == IO::WaitResult::Signaled ? process.ExitCode( ) : STILL_ACTIVE;
+    ///     co_return result == IO::WaitResult::Signaled
+    ///         ? process.ExitCode( ) : STILL_ACTIVE;
     /// }
     /// </code>
     /// </example>
@@ -1911,46 +2114,99 @@ namespace Harlinn::Common::Core::IO
     protected:
         HCC_EXPORT void CancelPendingOperations( ) noexcept override;
     public:
-        /// <summary>Creates a waiter for a waitable handle.</summary>
-        /// <param name="context">The context whose worker threads will run the handlers.</param>
-        /// <param name="handle">A handle with the SYNCHRONIZE access right. It is borrowed, not owned.</param>
-        /// <param name="kind">WaitableKind::Mutex when the handle is a mutex, which also requires the MUTEX_MODIFY_STATE access right.</param>
-        /// <exception cref="std::invalid_argument">The handle is null or invalid.</exception>
-        /// <exception cref="std::system_error">The thread pool wait object could not be created.</exception>
+        /// <summary>
+        /// Creates a waiter for a waitable handle.
+        /// </summary>
+        /// <param name="context">
+        /// The context whose worker threads will run the handlers.
+        /// </param>
+        /// <param name="handle">
+        /// A handle with the SYNCHRONIZE access right. It is borrowed, not owned.
+        /// </param>
+        /// <param name="kind">
+        /// WaitableKind::Mutex when the handle is a mutex, which also requires the
+        /// MUTEX_MODIFY_STATE access right.
+        /// </param>
+        /// <exception cref="std::invalid_argument">
+        /// The handle is null or invalid.
+        /// </exception>
+        /// <exception cref="std::system_error">
+        /// The thread pool wait object could not be created.
+        /// </exception>
         HCC_EXPORT HandleWaiter( Context& context, HANDLE handle, WaitableKind kind = WaitableKind::Regular );
 
-        /// <summary>Creates a waiter for a mutex.</summary>
-        /// <param name="context">The context whose worker threads will run the handlers.</param>
-        /// <param name="mutex">The mutex to wait for. It must outlive the waiter.</param>
-        /// <remarks>The waiter starts a thread that acquires and immediately releases the mutex, see the class remarks.</remarks>
-        /// <exception cref="std::invalid_argument">The object does not hold a handle.</exception>
+        /// <summary>
+        /// Creates a waiter for a mutex.
+        /// </summary>
+        /// <param name="context">
+        /// The context whose worker threads will run the handlers.
+        /// </param>
+        /// <param name="mutex">
+        /// The mutex to wait for. It must outlive the waiter.
+        /// </param>
+        /// <remarks>
+        /// The waiter starts a thread that acquires and immediately releases the mutex,
+        /// see the class remarks.
+        /// </remarks>
+        /// <exception cref="std::invalid_argument">
+        /// The object does not hold a handle.
+        /// </exception>
         HCC_EXPORT HandleWaiter( Context& context, const Mutex& mutex );
 
-        /// <summary>Creates a waiter for a synchronization object from HCCSync.h, a Thread or a Process.</summary>
-        /// <param name="context">The context whose worker threads will run the handlers.</param>
-        /// <param name="waitableHandle">The object to wait for, which must not be a mutex. It must outlive pending waits.</param>
-        /// <exception cref="std::invalid_argument">The object does not hold a handle.</exception>
+        /// <summary>
+        /// Creates a waiter for a synchronization object from HCCSync.h, a Thread or a
+        /// Process.
+        /// </summary>
+        /// <param name="context">
+        /// The context whose worker threads will run the handlers.
+        /// </param>
+        /// <param name="waitableHandle">
+        /// The object to wait for, which must not be a mutex. It must outlive pending
+        /// waits.
+        /// </param>
+        /// <exception cref="std::invalid_argument">
+        /// The object does not hold a handle.
+        /// </exception>
         HCC_EXPORT HandleWaiter( Context& context, const WaitableHandle& waitableHandle );
 
-        /// <summary>Cancels a pending wait and releases the wait object.</summary>
+        /// <summary>
+        /// Cancels a pending wait and releases the wait object.
+        /// </summary>
         HCC_EXPORT ~HandleWaiter( ) override;
 
-        /// <summary>Gets the handle being waited on.</summary>
-        /// <returns>The borrowed handle.</returns>
+        /// <summary>
+        /// Gets the handle being waited on.
+        /// </summary>
+        /// <returns>
+        /// The borrowed handle.
+        /// </returns>
         [[nodiscard]] HANDLE Handle( ) const noexcept
         {
             return handle_;
         }
 
-        /// <summary>Cancels the pending wait, if any.</summary>
-        /// <returns>True when a wait was cancelled; false when no wait was pending or it had already been satisfied.</returns>
-        /// <remarks>A cancelled wait completes on a worker thread with WaitResult::Cancelled.</remarks>
+        /// <summary>
+        /// Cancels the pending wait, if any.
+        /// </summary>
+        /// <returns>
+        /// True when a wait was cancelled; false when no wait was pending or it had
+        /// already been satisfied.
+        /// </returns>
+        /// <remarks>
+        /// A cancelled wait completes on a worker thread with WaitResult::Cancelled.
+        /// </remarks>
         HCC_EXPORT bool Cancel( ) noexcept;
 
-        /// <summary>Waits until the object is signaled and then calls a handler.</summary>
+        /// <summary>
+        /// Waits until the object is signaled and then calls a handler.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking a WaitResult.</typeparam>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <exception cref="std::logic_error">A wait is already pending, or the context is not running.</exception>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// A wait is already pending, or the context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, WaitResult>
         void BeginWait( Handler&& handler )
@@ -1958,12 +2214,23 @@ namespace Harlinn::Common::Core::IO
             BeginWaitFor( false, 0, std::forward<Handler>( handler ) );
         }
 
-        /// <summary>Waits until the object is signaled or a timeout elapses, and then calls a handler.</summary>
+        /// <summary>
+        /// Waits until the object is signaled or a timeout elapses, and then calls a
+        /// handler.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking a WaitResult.</typeparam>
-        /// <param name="timeout">The maximum time to wait. Must not be negative.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <exception cref="std::logic_error">A wait is already pending, or the context is not running.</exception>
-        /// <exception cref="std::out_of_range">The timeout is negative.</exception>
+        /// <param name="timeout">
+        /// The maximum time to wait. Must not be negative.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// A wait is already pending, or the context is not running.
+        /// </exception>
+        /// <exception cref="std::out_of_range">
+        /// The timeout is negative.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, WaitResult>
         void BeginWait( const TimeSpan& timeout, Handler&& handler )
@@ -1971,17 +2238,30 @@ namespace Harlinn::Common::Core::IO
             BeginWaitFor( true, Internal::RelativeDueTime( timeout ), std::forward<Handler>( handler ) );
         }
 
-        /// <summary>Creates an awaitable that completes when the object is signaled.</summary>
-        /// <returns>An awaitable that yields a WaitResult.</returns>
+        /// <summary>
+        /// Creates an awaitable that completes when the object is signaled.
+        /// </summary>
+        /// <returns>
+        /// An awaitable that yields a WaitResult.
+        /// </returns>
         [[nodiscard]] Internal::WaitAwaiter WaitAsync( )
         {
             return Internal::WaitAwaiter( *this, false, 0 );
         }
 
-        /// <summary>Creates an awaitable that completes when the object is signaled or a timeout elapses.</summary>
-        /// <param name="timeout">The maximum time to wait. Must not be negative.</param>
-        /// <returns>An awaitable that yields a WaitResult.</returns>
-        /// <exception cref="std::out_of_range">The timeout is negative.</exception>
+        /// <summary>
+        /// Creates an awaitable that completes when the object is signaled or a timeout
+        /// elapses.
+        /// </summary>
+        /// <param name="timeout">
+        /// The maximum time to wait. Must not be negative.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields a WaitResult.
+        /// </returns>
+        /// <exception cref="std::out_of_range">
+        /// The timeout is negative.
+        /// </exception>
         [[nodiscard]] Internal::WaitAwaiter WaitAsync( const TimeSpan& timeout )
         {
             return Internal::WaitAwaiter( *this, true, Internal::RelativeDueTime( timeout ) );
@@ -2041,13 +2321,13 @@ namespace Harlinn::Common::Core::IO
     /// </summary>
     /// <remarks>
     /// A Strand gives handlers that share state mutual exclusion without a lock: no two
-    /// functions posted to the same strand run concurrently, although consecutive functions
-    /// may run on different worker threads. Strand is a cheap, copyable handle; copies refer
-    /// to the same strand.
+    /// functions posted to the same strand run concurrently, although consecutive
+    /// functions may run on different worker threads. Strand is a cheap, copyable handle;
+    /// copies refer to the same strand.
     /// <para>
     /// A coroutine that awaits Schedule continues on the strand, but only until its next
-    /// suspension. After awaiting an I/O operation it resumes on an arbitrary worker thread
-    /// and must await Schedule again to return to the strand.
+    /// suspension. After awaiting an I/O operation it resumes on an arbitrary worker
+    /// thread and must await Schedule again to return to the strand.
     /// </para>
     /// <para>
     /// Functions still queued when the context stops are destroyed without being called.
@@ -2105,28 +2385,47 @@ namespace Harlinn::Common::Core::IO
         HCC_EXPORT void Enqueue( Node* node ) const;
         HCC_EXPORT static void Run( const std::shared_ptr<State>& state );
     public:
-        /// <summary>Creates a strand that runs its functions on the specified context.</summary>
-        /// <param name="context">The context that provides the worker threads.</param>
+        /// <summary>
+        /// Creates a strand that runs its functions on the specified context.
+        /// </summary>
+        /// <param name="context">
+        /// The context that provides the worker threads.
+        /// </param>
         explicit Strand( Context& context )
             : state_( std::make_shared<State>( context ) )
         {
         }
 
-        /// <summary>Gets the context this strand runs on.</summary>
-        /// <returns>The context passed to the constructor.</returns>
+        /// <summary>
+        /// Gets the context this strand runs on.
+        /// </summary>
+        /// <returns>
+        /// The context passed to the constructor.
+        /// </returns>
         [[nodiscard]] Context& GetContext( ) const noexcept
         {
             return state_->context_;
         }
 
-        /// <summary>Indicates whether the calling thread is currently running a function of this strand.</summary>
-        /// <returns>True when called from inside a function that this strand is running.</returns>
+        /// <summary>
+        /// Indicates whether the calling thread is currently running a function of this
+        /// strand.
+        /// </summary>
+        /// <returns>
+        /// True when called from inside a function that this strand is running.
+        /// </returns>
         [[nodiscard]] HCC_EXPORT bool RunningInThisThread( ) const noexcept;
 
-        /// <summary>Queues a function to run on the strand.</summary>
+        /// <summary>
+        /// Queues a function to run on the strand.
+        /// </summary>
         /// <typeparam name="Function">A callable taking no arguments.</typeparam>
-        /// <param name="function">The function to run. It is decay-copied.</param>
-        /// <exception cref="std::logic_error">The context is not running.</exception>
+        /// <param name="function">
+        /// The function to run. It is decay-copied.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The context is not running.
+        /// </exception>
         template<typename Function>
             requires std::invocable<std::decay_t<Function>&>
         void Post( Function&& function ) const
@@ -2134,10 +2433,17 @@ namespace Harlinn::Common::Core::IO
             Enqueue( state_->context_.NewOperation<FunctionNode<std::decay_t<Function>>>( std::forward<Function>( function ) ) );
         }
 
-        /// <summary>Runs a function immediately when already on the strand, and otherwise queues it like Post.</summary>
+        /// <summary>
+        /// Runs a function immediately when already on the strand, and otherwise queues
+        /// it like Post.
+        /// </summary>
         /// <typeparam name="Function">A callable taking no arguments.</typeparam>
-        /// <param name="function">The function to run.</param>
-        /// <exception cref="std::logic_error">The function had to be queued and the context is not running.</exception>
+        /// <param name="function">
+        /// The function to run.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The function had to be queued and the context is not running.
+        /// </exception>
         template<typename Function>
             requires std::invocable<std::decay_t<Function>&>
         void Dispatch( Function&& function ) const
@@ -2153,7 +2459,10 @@ namespace Harlinn::Common::Core::IO
             }
         }
 
-        /// <summary>The awaiter returned by Schedule. It posts the awaiting coroutine to the strand.</summary>
+        /// <summary>
+        /// The awaiter returned by Schedule. It posts the awaiting coroutine to the
+        /// strand.
+        /// </summary>
         struct ScheduleAwaiter
         {
             const Strand& strand_;
@@ -2174,8 +2483,13 @@ namespace Harlinn::Common::Core::IO
             }
         };
 
-        /// <summary>Creates an awaitable that continues the awaiting coroutine on this strand.</summary>
-        /// <returns>An awaitable. The co_await expression throws std::logic_error when the context is not running.</returns>
+        /// <summary>
+        /// Creates an awaitable that continues the awaiting coroutine on this strand.
+        /// </summary>
+        /// <returns>
+        /// An awaitable. The co_await expression throws std::logic_error when the context
+        /// is not running.
+        /// </returns>
         [[nodiscard]] ScheduleAwaiter Schedule( ) const noexcept
         {
             return ScheduleAwaiter{ *this };
@@ -2217,8 +2531,12 @@ namespace Harlinn::Common::Core::IO
         {
             return type_;
         }
-        /// <summary>Returns the Win32 status delivered to the file completion callback.</summary>
-        /// <returns>ERROR_SUCCESS on success; otherwise the operation's Win32 error code.</returns>
+        /// <summary>
+        /// Returns the Win32 status delivered to the file completion callback.
+        /// </summary>
+        /// <returns>
+        /// ERROR_SUCCESS on success; otherwise the operation's Win32 error code.
+        /// </returns>
         constexpr DWORD CompletionError( ) const noexcept
         {
             return completionError_;

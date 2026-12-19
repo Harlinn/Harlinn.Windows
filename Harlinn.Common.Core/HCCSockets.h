@@ -41,84 +41,153 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
     /// thread-safe and performs the initialization once. WSACleanup is left to process
     /// termination, because calling it while the library unloads is not safe.
     /// </remarks>
-    /// <exception cref="std::system_error">Windows Sockets could not be initialized.</exception>
+    /// <exception cref="std::system_error">
+    /// Windows Sockets could not be initialized.
+    /// </exception>
     HCC_EXPORT void InitializeWinSock( );
 
-    /// <summary>Throws a std::system_error for a Winsock error code.</summary>
-    /// <param name="error">The error code. Nothing is thrown for WinError::None.</param>
-    /// <exception cref="std::system_error">The error code is not WinError::None.</exception>
+    /// <summary>
+    /// Throws a std::system_error for a Winsock error code.
+    /// </summary>
+    /// <param name="error">
+    /// The error code. Nothing is thrown for WinError::None.
+    /// </param>
+    /// <exception cref="std::system_error">
+    /// The error code is not WinError::None.
+    /// </exception>
     HCC_EXPORT void ThrowSocketError( WinError error );
 
-    /// <summary>Throws a std::system_error for the calling thread's last Winsock error.</summary>
-    /// <exception cref="std::system_error">Always, unless the last error is zero.</exception>
+    /// <summary>
+    /// Throws a std::system_error for the calling thread's last Winsock error.
+    /// </summary>
+    /// <exception cref="std::system_error">
+    /// Always, unless the last error is zero.
+    /// </exception>
     HCC_EXPORT void ThrowLastSocketError( );
 
-    /// <summary>The address family of a socket or address.</summary>
+    /// <summary>
+    /// The address family of a socket or address.
+    /// </summary>
     enum class AddressFamily : UInt16
     {
-        /// <summary>Unspecified. Used when resolving names to accept any family.</summary>
+        /// <summary>
+        /// Unspecified. Used when resolving names to accept any family.
+        /// </summary>
         Unspecified = AF_UNSPEC,
-        /// <summary>IPv4.</summary>
+        /// <summary>
+        /// IPv4.
+        /// </summary>
         InterNetwork = AF_INET,
-        /// <summary>IPv6.</summary>
+        /// <summary>
+        /// IPv6.
+        /// </summary>
         InterNetworkV6 = AF_INET6
     };
 
-    /// <summary>The communication semantics of a socket.</summary>
+    /// <summary>
+    /// The communication semantics of a socket.
+    /// </summary>
     enum class SocketType : Int32
     {
-        /// <summary>Reliable, connection-based byte stream, such as TCP.</summary>
+        /// <summary>
+        /// Reliable, connection-based byte stream, such as TCP.
+        /// </summary>
         Stream = SOCK_STREAM,
-        /// <summary>Connectionless, unreliable messages of a fixed maximum length, such as UDP.</summary>
+        /// <summary>
+        /// Connectionless, unreliable messages of a fixed maximum length, such as UDP.
+        /// </summary>
         Datagram = SOCK_DGRAM,
-        /// <summary>Raw access to the underlying transport protocol.</summary>
+        /// <summary>
+        /// Raw access to the underlying transport protocol.
+        /// </summary>
         Raw = SOCK_RAW,
-        /// <summary>Reliable message datagram.</summary>
+        /// <summary>
+        /// Reliable message datagram.
+        /// </summary>
         ReliableDatagramMessage = SOCK_RDM,
-        /// <summary>Reliable, sequenced packets.</summary>
+        /// <summary>
+        /// Reliable, sequenced packets.
+        /// </summary>
         SequencedPacketStream = SOCK_SEQPACKET
     };
 
-    /// <summary>The protocol of a socket.</summary>
+    /// <summary>
+    /// The protocol of a socket.
+    /// </summary>
     enum class ProtocolType : Int32
     {
-        /// <summary>Let the provider choose the protocol for the address family and socket type.</summary>
+        /// <summary>
+        /// Let the provider choose the protocol for the address family and socket type.
+        /// </summary>
         Unspecified = 0,
-        /// <summary>Internet Control Message Protocol.</summary>
+        /// <summary>
+        /// Internet Control Message Protocol.
+        /// </summary>
         Icmp = IPPROTO_ICMP,
-        /// <summary>Transmission Control Protocol.</summary>
+        /// <summary>
+        /// Transmission Control Protocol.
+        /// </summary>
         Tcp = IPPROTO_TCP,
-        /// <summary>User Datagram Protocol.</summary>
+        /// <summary>
+        /// User Datagram Protocol.
+        /// </summary>
         UserDatagram = IPPROTO_UDP,
-        /// <summary>User Datagram Protocol.</summary>
+        /// <summary>
+        /// User Datagram Protocol.
+        /// </summary>
         Udp = IPPROTO_UDP,
-        /// <summary>Internet Control Message Protocol for IPv6.</summary>
+        /// <summary>
+        /// Internet Control Message Protocol for IPv6.
+        /// </summary>
         IcmpV6 = IPPROTO_ICMPV6
     };
 
-    /// <summary>Selects which direction of a connection Socket::Shutdown disables.</summary>
+    /// <summary>
+    /// Selects which direction of a connection Socket::Shutdown disables.
+    /// </summary>
     enum class ShutdownFlag : Int32
     {
-        /// <summary>Disable further receives.</summary>
+        /// <summary>
+        /// Disable further receives.
+        /// </summary>
         Receive = SD_RECEIVE,
-        /// <summary>Disable further sends. For TCP, a FIN is sent once queued data has been delivered.</summary>
+        /// <summary>
+        /// Disable further sends. For TCP, a FIN is sent once queued data has been
+        /// delivered.
+        /// </summary>
         Send = SD_SEND,
-        /// <summary>Disable both sends and receives.</summary>
+        /// <summary>
+        /// Disable both sends and receives.
+        /// </summary>
         Both = SD_BOTH
     };
 
-    /// <summary>Flags that modify a send or receive call.</summary>
+    /// <summary>
+    /// Flags that modify a send or receive call.
+    /// </summary>
     enum class MessageFlags : UInt32
     {
-        /// <summary>No flags.</summary>
+        /// <summary>
+        /// No flags.
+        /// </summary>
         None = 0,
-        /// <summary>Process out-of-band data.</summary>
+        /// <summary>
+        /// Process out-of-band data.
+        /// </summary>
         OutOfBand = MSG_OOB,
-        /// <summary>Copy incoming data without removing it from the queue. Synchronous receives only.</summary>
+        /// <summary>
+        /// Copy incoming data without removing it from the queue. Synchronous receives
+        /// only.
+        /// </summary>
         Peek = MSG_PEEK,
-        /// <summary>Do not subject the data to routing.</summary>
+        /// <summary>
+        /// Do not subject the data to routing.
+        /// </summary>
         DontRoute = MSG_DONTROUTE,
-        /// <summary>Complete a receive only when the buffer is full, the connection closes or an error occurs.</summary>
+        /// <summary>
+        /// Complete a receive only when the buffer is full, the connection closes or an
+        /// error occurs.
+        /// </summary>
         WaitAll = MSG_WAITALL
     };
     HCC_DEFINE_ENUM_FLAG_OPERATORS( MessageFlags, UInt32 );
@@ -128,7 +197,8 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
     /// other address that fits in a SOCKADDR_STORAGE.
     /// </summary>
     /// <remarks>
-    /// Address is a value type and is cheap to copy. Ports are exposed in host byte order.
+    /// Address is a value type and is cheap to copy. Ports are exposed in host byte
+    /// order.
     /// </remarks>
     class Address
     {
@@ -136,16 +206,28 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         SOCKADDR_STORAGE storage_{};
         int length_ = 0;
     public:
-        /// <summary>The largest address, in bytes, that an Address can hold.</summary>
+        /// <summary>
+        /// The largest address, in bytes, that an Address can hold.
+        /// </summary>
         static constexpr int Capacity = static_cast<int>( sizeof( SOCKADDR_STORAGE ) );
 
-        /// <summary>Creates an empty address.</summary>
+        /// <summary>
+        /// Creates an empty address.
+        /// </summary>
         Address( ) noexcept = default;
 
-        /// <summary>Creates an address from a native socket address.</summary>
-        /// <param name="address">The native address to copy.</param>
-        /// <param name="length">The size of the native address in bytes.</param>
-        /// <exception cref="std::invalid_argument">The address is null, or the length is not between 1 and Capacity.</exception>
+        /// <summary>
+        /// Creates an address from a native socket address.
+        /// </summary>
+        /// <param name="address">
+        /// The native address to copy.
+        /// </param>
+        /// <param name="length">
+        /// The size of the native address in bytes.
+        /// </param>
+        /// <exception cref="std::invalid_argument">
+        /// The address is null, or the length is not between 1 and Capacity.
+        /// </exception>
         Address( const sockaddr* address, int length )
         {
             if ( !address || length <= 0 || length > Capacity )
@@ -156,26 +238,55 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             length_ = length;
         }
 
-        /// <summary>Creates an address from a numeric IPv4 or IPv6 address string.</summary>
-        /// <param name="address">A literal such as "192.168.1.10", "::1" or "fe80::1%12". Names are not resolved, see Resolve.</param>
-        /// <param name="port">The port number in host byte order.</param>
-        /// <exception cref="std::system_error">The string is not a valid numeric address.</exception>
+        /// <summary>
+        /// Creates an address from a numeric IPv4 or IPv6 address string.
+        /// </summary>
+        /// <param name="address">
+        /// A literal such as "192.168.1.10", "::1" or "fe80::1%12". Names are not
+        /// resolved, see Resolve.
+        /// </param>
+        /// <param name="port">
+        /// The port number in host byte order.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The string is not a valid numeric address.
+        /// </exception>
         HCC_EXPORT Address( const wchar_t* address, UInt16 port );
 
-        /// <summary>Creates an address from a numeric IPv4 or IPv6 address string.</summary>
-        /// <param name="address">A literal such as "192.168.1.10" or "::1".</param>
-        /// <param name="port">The port number in host byte order.</param>
-        /// <exception cref="std::system_error">The string is not a valid numeric address.</exception>
+        /// <summary>
+        /// Creates an address from a numeric IPv4 or IPv6 address string.
+        /// </summary>
+        /// <param name="address">
+        /// A literal such as "192.168.1.10" or "::1".
+        /// </param>
+        /// <param name="port">
+        /// The port number in host byte order.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The string is not a valid numeric address.
+        /// </exception>
         Address( const WideString& address, UInt16 port )
             : Address( address.c_str( ), port )
         {
         }
 
-        /// <summary>Creates the wildcard address, which accepts connections on every local interface.</summary>
-        /// <param name="family">AddressFamily::InterNetwork or AddressFamily::InterNetworkV6.</param>
-        /// <param name="port">The port number in host byte order. Zero lets the system choose a port on bind.</param>
-        /// <returns>The wildcard address for the family.</returns>
-        /// <exception cref="std::invalid_argument">The family is not IPv4 or IPv6.</exception>
+        /// <summary>
+        /// Creates the wildcard address, which accepts connections on every local
+        /// interface.
+        /// </summary>
+        /// <param name="family">
+        /// AddressFamily::InterNetwork or AddressFamily::InterNetworkV6.
+        /// </param>
+        /// <param name="port">
+        /// The port number in host byte order. Zero lets the system choose a port on
+        /// bind.
+        /// </param>
+        /// <returns>
+        /// The wildcard address for the family.
+        /// </returns>
+        /// <exception cref="std::invalid_argument">
+        /// The family is not IPv4 or IPv6.
+        /// </exception>
         [[nodiscard]] static Address Any( AddressFamily family, UInt16 port = 0 )
         {
             Address result;
@@ -200,11 +311,21 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             return result;
         }
 
-        /// <summary>Creates the loopback address, 127.0.0.1 or ::1.</summary>
-        /// <param name="family">AddressFamily::InterNetwork or AddressFamily::InterNetworkV6.</param>
-        /// <param name="port">The port number in host byte order.</param>
-        /// <returns>The loopback address for the family.</returns>
-        /// <exception cref="std::invalid_argument">The family is not IPv4 or IPv6.</exception>
+        /// <summary>
+        /// Creates the loopback address, 127.0.0.1 or ::1.
+        /// </summary>
+        /// <param name="family">
+        /// AddressFamily::InterNetwork or AddressFamily::InterNetworkV6.
+        /// </param>
+        /// <param name="port">
+        /// The port number in host byte order.
+        /// </param>
+        /// <returns>
+        /// The loopback address for the family.
+        /// </returns>
+        /// <exception cref="std::invalid_argument">
+        /// The family is not IPv4 or IPv6.
+        /// </exception>
         [[nodiscard]] static Address Loopback( AddressFamily family, UInt16 port = 0 )
         {
             Address result = Any( family, port );
@@ -219,25 +340,50 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             return result;
         }
 
-        /// <summary>Resolves a host name to its addresses.</summary>
-        /// <param name="host">A host name or numeric address.</param>
-        /// <param name="port">The port number in host byte order.</param>
-        /// <param name="family">Restricts the result to one family, or AddressFamily::Unspecified for all.</param>
-        /// <param name="socketType">The socket type the addresses will be used with.</param>
-        /// <returns>The resolved addresses in the order returned by the system. Never empty.</returns>
-        /// <remarks>This call blocks while the name is resolved. Do not call it on a worker thread that must stay responsive.</remarks>
-        /// <exception cref="std::system_error">The name could not be resolved.</exception>
+        /// <summary>
+        /// Resolves a host name to its addresses.
+        /// </summary>
+        /// <param name="host">
+        /// A host name or numeric address.
+        /// </param>
+        /// <param name="port">
+        /// The port number in host byte order.
+        /// </param>
+        /// <param name="family">
+        /// Restricts the result to one family, or AddressFamily::Unspecified for all.
+        /// </param>
+        /// <param name="socketType">
+        /// The socket type the addresses will be used with.
+        /// </param>
+        /// <returns>
+        /// The resolved addresses in the order returned by the system. Never empty.
+        /// </returns>
+        /// <remarks>
+        /// This call blocks while the name is resolved. Do not call it on a worker thread
+        /// that must stay responsive.
+        /// </remarks>
+        /// <exception cref="std::system_error">
+        /// The name could not be resolved.
+        /// </exception>
         [[nodiscard]] HCC_EXPORT static std::vector<Address> Resolve( const wchar_t* host, UInt16 port, AddressFamily family = AddressFamily::Unspecified, SocketType socketType = SocketType::Stream );
 
-        /// <summary>Gets the address family.</summary>
-        /// <returns>The family, or AddressFamily::Unspecified for an empty address.</returns>
+        /// <summary>
+        /// Gets the address family.
+        /// </summary>
+        /// <returns>
+        /// The family, or AddressFamily::Unspecified for an empty address.
+        /// </returns>
         [[nodiscard]] AddressFamily Family( ) const noexcept
         {
             return static_cast<AddressFamily>( storage_.ss_family );
         }
 
-        /// <summary>Gets the port number.</summary>
-        /// <returns>The port in host byte order, or zero when the family has no port.</returns>
+        /// <summary>
+        /// Gets the port number.
+        /// </summary>
+        /// <returns>
+        /// The port in host byte order, or zero when the family has no port.
+        /// </returns>
         [[nodiscard]] UInt16 Port( ) const noexcept
         {
             if ( storage_.ss_family == AF_INET )
@@ -251,8 +397,12 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             return 0;
         }
 
-        /// <summary>Sets the port number.</summary>
-        /// <param name="port">The port in host byte order. Ignored when the family has no port.</param>
+        /// <summary>
+        /// Sets the port number.
+        /// </summary>
+        /// <param name="port">
+        /// The port in host byte order. Ignored when the family has no port.
+        /// </param>
         void SetPort( UInt16 port ) noexcept
         {
             if ( storage_.ss_family == AF_INET )
@@ -265,35 +415,60 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             }
         }
 
-        /// <summary>Indicates whether the address is empty.</summary>
-        /// <returns>True when no address has been assigned.</returns>
+        /// <summary>
+        /// Indicates whether the address is empty.
+        /// </summary>
+        /// <returns>
+        /// True when no address has been assigned.
+        /// </returns>
         [[nodiscard]] bool empty( ) const noexcept
         {
             return length_ == 0;
         }
 
-        /// <summary>Gets the native socket address.</summary>
-        /// <returns>A pointer to size() bytes.</returns>
+        /// <summary>
+        /// Gets the native socket address.
+        /// </summary>
+        /// <returns>
+        /// A pointer to size() bytes.
+        /// </returns>
         [[nodiscard]] const sockaddr* data( ) const noexcept
         {
             return reinterpret_cast<const sockaddr*>( &storage_ );
         }
 
-        /// <summary>Gets the size of the native socket address.</summary>
-        /// <returns>The size in bytes, or zero for an empty address.</returns>
+        /// <summary>
+        /// Gets the size of the native socket address.
+        /// </summary>
+        /// <returns>
+        /// The size in bytes, or zero for an empty address.
+        /// </returns>
         [[nodiscard]] int size( ) const noexcept
         {
             return length_;
         }
 
-        /// <summary>Formats the address as text.</summary>
-        /// <returns>For example "127.0.0.1:8080" or "[::1]:8080". The port is omitted when it is zero.</returns>
-        /// <exception cref="std::system_error">The address cannot be formatted.</exception>
+        /// <summary>
+        /// Formats the address as text.
+        /// </summary>
+        /// <returns>
+        /// For example "127.0.0.1:8080" or "[::1]:8080". The port is omitted when it is
+        /// zero.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The address cannot be formatted.
+        /// </exception>
         [[nodiscard]] HCC_EXPORT WideString ToString( ) const;
 
-        /// <summary>Compares two addresses byte for byte.</summary>
-        /// <param name="other">The address to compare with.</param>
-        /// <returns>True when both addresses have the same length and contents.</returns>
+        /// <summary>
+        /// Compares two addresses byte for byte.
+        /// </summary>
+        /// <param name="other">
+        /// The address to compare with.
+        /// </param>
+        /// <returns>
+        /// True when both addresses have the same length and contents.
+        /// </returns>
         [[nodiscard]] bool operator == ( const Address& other ) const noexcept
         {
             return length_ == other.length_ && MemCmp( reinterpret_cast<const char*>( &storage_ ), reinterpret_cast<const char*>( &other.storage_ ), static_cast<size_t>( length_ ) ) == 0;
@@ -315,41 +490,50 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
     /// </summary>
     /// <remarks>
     /// A Socket created without a context supports the synchronous functions. A Socket
-    /// created with an IO::Context, or attached to one with AssociateWith, also supports the
-    /// asynchronous functions, and the two kinds can be mixed on the same socket.
+    /// created with an IO::Context, or attached to one with AssociateWith, also supports
+    /// the asynchronous functions, and the two kinds can be mixed on the same socket.
     /// <list type="bullet">
-    /// <item><description>
+    /// <item>
+    /// <description>
     /// Synchronous functions, such as Connect, Send and Receive, block the calling thread
     /// and throw std::system_error on failure.
-    /// </description></item>
-    /// <item><description>
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
     /// Awaitable functions, such as ConnectAsync, SendAsync and ReceiveAsync, are for
-    /// coroutines. They report the outcome as a value instead of throwing, and allocate nothing.
-    /// </description></item>
-    /// <item><description>
-    /// Callback functions, such as BeginConnect, BeginSend and BeginReceive, call a handler
-    /// on a worker thread of the context, never from inside the function that started them.
-    /// </description></item>
+    /// coroutines. They report the outcome as a value instead of throwing, and allocate
+    /// nothing.
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
+    /// Callback functions, such as BeginConnect, BeginSend and BeginReceive, call a
+    /// handler on a worker thread of the context, never from inside the function that
+    /// started them.
+    /// </description>
+    /// </item>
     /// </list>
     /// <para>
     /// Asynchronous operations use overlapped I/O on the context's completion port:
-    /// AcceptEx, ConnectEx, DisconnectEx, WSARecv, WSASend, WSARecvFrom and WSASendTo.
-    /// An operation that the kernel completes immediately lets an awaiting coroutine continue
-    /// without a thread switch.
+    /// AcceptEx, ConnectEx, DisconnectEx, WSARecv, WSASend, WSARecvFrom and WSASendTo. An
+    /// operation that the kernel completes immediately lets an awaiting coroutine
+    /// continue without a thread switch.
     /// </para>
     /// <para>
-    /// Buffers and Address objects passed to an asynchronous operation must stay valid until
-    /// it completes, and a Socket object must not be destroyed or moved while a coroutine is
-    /// awaiting one of its operations. Closing the socket, or stopping the context, cancels
-    /// pending operations, which then complete with WinError::OperationAborted. A receive
-    /// that completes successfully with zero bytes on a stream socket means that the peer
-    /// closed its side of the connection.
+    /// Buffers and Address objects passed to an asynchronous operation must stay valid
+    /// until it completes, and a Socket object must not be destroyed or moved while a
+    /// coroutine is awaiting one of its operations. Closing the socket, or stopping the
+    /// context, cancels pending operations, which then complete with
+    /// WinError::OperationAborted. A receive that completes successfully with zero bytes
+    /// on a stream socket means that the peer closed its side of the connection.
     /// </para>
     /// <para>
     /// Thread safety. Different sockets can be used from different threads freely. One
-    /// socket may have a send and a receive in progress at the same time, but do not start
-    /// two sends, or two receives, concurrently on a stream socket, because their data would
-    /// interleave. Close and the move operations must not race with other calls on the same object.
+    /// socket may have a send and a receive in progress at the same time, but do not
+    /// start two sends, or two receives, concurrently on a stream socket, because their
+    /// data would interleave. Close and the move operations must not race with other
+    /// calls on the same object.
     /// </para>
     /// <example>
     /// <code language="cpp">
@@ -363,14 +547,16 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
     ///     {
     ///         auto received = co_await connection.ReceiveAsync( buffer );
     ///         if ( !received || received.BytesTransferred == 0 ) break;
-    ///         auto sent = co_await connection.SendAsync( buffer.data( ), received.BytesTransferred );
+    ///         auto sent = co_await connection.SendAsync(
+    ///             buffer.data( ), received.BytesTransferred );
     ///         if ( !sent ) break;
     ///     }
     /// }
     ///
     /// IO::Task&lt;void&gt; Listen( IO::Context&amp; context, UInt16 port )
     /// {
-    ///     Socket listener( context, AddressFamily::InterNetwork, SocketType::Stream, ProtocolType::Tcp );
+    ///     Socket listener( context, AddressFamily::InterNetwork,
+    ///         SocketType::Stream, ProtocolType::Tcp );
     ///     listener.Bind( Address::Any( AddressFamily::InterNetwork, port ) );
     ///     listener.Listen( );
     ///     for ( ;; )
@@ -416,61 +602,123 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
     protected:
         HCC_EXPORT void CancelPendingOperations( ) noexcept override;
     public:
-        /// <summary>The number of bytes AcceptEx needs for the two addresses it stores.</summary>
+        /// <summary>
+        /// The number of bytes AcceptEx needs for the two addresses it stores.
+        /// </summary>
         static constexpr size_t AcceptAddressBufferSize = 2 * ( sizeof( SOCKADDR_STORAGE ) + 16 );
 
-        /// <summary>Creates a Socket object that does not hold a socket.</summary>
+        /// <summary>
+        /// Creates a Socket object that does not hold a socket.
+        /// </summary>
         Socket( ) noexcept = default;
 
-        /// <summary>Opens a socket for synchronous use.</summary>
-        /// <param name="family">The address family.</param>
-        /// <param name="type">The socket type.</param>
-        /// <param name="protocol">The protocol.</param>
-        /// <exception cref="std::system_error">The socket could not be created.</exception>
+        /// <summary>
+        /// Opens a socket for synchronous use.
+        /// </summary>
+        /// <param name="family">
+        /// The address family.
+        /// </param>
+        /// <param name="type">
+        /// The socket type.
+        /// </param>
+        /// <param name="protocol">
+        /// The protocol.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The socket could not be created.
+        /// </exception>
         Socket( AddressFamily family, SocketType type, ProtocolType protocol = ProtocolType::Unspecified )
         {
             Open( family, type, protocol );
         }
 
-        /// <summary>Opens a socket for synchronous and asynchronous use.</summary>
-        /// <param name="context">The context that delivers the completions of asynchronous operations. It must outlive the socket.</param>
-        /// <param name="family">The address family.</param>
-        /// <param name="type">The socket type.</param>
-        /// <param name="protocol">The protocol.</param>
-        /// <exception cref="std::system_error">The socket could not be created.</exception>
+        /// <summary>
+        /// Opens a socket for synchronous and asynchronous use.
+        /// </summary>
+        /// <param name="context">
+        /// The context that delivers the completions of asynchronous operations. It must
+        /// outlive the socket.
+        /// </param>
+        /// <param name="family">
+        /// The address family.
+        /// </param>
+        /// <param name="type">
+        /// The socket type.
+        /// </param>
+        /// <param name="protocol">
+        /// The protocol.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The socket could not be created.
+        /// </exception>
         Socket( Context& context, AddressFamily family, SocketType type, ProtocolType protocol = ProtocolType::Unspecified )
         {
             Open( context, family, type, protocol );
         }
 
-        /// <summary>Takes ownership of another socket, including its association with a context.</summary>
-        /// <param name="other">The socket to move from, which is left closed.</param>
+        /// <summary>
+        /// Takes ownership of another socket, including its association with a context.
+        /// </summary>
+        /// <param name="other">
+        /// The socket to move from, which is left closed.
+        /// </param>
         HCC_EXPORT Socket( Socket&& other ) noexcept;
 
-        /// <summary>Closes this socket and takes ownership of another.</summary>
-        /// <param name="other">The socket to move from, which is left closed.</param>
-        /// <returns>This socket.</returns>
+        /// <summary>
+        /// Closes this socket and takes ownership of another.
+        /// </summary>
+        /// <param name="other">
+        /// The socket to move from, which is left closed.
+        /// </param>
+        /// <returns>
+        /// This socket.
+        /// </returns>
         HCC_EXPORT Socket& operator = ( Socket&& other ) noexcept;
 
-        /// <summary>Closes the socket.</summary>
+        /// <summary>
+        /// Closes the socket.
+        /// </summary>
         ~Socket( ) override
         {
             Close( );
         }
 
-        /// <summary>Opens a socket for synchronous use, closing any socket currently held.</summary>
-        /// <param name="family">The address family.</param>
-        /// <param name="type">The socket type.</param>
-        /// <param name="protocol">The protocol.</param>
-        /// <exception cref="std::system_error">The socket could not be created.</exception>
+        /// <summary>
+        /// Opens a socket for synchronous use, closing any socket currently held.
+        /// </summary>
+        /// <param name="family">
+        /// The address family.
+        /// </param>
+        /// <param name="type">
+        /// The socket type.
+        /// </param>
+        /// <param name="protocol">
+        /// The protocol.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The socket could not be created.
+        /// </exception>
         HCC_EXPORT void Open( AddressFamily family, SocketType type, ProtocolType protocol = ProtocolType::Unspecified );
 
-        /// <summary>Opens a socket for synchronous and asynchronous use, closing any socket currently held.</summary>
-        /// <param name="context">The context that delivers the completions of asynchronous operations.</param>
-        /// <param name="family">The address family.</param>
-        /// <param name="type">The socket type.</param>
-        /// <param name="protocol">The protocol.</param>
-        /// <exception cref="std::system_error">The socket could not be created.</exception>
+        /// <summary>
+        /// Opens a socket for synchronous and asynchronous use, closing any socket
+        /// currently held.
+        /// </summary>
+        /// <param name="context">
+        /// The context that delivers the completions of asynchronous operations.
+        /// </param>
+        /// <param name="family">
+        /// The address family.
+        /// </param>
+        /// <param name="type">
+        /// The socket type.
+        /// </param>
+        /// <param name="protocol">
+        /// The protocol.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The socket could not be created.
+        /// </exception>
         void Open( Context& context, AddressFamily family, SocketType type, ProtocolType protocol = ProtocolType::Unspecified )
         {
             Open( family, type, protocol );
@@ -485,63 +733,113 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             }
         }
 
-        /// <summary>Takes ownership of a native socket, closing any socket currently held.</summary>
-        /// <param name="socket">A socket created with WSA_FLAG_OVERLAPPED if it is to be used asynchronously.</param>
-        /// <exception cref="std::invalid_argument">The socket is INVALID_SOCKET.</exception>
+        /// <summary>
+        /// Takes ownership of a native socket, closing any socket currently held.
+        /// </summary>
+        /// <param name="socket">
+        /// A socket created with WSA_FLAG_OVERLAPPED if it is to be used asynchronously.
+        /// </param>
+        /// <exception cref="std::invalid_argument">
+        /// The socket is INVALID_SOCKET.
+        /// </exception>
         HCC_EXPORT void Assign( SOCKET socket );
 
-        /// <summary>Enables the asynchronous functions by associating the socket with a context.</summary>
-        /// <param name="context">The context that delivers the completions. It must outlive the socket.</param>
-        /// <remarks>A socket can be associated once, with one context. Sockets returned by Accept and AcceptAsync on an associated listener are already associated.</remarks>
-        /// <exception cref="std::logic_error">The socket is closed, or is already associated with a context.</exception>
-        /// <exception cref="std::system_error">The socket could not be associated with the completion port.</exception>
+        /// <summary>
+        /// Enables the asynchronous functions by associating the socket with a context.
+        /// </summary>
+        /// <param name="context">
+        /// The context that delivers the completions. It must outlive the socket.
+        /// </param>
+        /// <remarks>
+        /// A socket can be associated once, with one context. Sockets returned by Accept
+        /// and AcceptAsync on an associated listener are already associated.
+        /// </remarks>
+        /// <exception cref="std::logic_error">
+        /// The socket is closed, or is already associated with a context.
+        /// </exception>
+        /// <exception cref="std::system_error">
+        /// The socket could not be associated with the completion port.
+        /// </exception>
         HCC_EXPORT void AssociateWith( Context& context );
 
-        /// <summary>Closes the socket. Does nothing when the socket is not open.</summary>
-        /// <remarks>Pending asynchronous operations complete with WinError::OperationAborted.</remarks>
+        /// <summary>
+        /// Closes the socket. Does nothing when the socket is not open.
+        /// </summary>
+        /// <remarks>
+        /// Pending asynchronous operations complete with WinError::OperationAborted.
+        /// </remarks>
         HCC_EXPORT void Close( ) noexcept;
 
-        /// <summary>Releases ownership of the native socket without closing it.</summary>
-        /// <returns>The native socket, or INVALID_SOCKET. It remains associated with its completion port.</returns>
+        /// <summary>
+        /// Releases ownership of the native socket without closing it.
+        /// </summary>
+        /// <returns>
+        /// The native socket, or INVALID_SOCKET. It remains associated with its
+        /// completion port.
+        /// </returns>
         HCC_EXPORT SOCKET Release( ) noexcept;
 
-        /// <summary>Gets the native socket.</summary>
-        /// <returns>The native socket, or INVALID_SOCKET when the socket is not open.</returns>
+        /// <summary>
+        /// Gets the native socket.
+        /// </summary>
+        /// <returns>
+        /// The native socket, or INVALID_SOCKET when the socket is not open.
+        /// </returns>
         [[nodiscard]] SOCKET Handle( ) const noexcept
         {
             return socket_.load( std::memory_order_relaxed );
         }
 
-        /// <summary>Indicates whether the socket is open.</summary>
-        /// <returns>True when the object holds a socket.</returns>
+        /// <summary>
+        /// Indicates whether the socket is open.
+        /// </summary>
+        /// <returns>
+        /// True when the object holds a socket.
+        /// </returns>
         [[nodiscard]] bool IsOpen( ) const noexcept
         {
             return Handle( ) != INVALID_SOCKET;
         }
 
-        /// <summary>Indicates whether the socket is open.</summary>
-        /// <returns>True when the object holds a socket.</returns>
+        /// <summary>
+        /// Indicates whether the socket is open.
+        /// </summary>
+        /// <returns>
+        /// True when the object holds a socket.
+        /// </returns>
         explicit operator bool( ) const noexcept
         {
             return IsOpen( );
         }
 
-        /// <summary>Gets the address family the socket was opened with.</summary>
-        /// <returns>The address family.</returns>
+        /// <summary>
+        /// Gets the address family the socket was opened with.
+        /// </summary>
+        /// <returns>
+        /// The address family.
+        /// </returns>
         [[nodiscard]] AddressFamily Family( ) const noexcept
         {
             return family_;
         }
 
-        /// <summary>Gets the socket type the socket was opened with.</summary>
-        /// <returns>The socket type.</returns>
+        /// <summary>
+        /// Gets the socket type the socket was opened with.
+        /// </summary>
+        /// <returns>
+        /// The socket type.
+        /// </returns>
         [[nodiscard]] SocketType Type( ) const noexcept
         {
             return type_;
         }
 
-        /// <summary>Gets the protocol the socket was opened with.</summary>
-        /// <returns>The protocol.</returns>
+        /// <summary>
+        /// Gets the protocol the socket was opened with.
+        /// </summary>
+        /// <returns>
+        /// The protocol.
+        /// </returns>
         [[nodiscard]] ProtocolType Protocol( ) const noexcept
         {
             return protocol_;
@@ -551,109 +849,261 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
         // Synchronous operations
         // ---------------------------------------------------------------
 
-        /// <summary>Assigns a local address to the socket.</summary>
-        /// <param name="address">The local address. Use Address::Any with port zero to let the system choose.</param>
-        /// <exception cref="std::system_error">The address could not be assigned, for example because it is in use.</exception>
+        /// <summary>
+        /// Assigns a local address to the socket.
+        /// </summary>
+        /// <param name="address">
+        /// The local address. Use Address::Any with port zero to let the system choose.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The address could not be assigned, for example because it is in use.
+        /// </exception>
         HCC_EXPORT void Bind( const Address& address ) const;
 
-        /// <summary>Starts listening for incoming connections.</summary>
-        /// <param name="backlog">The maximum length of the queue of pending connections.</param>
-        /// <exception cref="std::system_error">The socket could not be placed in the listening state.</exception>
+        /// <summary>
+        /// Starts listening for incoming connections.
+        /// </summary>
+        /// <param name="backlog">
+        /// The maximum length of the queue of pending connections.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The socket could not be placed in the listening state.
+        /// </exception>
         HCC_EXPORT void Listen( int backlog = SOMAXCONN ) const;
 
-        /// <summary>Blocks until a connection arrives, and accepts it.</summary>
-        /// <returns>The connected socket, associated with the same context as this socket, if any.</returns>
-        /// <exception cref="std::system_error">The accept failed, for example because the listener was closed.</exception>
+        /// <summary>
+        /// Blocks until a connection arrives, and accepts it.
+        /// </summary>
+        /// <returns>
+        /// The connected socket, associated with the same context as this socket, if any.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The accept failed, for example because the listener was closed.
+        /// </exception>
         [[nodiscard]] HCC_EXPORT Socket Accept( ) const;
 
-        /// <summary>Blocks until the connection to a remote address is established.</summary>
-        /// <param name="address">The remote address.</param>
-        /// <exception cref="std::system_error">The connection could not be established.</exception>
+        /// <summary>
+        /// Blocks until the connection to a remote address is established.
+        /// </summary>
+        /// <param name="address">
+        /// The remote address.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The connection could not be established.
+        /// </exception>
         HCC_EXPORT void Connect( const Address& address ) const;
 
-        /// <summary>Sends data.</summary>
-        /// <param name="buffer">The data to send.</param>
-        /// <param name="size">The number of bytes to send.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <returns>The number of bytes sent, which can be less than size on a non-blocking socket.</returns>
-        /// <exception cref="std::system_error">The send failed.</exception>
+        /// <summary>
+        /// Sends data.
+        /// </summary>
+        /// <param name="buffer">
+        /// The data to send.
+        /// </param>
+        /// <param name="size">
+        /// The number of bytes to send.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <returns>
+        /// The number of bytes sent, which can be less than size on a non-blocking
+        /// socket.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The send failed.
+        /// </exception>
         HCC_EXPORT size_t Send( const void* buffer, size_t size, MessageFlags flags = MessageFlags::None ) const;
 
-        /// <summary>Sends an entire buffer on a stream socket, calling Send until everything has been sent.</summary>
-        /// <param name="buffer">The data to send.</param>
-        /// <param name="size">The number of bytes to send.</param>
-        /// <exception cref="std::system_error">A send failed before all data was sent.</exception>
+        /// <summary>
+        /// Sends an entire buffer on a stream socket, calling Send until everything has
+        /// been sent.
+        /// </summary>
+        /// <param name="buffer">
+        /// The data to send.
+        /// </param>
+        /// <param name="size">
+        /// The number of bytes to send.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// A send failed before all data was sent.
+        /// </exception>
         HCC_EXPORT void SendAll( const void* buffer, size_t size ) const;
 
-        /// <summary>Receives data.</summary>
-        /// <param name="buffer">Receives the data.</param>
-        /// <param name="size">The size of the buffer in bytes.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <returns>The number of bytes received. Zero on a stream socket means that the peer closed the connection.</returns>
-        /// <exception cref="std::system_error">The receive failed.</exception>
+        /// <summary>
+        /// Receives data.
+        /// </summary>
+        /// <param name="buffer">
+        /// Receives the data.
+        /// </param>
+        /// <param name="size">
+        /// The size of the buffer in bytes.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <returns>
+        /// The number of bytes received. Zero on a stream socket means that the peer
+        /// closed the connection.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The receive failed.
+        /// </exception>
         HCC_EXPORT size_t Receive( void* buffer, size_t size, MessageFlags flags = MessageFlags::None ) const;
 
-        /// <summary>Sends a datagram to an address.</summary>
-        /// <param name="buffer">The data to send.</param>
-        /// <param name="size">The number of bytes to send.</param>
-        /// <param name="to">The destination address.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <returns>The number of bytes sent.</returns>
-        /// <exception cref="std::system_error">The send failed.</exception>
+        /// <summary>
+        /// Sends a datagram to an address.
+        /// </summary>
+        /// <param name="buffer">
+        /// The data to send.
+        /// </param>
+        /// <param name="size">
+        /// The number of bytes to send.
+        /// </param>
+        /// <param name="to">
+        /// The destination address.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <returns>
+        /// The number of bytes sent.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The send failed.
+        /// </exception>
         HCC_EXPORT size_t SendTo( const void* buffer, size_t size, const Address& to, MessageFlags flags = MessageFlags::None ) const;
 
-        /// <summary>Receives a datagram and the address it was sent from.</summary>
-        /// <param name="buffer">Receives the data.</param>
-        /// <param name="size">The size of the buffer in bytes.</param>
-        /// <param name="from">Receives the address of the sender.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <returns>The number of bytes received.</returns>
-        /// <exception cref="std::system_error">The receive failed, or the datagram was larger than the buffer.</exception>
+        /// <summary>
+        /// Receives a datagram and the address it was sent from.
+        /// </summary>
+        /// <param name="buffer">
+        /// Receives the data.
+        /// </param>
+        /// <param name="size">
+        /// The size of the buffer in bytes.
+        /// </param>
+        /// <param name="from">
+        /// Receives the address of the sender.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <returns>
+        /// The number of bytes received.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The receive failed, or the datagram was larger than the buffer.
+        /// </exception>
         HCC_EXPORT size_t ReceiveFrom( void* buffer, size_t size, Address& from, MessageFlags flags = MessageFlags::None ) const;
 
-        /// <summary>Disables sends, receives, or both.</summary>
-        /// <param name="how">The direction to disable.</param>
-        /// <exception cref="std::system_error">The shutdown failed, for example because the socket is not connected.</exception>
+        /// <summary>
+        /// Disables sends, receives, or both.
+        /// </summary>
+        /// <param name="how">
+        /// The direction to disable.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The shutdown failed, for example because the socket is not connected.
+        /// </exception>
         HCC_EXPORT void Shutdown( ShutdownFlag how = ShutdownFlag::Both ) const;
 
-        /// <summary>Gets the local address of the socket.</summary>
-        /// <returns>The address the socket is bound to.</returns>
-        /// <exception cref="std::system_error">The socket is not bound.</exception>
+        /// <summary>
+        /// Gets the local address of the socket.
+        /// </summary>
+        /// <returns>
+        /// The address the socket is bound to.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The socket is not bound.
+        /// </exception>
         [[nodiscard]] HCC_EXPORT Address LocalAddress( ) const;
 
-        /// <summary>Gets the address of the peer the socket is connected to.</summary>
-        /// <returns>The remote address.</returns>
-        /// <exception cref="std::system_error">The socket is not connected.</exception>
+        /// <summary>
+        /// Gets the address of the peer the socket is connected to.
+        /// </summary>
+        /// <returns>
+        /// The remote address.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The socket is not connected.
+        /// </exception>
         [[nodiscard]] HCC_EXPORT Address RemoteAddress( ) const;
 
-        /// <summary>Gets the number of bytes that can be read without blocking.</summary>
-        /// <returns>The amount of data pending. For a datagram socket, the size of the first queued datagram.</returns>
-        /// <exception cref="std::system_error">The query failed.</exception>
+        /// <summary>
+        /// Gets the number of bytes that can be read without blocking.
+        /// </summary>
+        /// <returns>
+        /// The amount of data pending. For a datagram socket, the size of the first
+        /// queued datagram.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The query failed.
+        /// </exception>
         [[nodiscard]] HCC_EXPORT UInt32 BytesAvailable( ) const;
 
-        /// <summary>Sets a socket option from raw bytes.</summary>
-        /// <param name="level">The level at which the option is defined, for example SOL_SOCKET or IPPROTO_TCP.</param>
-        /// <param name="name">The option name.</param>
-        /// <param name="value">The option value.</param>
-        /// <param name="size">The size of the option value in bytes.</param>
-        /// <exception cref="std::system_error">The option could not be set.</exception>
+        /// <summary>
+        /// Sets a socket option from raw bytes.
+        /// </summary>
+        /// <param name="level">
+        /// The level at which the option is defined, for example SOL_SOCKET or
+        /// IPPROTO_TCP.
+        /// </param>
+        /// <param name="name">
+        /// The option name.
+        /// </param>
+        /// <param name="value">
+        /// The option value.
+        /// </param>
+        /// <param name="size">
+        /// The size of the option value in bytes.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The option could not be set.
+        /// </exception>
         HCC_EXPORT void SetOption( int level, int name, const void* value, int size ) const;
 
-        /// <summary>Gets a socket option as raw bytes.</summary>
-        /// <param name="level">The level at which the option is defined.</param>
-        /// <param name="name">The option name.</param>
-        /// <param name="value">Receives the option value.</param>
-        /// <param name="size">The size of the value buffer in bytes.</param>
-        /// <returns>The number of bytes written to value.</returns>
-        /// <exception cref="std::system_error">The option could not be retrieved.</exception>
+        /// <summary>
+        /// Gets a socket option as raw bytes.
+        /// </summary>
+        /// <param name="level">
+        /// The level at which the option is defined.
+        /// </param>
+        /// <param name="name">
+        /// The option name.
+        /// </param>
+        /// <param name="value">
+        /// Receives the option value.
+        /// </param>
+        /// <param name="size">
+        /// The size of the value buffer in bytes.
+        /// </param>
+        /// <returns>
+        /// The number of bytes written to value.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The option could not be retrieved.
+        /// </exception>
         HCC_EXPORT int GetOption( int level, int name, void* value, int size ) const;
 
-        /// <summary>Sets a socket option.</summary>
-        /// <typeparam name="T">The trivially copyable type of the option value, for example BOOL, int or linger.</typeparam>
-        /// <param name="level">The level at which the option is defined.</param>
-        /// <param name="name">The option name.</param>
-        /// <param name="value">The option value.</param>
-        /// <exception cref="std::system_error">The option could not be set.</exception>
+        /// <summary>
+        /// Sets a socket option.
+        /// </summary>
+        /// <typeparam name="T">
+        /// The trivially copyable type of the option value, for example BOOL, int or
+        /// linger.
+        /// </typeparam>
+        /// <param name="level">
+        /// The level at which the option is defined.
+        /// </param>
+        /// <param name="name">
+        /// The option name.
+        /// </param>
+        /// <param name="value">
+        /// The option value.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The option could not be set.
+        /// </exception>
         template<typename T>
             requires std::is_trivially_copyable_v<T>
         void SetOption( int level, int name, const T& value ) const
@@ -661,12 +1111,24 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             SetOption( level, name, &value, static_cast<int>( sizeof( T ) ) );
         }
 
-        /// <summary>Gets a socket option.</summary>
-        /// <typeparam name="T">The trivially copyable type of the option value.</typeparam>
-        /// <param name="level">The level at which the option is defined.</param>
-        /// <param name="name">The option name.</param>
-        /// <returns>The option value.</returns>
-        /// <exception cref="std::system_error">The option could not be retrieved.</exception>
+        /// <summary>
+        /// Gets a socket option.
+        /// </summary>
+        /// <typeparam name="T">
+        /// The trivially copyable type of the option value.
+        /// </typeparam>
+        /// <param name="level">
+        /// The level at which the option is defined.
+        /// </param>
+        /// <param name="name">
+        /// The option name.
+        /// </param>
+        /// <returns>
+        /// The option value.
+        /// </returns>
+        /// <exception cref="std::system_error">
+        /// The option could not be retrieved.
+        /// </exception>
         template<typename T>
             requires std::is_trivially_copyable_v<T>
         [[nodiscard]] T GetOption( int level, int name ) const
@@ -676,51 +1138,82 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             return value;
         }
 
-        /// <summary>Enables or disables the Nagle algorithm on a TCP socket.</summary>
-        /// <param name="value">True to send small segments immediately.</param>
+        /// <summary>
+        /// Enables or disables the Nagle algorithm on a TCP socket.
+        /// </summary>
+        /// <param name="value">
+        /// True to send small segments immediately.
+        /// </param>
         void SetNoDelay( bool value ) const
         {
             SetOption<BOOL>( IPPROTO_TCP, TCP_NODELAY, value ? TRUE : FALSE );
         }
 
-        /// <summary>Allows the socket to bind to an address that is already in use.</summary>
-        /// <param name="value">True to allow reuse. Call before Bind.</param>
+        /// <summary>
+        /// Allows the socket to bind to an address that is already in use.
+        /// </summary>
+        /// <param name="value">
+        /// True to allow reuse. Call before Bind.
+        /// </param>
         void SetReuseAddress( bool value ) const
         {
             SetOption<BOOL>( SOL_SOCKET, SO_REUSEADDR, value ? TRUE : FALSE );
         }
 
-        /// <summary>Prevents other sockets from binding to the same address and port.</summary>
-        /// <param name="value">True to require exclusive use. Call before Bind. Recommended for servers.</param>
+        /// <summary>
+        /// Prevents other sockets from binding to the same address and port.
+        /// </summary>
+        /// <param name="value">
+        /// True to require exclusive use. Call before Bind. Recommended for servers.
+        /// </param>
         void SetExclusiveAddressUse( bool value ) const
         {
             SetOption<BOOL>( SOL_SOCKET, SO_EXCLUSIVEADDRUSE, value ? TRUE : FALSE );
         }
 
-        /// <summary>Enables or disables TCP keep-alive probes.</summary>
-        /// <param name="value">True to enable keep-alive.</param>
+        /// <summary>
+        /// Enables or disables TCP keep-alive probes.
+        /// </summary>
+        /// <param name="value">
+        /// True to enable keep-alive.
+        /// </param>
         void SetKeepAlive( bool value ) const
         {
             SetOption<BOOL>( SOL_SOCKET, SO_KEEPALIVE, value ? TRUE : FALSE );
         }
 
-        /// <summary>Allows a datagram socket to send to broadcast addresses.</summary>
-        /// <param name="value">True to allow broadcast.</param>
+        /// <summary>
+        /// Allows a datagram socket to send to broadcast addresses.
+        /// </summary>
+        /// <param name="value">
+        /// True to allow broadcast.
+        /// </param>
         void SetBroadcast( bool value ) const
         {
             SetOption<BOOL>( SOL_SOCKET, SO_BROADCAST, value ? TRUE : FALSE );
         }
 
-        /// <summary>Lets an IPv6 socket also accept and connect to IPv4 addresses.</summary>
-        /// <param name="value">True for dual mode. Call before Bind or Connect.</param>
+        /// <summary>
+        /// Lets an IPv6 socket also accept and connect to IPv4 addresses.
+        /// </summary>
+        /// <param name="value">
+        /// True for dual mode. Call before Bind or Connect.
+        /// </param>
         void SetDualMode( bool value ) const
         {
             SetOption<DWORD>( IPPROTO_IPV6, IPV6_V6ONLY, value ? 0 : 1 );
         }
 
-        /// <summary>Controls what Close does when unsent data remains.</summary>
-        /// <param name="enabled">True to make Close wait for the data to be sent, up to the timeout. A timeout of zero aborts the connection.</param>
-        /// <param name="seconds">The linger timeout in seconds.</param>
+        /// <summary>
+        /// Controls what Close does when unsent data remains.
+        /// </summary>
+        /// <param name="enabled">
+        /// True to make Close wait for the data to be sent, up to the timeout. A timeout
+        /// of zero aborts the connection.
+        /// </param>
+        /// <param name="seconds">
+        /// The linger timeout in seconds.
+        /// </param>
         void SetLinger( bool enabled, UInt16 seconds ) const
         {
             linger value{};
@@ -729,112 +1222,228 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             SetOption( SOL_SOCKET, SO_LINGER, value );
         }
 
-        /// <summary>Sets the size of the receive buffer.</summary>
-        /// <param name="bytes">The buffer size in bytes.</param>
+        /// <summary>
+        /// Sets the size of the receive buffer.
+        /// </summary>
+        /// <param name="bytes">
+        /// The buffer size in bytes.
+        /// </param>
         void SetReceiveBufferSize( int bytes ) const
         {
             SetOption<int>( SOL_SOCKET, SO_RCVBUF, bytes );
         }
 
-        /// <summary>Sets the size of the send buffer.</summary>
-        /// <param name="bytes">The buffer size in bytes.</param>
+        /// <summary>
+        /// Sets the size of the send buffer.
+        /// </summary>
+        /// <param name="bytes">
+        /// The buffer size in bytes.
+        /// </param>
         void SetSendBufferSize( int bytes ) const
         {
             SetOption<int>( SOL_SOCKET, SO_SNDBUF, bytes );
         }
 
-        /// <summary>Sets the timeout of the synchronous receive functions.</summary>
-        /// <param name="timeout">The timeout. Zero means no timeout. Does not affect asynchronous operations.</param>
-        /// <exception cref="std::out_of_range">The timeout is negative or too large.</exception>
+        /// <summary>
+        /// Sets the timeout of the synchronous receive functions.
+        /// </summary>
+        /// <param name="timeout">
+        /// The timeout. Zero means no timeout. Does not affect asynchronous operations.
+        /// </param>
+        /// <exception cref="std::out_of_range">
+        /// The timeout is negative or too large.
+        /// </exception>
         void SetReceiveTimeout( const TimeSpan& timeout ) const
         {
             SetOption<DWORD>( SOL_SOCKET, SO_RCVTIMEO, Core::Internal::FiniteMilliseconds( timeout, INFINITE - 1 ) );
         }
 
-        /// <summary>Sets the timeout of the synchronous send functions.</summary>
-        /// <param name="timeout">The timeout. Zero means no timeout. Does not affect asynchronous operations.</param>
-        /// <exception cref="std::out_of_range">The timeout is negative or too large.</exception>
+        /// <summary>
+        /// Sets the timeout of the synchronous send functions.
+        /// </summary>
+        /// <param name="timeout">
+        /// The timeout. Zero means no timeout. Does not affect asynchronous operations.
+        /// </param>
+        /// <exception cref="std::out_of_range">
+        /// The timeout is negative or too large.
+        /// </exception>
         void SetSendTimeout( const TimeSpan& timeout ) const
         {
             SetOption<DWORD>( SOL_SOCKET, SO_SNDTIMEO, Core::Internal::FiniteMilliseconds( timeout, INFINITE - 1 ) );
         }
 
-        /// <summary>Selects blocking or non-blocking mode for the synchronous functions.</summary>
-        /// <param name="value">True for blocking mode, which is the default.</param>
-        /// <exception cref="std::system_error">The mode could not be changed.</exception>
+        /// <summary>
+        /// Selects blocking or non-blocking mode for the synchronous functions.
+        /// </summary>
+        /// <param name="value">
+        /// True for blocking mode, which is the default.
+        /// </param>
+        /// <exception cref="std::system_error">
+        /// The mode could not be changed.
+        /// </exception>
         HCC_EXPORT void SetBlocking( bool value ) const;
 
         // ---------------------------------------------------------------
         // Awaitable operations
         // ---------------------------------------------------------------
 
-        /// <summary>Accepts a connection.</summary>
-        /// <returns>An awaitable that yields an AcceptResult holding the connected socket, associated with the same context.</returns>
+        /// <summary>
+        /// Accepts a connection.
+        /// </summary>
+        /// <returns>
+        /// An awaitable that yields an AcceptResult holding the connected socket,
+        /// associated with the same context.
+        /// </returns>
         [[nodiscard]] inline Internal::AcceptAwaiter AcceptAsync( ) const;
 
-        /// <summary>Connects to a remote address.</summary>
-        /// <param name="address">The remote address. It is copied. An unbound socket is bound to a system-chosen local address first.</param>
-        /// <returns>An awaitable that yields an IoResult.</returns>
+        /// <summary>
+        /// Connects to a remote address.
+        /// </summary>
+        /// <param name="address">
+        /// The remote address. It is copied. An unbound socket is bound to a
+        /// system-chosen local address first.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult.
+        /// </returns>
         [[nodiscard]] inline Internal::SocketIoAwaiter ConnectAsync( const Address& address ) const;
 
-        /// <summary>Sends data.</summary>
-        /// <param name="buffer">The data to send. Must stay valid until the operation completes.</param>
-        /// <param name="size">The number of bytes to send.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <returns>An awaitable that yields an IoResult with the number of bytes sent.</returns>
+        /// <summary>
+        /// Sends data.
+        /// </summary>
+        /// <param name="buffer">
+        /// The data to send. Must stay valid until the operation completes.
+        /// </param>
+        /// <param name="size">
+        /// The number of bytes to send.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult with the number of bytes sent.
+        /// </returns>
         [[nodiscard]] inline Internal::SocketIoAwaiter SendAsync( const void* buffer, UInt32 size, MessageFlags flags = MessageFlags::None ) const;
 
-        /// <summary>Receives data.</summary>
-        /// <param name="buffer">Receives the data. Must stay valid until the operation completes.</param>
-        /// <param name="size">The size of the buffer in bytes.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <returns>An awaitable that yields an IoResult. Success with zero bytes on a stream socket means the peer closed the connection.</returns>
+        /// <summary>
+        /// Receives data.
+        /// </summary>
+        /// <param name="buffer">
+        /// Receives the data. Must stay valid until the operation completes.
+        /// </param>
+        /// <param name="size">
+        /// The size of the buffer in bytes.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult. Success with zero bytes on a stream
+        /// socket means the peer closed the connection.
+        /// </returns>
         [[nodiscard]] inline Internal::SocketIoAwaiter ReceiveAsync( void* buffer, UInt32 size, MessageFlags flags = MessageFlags::None ) const;
 
-        /// <summary>Receives data into a pooled buffer.</summary>
-        /// <param name="buffer">Receives up to buffer.size() bytes. Must stay valid until the operation completes.</param>
-        /// <returns>An awaitable that yields an IoResult.</returns>
+        /// <summary>
+        /// Receives data into a pooled buffer.
+        /// </summary>
+        /// <param name="buffer">
+        /// Receives up to buffer.size() bytes. Must stay valid until the operation
+        /// completes.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult.
+        /// </returns>
         [[nodiscard]] inline Internal::SocketIoAwaiter ReceiveAsync( PooledBuffer& buffer ) const;
 
-        /// <summary>Sends a datagram to an address.</summary>
-        /// <param name="buffer">The data to send. Must stay valid until the operation completes.</param>
-        /// <param name="size">The number of bytes to send.</param>
-        /// <param name="to">The destination address. It is copied.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <returns>An awaitable that yields an IoResult with the number of bytes sent.</returns>
+        /// <summary>
+        /// Sends a datagram to an address.
+        /// </summary>
+        /// <param name="buffer">
+        /// The data to send. Must stay valid until the operation completes.
+        /// </param>
+        /// <param name="size">
+        /// The number of bytes to send.
+        /// </param>
+        /// <param name="to">
+        /// The destination address. It is copied.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult with the number of bytes sent.
+        /// </returns>
         [[nodiscard]] inline Internal::SocketIoAwaiter SendToAsync( const void* buffer, UInt32 size, const Address& to, MessageFlags flags = MessageFlags::None ) const;
 
-        /// <summary>Receives a datagram and the address it was sent from.</summary>
-        /// <param name="buffer">Receives the data. Must stay valid until the operation completes.</param>
-        /// <param name="size">The size of the buffer in bytes.</param>
-        /// <param name="from">Receives the address of the sender. Must stay valid until the operation completes.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <returns>An awaitable that yields an IoResult.</returns>
+        /// <summary>
+        /// Receives a datagram and the address it was sent from.
+        /// </summary>
+        /// <param name="buffer">
+        /// Receives the data. Must stay valid until the operation completes.
+        /// </param>
+        /// <param name="size">
+        /// The size of the buffer in bytes.
+        /// </param>
+        /// <param name="from">
+        /// Receives the address of the sender. Must stay valid until the operation
+        /// completes.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult.
+        /// </returns>
         [[nodiscard]] inline Internal::SocketIoAwaiter ReceiveFromAsync( void* buffer, UInt32 size, Address& from, MessageFlags flags = MessageFlags::None ) const;
 
-        /// <summary>Disconnects a connected socket.</summary>
-        /// <param name="reuseSocket">True to leave the socket ready to be passed to another ConnectAsync or accept.</param>
-        /// <returns>An awaitable that yields an IoResult.</returns>
+        /// <summary>
+        /// Disconnects a connected socket.
+        /// </summary>
+        /// <param name="reuseSocket">
+        /// True to leave the socket ready to be passed to another ConnectAsync or accept.
+        /// </param>
+        /// <returns>
+        /// An awaitable that yields an IoResult.
+        /// </returns>
         [[nodiscard]] inline Internal::SocketIoAwaiter DisconnectAsync( bool reuseSocket = false ) const;
 
         // ---------------------------------------------------------------
         // Callback operations
         // ---------------------------------------------------------------
 
-        /// <summary>Accepts a connection and calls a handler with the connected socket.</summary>
-        /// <typeparam name="Handler">A callable taking (IoResult, Socket). The socket is closed when the accept failed.</typeparam>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <exception cref="std::logic_error">The socket is not associated with a context, or the context is not running.</exception>
-        /// <exception cref="std::system_error">The socket for the incoming connection could not be created.</exception>
+        /// <summary>
+        /// Accepts a connection and calls a handler with the connected socket.
+        /// </summary>
+        /// <typeparam name="Handler">
+        /// A callable taking (IoResult, Socket). The socket is closed when the accept
+        /// failed.
+        /// </typeparam>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The socket is not associated with a context, or the context is not running.
+        /// </exception>
+        /// <exception cref="std::system_error">
+        /// The socket for the incoming connection could not be created.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult, Socket>
         void BeginAccept( Handler&& handler ) const;
 
-        /// <summary>Connects to a remote address and calls a handler when the attempt completes.</summary>
+        /// <summary>
+        /// Connects to a remote address and calls a handler when the attempt completes.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="address">The remote address.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <exception cref="std::logic_error">The socket is not associated with a context, or the context is not running.</exception>
+        /// <param name="address">
+        /// The remote address.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The socket is not associated with a context, or the context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginConnect( const Address& address, Handler&& handler ) const
@@ -845,13 +1454,25 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             } );
         }
 
-        /// <summary>Sends data and calls a handler when the send completes.</summary>
+        /// <summary>
+        /// Sends data and calls a handler when the send completes.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="buffer">The data to send. Must stay valid until the handler is called.</param>
-        /// <param name="size">The number of bytes to send.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <exception cref="std::logic_error">The socket is not associated with a context, or the context is not running.</exception>
+        /// <param name="buffer">
+        /// The data to send. Must stay valid until the handler is called.
+        /// </param>
+        /// <param name="size">
+        /// The number of bytes to send.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The socket is not associated with a context, or the context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginSend( const void* buffer, UInt32 size, Handler&& handler, MessageFlags flags = MessageFlags::None ) const
@@ -862,13 +1483,25 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             } );
         }
 
-        /// <summary>Receives data and calls a handler when the receive completes.</summary>
+        /// <summary>
+        /// Receives data and calls a handler when the receive completes.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="buffer">Receives the data. Must stay valid until the handler is called.</param>
-        /// <param name="size">The size of the buffer in bytes.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <exception cref="std::logic_error">The socket is not associated with a context, or the context is not running.</exception>
+        /// <param name="buffer">
+        /// Receives the data. Must stay valid until the handler is called.
+        /// </param>
+        /// <param name="size">
+        /// The size of the buffer in bytes.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The socket is not associated with a context, or the context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginReceive( void* buffer, UInt32 size, Handler&& handler, MessageFlags flags = MessageFlags::None ) const
@@ -879,14 +1512,28 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             } );
         }
 
-        /// <summary>Sends a datagram to an address and calls a handler when the send completes.</summary>
+        /// <summary>
+        /// Sends a datagram to an address and calls a handler when the send completes.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="buffer">The data to send. Must stay valid until the handler is called.</param>
-        /// <param name="size">The number of bytes to send.</param>
-        /// <param name="to">The destination address.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <exception cref="std::logic_error">The socket is not associated with a context, or the context is not running.</exception>
+        /// <param name="buffer">
+        /// The data to send. Must stay valid until the handler is called.
+        /// </param>
+        /// <param name="size">
+        /// The number of bytes to send.
+        /// </param>
+        /// <param name="to">
+        /// The destination address.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The socket is not associated with a context, or the context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginSendTo( const void* buffer, UInt32 size, const Address& to, Handler&& handler, MessageFlags flags = MessageFlags::None ) const
@@ -897,14 +1544,30 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             } );
         }
 
-        /// <summary>Receives a datagram and its source address, and calls a handler when the receive completes.</summary>
+        /// <summary>
+        /// Receives a datagram and its source address, and calls a handler when the
+        /// receive completes.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="buffer">Receives the data. Must stay valid until the handler is called.</param>
-        /// <param name="size">The size of the buffer in bytes.</param>
-        /// <param name="from">Receives the address of the sender. Must stay valid until the handler is called.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <param name="flags">Flags that modify the call.</param>
-        /// <exception cref="std::logic_error">The socket is not associated with a context, or the context is not running.</exception>
+        /// <param name="buffer">
+        /// Receives the data. Must stay valid until the handler is called.
+        /// </param>
+        /// <param name="size">
+        /// The size of the buffer in bytes.
+        /// </param>
+        /// <param name="from">
+        /// Receives the address of the sender. Must stay valid until the handler is
+        /// called.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <param name="flags">
+        /// Flags that modify the call.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The socket is not associated with a context, or the context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginReceiveFrom( void* buffer, UInt32 size, Address& from, Handler&& handler, MessageFlags flags = MessageFlags::None ) const
@@ -915,11 +1578,19 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             } );
         }
 
-        /// <summary>Disconnects a connected socket and calls a handler when done.</summary>
+        /// <summary>
+        /// Disconnects a connected socket and calls a handler when done.
+        /// </summary>
         /// <typeparam name="Handler">A callable taking an IoResult.</typeparam>
-        /// <param name="reuseSocket">True to leave the socket ready to be passed to another connect or accept.</param>
-        /// <param name="handler">Called once on a worker thread.</param>
-        /// <exception cref="std::logic_error">The socket is not associated with a context, or the context is not running.</exception>
+        /// <param name="reuseSocket">
+        /// True to leave the socket ready to be passed to another connect or accept.
+        /// </param>
+        /// <param name="handler">
+        /// Called once on a worker thread.
+        /// </param>
+        /// <exception cref="std::logic_error">
+        /// The socket is not associated with a context, or the context is not running.
+        /// </exception>
         template<typename Handler>
             requires std::invocable<std::decay_t<Handler>&, IoResult>
         void BeginDisconnect( bool reuseSocket, Handler&& handler ) const
@@ -936,20 +1607,32 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
     /// </summary>
     struct AcceptResult
     {
-        /// <summary>The error code, or WinError::None on success.</summary>
+        /// <summary>
+        /// The error code, or WinError::None on success.
+        /// </summary>
         WinError Error = WinError::None;
-        /// <summary>The connected socket. Closed when the accept failed.</summary>
+        /// <summary>
+        /// The connected socket. Closed when the accept failed.
+        /// </summary>
         Socket Connection;
 
-        /// <summary>Indicates whether a connection was accepted.</summary>
-        /// <returns>True when Error is WinError::None.</returns>
+        /// <summary>
+        /// Indicates whether a connection was accepted.
+        /// </summary>
+        /// <returns>
+        /// True when Error is WinError::None.
+        /// </returns>
         explicit operator bool( ) const noexcept
         {
             return Error == WinError::None;
         }
 
-        /// <summary>Indicates whether the accept was cancelled.</summary>
-        /// <returns>True when the listener was closed or the context stopped.</returns>
+        /// <summary>
+        /// Indicates whether the accept was cancelled.
+        /// </summary>
+        /// <returns>
+        /// True when the listener was closed or the context stopped.
+        /// </returns>
         [[nodiscard]] bool Cancelled( ) const noexcept
         {
             return Error == WinError::OperationAborted;
@@ -958,7 +1641,10 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
 
     namespace Internal
     {
-        /// <summary>The awaiter for every socket operation except accept. It is the OVERLAPPED of the operation.</summary>
+        /// <summary>
+        /// The awaiter for every socket operation except accept. It is the OVERLAPPED of
+        /// the operation.
+        /// </summary>
         class SocketIoAwaiter final : public IO::Internal::AwaitableOperation
         {
         public:
@@ -994,7 +1680,10 @@ namespace Harlinn::Common::Core::IO::Net::Sockets
             HCC_EXPORT IoResult await_resume( ) const noexcept;
         };
 
-        /// <summary>The awaiter for accept. It owns the socket for the incoming connection and the AcceptEx address buffer.</summary>
+        /// <summary>
+        /// The awaiter for accept. It owns the socket for the incoming connection and the
+        /// AcceptEx address buffer.
+        /// </summary>
         class AcceptAwaiter final : public IO::Internal::AwaitableOperation
         {
             const Socket& listener_;

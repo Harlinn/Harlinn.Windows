@@ -21,6 +21,9 @@
     <ClCompile Include="HWCommonTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="HWControlTests.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="HWMediaFoundationTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

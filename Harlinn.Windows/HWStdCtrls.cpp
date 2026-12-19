@@ -68,9 +68,7 @@ namespace Harlinn::Windows
 
     DWORD ButtonBase::GetStyle( ) const
     {
-        auto result = Base::GetStyle( );
-        result |= WS_TABSTOP | WS_CHILD | WS_VISIBLE;
-        return result;
+        return Base::GetStyle( );
     }
 
     bool ButtonBase::AutoEllipsis( ) const
@@ -200,7 +198,7 @@ namespace Harlinn::Windows
     DWORD Button::GetStyle( ) const
     {
         DWORD result = Base::GetStyle( );
-        result |= BS_PUSHBUTTON | WS_TABSTOP;
+        result |= BS_PUSHBUTTON;
         if ( IsDefault( ) )
         {
             result |= BS_DEFPUSHBUTTON;
