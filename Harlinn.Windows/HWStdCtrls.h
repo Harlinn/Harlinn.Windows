@@ -2233,6 +2233,15 @@ namespace Harlinn::Windows
         HW_EXPORT void DoOnWindowSubClassed( ) override;
         HW_EXPORT void DoOnNotify( Message& message ) override;
         HW_EXPORT void DoOnSize( Message& message ) override;
+
+        void EnsureValidIndex( int index ) const
+        {
+            if ( index < -1 || index >= PageCount( ) )
+            {
+                throw std::out_of_range( "Invalid selected tab page index" );
+            }
+        }
+
     public:
         using Base = Control;
 
