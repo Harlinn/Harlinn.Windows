@@ -344,6 +344,23 @@ namespace Harlinn::Windows
         return *this;
     }
 
+    Control& Control::SetMargin( const LayoutInsets& value )
+    {
+        if ( value.left < 0 || value.top < 0 || value.right < 0 || value.bottom < 0 )
+        {
+            throw std::invalid_argument( "Layout margins must be nonnegative" );
+        }
+        if ( margin_ != value )
+        {
+            margin_ = value;
+            if ( parentControl_ )
+            {
+                parentControl_->PerformLayout( );
+            }
+        }
+        return *this;
+    }
+
     bool Control::TabStop( ) const
     {
         return tabStop_;
@@ -432,6 +449,7 @@ namespace Harlinn::Windows
         {
             ::SetWindowTextW( handle_, text_.c_str( ) );
         }
+        cachedTextPending_ = false;
         if ( id_ )
         {
             SetWindowLong( GWLP_ID, id_ );
@@ -984,7 +1002,7 @@ namespace Harlinn::Windows
 
         LONG result = ::SetWindowLong( handle_, index, newValue );
 
-        if ( GetLastError( ) != 0 )
+        if ( result == 0 && GetLastError( ) != 0 )
         {
             ThrowLastOSError( );
         }
@@ -1000,7 +1018,7 @@ namespace Harlinn::Windows
 
         LONG result = ::GetWindowLong( handle_, index );
 
-        if ( GetLastError( ) != 0 )
+        if ( result == 0 && GetLastError( ) != 0 )
         {
             ThrowLastOSError( );
         }
@@ -1061,11 +1079,17 @@ namespace Harlinn::Windows
 
     bool Control::SetText( const WideString& text )
     {
+        const auto revision = textRevision_;
         if ( handle_ && !::SetWindowTextW( handle_, text.c_str( ) ) )
         {
             return false;
         }
-        text_ = text;
+        if ( revision == textRevision_ )
+        {
+            text_ = text;
+            cachedTextPending_ = handle_ == nullptr;
+            ++textRevision_;
+        }
         return true;
     }
     bool Control::SetText( const wchar_t* text )
@@ -1212,6 +1236,23 @@ namespace Harlinn::Windows
         return *this;
     }
 
+    bool Control::DoLayoutChildren( const RECT& )
+    {
+        return false;
+    }
+
+    void Control::MoveChildForLayout( Control& child, int x, int y, int width, int height )
+    {
+        struct RestoreChild
+        {
+            Control*& slot;
+            Control* previous;
+            ~RestoreChild( ) noexcept { slot = previous; }
+        } restore{ layoutResizingChild_, layoutResizingChild_ };
+        layoutResizingChild_ = &child;
+        child.MoveWindow( x, y, width, height );
+    }
+
     Control& Control::PerformLayout( )
     {
         if ( layoutSuspendCount_ )
@@ -1239,6 +1280,14 @@ namespace Harlinn::Windows
                 if ( !::GetClientRect( hWnd, &remaining ) )
                 {
                     ThrowLastOSError( );
+                }
+                if ( DoLayoutChildren( remaining ) )
+                {
+                    if ( layoutSuspendCount_ )
+                    {
+                        layoutPending_ = true;
+                    }
+                    continue;
                 }
                 const int clientWidth = remaining.right - remaining.left;
                 const int clientHeight = remaining.bottom - remaining.top;
@@ -1472,6 +1521,19 @@ namespace Harlinn::Windows
                     }
                     this->DoOnCommand( message );
                     break;
+                case WM_HSCROLL:
+                case WM_VSCROLL:
+                {
+                    auto childHandle = reinterpret_cast<HWND>( message.lParam );
+                    if ( childHandle && ::GetParent( childHandle ) == message.hwnd )
+                    {
+                        if ( auto child = GetControlFromHWND( childHandle ) )
+                        {
+                            child->DoOnReflectedScroll( message );
+                        }
+                    }
+                }
+                break;
                 case WM_COPYDATA:
                     this->DoOnCopyData( message );
                     break;
@@ -1488,8 +1550,30 @@ namespace Harlinn::Windows
                     this->DoOnDisplayChange( message );
                     break;
                 case WM_DRAWITEM:
+                {
+                    auto* draw = reinterpret_cast<DRAWITEMSTRUCT*>( message.lParam );
+                    if ( draw && draw->CtlType != ODT_MENU && draw->hwndItem &&
+                         ::GetParent( draw->hwndItem ) == message.hwnd )
+                    {
+                        if ( auto child = GetControlFromHWND( draw->hwndItem ) )
+                        {
+                            Message reflected = message;
+                            reflected.hwnd = draw->hwndItem;
+                            reflected.message = REFLECTED_WM_DRAWITEM;
+                            reflected.handled = false;
+                            reflected.result = 0;
+                            child->HandleMessage( reflected );
+                            if ( reflected.handled )
+                            {
+                                message.handled = true;
+                                message.result = reflected.result;
+                                break;
+                            }
+                        }
+                    }
                     this->DoOnDrawItem( message );
-                    break;
+                }
+                break;
                 case WM_ENABLE:
                     enabled_ = message.wParam != FALSE;
                     this->DoOnEnable( message );
@@ -1649,10 +1733,17 @@ namespace Harlinn::Windows
                     this->DoOnShowWindow( message );
                     break;
                 case WM_SIZE:
+                {
                     UpdateBoundsFromWindow( message.hwnd );
                     PerformLayout( );
                     this->DoOnSize( message );
+                    if ( handle_ == message.hwnd && parentControl_ &&
+                         parentControl_->layoutResizingChild_ != this )
+                    {
+                        parentControl_->PerformLayout( );
+                    }
                     break;
+                }
                 case WM_SIZING:
                     this->DoOnSizing( message );
                     break;
@@ -1715,6 +1806,10 @@ namespace Harlinn::Windows
     void Control::DoOnCommand( Message& message )
     {
         OnCommand( this, message );
+    }
+
+    void Control::DoOnReflectedScroll( Message& message )
+    {
     }
 
     void Control::DoOnCopyData( Message& message )

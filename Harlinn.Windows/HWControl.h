@@ -25,6 +25,7 @@
 #include <HWMouseButton.h>
 #include <HWWindowClass.h>
 #include <HWHandles.h>
+#include <cstdint>
 
 namespace Harlinn::Windows
 {
@@ -147,7 +148,39 @@ namespace Harlinn::Windows
     };
     HCC_DEFINE_ENUM_FLAG_OPERATORS( ExtendedWindowStyle, DWORD );
 
+    /// <summary>
+    /// Specifies the space in pixels on each side of a rectangle.
+    /// </summary>
+    struct LayoutInsets
+    {
+        /// <summary>
+        /// The left inset.
+        /// </summary>
+        int left = 0;
+        /// <summary>
+        /// The top inset.
+        /// </summary>
+        int top = 0;
+        /// <summary>
+        /// The right inset.
+        /// </summary>
+        int right = 0;
+        /// <summary>
+        /// The bottom inset.
+        /// </summary>
+        int bottom = 0;
 
+        /// <summary>
+        /// Compares the four insets.
+        /// </summary>
+        /// <param name="other">
+        /// The insets to compare.
+        /// </param>
+        /// <returns>
+        /// True when all four sides match.
+        /// </returns>
+        bool operator == ( const LayoutInsets& other ) const = default;
+    };
 
     class Control;
     // --------------------------------------------------------------------
@@ -225,10 +258,12 @@ namespace Harlinn::Windows
         Point position_;
 
         Windows::Size size_;
+        LayoutInsets margin_;
 
         LONG id_;
         Windows::Controls controls_;
         WideString text_;
+        std::uint64_t textRevision_ = 0;
         bool automaticallyAddParentlessOwnedControls_;
 
         AnchorStyles anchorStyles_;
@@ -242,7 +277,9 @@ namespace Harlinn::Windows
         bool recreatingHandle_ : 1;
         bool layoutInProgress_ : 1;
         bool layoutPending_ : 1;
+        bool cachedTextPending_ : 1 = false;
         unsigned int layoutSuspendCount_;
+        Control* layoutResizingChild_ = nullptr;
 
         DockStyle dock_;
 
@@ -265,6 +302,70 @@ namespace Harlinn::Windows
 
         HW_EXPORT virtual DWORD GetStyle( ) const;
         HW_EXPORT virtual DWORD GetStyleEx( ) const;
+
+        /// <summary>
+        /// Clears the cached plain text without modifying the native window.
+        /// </summary>
+        void ClearCachedText( ) noexcept { text_.clear( ); cachedTextPending_ = false; }
+
+        /// <summary>
+        /// Stores native text without treating it as a pending plain-text replacement.
+        /// </summary>
+        /// <param name="text">
+        /// The text to cache.
+        /// </param>
+        void CacheNativeText( WideString text ) { text_ = std::move( text ); cachedTextPending_ = false; }
+
+        /// <summary>
+        /// Gets whether plain text was set while no native window existed.
+        /// </summary>
+        /// <returns>
+        /// True when cached plain text is awaiting initialization.
+        /// </returns>
+        bool HasPendingCachedText( ) const noexcept { return cachedTextPending_; }
+
+        /// <summary>
+        /// Arranges child controls instead of the default docking and anchoring layout.
+        /// </summary>
+        /// <param name="clientBounds">
+        /// The current client rectangle.
+        /// </param>
+        /// <returns>
+        /// True when the derived control has handled the layout pass.
+        /// </returns>
+        HW_EXPORT virtual bool DoLayoutChildren( const RECT& clientBounds );
+
+        /// <summary>
+        /// Moves and resizes a child as part of the current layout pass.
+        /// </summary>
+        /// <param name="child">
+        /// The child to arrange.
+        /// </param>
+        /// <param name="x">
+        /// The horizontal position in client coordinates.
+        /// </param>
+        /// <param name="y">
+        /// The vertical position in client coordinates.
+        /// </param>
+        /// <param name="width">
+        /// The requested width.
+        /// </param>
+        /// <param name="height">
+        /// The requested height.
+        /// </param>
+        /// <remarks>
+        /// Size notifications from this child do not schedule another parent layout pass
+        /// while the move is in progress. Native controls may retain a different size.
+        /// </remarks>
+        HW_EXPORT void MoveChildForLayout( Control& child, int x, int y, int width, int height );
+
+        /// <summary>
+        /// Gets whether layout is currently suspended.
+        /// </summary>
+        /// <returns>
+        /// True if one or more layout suspensions are active.
+        /// </returns>
+        bool IsLayoutSuspended( ) const noexcept { return layoutSuspendCount_ != 0; }
 
         HW_EXPORT Control& SetWindowStyle( DWORD theStyle );
         HW_EXPORT Control& SetWindowStyleEx( DWORD theExStyle );
@@ -295,6 +396,39 @@ namespace Harlinn::Windows
         /// </returns>
         HW_EXPORT bool Visible( ) const;
         HW_EXPORT Control& SetVisible( bool theValue );
+
+        /// <summary>
+        /// Gets the space around this control used by flow and table layouts.
+        /// </summary>
+        /// <returns>
+        /// The nonnegative margin in pixels.
+        /// </returns>
+        const LayoutInsets& Margin( ) const noexcept { return margin_; }
+
+        /// <summary>
+        /// Sets the space around this control used by flow and table layouts.
+        /// </summary>
+        /// <param name="value">
+        /// Nonnegative pixel values for each side.
+        /// </param>
+        /// <returns>
+        /// This control.
+        /// </returns>
+        /// <remarks>
+        /// The default docking and anchoring layout does not use this property.
+        /// </remarks>
+        /// <exception cref="std::invalid_argument">
+        /// An inset is negative.
+        /// </exception>
+        HW_EXPORT Control& SetMargin( const LayoutInsets& value );
+
+        /// <summary>
+        /// Gets this control's own visibility setting, independently of its parents.
+        /// </summary>
+        /// <returns>
+        /// True when the control is not locally hidden.
+        /// </returns>
+        bool LocallyVisible( ) const noexcept { return visible_; }
 
         HW_EXPORT bool TabStop( ) const;
         HW_EXPORT Control& SetTabStop( bool theValue );
@@ -548,8 +682,8 @@ namespace Harlinn::Windows
         HW_EXPORT Control& ResumeLayout( bool performLayout = true );
 
         /// <summary>
-        /// Arranges visible anchored and docked children within this control's client
-        /// area.
+        /// Arranges locally visible children within this control's client area using its
+        /// layout engine.
         /// </summary>
         /// <returns>
         /// This control.
@@ -726,6 +860,7 @@ namespace Harlinn::Windows
         HW_EXPORT virtual void DoOnClose( Message& message );
         HW_EXPORT virtual void DoOnCompareItem( Message& message );
         HW_EXPORT virtual void DoOnCommand( Message& message );
+        HW_EXPORT virtual void DoOnReflectedScroll( Message& message );
         HW_EXPORT virtual void DoOnCopyData( Message& message );
         HW_EXPORT virtual void DoOnDeadChar( Message& message );
         HW_EXPORT virtual void DoOnDeleteItem( Message& message );
