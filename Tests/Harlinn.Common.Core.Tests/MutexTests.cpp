@@ -86,4 +86,42 @@ BOOST_AUTO_TEST_CASE( TryOpenTest1 )
     BOOST_CHECK( mutex.Wait( ) );
     BOOST_CHECK( thread.Wait( ) );
 }
+
+// --run_test=MutexTests/WaitExReportsAbandonedMutex
+BOOST_AUTO_TEST_CASE( WaitExReportsAbandonedMutex )
+{
+    using WaitResult = WaitableHandle::WaitResult;
+    Mutex mutex( false );
+    // The thread exits while it owns the mutex
+    Thread first( [&mutex]( ) { mutex.Wait( ); } );
+    first.join( );
+    const bool abandoned = mutex.WaitEx( 10000 ) == WaitResult::Abandoned;
+    BOOST_TEST( abandoned );
+    // The calling thread owns the mutex now, so acquiring it again is not abandonment
+    const bool owned = mutex.WaitEx( 0 ) == WaitResult::Signaled;
+    BOOST_TEST( owned );
+    mutex.Release( );
+    mutex.Release( );
+
+    // Wait does not distinguish an abandoned mutex from a released one
+    Thread second( [&mutex]( ) { mutex.Wait( ); } );
+    second.join( );
+    const bool acquired = mutex.Wait( 10000 );
+    BOOST_TEST( acquired );
+    mutex.Release( );
+
+    // Once the mutex has been acquired and released, it is no longer abandoned
+    Thread third( [&mutex]( )
+    {
+        const bool signaled = mutex.WaitEx( 0 ) == WaitResult::Signaled;
+        if ( signaled )
+        {
+            mutex.Release( );
+        }
+        return signaled ? 1 : 0;
+    } );
+    third.join( );
+    const bool abandonmentReportedOnce = third.ExitCode( ) == 1;
+    BOOST_TEST( abandonmentReportedOnce );
+}
 BOOST_AUTO_TEST_SUITE_END( )

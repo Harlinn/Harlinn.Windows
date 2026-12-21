@@ -26,6 +26,11 @@ namespace
         LocalFixture( ) {}
         ~LocalFixture( ) {}
     };
+
+    void __stdcall CountTimerCompletion( void* argument, DWORD, DWORD )
+    {
+        ++*static_cast<int*>( argument );
+    }
 }
 
 BOOST_FIXTURE_TEST_SUITE( WaitableTimerTests, LocalFixture )
@@ -165,6 +170,53 @@ BOOST_AUTO_TEST_CASE( LightweightSemaphoreTimeoutReleaseRace )
         threads.join( );
         BOOST_CHECK_EQUAL( static_cast<size_t>( acquired.load( ) ) + semaphore.Available( ), 4u );
     }
+}
+
+// --run_test=WaitableTimerTests/CompletionRoutineRunsInAlertableWait
+BOOST_AUTO_TEST_CASE( CompletionRoutineRunsInAlertableWait )
+{
+    using WaitResult = WaitableHandle::WaitResult;
+    int completions = 0;
+    WaitableTimer timer( true );
+    timer.SetTimer( TimeSpan::FromMilliseconds( 5 ), TimeSpan( ), CountTimerCompletion, &completions, false );
+    // The timer is signaled, but its completion routine cannot run in a wait that is
+    // not alertable
+    const bool signaled = timer.WaitEx( 10000, false ) == WaitResult::Signaled && completions == 0;
+    BOOST_TEST( signaled );
+    EventWaitHandle never( true );
+    const bool completed = never.WaitEx( 10000, true ) == WaitResult::IoCompletion && completions == 1;
+    BOOST_TEST( completed );
+    timer.Cancel( );
+}
+
+// --run_test=WaitableTimerTests/LightweightSemaphoreTryLockAndTimeSpanWait
+BOOST_AUTO_TEST_CASE( LightweightSemaphoreTryLockAndTimeSpanWait )
+{
+    LightweightSemaphore semaphore( 1 );
+    const bool acquiredOnce = semaphore.try_lock( ) && !semaphore.try_lock( ) && semaphore.Available( ) == 0;
+    BOOST_TEST( acquiredOnce );
+
+    // try_lock used to spin thousands of times before it gave up. Timing the fastest
+    // of several batches keeps the check independent of how busy the machine is.
+    auto fastest = std::chrono::steady_clock::duration::max( );
+    for ( int batch = 0; batch < 5; ++batch )
+    {
+        const auto start = std::chrono::steady_clock::now( );
+        for ( int i = 0; i < 200; ++i )
+        {
+            semaphore.try_lock( );
+        }
+        fastest = ( std::min )( fastest, std::chrono::steady_clock::now( ) - start );
+    }
+    const bool doesNotSpin = fastest < std::chrono::milliseconds( 4 );
+    BOOST_TEST( doesNotSpin );
+
+    semaphore.unlock( );
+    const bool timedWaits = semaphore.Wait( TimeSpan::FromMilliseconds( 100 ) ) && !semaphore.Wait( TimeSpan( 1 ) );
+    BOOST_TEST( timedWaits );
+    BOOST_CHECK_THROW( semaphore.Wait( TimeSpan( -1 ) ), std::out_of_range );
+    const bool unchanged = semaphore.Available( ) == 0;
+    BOOST_TEST( unchanged );
 }
 
 BOOST_AUTO_TEST_SUITE_END( )
