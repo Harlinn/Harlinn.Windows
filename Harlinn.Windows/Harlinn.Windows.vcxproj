@@ -265,17 +265,21 @@
     <ClCompile Include="HWGraphicsD3D12.cpp" />
     <ClCompile Include="HWGroupBox.cpp" />
     <ClCompile Include="HWHandles.cpp" />
+    <ClCompile Include="HWHeaderControl.cpp" />
     <ClCompile Include="HWImaging.cpp" />
     <ClCompile Include="HWLabel.cpp" />
     <ClCompile Include="HWLinkLabel.cpp" />
     <ClCompile Include="HWListBox.cpp" />
     <ClCompile Include="HWListControl.cpp" />
+    <ClCompile Include="HWListView.cpp" />
+    <ClCompile Include="HWMaskedTextBox.cpp" />
     <ClCompile Include="HWMediaEngine.cpp" />
     <ClCompile Include="HWMediaFoundation.cpp" />
     <ClCompile Include="HWMediaObj.cpp" />
     <ClCompile Include="HWMenu.cpp" />
     <ClCompile Include="HWMFIDL.cpp" />
     <ClCompile Include="HWMFObjects.cpp" />
+    <ClCompile Include="HWMonthCalendar.cpp" />
     <ClCompile Include="HWPageControl.cpp" />
     <ClCompile Include="HWPanel.cpp" />
     <ClCompile Include="HWPictureBox.cpp" />
@@ -285,6 +289,8 @@
     <ClCompile Include="HWStrmif.cpp" />
     <ClCompile Include="HWTabControl.cpp" />
     <ClCompile Include="HWTableLayoutPanel.cpp" />
+    <ClCompile Include="HWTextBox.cpp" />
+    <ClCompile Include="HWTextEdit.cpp" />
     <ClCompile Include="HWWindowClass.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>

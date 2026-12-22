@@ -15,9 +15,12 @@ I'm currently giving the solution a major overhaul:
 - Harlinn.Common and Harlinn.Math will, eventually, be factored out into separate repositories.
 - Harlinn.Common.Core still contains code that needs to be removed, refactored, or rewritten. 
 - Harlinn.Windows now includes a wide range of user interface classes wrapping much of the classic Windows API.
+  - Layout and docking support is still in the early stages of development.
   
 
 ## Documentation
+
+The documentation is seriously outdated, but it is still useful for understanding the structure of the solution and the libraries it contains.
 
 [Harlinn.Windows](https://harlinn.github.io/Cpp/Harlinn.Windows/Harlinn.Windows.html), the solution.
 - [Harlinn.AI](https://harlinn.github.io/Cpp/Harlinn.Windows/Harlinn.AI/Harlinn.AI.html) library.
